@@ -7,6 +7,14 @@
 
 ---
 
+## 27 November 2026 — First returned human review batch
+
+- Read the user-exported `satat-research-review-notes.json`: **66 unique training images**, one reviewer, **51 Confirm / 15 Ambiguous**. Manifest identity matches the preserved pilot; all 66 event hashes form a valid history chain and latest decisions match it. This demonstrates the user-side Colab save/export workflow; no independent live Colab/device observation is claimed.
+- Fifteen ambiguous decisions are **22.7% of this batch**, not a dataset-wide noise/mislabelling estimate. The export has notes and hashes, not images; exact identities are not independently verified. Hidden paratha/dosa fillings and curry ingredients can be visually unverifiable even when the original source label is correct.
+- Flagged **four confirmations for recheck** because their notes express uncertainty (two aloo-paratha, one masala-dosa) or describe a multi-dish fish-curry plate. Saved decisions and the original export remain unchanged. Added the per-class counts and exact sample references to `docs/indian-meal-pilot-review-2026-11-27.md`; local machine-readable findings are ignored under `artifacts/khana-pilot-review/`.
+- Next: revisit those four, continue balanced per-class review (only two idli images in this batch), and obtain independent adjudication before deriving new training data. Two notes propose patties/sev-murmura, but these need image/scope review before unknown-food annotation. No model retraining, threshold change, dataset rewrite, API call or product integration was performed.
+- Fresh documentation-checkpoint verification passed: standalone TypeScript/lint exit 0 (existing non-fatal warnings remain), **67 offline tests passed**, **76 application files / 860 tests passed, 33 emulator-dependent tests skipped**, production build **exit 0, all 34 routes generated**. Logs: `artifacts/khana-batch-1-{typecheck,lint,app-tests,python-tests,build}.log`. Review-tool source remains `94e6f94`; this iteration only records evidence and flags, with no new hosted-CI claim.
+
 ## 27 November 2026 — Self-contained Colab annotation workflow
 
 - Implemented the requested review steps as `ml/indian_meals/review_colab.ipynb`: three CPU-only cells connect Drive, load embedded tested sources and open the review screen. It uses the existing prepared dataset; no fresh starter ZIP, package/model download or GPU is needed.

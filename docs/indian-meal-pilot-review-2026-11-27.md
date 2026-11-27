@@ -56,3 +56,33 @@ Date: 27 November 2026. Research only; no application integration or qualificati
 ## Artifacts and software checks
 
 Local contact sheets: `artifacts/khana-pilot-review/contact-sheet-1.jpg` and `contact-sheet-2.jpg` (ignored by Git). No source images, model weights or private paths are committed. Current verification and pending work are recorded in `PROJECT_STATUS.md`.
+
+## First human review batch: 66 training images
+
+The user returned `satat-research-review-notes.json` from the Colab screen. Its manifest identity matches the preserved pilot; all 66 event hashes form a valid chain and latest decisions match history. The 66 unique decisions are from one reviewer and the training split only: **51 Confirm, 15 Ambiguous**. No corrections, unknown-group decisions or Multiple dishes actions were saved. Original annotations and model remain unchanged. The JSON contains notes, not images, so this audit does not independently establish image identity.
+
+| Source class | Confirm | Ambiguous | Reviewed |
+|---|---:|---:|---:|
+| aloo_paratha | 5 | 4 | 9 |
+| bhindi_sabzi | 7 | 1 | 8 |
+| chole | 3 | 0 | 3 |
+| fish_curry | 6 | 4 | 10 |
+| idli | 1 | 1 | 2 |
+| masala_dosa | 3 | 1 | 4 |
+| pav_bhaji | 9 | 0 | 9 |
+| plain_roti | 7 | 1 | 8 |
+| poha | 4 | 2 | 6 |
+| samosa | 6 | 1 | 7 |
+
+**15/66 (22.7%) were marked ambiguous in this batch.** This is not a measured mislabelling rate for the batch or the full dataset. A valid source label can be visually unverifiable because filling/ingredients are hidden. Four additional confirmations have notes that warrant rechecking; they have not been automatically edited.
+
+| Sample ID | Saved label/action | Note | Suggested recheck, not applied |
+|---|---|---|---|
+| `khana-c73c0f0dcb4b74f1d4057c01bca276c6269f45f6fdb43bcdd331bee4ead0c08b` | aloo_paratha / Confirm | Looks like some kind of paratha, but not sure that it is aloo paratha | ambiguous |
+| `khana-89edb5be76c26f62adbb721727e4afa8b04eed0af2584f48bfdb67990c495b86` | fish_curry / Confirm | This particular image contains a curry which contains a fish, a chapati, rice, achar, dal, another curry, then achar, and another bound fish. It contains multiple dishes not just fish curry. | multiple |
+| `khana-80c849341a4e25f6ac16919c0fab4e2013402b410789775a219ce5f1deeda418` | masala_dosa / Confirm | Since we cannot see the filling inside the dosa, it is not sure whether it is a normal dosa or a masala dosa. | ambiguous |
+| `khana-b8da1a0334af33c92394d8b65513e8f541e8105bd670f4634d47530d967b912f` | aloo_paratha / Confirm | Again we cannot see the filling inside the paratha so we cannot determine it as an aloo paratha. | ambiguous |
+
+Next: revisit these four images with their notes (three uncertain identities and one whole plate); retain ambiguous proposals for adjudication rather than silently converting them to known classes or training on them. Review additional examples per class, particularly idli (only two in this batch), without interpreting one reviewer as independent truth. Patties/sev-murmura are proposed alternatives in two ambiguous notes, not verified labels; inspect their images and scope before marking an unknown group. No fresh model run or threshold change is justified by this export alone. Hidden fillings and visually indistinguishable curry ingredients need source/recipe evidence or a short user confirmation in the eventual scan workflow.
+
+Local audit summary: `artifacts/khana-pilot-review/review-batch-1-summary.json` (ignored). The original user export is preserved outside Git; its notes are evidence, not instructions for source changes.
