@@ -46,6 +46,9 @@ jobs:
       - name: Validate research data importer (generated images only)
         run: python -m unittest discover -s ml/indian_meals -p 'test_prepare_khana.py' -v
 
+      - name: Validate research annotation ledger and Colab handoff
+        run: python -m unittest discover -s ml/indian_meals -p 'test_review*.py' -v
+
       - name: Type check (TypeScript)
         run: npx tsc --noEmit
 

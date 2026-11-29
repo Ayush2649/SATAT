@@ -11,6 +11,23 @@ Read [the feature PRD](../../PRD.md) first. This is an offline **single-food cro
 - `test_training.py`: tiny CPU mechanics checks; requires PyTorch, Pillow and NumPy; no network or pretrained download. A skip is not evidence that training mechanics passed.
 - `train_colab.ipynb`: upload-and-run handoff. Dataset and Google GPU assignment are separate prerequisites.
 - `prepare_khana.py` / `test_prepare_khana.py`: explicitly acknowledged research-only download/import of a bounded 10-dish Khana pilot. Requires Pillow; downloading additionally uses `gdown==6.5.2` in Colab. No production-mode conversion exists.
+- `review_colab.ipynb`: self-contained CPU-only review screen; uses the existing Drive dataset without another ZIP upload or package/model download.
+- `review_data.py`, `review_colab.py`, `review_ui.html`: tested review ledger, Colab callback and responsive interface embedded in the review notebook. `test_review_data.py` / `test_review_colab.py` cover source preservation, persistence, history, conflict detection and notebook source parity.
+
+## Review the completed pilot before training again
+
+The first research pilot and its 25 test disagreements are documented in [the visual review](../../docs/indian-meal-pilot-review-2026-11-27.md). Source labels need human review; 94.71% label agreement is not an independently verified food-accuracy claim.
+
+1. Download **`review_colab.ipynb`**, then open it with Colab's **File → Open notebook → Upload**. Uploading it into the runtime Files sidebar does not open the notebook.
+2. Connect a CPU runtime and run its **three code cells in order**: connect Drive, load the tool, open the review screen. Use the same Drive account as the pilot. No starter ZIP or GPU is needed. The long embedded-source cell is collapsed as a Colab form.
+3. Keep the reviewer alias `reviewer-1` for your own decisions. Use a different alias for another person; avoid email addresses. Keep one notebook actively writing to the ledger. Two opinions or disagreements are recorded, not automatically adjudicated.
+4. Start with **Training / All dishes**. Review 20–30 images, including apparent successes. Model predictions are hidden. Confirm a visible label; for a correction select a candidate and give a reason; use Ambiguous or Multiple dishes when needed. Unknown groups/unusable images are additional options. Candidate labels beyond the trained ten are proposed annotations, not new model capabilities. The scope guide reminds reviewers not to infer hidden filling/ingredients.
+5. Each successful decision saves immediately under `MyDrive/SATAT/research/reviews/khana-10-v1/review-ledger.v1.jsonl`. Edits append history; reopening the notebook with the same alias/paths resumes unreviewed items. Use **Download review notes** to save a small JSON backup and return the first batch for inspection.
+6. After a runtime reset, rerun all three review cells. Do not rerun training/evaluation. Source images/manifest/model and existing splits remain unchanged. The screen marks existing test images diagnostic; they cannot serve as a fresh independent benchmark after review-informed development.
+
+The ledger binds the manifest, image hashes and candidate-label/guideline version. Stale writers, mismatched data and incomplete history fail with an explicit error instead of silently overwriting. A local lock is a single-writer guard, not a distributed Drive transaction guarantee. Preserve any interrupted ledger/lock and inspect it before recovery; do not delete it to force a green status. Notes are human proposals, never a production approval or automatically generated training manifest.
+
+This review screen uses [Colab's official callback bridge](https://github.com/googlecolab/colabtools/blob/main/google/colab/output/_js.py). The real callback adapter and HTML are tested locally with generated images. Browser layout/keyboard checks use simulated viewports, not physical devices or an authenticated Colab session. Run the first small review batch in your Colab account before reviewing all images.
 
 ## Local checks (no dataset or credentials)
 
@@ -45,7 +62,7 @@ Production mode rejects sources marked research-only. Research mode permits appr
 
 On 27 November 2026 the user selected a **research-only prototype**, isolated from future SATAT production training. [Khana's publisher](https://khana.omkarprabhu.in/) permits non-commercial research/education only. These images/weights must not silently become production assets. Prototype intent does not grant additional commercial rights.
 
-The verified publisher Drive folder contains `dataset.tar.gz` (6,904,199,066 bytes, approximately 6.9 GB / 6.43 GiB), with named class folders under `khana/` and extensionless image filenames. AppleDouble/resource metadata and hidden files are ignored. Only the opening archive/file headers were inspected locally within a 12 MB cap per inspection; a complete real-data preparation/training run still needs execution in Colab. Source file ID and mapping are recorded in the importer. No full dataset was downloaded into this repository.
+The verified publisher Drive folder contains `dataset.tar.gz` (6,904,199,066 bytes, approximately 6.9 GB / 6.43 GiB), with named class folders under `khana/` and extensionless image filenames. AppleDouble/resource metadata and hidden files are ignored. Initially only archive headers were inspected locally within a 12 MB cap per inspection. The user subsequently completed the real research import/training in Colab and returned its reports and disagreement images for review. Source file ID and mapping are recorded in the importer. No full dataset was downloaded into this repository.
 
 The pilot selects ten source categories with explicit mappings: aloo paratha, bhindi masala, chana masala, chapati, fish curry, idli, masala dosa, pav bhaji, poha and samosa. Ambiguous labels such as generic biryani are not mapped to a specific meat/vegetarian subtype. Original image labels have not been independently re-annotated.
 

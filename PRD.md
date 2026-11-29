@@ -4,7 +4,7 @@ Version: 0.1 · Created: 27 November 2026 · Owner: SATAT product owner
 
 Branch: `feat/indian-meal-specialist`
 
-Status: **Specification and CPU-verified offline training starter prepared. GPU training, trained-model qualification and application integration remain pending.**
+Status: **Offline starter, first research-only GPU pilot and delegated visual triage of all 2,090 training images completed. Pilot test agreement remains 94.71% against original source labels; AI review proposals are not adjudicated labels. Independent model qualification and application integration remain pending.**
 
 Research decision (27 November 2026): user selected a non-commercial Khana prototype first, kept separate from all production training/weights. The optional 10-class pilot below is development data, not a revision or relaxation of the 30-class release protocol.
 
@@ -178,7 +178,13 @@ The validator rejects this placeholder. It is not a bundled dataset. The small t
 
 The tool limits image size/count, rejects unsafe tar paths, ignores non-image/link payloads, strips image metadata, removes exact duplicates, groups perceptual neighbours and quarantines conflicting labels/splits. It preserves supplied split membership when available; otherwise its seeded grouped splits are explicitly provisional. Neither web-image labels nor hash groups establish independently reviewed household truth. Record this limitation in every pilot report. Data preparation needs CPU/Pillow; no GPU inference or DeepSeek API calls are needed.
 
-The unchanged C1 protocol still requires 30 classes and independently reviewed unknown groups. The 10-class research pilot cannot satisfy it. Prototype preparation/head training is an intermediate milestone only; do not change M3 qualification or mark the full feature done. The local tests use generated image archives, and only real archive headers were inspected; full Khana preparation and model training remain a Colab execution step.
+The unchanged C1 protocol still requires 30 classes and independently reviewed unknown groups. The 10-class research pilot cannot satisfy it. Prototype preparation/head training is an intermediate milestone only; do not change M3 qualification or mark the full feature done. The initial local tests used generated image archives. The user subsequently completed real Khana preparation and GPU training in Colab; the returned checkpoint/report and 25 disagreement images were reviewed locally. See [pilot review](docs/indian-meal-pilot-review-2026-11-27.md). Visual review is provisional, not human-adjudicated replacement ground truth.
+
+### Research review workflow
+
+`ml/indian_meals/review_colab.ipynb` is a self-contained CPU-only reviewer for the existing prepared Drive dataset. Three cells mount Drive, load the embedded tested tool and open one responsive review surface. Confirm, Correct, Ambiguous, Multiple dishes, Unknown and Unusable decisions save into a separate append-only journal. Each decision preserves its original label/split/image hash/group, reviewer alias, timestamp and edit history; journal identity binds the source manifest and guideline/candidate-label version.
+
+The tool includes all examples rather than only model errors, hides predictions, provides cautious class-scope guidance, records independent reviewer disagreements and requires explicit diagnostic acknowledgement for existing test images. It checks image hashes and stale writers, resumes after reconnecting and exports small review notes. It does not modify original data/splits, generate a cleaned training manifest, adjudicate human opinions, collect new unknown images, train a model or qualify a release. Versioned human adjudication, new authorised unknown examples and a fresh independent holdout remain subsequent work.
 
 ### C1: single-food recognition baseline
 
@@ -268,9 +274,9 @@ Use `ml/indian_meals/train_colab.ipynb` after the starter is present and the app
 | Milestone | Deliverable | Status | Completion rule |
 |---|---|---|---|
 | M0 | New synchronized branch, detailed PRD, acceptance protocol | Prepared | Source links and executable taxonomy checked; owner can review this specification |
-| M1 | Offline manifest validator, C1 evaluator, unit tests and Colab classifier starter | Implemented and CPU-verified; GPU execution pending | CPU software checks pass; real GPU/data run remains separately pending |
+| M1 | Offline manifest validator, C1 evaluator, unit tests and Colab classifier starter | Implemented; CPU checks and first research GPU run completed | Software checks and research execution demonstrated; independent qualification remains separate |
 | M2 | Approved, versioned data and independently sealed benchmark | Pending external data | Rights, annotations, hashes and split review complete |
-| M3 | Trained crop classifier and C1/C1b evidence | Pending GPU/data | Independent benchmark and baseline comparison pass |
+| M3 | Trained crop classifier and C1/C1b evidence | Ten-class research pilot trained; C1 failed as expected; C1b pending | Independent benchmark and baseline comparison pass |
 | M4 | Thali detector and duplicate reconciliation | Not implemented | D1 passes on real data |
 | M5 | Portion estimator and recipe/nutrition qualification | Not implemented | P1/N1 pass with weighed references |
 | M6 | Private service, provider adapter, fallback, UI and rollout | Not implemented | I1/O1 and all prior gates pass |
@@ -289,11 +295,16 @@ Use `ml/indian_meals/train_colab.ipynb` after the starter is present and the app
 
 ### Current evidence
 
-- No approved dataset package, weighed reference set, allocated Colab GPU or trained weights supplied yet.
+- The user supplied the research-only Colab run artifacts and 25 exported disagreement images. Metadata records a Tesla T4, 30 epochs and a frozen DINOv2 ViT-S/14 backbone with a trained linear head. Production-approved data, weighed references and independent qualification remain absent.
 - Existing image fixtures are recognition smoke tests and must not be relabelled as measured nutrition references.
-- Latest verification on 27 November 2026: **46 offline-tool tests passed, zero skipped** (26 evaluator/data contracts, 13 generated-image importer tests, 7 CPU training-mechanics tests). The initial starter had 32 tests; the research preparation step adds coverage without changing release targets. No pretrained weights were downloaded and no real model was trained.
+- Starter verification on 27 November 2026: **46 offline-tool tests passed, zero skipped** (26 evaluator/data contracts, 13 generated-image importer tests, 7 CPU training-mechanics tests). The initial starter had 32 tests; the research preparation step adds coverage without changing release targets. These software checks are separate from the later real Colab experiment.
 - Standalone TypeScript and lint passed (existing non-fatal warnings remain). Full application suite: **76 files passed, 860 tests passed, 33 emulator-dependent tests skipped, zero failures**. Production build: **exit 0, all 34 routes generated**. Logs: `artifacts/indian-meal-{typecheck,lint,app-tests,python-tests,ci-python,build}.log`.
-- Notebook code cells parse successfully; the 30 PRD class IDs match `acceptance.v1.json`; local document links resolve. The notebook itself has not been executed in Colab. The source-only handoff archive is `artifacts/indian-meal-starter.zip` (ignored by Git).
-- `.github/workflows/ci.yml` includes the evaluator contracts with Python 3.11 and the generated-image importer tests using pinned Pillow; GPU/ML-package checks remain a separate experiment gate. Hosted CI for the research update will be checked after its authorised push. No hosted result should be inferred from the local checks.
-- Research-update logs: `artifacts/khana-{typecheck,lint,app-tests,python-tests,build}.log`. All application CI gates passed locally; the production build again exited 0 with 34 routes. Full real Khana import, its actual prepared counts and training execution remain pending in Colab; archive path inspection and synthetic tests are not a substitute.
+- Notebook code cells parse successfully; the 30 PRD class IDs match `acceptance.v1.json`; local document links resolve. The user's Colab outputs demonstrate preparation, training and evaluation; no independent end-to-end rerun was performed locally. The source-only handoff archive is `artifacts/indian-meal-starter.zip` (ignored by Git).
+- `.github/workflows/ci.yml` includes the evaluator contracts with Python 3.11 and the generated-image importer tests using pinned Pillow; GPU/ML-package checks remain a separate experiment gate. Hosted CI for source commit `17438de2066f7bee70584cbd2770a7f1d2cc2499` passed in run `45937553014`.
+- Research pilot: 2,090 training / 437 validation / 473 test images across ten classes. Validation top-1 agreement 93.82%; test agreement **448/473 = 94.71%**, macro F1 **94.73%**. Calibration accepted no predictions at threshold 1.0; absent unknown groups and 20 required classes keep C1 failed and `production_qualified=false`. Exact checkpoint hash matches the report. All 25 exported disagreement image hashes match their manifest samples.
+- Visual review found likely label/scope inconsistencies, ambiguous breads and multi-dish inputs. The reviewed 25 disagreements cannot establish a noise rate for all 3,000 images or a corrected accuracy. Review all splits, including a random sample of apparent successes, before the next experiment. Preserve the baseline artifacts and obtain a fresh independently reviewed holdout for development informed by these test images.
+- Self-contained Colab review handoff implemented and locally verified: **67 offline-tool tests passed**, **860 application tests passed / 33 emulator-dependent skipped**, standalone TypeScript/lint and production build passed. Twelve simulated light/dark browser viewport checks cover saving, editing, resuming, exporting and draft/diagnostic-test guards. Actual authenticated Colab interaction is a user-side first-batch check; this does not complete dataset adjudication, unknown collection or independent model qualification.
+- First user-side review export received and audited: 66 unique training examples, one reviewer, 51 Confirm / 15 Ambiguous; history hashes and pilot manifest identity match. Four confirmations conflict with uncertainty/multi-dish notes and are flagged for rechecking, not automatically changed. This demonstrates Colab save/export use, not independently adjudicated labels or qualified new training data. Per-class counts and references are recorded in the pilot review document.
+- On 29 November the authorised Drive account supplied the prepared dataset. Delegated contact-sheet review covered all 2,090 training images; each ID, source label and original image hash was validated. Results: 1,289 visual-match candidates, 672 unverifiable subtypes, 75 multi-food images and 54 possible label mismatches. All remain AI proposals requiring independent adjudication; the original 66 human decisions and all dataset/model/calibration artifacts remain unchanged. See [delegated review](docs/indian-meal-delegated-review-2026-11-29.md). No corrected accuracy, fresh training manifest or production qualification is inferred.
+- Research-update logs: `artifacts/khana-{typecheck,lint,app-tests,python-tests,build}.log`. The follow-up review records its own checks in `PROJECT_STATUS.md`; source images/weights stay outside Git.
 - No production scan behaviour or existing logo/UI is changed by the offline starter.
