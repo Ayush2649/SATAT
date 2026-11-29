@@ -7,6 +7,13 @@
 
 ---
 
+## 29 November 2026 — Delegated training-image review completed
+
+- Used the authorised Google account containing SATAT to download the prepared research dataset. Extracted only training images; all **2,090 unique training IDs, source labels and original image checksums** match the preserved manifest. Reviewed every training image through contact sheets with selected enlarged checks, using the requested delegation. Validation/test images were not reviewed in this iteration.
+- Consolidated **1,289 visual-match candidates / 672 unverifiable subtypes / 75 multi-food images / 54 possible label mismatches**. These are AI review priorities, not adjudicated labels or a noise-rate estimate. Hidden fillings and curry ingredients remain uncertain; repeated stock compositions indicate proxy-group limitations without establishing cross-split leakage.
+- Added `docs/indian-meal-delegated-review-2026-11-29.md` and updated `PRD.md`. Machine-readable proposals and image evidence remain ignored under `artifacts/khana-pilot-review/`. Original human decisions, dataset splits/images, model, calibration and policy were preserved. No app/UI or inference changes; no new training or corrected accuracy claim. Manual first-pass inspection is complete; source adjudication, unknown groups and a fresh independent holdout remain pending. C1/full-scanner qualification remains failed/pending.
+- Integrated current `origin/main` (`addcbd1`) into the feature branch before recording this review and fetched again during verification; main remains an ancestor. Standalone TypeScript and lint passed (existing non-fatal warnings remain); **67 offline tests passed**, **76 application files / 860 tests passed, 33 emulator-dependent tests skipped**; production build **exit 0, all 34 routes generated**. Logs: `artifacts/khana-delegated-{typecheck,lint,python-tests,app-tests,build}.log`. Documentation/evidence checkpoint only; no new hosted-CI claim.
+
 ## 27 November 2026 — First returned human review batch
 
 - Read the user-exported `satat-research-review-notes.json`: **66 unique training images**, one reviewer, **51 Confirm / 15 Ambiguous**. Manifest identity matches the preserved pilot; all 66 event hashes form a valid history chain and latest decisions match it. This demonstrates the user-side Colab save/export workflow; no independent live Colab/device observation is claimed.
