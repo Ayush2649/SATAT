@@ -122,7 +122,35 @@ You can re-run the evaluator without a GPU:
 python ml/indian_meals/benchmark.py evaluate --manifest /content/meal-data/manifest.json --data-root /content/meal-data --predictions /content/drive/MyDrive/SATAT/meal-runs/pilot-001/predictions.json --calibration /content/drive/MyDrive/SATAT/meal-runs/pilot-001/calibration.json --scope production --output /content/drive/MyDrive/SATAT/meal-runs/pilot-001/classifier-report.json
 ```
 
-## Results to return
+## Measured portions and nutrients (P1/N1)
+
+`meal_benchmark.py` and `meal_acceptance.v1.json` implement the PRD's portion and nutrient **candidate** gates separately from crop recognition. This does not add a portion model or change the application scanner. A passing software test is not a passing model experiment.
+
+`prepare_nutrition5k.py` prepares a bounded development subset from the [publisher's Nutrition5k objects](https://github.com/google-research-datasets/Nutrition5k). It preserves the official training/test distinction, selects only training IDs with publisher-listed overhead imagery, records all source-object hashes and strips image metadata. Publisher-labelled plate-only/tare records are excluded before prediction and their IDs are disclosed. Unavailable selected images or invalid metadata abort preparation; existing output directories are never overwritten.
+
+```bash
+python ml/indian_meals/prepare_nutrition5k.py --output /path/to/new-nutrition5k-development --count 24 --acknowledge-source-terms
+```
+
+This downloads two metadata tables, official split lists, the bounded overhead inventory and at most 100 selected RGB images. It does not download the 181 GB archive, videos or test images. Sources are retained with the publisher's CC BY 4.0 attribution. Our imported subset remains research/development evidence. Cafeteria composition-derived nutrients are not laboratory assays or independently reviewed Indian household recipes.
+
+The importer deliberately leaves `components: []` and `components_complete: false`: ingredient weights are not visible cooked-food region annotations. Oil accounting, cooked recipe yield and Indian domain remain unverified. The subset therefore cannot pass P1/N1 release gates. Do not invent missing annotations or change these fields merely to obtain a pass.
+
+To evaluate real prediction artifacts once available:
+
+```bash
+python ml/indian_meals/meal_benchmark.py --manifest /path/to/manifest.json --data-root /path/to/images --predictions /path/to/predictions.json --baseline /path/to/fixed-portion-baseline.json --split held-out --output /path/outside-dataset/new-report.json
+```
+
+Reference schema `satat-measured-meals-v1` records dataset/version/scope/purpose, sources, independent-review evidence and `meals`. Each meal binds ID, capture group, split, domain, image hash, weighed mass/provenance, component masses/completeness and calories/protein/carbohydrate/fat totals. Nutrition provenance must identify weighed-ingredient composition or laboratory evidence; documented oil and cooked yield require their own references. Complete component masses must agree with plate mass within 1 g or 1%. An image hash or a typed provenance string is not independent certification.
+
+Prediction files bind `manifest_sha256`, checkpoint `model_sha256` and one row for every selected meal, including `status: "abstained"` or `"error"`. Successful rows provide `components: [{id, grams}]` and `nutrition: {calories, proteinG, carbsG, fatG}`. Component IDs require frozen external alignment; this evaluator does not qualify thali detection. The fixed-portion baseline additionally records `method: "fixed_portion"`, `selection_split: "train"` and `configuration_reference`; freeze it before evaluating the holdout.
+
+Missing component predictions contribute zero estimated grams to errors and remain in coverage denominators. Missing nutrient predictions cannot earn a passing MAE through omission. The report includes per-food grams MAE, median/p90 relative mass/calorie error, coverage, baseline improvement, catastrophic undercount and macro MAE, binding all artifact/policy hashes. Release evidence requires 300 independent held-out Indian meals and reviewed component/recipe/oil/yield references. Development, incomplete or missing evidence fails; report paths cannot overwrite inputs, existing reports or the reference dataset. Exit 0 means portion/nutrient candidate gates passed, 1 means saved failed gates, 2 means invalid evidence. `production_qualified` always remains false pending the other release gates.
+
+New contract tests use generated data only; the live API development experiment, if run, is separate from CI.
+
+## Classifier results to return
 
 Return `metadata.json`, `calibration.json`, `predictions.json` and `classifier-report.json` for review. Save `head.pt`, `last.pt` and `features.pt` outside Git and record their checksums/artifact location. Do not share contributor images or Drive contents without authorisation. Reproducibility is a recorded run and checkpoint, not a guarantee of identical floating-point results across different GPU/software stacks.
 

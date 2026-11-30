@@ -49,6 +49,12 @@ jobs:
       - name: Validate research annotation ledger and Colab handoff
         run: python -m unittest discover -s ml/indian_meals -p 'test_review*.py' -v
 
+      - name: Validate measured portion and nutrient evaluator
+        run: python -m unittest discover -s ml/indian_meals -p 'test_meal_benchmark.py' -v
+
+      - name: Validate bounded Nutrition5k importer (generated images only)
+        run: python -m unittest discover -s ml/indian_meals -p 'test_prepare_nutrition5k.py' -v
+
       - name: Type check (TypeScript)
         run: npx tsc --noEmit
 

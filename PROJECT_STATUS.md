@@ -7,6 +7,14 @@
 
 ---
 
+## 30 November 2026 — Measured portion/nutrient evaluation milestone
+
+- Synchronized the feature branch with main (`a7f5236`) before development. Added `meal_benchmark.py`, `meal_acceptance.v1.json`, `prepare_nutrition5k.py` and their two test suites; updated offline README, CI, feature PRD and `docs/indian-meal-measured-evaluation-2026-11-30.md`.
+- P1/N1 software now checks reference provenance/completeness, mass consistency, prediction identity/coverage, missing-error denominators, one selected meal per capture family, a fixed-portion baseline and original numerical/sample limits. Reports preserve failed evidence and always leave production qualification false. **30 new focused tests passed** on generated fixtures, not real model accuracy.
+- Prepared and validated **24 official-training Nutrition5k food plates**, 13,398,663 publisher source bytes. Final local manifest: `a2c709d8419425e71403f678d8d8e2e926f680dbe775b8d0a8d28717eb5531b4`. Visible cooked-food regions, oil/yield review and independent Indian-domain references remain absent; development images/data stay ignored and cannot qualify a release.
+- Four public images through the existing DeepSeek route, in an isolated mocked session: **4 HTTP 200 / 2 complete nutrition responses**; both complete estimates substantially overestimated publisher calorie references. This separate live test **failed (exit 1) and remains preserved**. No case was replaced after predictions, no incomplete response removed and no model-accuracy claim made. Original Khana data/model/calibration and production application behavior are unchanged.
+- Standalone TypeScript and lint passed (existing non-fatal warnings remain); application suite **76 files / 860 passed, 33 emulator-dependent skipped**; production build **exit 0, all 34 routes generated**. Final offline suite passed all 97 tests after validation hardening (zero skipped/failing). Logs: `artifacts/khana-measured-{typecheck,lint,app-tests,python-final,build}.log`. M5 evaluation tooling is implemented; portion estimator, adjudicated Indian/unknown data, detector, fresh independent holdout and retraining/qualification remain pending. The paid live model test is separate and failed; there is no hosted-CI claim yet for this checkpoint.
+
 ## 29 November 2026 — Delegated training-image review completed
 
 - Used the authorised Google account containing SATAT to download the prepared research dataset. Extracted only training images; all **2,090 unique training IDs, source labels and original image checksums** match the preserved manifest. Reviewed every training image through contact sheets with selected enlarged checks, using the requested delegation. Validation/test images were not reviewed in this iteration.
