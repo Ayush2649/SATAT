@@ -43,6 +43,8 @@ Each output retains its experiment plan, internal selection, validation predicti
 
 The notebook embeds verified source code, so the user need not prepare another source ZIP or repeat image annotation. Drive authentication/permission consent, if requested, remains a user action. No GPU fine-tuning outcome is claimed until its report is received.
 
+Execution was attempted in the authorised Colab account on 30 November. The first runtime had no CUDA accelerator and correctly stopped at the preflight. Applying the standard T4 setting, waiting for provisioning and refreshing the saved notebook produced Colab's explicit **“No backend with GPU available”** error. The offered CPU-only fallback was declined. A saved Drive copy is ready to resume when a standard GPU is available; no paid upgrade, account switch, training launch or completed encoder report is claimed. No dataset download or new annotation task is required to retry this experiment.
+
 ## What this does not establish
 
 All artifacts remain research-only and `production_qualified=false`. Recognition agreement against imperfect source labels is not real-world meal accuracy. Twenty required classes, unknown groups, independent adjudication and a fresh household-independent holdout are still missing. These experiments do not train thali detection, weighed portion estimation or recipe/macronutrient calculation. P1/N1 and the live API findings remain separately documented in [measured evaluation](indian-meal-measured-evaluation-2026-11-30.md).
@@ -51,4 +53,4 @@ All artifacts remain research-only and `production_qualified=false`. Recognition
 
 Nineteen new contracts cover train-only grouped selection, cache/checkpoint integrity, validation independence of fitted heads, real generated-feature fitting, encoder-tail updates, deterministic interruption recovery, finite losses, test-image exclusion and exact notebook/source/export identity. CI now installs pinned CPU PyTorch/NumPy and runs the existing training-mechanics tests as well. It downloads no dataset or pretrained encoder for these checks.
 
-Full-suite and production-build results are recorded in `PROJECT_STATUS.md`; model promotion remains failed regardless of software checks passing.
+All 116 offline tests passed without skips; 860 application tests passed and 33 emulator-dependent tests were skipped. Standalone TypeScript, lint and production build passed (34 routes). Hosted Actions for source commit `2bc5ba12ec31bdba25fcaf41fbc8b19b86f3cb6b` passed in [run 46442220479](https://github.com/Ayush2649/SATAT/actions/runs/46442220479), including the newly installed CPU training dependencies and contracts. Further checkpoint results are recorded in `PROJECT_STATUS.md`; model promotion remains failed regardless of software checks passing.
