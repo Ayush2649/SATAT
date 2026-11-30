@@ -1,0 +1,11 @@
+{
+  "protocol": "satat-kernel-refinement-v1",
+  "seed": 20261130,
+  "folds": 3,
+  "gammas": [0.5, 2.0, 8.0],
+  "ridge_penalties": [0.001, 0.01, 0.1, 1.0],
+  "logit_scale": 10.0,
+  "bootstrap_repetitions": 2000,
+  "min_validation_macro_f1_gain": 0.01,
+  "max_class_recall_drop": 0.05
+}

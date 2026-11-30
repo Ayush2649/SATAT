@@ -1,0 +1,16 @@
+{
+  "protocol": "satat-dinov2-tail-finetune-v1",
+  "seed": 20261130,
+  "unfrozen_blocks": 2,
+  "max_epochs": 12,
+  "warmup_epochs": 1,
+  "batch_size": 16,
+  "encoder_learning_rate": 0.00001,
+  "head_learning_rate": 0.001,
+  "weight_decay": 0.05,
+  "label_smoothing": 0.05,
+  "internal_validation_fraction": 0.2,
+  "bootstrap_repetitions": 2000,
+  "min_validation_macro_f1_gain": 0.01,
+  "max_class_recall_drop": 0.05
+}

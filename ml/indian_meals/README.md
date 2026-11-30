@@ -122,7 +122,52 @@ You can re-run the evaluator without a GPU:
 python ml/indian_meals/benchmark.py evaluate --manifest /content/meal-data/manifest.json --data-root /content/meal-data --predictions /content/drive/MyDrive/SATAT/meal-runs/pilot-001/predictions.json --calibration /content/drive/MyDrive/SATAT/meal-runs/pilot-001/calibration.json --scope production --output /content/drive/MyDrive/SATAT/meal-runs/pilot-001/classifier-report.json
 ```
 
-## Results to return
+## Measured portions and nutrients (P1/N1)
+
+`meal_benchmark.py` and `meal_acceptance.v1.json` implement the PRD's portion and nutrient **candidate** gates separately from crop recognition. This does not add a portion model or change the application scanner. A passing software test is not a passing model experiment.
+
+`prepare_nutrition5k.py` prepares a bounded development subset from the [publisher's Nutrition5k objects](https://github.com/google-research-datasets/Nutrition5k). It preserves the official training/test distinction, selects only training IDs with publisher-listed overhead imagery, records all source-object hashes and strips image metadata. Publisher-labelled plate-only/tare records are excluded before prediction and their IDs are disclosed. Unavailable selected images or invalid metadata abort preparation; existing output directories are never overwritten.
+
+```bash
+python ml/indian_meals/prepare_nutrition5k.py --output /path/to/new-nutrition5k-development --count 24 --acknowledge-source-terms
+```
+
+This downloads two metadata tables, official split lists, the bounded overhead inventory and at most 100 selected RGB images. It does not download the 181 GB archive, videos or test images. Sources are retained with the publisher's CC BY 4.0 attribution. Our imported subset remains research/development evidence. Cafeteria composition-derived nutrients are not laboratory assays or independently reviewed Indian household recipes.
+
+The importer deliberately leaves `components: []` and `components_complete: false`: ingredient weights are not visible cooked-food region annotations. Oil accounting, cooked recipe yield and Indian domain remain unverified. The subset therefore cannot pass P1/N1 release gates. Do not invent missing annotations or change these fields merely to obtain a pass.
+
+To evaluate real prediction artifacts once available:
+
+```bash
+python ml/indian_meals/meal_benchmark.py --manifest /path/to/manifest.json --data-root /path/to/images --predictions /path/to/predictions.json --baseline /path/to/fixed-portion-baseline.json --split held-out --output /path/outside-dataset/new-report.json
+```
+
+Reference schema `satat-measured-meals-v1` records dataset/version/scope/purpose, sources, independent-review evidence and `meals`. Each meal binds ID, capture group, split, domain, image hash, weighed mass/provenance, component masses/completeness and calories/protein/carbohydrate/fat totals. Nutrition provenance must identify weighed-ingredient composition or laboratory evidence; documented oil and cooked yield require their own references. Complete component masses must agree with plate mass within 1 g or 1%. An image hash or a typed provenance string is not independent certification.
+
+Prediction files bind `manifest_sha256`, checkpoint `model_sha256` and one row for every selected meal, including `status: "abstained"` or `"error"`. Successful rows provide `components: [{id, grams}]` and `nutrition: {calories, proteinG, carbsG, fatG}`. Component IDs require frozen external alignment; this evaluator does not qualify thali detection. The fixed-portion baseline additionally records `method: "fixed_portion"`, `selection_split: "train"` and `configuration_reference`; freeze it before evaluating the holdout.
+
+Missing component predictions contribute zero estimated grams to errors and remain in coverage denominators. Missing nutrient predictions cannot earn a passing MAE through omission. The report includes per-food grams MAE, median/p90 relative mass/calorie error, coverage, baseline improvement, catastrophic undercount and macro MAE, binding all artifact/policy hashes. Release evidence requires 300 independent held-out Indian meals and reviewed component/recipe/oil/yield references. Development, incomplete or missing evidence fails; report paths cannot overwrite inputs, existing reports or the reference dataset. Exit 0 means portion/nutrient candidate gates passed, 1 means saved failed gates, 2 means invalid evidence. `production_qualified` always remains false pending the other release gates.
+
+New contract tests use generated data only; the live API development experiment, if run, is separate from CI.
+
+## Research recognition refinement
+
+`refine_head.py` fits three preregistered classifier families on the existing frozen feature cache, selects family/epoch using a grouped fold of training rows only, and refits a three-seed ensemble. `refine_kernel.py` selects a bounded RBF kernel classifier using grouped training-only cross-validation. Both verify cache, manifest and baseline identity, exclude test features, preserve original inputs and save failed promotion reports. Exact-kernel fitting refuses more than 5,000 training samples rather than silently truncating data.
+
+```bash
+python ml/indian_meals/refine_head.py --help
+python ml/indian_meals/refine_kernel.py --help
+```
+
+Both were actually run on the research pilot on 30 November. Each correctly matched 411/437 validation labels versus the baseline's 410/437, with uncertain macro-F1 gains and a class-recall regression. Neither is promoted. See [executed refinement evidence](../../docs/indian-meal-refinement-2026-11-30.md). No labels were automatically corrected, no release test was reused and no application model was replaced.
+
+For the next experiment, open **`finetune_colab.ipynb`** in ordinary Colab with a standard GPU if available. It is self-contained: no new ZIP upload, manual code copying or dataset download is needed when the existing SATAT research files are present in Drive. Run its cells in order, complete any Drive permission consent yourself, then leave the training cell running. The notebook adapts the last two pinned encoder blocks, selects epochs on training rows only, resets/refits and finally scores the exposed research validation set. It does not train portions/macros or use test photos. Saves go to a new `SATAT/research/meal-runs/finetune-tail-v1-001` directory, never the baseline.
+
+Checkpoints save every epoch; an unchanged interrupted run resumes automatically. A changed source/configuration requires a new run name. Keep the GPU run within the standard resources offered to the account; no paid benefit is required or activated by this code. Disconnect the runtime when finished. A better research score still cannot qualify the production scanner.
+
+The notebook is generated from reviewed source using `python ml/indian_meals/build_finetune_notebook.py`. Regenerate it after changing an embedded source file. Notebook contracts check exact source parity, empty saved outputs, executable cells and complete atomic report export. Full offline tests need CPU PyTorch `2.8.0`, NumPy `2.3.2` and Pillow; CI installs pinned CPU packages separately from the Next.js app and downloads no pretrained model or food images. GPU runs record their actual preinstalled versions; numerical identity across different hardware is not assumed.
+
+## Classifier results to return
 
 Return `metadata.json`, `calibration.json`, `predictions.json` and `classifier-report.json` for review. Save `head.pt`, `last.pt` and `features.pt` outside Git and record their checksums/artifact location. Do not share contributor images or Drive contents without authorisation. Reproducibility is a recorded run and checkpoint, not a guarantee of identical floating-point results across different GPU/software stacks.
 

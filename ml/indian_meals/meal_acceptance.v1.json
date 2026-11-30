@@ -1,0 +1,14 @@
+{
+  "protocol": "satat-portions-nutrients-v1",
+  "min_independent_meals": 300,
+  "min_component_coverage": 0.95,
+  "max_median_mass_relative_error": 0.20,
+  "max_p90_mass_relative_error": 0.40,
+  "min_mass_mae_improvement": 0.10,
+  "max_median_calorie_relative_error": 0.20,
+  "max_p90_calorie_relative_error": 0.40,
+  "max_catastrophic_undercount_rate": 0.02,
+  "max_protein_mae_g": 5,
+  "max_carbs_mae_g": 10,
+  "max_fat_mae_g": 5
+}
