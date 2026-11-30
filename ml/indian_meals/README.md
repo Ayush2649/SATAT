@@ -150,6 +150,23 @@ Missing component predictions contribute zero estimated grams to errors and rema
 
 New contract tests use generated data only; the live API development experiment, if run, is separate from CI.
 
+## Research recognition refinement
+
+`refine_head.py` fits three preregistered classifier families on the existing frozen feature cache, selects family/epoch using a grouped fold of training rows only, and refits a three-seed ensemble. `refine_kernel.py` selects a bounded RBF kernel classifier using grouped training-only cross-validation. Both verify cache, manifest and baseline identity, exclude test features, preserve original inputs and save failed promotion reports. Exact-kernel fitting refuses more than 5,000 training samples rather than silently truncating data.
+
+```bash
+python ml/indian_meals/refine_head.py --help
+python ml/indian_meals/refine_kernel.py --help
+```
+
+Both were actually run on the research pilot on 30 November. Each correctly matched 411/437 validation labels versus the baseline's 410/437, with uncertain macro-F1 gains and a class-recall regression. Neither is promoted. See [executed refinement evidence](../../docs/indian-meal-refinement-2026-11-30.md). No labels were automatically corrected, no release test was reused and no application model was replaced.
+
+For the next experiment, open **`finetune_colab.ipynb`** in ordinary Colab with a standard GPU if available. It is self-contained: no new ZIP upload, manual code copying or dataset download is needed when the existing SATAT research files are present in Drive. Run its cells in order, complete any Drive permission consent yourself, then leave the training cell running. The notebook adapts the last two pinned encoder blocks, selects epochs on training rows only, resets/refits and finally scores the exposed research validation set. It does not train portions/macros or use test photos. Saves go to a new `SATAT/research/meal-runs/finetune-tail-v1-001` directory, never the baseline.
+
+Checkpoints save every epoch; an unchanged interrupted run resumes automatically. A changed source/configuration requires a new run name. Keep the GPU run within the standard resources offered to the account; no paid benefit is required or activated by this code. Disconnect the runtime when finished. A better research score still cannot qualify the production scanner.
+
+The notebook is generated from reviewed source using `python ml/indian_meals/build_finetune_notebook.py`. Regenerate it after changing an embedded source file. Notebook contracts check exact source parity, empty saved outputs, executable cells and complete atomic report export. Full offline tests need CPU PyTorch `2.8.0`, NumPy `2.3.2` and Pillow; CI installs pinned CPU packages separately from the Next.js app and downloads no pretrained model or food images. GPU runs record their actual preinstalled versions; numerical identity across different hardware is not assumed.
+
 ## Classifier results to return
 
 Return `metadata.json`, `calibration.json`, `predictions.json` and `classifier-report.json` for review. Save `head.pt`, `last.pt` and `features.pt` outside Git and record their checksums/artifact location. Do not share contributor images or Drive contents without authorisation. Reproducibility is a recorded run and checkpoint, not a guarantee of identical floating-point results across different GPU/software stacks.

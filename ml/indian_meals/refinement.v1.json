@@ -1,0 +1,15 @@
+{
+  "protocol": "satat-crop-head-refinement-v1",
+  "seed": 20261130,
+  "internal_validation_fraction": 0.2,
+  "batch_size": 64,
+  "ensemble_size": 3,
+  "bootstrap_repetitions": 2000,
+  "min_validation_macro_f1_gain": 0.01,
+  "max_class_recall_drop": 0.05,
+  "candidates": [
+    {"name": "linear_raw", "kind": "linear", "normalise": false, "learning_rate": 0.0005, "weight_decay": 0.01, "label_smoothing": 0.0, "epochs": 100},
+    {"name": "linear_normalised", "kind": "linear", "normalise": true, "learning_rate": 0.02, "weight_decay": 0.01, "label_smoothing": 0.05, "epochs": 100},
+    {"name": "mlp_normalised", "kind": "mlp", "normalise": true, "hidden": 128, "dropout": 0.15, "learning_rate": 0.003, "weight_decay": 0.02, "label_smoothing": 0.05, "epochs": 100}
+  ]
+}
