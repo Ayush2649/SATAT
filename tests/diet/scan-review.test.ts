@@ -4,6 +4,29 @@ import { parsePortionFromText } from "@/lib/ai/providers/common";
 import { calculateMealNutrition, resolveFoodItem, normalizeQuantityToGrams } from "@/lib/ai/nutrition/calculator";
 const scan = () => componentsFromScan([{ name: "Steamed Rice", quantity: 200, unit: "g", grams: 200, calories: 260, proteinG: 5.4, carbsG: 57.4, fatG: .6, source: "canonical" }, { name: "Paneer Bhurji", quantity: 100, unit: "g", grams: 100, calories: 193, proteinG: 13.3, carbsG: 3.3, fatG: 14.7, source: "canonical" }]);
 describe("Component corrections and explicit uncertainty", () => {
+  const counted = () => componentsFromScan([{ name: "Uncatalogued steamed snack", quantity: 3, unit: "piece", grams: null, calories: 90, proteinG: 3, carbsG: 15, fatG: 2, fiberG: 1, nutritionStatus: "estimated", source: "ai_estimate" }]);
+  it("preserves counted AI estimates through API-to-review conversion without inventing grams", () => {
+    const rows = counted();
+    expect(componentGrams(rows[0])).toBeNull();
+    expect(rows[0].per100g).toBeNull();
+    expect(rows[0].perUnit).toMatchObject({ unit: "piece", values: { calories: 30 } });
+    expect(summarizeComponents(rows)).toMatchObject({ complete: true, reviewed: false, totals: { calories: 90 }, micronutrients: UNKNOWN_MICROS });
+    expect(summarizeComponents(JSON.parse(JSON.stringify(rows))).totals).toEqual(summarizeComponents(rows).totals);
+  });
+  it("rescales counted estimates when the count changes, with no gram conversion", () => {
+    const rows = counted();
+    expect(summarizeComponents([{ ...rows[0], amount: "2" }])).toMatchObject({ complete: true, totals: { calories: 60 } });
+    expect(summarizeComponents([{ ...rows[0], amount: "2", unit: "pieces" }]).complete).toBe(true);
+    for (const unit of ["g", "ml", "bowl"]) expect(summarizeComponents([{ ...rows[0], amount: "100", unit }]).complete).toBe(false);
+  });
+  it("clears counted nutrition on dish replacement and never fills unavailable nutrients with zero", () => {
+    const row = counted()[0];
+    expect(replaceComponent(row, "Unknown replacement").perUnit).toBeUndefined();
+    const bad = { ...row, perUnit: { unit: "piece", values: { ...row.perUnit!.values, fatG: NaN } } };
+    expect(summarizeComponents([bad]).complete).toBe(false);
+    expect(summarizeComponents([{ ...row, nutrientSource: "source", micros: { ...UNKNOWN_MICROS, ironMg: 1 } }]).micronutrients.ironMg).toBeNull();
+    expect(componentsFromScan([{ name: "Missing", quantity: 3, unit: "piece", grams: null, calories: null, proteinG: null, carbsG: null, fatG: null, source: "unresolved", nutritionStatus: "unresolved" }])[0].perUnit).toBeUndefined();
+  });
   it("corrects rice to 400g without multiplying paneer or asking AI", () => {
     const rows = scan(); rows[0] = { ...rows[0], amount: "400", portionSource: "user" };
     expect(summarizeComponents(rows).totals.calories).toBe(713);

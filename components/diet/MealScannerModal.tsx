@@ -674,6 +674,7 @@ export default function MealScannerModal({
                       <h3 className="mt-1 font-serif text-xl leading-snug break-words">{scanTitle}</h3>
                     </header>
                     <div role="status">
+                      {(!componentSummary.complete || needsInventoryReview) && <p role="status" className="mb-2 text-xs font-semibold text-white">Partial estimate · check marked and missing dishes</p>}
                       <MacroDonutBreakdown variant="dark" calories={currentCalories} carbs={currentCarbs} fat={currentFat} protein={currentProtein} />
                       {(!componentSummary.complete || needsInventoryReview) && <p className="mt-2 text-xs text-white/80">Check marked dishes and possible missing foods before logging.</p>}
                     </div>

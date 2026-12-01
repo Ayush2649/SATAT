@@ -8,6 +8,7 @@ export const UNKNOWN_MICROS: Micros = { vitaminAMcg: null, vitaminCMg: null, cal
 export interface ScanComponent {
   id: string; name: string; amount: string; unit: string;
   per100g: Nutrition | null; micros: Micros; source: string; sourceUrl?: string;
+  perUnit?: { unit: string; values: Nutrition };
   confirmed: boolean; portionSource: "photo" | "user"; gramsPerUnit?: number;
   recipe?: RecipeDraft;
   nutrientSource?: string;
@@ -53,7 +54,7 @@ export function recipeNutrition(recipe: RecipeDraft): Nutrition | null {
 export function replaceComponent(row: ScanComponent, name: string): ScanComponent {
   const food = exactScanFood(name);
   const recipe = referenceRecipe(name);
-  return { ...row, name, per100g: recipe ? recipeNutrition(recipe) : food?.per100g || null,
+  return { ...row, name, per100g: recipe ? recipeNutrition(recipe) : food?.per100g || null, perUnit: undefined,
     micros: { ...UNKNOWN_MICROS }, recipe,
     source: recipe ? "Editable reference recipe · ingredients and cooked yield need checking" : food ? "SATAT reference estimate · photo identity is unverified" : "Nutrition unavailable · choose a reference or enter per-100g values",
     sourceUrl: recipe?.ingredients.some(item => item.name.startsWith("Raw plantain")) ? PLANTAIN_SOURCE : undefined,
@@ -65,12 +66,35 @@ export function componentsFromScan(foods: any[]): ScanComponent[] {
     const grams = typeof food.grams === "number" && food.grams > 0 ? food.grams : null;
     const known = [food.calories, food.proteinG, food.carbsG, food.fatG].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0) && grams != null;
     const matched = exactScanFood(food.name);
+    // The API can estimate a counted portion without knowing its gram mass.
+    // Preserve that basis instead of discarding valid nutrition or inventing grams.
+    const perUnit = !grams && food.source === "ai_estimate" && food.nutritionStatus === "estimated" &&
+      typeof food.quantity === "number" && Number.isFinite(food.quantity) && food.quantity > 0 &&
+      COUNT_UNITS.has(normalizeUnit(food.unit || "")) &&
+      [food.calories, food.proteinG, food.carbsG, food.fatG].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0)
+      ? { unit: food.unit, values: { calories: food.calories / food.quantity, proteinG: food.proteinG / food.quantity, carbsG: food.carbsG / food.quantity, fatG: food.fatG / food.quantity, fiberG: (food.fiberG || 0) / food.quantity } } : undefined;
     return { id: food.componentId || `scan-${index}`, name: food.name, amount: String(grams ?? food.quantity ?? ""), unit: grams ? "g" : food.unit || "g",
       per100g: known ? { calories: food.calories * 100 / grams, proteinG: food.proteinG * 100 / grams, carbsG: food.carbsG * 100 / grams, fatG: food.fatG * 100 / grams, fiberG: (food.fiberG || 0) * 100 / grams } : matched?.per100g || null,
+      ...(perUnit ? { perUnit } : {}),
       micros: { ...UNKNOWN_MICROS }, source: food.source === "ai_estimate" ? "AI nutrition estimate · unverified" : "SATAT reference estimate · photo identity is unverified",
       reviewNote: food.reviewNote, confirmed: false, portionSource: "photo", gramsPerUnit: matched?.gramsPerDefaultUnit,
     };
   });
+}
+
+const normalizeUnit = (unit: string) => unit.trim().toLowerCase().replace(/^(?:pcs?|pieces?|items?)$/, "piece").replace(/^(bowls|cups|plates|servings|slices)$/, word => word.slice(0, -1));
+const COUNT_UNITS = new Set(["piece", "bowl", "katori", "cup", "plate", "serving", "slice", "tbsp", "tsp"]);
+
+export function componentNutrition(row: ScanComponent): Nutrition | null {
+  const amount = Number(row.amount);
+  if (!row.amount.trim() || !Number.isFinite(amount) || amount <= 0 || amount > 10000) return null;
+  const grams = componentGrams(row);
+  const unitEstimate = row.perUnit;
+  const useUnit = !row.per100g && unitEstimate && COUNT_UNITS.has(normalizeUnit(row.unit)) && normalizeUnit(row.unit) === normalizeUnit(unitEstimate.unit);
+  const values = useUnit ? unitEstimate.values : row.per100g;
+  const factor = useUnit ? amount : grams === null ? null : grams / 100;
+  if (!values || !validNutrition(values) || factor === null) return null;
+  return Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value * factor])) as Nutrition;
 }
 
 export function componentGrams(row: ScanComponent): number | null {
@@ -85,13 +109,13 @@ export function summarizeComponents(rows: ScanComponent[]) {
   const micronutrients = { ...UNKNOWN_MICROS };
   let unresolved = 0;
   for (const row of rows) {
-    const grams = componentGrams(row);
-    if (!row.name.trim() || grams === null || !row.per100g || !validNutrition(row.per100g)) { unresolved++; continue; }
-    for (const key of Object.keys(totals) as (keyof Nutrition)[]) totals[key] = (totals[key] || 0) + (row.per100g[key] || 0) * grams / 100;
+    const portion = componentNutrition(row);
+    if (!row.name.trim() || !portion) { unresolved++; continue; }
+    for (const key of Object.keys(totals) as (keyof Nutrition)[]) totals[key] = (totals[key] || 0) + (portion[key] || 0);
   }
   for (const key of Object.keys(micronutrients) as NutrientKey[]) {
     // A missing nutrient in any component means the whole-meal value is unknown.
-    if (rows.length && !unresolved && rows.every(row => row.nutrientSource?.trim() && row.micros[key] !== null && Number.isFinite(row.micros[key]) && row.micros[key]! >= 0)) micronutrients[key] = rows.reduce((sum, row) => sum + row.micros[key]! * componentGrams(row)! / 100, 0);
+    if (rows.length && !unresolved && rows.every(row => componentGrams(row) !== null && row.nutrientSource?.trim() && row.micros[key] !== null && Number.isFinite(row.micros[key]) && row.micros[key]! >= 0)) micronutrients[key] = rows.reduce((sum, row) => sum + row.micros[key]! * componentGrams(row)! / 100, 0);
   }
   const rounded = Object.fromEntries(Object.entries(totals).map(([key, value]) => [key, Math.round(value)])) as Nutrition;
   return { totals: rounded, micronutrients, unresolved, complete: rows.length > 0 && unresolved === 0, reviewed: rows.length > 0 && rows.every(row => row.confirmed) };

@@ -53,6 +53,7 @@ function isRetryableServerError(err: any): boolean {
   const status = err.status || err.statusCode || err.code;
   if (status === 500 || status === 502 || status === 503 || status === 504) return true;
   if (err.name === "AbortError" || err.name === "TimeoutError") return true;
+  if (err.name === "VisionOutputError") return true;
   if (/timeout|connection reset|econnreset|socket hang up|unexpected end of json|empty response|empty output/i.test(err.message || "")) return true;
   return false;
 }
@@ -72,7 +73,7 @@ function classifyErrorCategory(err: any): ApiCallErrorCategory {
   if (typeof status === "number" && status >= 400 && status < 500) {
     return "client_error";
   }
-  if (/parse|syntax|invalid json/i.test(err.message || "")) {
+  if (err.name === "VisionOutputError" || /parse|syntax|invalid json/i.test(err.message || "")) {
     return "parse_error";
   }
   return "network";
@@ -134,6 +135,7 @@ export async function analyzeMealWithDeepSeek(
     apiKey: key,
     baseURL,
     timeout: 25_000, // 25s timeout within route maxDuration 30s
+    maxRetries: 0, // Only the bounded retry loop below may retry a request.
   });
 
   const t0 = performance.now();
@@ -188,7 +190,16 @@ export async function analyzeMealWithDeepSeek(
     const rawContent = choice?.message?.content || "";
     const cleaned = rawContent.replace(/```(?:json)?\n?/g, "").replace(/\n?```/g, "").trim();
 
-    const validatedData = parseVisionJsonWithDefaults(cleaned);
+    let validatedData: VisionAnalysis;
+    try {
+      if (choice?.finish_reason === "length") throw new Error("Truncated output");
+      validatedData = parseVisionJsonWithDefaults(cleaned);
+      if (!validatedData.foods.length && !validatedData.visibleItems.length && !validatedData.candidates.some(candidate => /no food|not food|non-food|no edible/i.test(candidate.name))) throw new Error("Empty inventory");
+    } catch {
+      const error = new Error("Vision JSON response was incomplete or invalid");
+      error.name = "VisionOutputError";
+      throw error;
+    }
     const usage = completion.usage;
 
     const promptTokens = usage?.prompt_tokens ?? 0;
@@ -408,9 +419,11 @@ export async function estimateNutritionWithDeepSeek(
     apiKey: key,
     baseURL,
     timeout: 25_000,
+    maxRetries: 0,
   });
 
   const t0 = performance.now();
+  const nutritionBudgetMs = Math.max(0, Math.min(BUDGET_MS, opts.timeoutMs ?? 20_000));
   const calls: ApiCallTraceRecord[] = [];
   let totalRetryBackoffMs = 0;
 
@@ -424,15 +437,15 @@ export async function estimateNutritionWithDeepSeek(
 
   for (let attempt = 0; attempt < 2; attempt++) {
     const elapsed = performance.now() - t0;
-    const remainingBudget = BUDGET_MS - elapsed;
-    if (remainingBudget < 2000) break;
+    const remainingBudget = nutritionBudgetMs - elapsed;
+    if (remainingBudget < 500) break;
 
     const attemptTimeout = Math.floor(Math.min(opts.timeoutMs || 20_000, remainingBudget));
     const attemptStart = performance.now();
 
     try {
       const maxTokens = parseInt(process.env.DEEPSEEK_NUTRITION_MAX_TOKENS || "1500", 10) || 1500;
-      const timeoutInteger = Math.max(1000, attemptTimeout);
+      const timeoutInteger = Math.max(1, attemptTimeout);
       const completion = await client.chat.completions.create(
         {
           model: modelName,
@@ -509,7 +522,7 @@ export async function estimateNutritionWithDeepSeek(
       if (isRetryableServerError(err) && attempt === 0) {
         retryCount++;
         const waitMs = 1000 + Math.floor(Math.random() * 300);
-        if (performance.now() - t0 + waitMs < BUDGET_MS - 2000) {
+        if (performance.now() - t0 + waitMs < nutritionBudgetMs - 500) {
           console.warn(`[ai/deepseek] Retryable server error. Retrying in ${waitMs}ms...`);
           const backoffStart = performance.now();
           await new Promise((r) => setTimeout(r, waitMs));

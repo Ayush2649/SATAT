@@ -71,3 +71,5 @@ ml/indian_meals/runs/
 ml/indian_meals/__pycache__/
 artifacts/indian-meal-starter.zip
 artifacts/khana-pilot-review/
+# Private scanner reproductions, supplied-photo responses and local UI harness.
+/artifacts/scan-diagnosis/
