@@ -57,18 +57,28 @@ RULE: Pick the closest name from this vocabulary list; if none fits, return your
 
 // ── Shared Zod Schema & Output Parsing ───────────────────────────────────────
 
+const confidenceSchema = (fallback: number) => z.preprocess(value => {
+  if (typeof value !== "string") return value;
+  const label = value.trim().toLowerCase();
+  if (label === "high") return .85;
+  if (label === "medium") return .6;
+  if (label === "low") return .3;
+  if (/^\d+(?:\.\d+)?%$/.test(label)) return Number(label.slice(0, -1)) / 100;
+  return value;
+}, z.coerce.number().finite().min(0).max(1).default(fallback));
+
 export const VisionFoodItemSchema = z.object({
   name: z.string().min(1),
   quantity: z.coerce.number().min(0.1).default(1),
-  unit: z.string().default("serving"),
-  confidence: z.coerce.number().min(0).max(1).default(0.7),
+  unit: z.string().trim().transform(unit => ({ grams: "g", gram: "g", gm: "g", gms: "g", milliliters: "ml", millilitres: "ml", pcs: "piece", pc: "piece", pieces: "piece" }[unit.toLowerCase()] || unit.toLowerCase())).default("serving"),
+  confidence: confidenceSchema(0.7),
 });
 
 export type VisionFoodItem = z.infer<typeof VisionFoodItemSchema>;
 
 export const VisionCandidateSchema = z.object({
   name: z.string().min(1),
-  confidence: z.coerce.number().min(0).max(1).default(0.5),
+  confidence: confidenceSchema(0.5),
 });
 
 export const VisionAnalysisSchema = z.object({

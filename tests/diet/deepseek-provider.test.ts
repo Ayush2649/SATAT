@@ -7,6 +7,7 @@ import {
   recordFailure,
   resetCircuitBreaker,
   getCircuitBreakerState,
+  estimateNutritionWithDeepSeek,
 } from "@/lib/ai/providers/deepseek";
 import {
   analyzeMealWithGemini,
@@ -89,6 +90,7 @@ describe("DeepSeek Vision Provider & Integration", () => {
       });
 
       expect(result.provider).toBe("deepseek");
+      expect(vi.mocked(OpenAI).mock.calls[0][0]).toMatchObject({ maxRetries: 0 });
       // JS SDK extensions must be top-level JSON, and omission enables thinking.
       expect(createMock.mock.calls[0][0].thinking).toEqual({ type: "disabled" });
       expect(createMock.mock.calls[0][0]).not.toHaveProperty("extra_body");
@@ -125,6 +127,36 @@ describe("DeepSeek Vision Provider & Integration", () => {
 
       // Verify circuit failure recorded
       expect(getCircuitBreakerState().consecutiveFailures).toBe(1);
+    });
+
+    it("accepts confidence labels and piece aliases without losing the entire plate", async () => {
+      createMock.mockResolvedValueOnce({ choices: [{ message: { content: JSON.stringify({ foods: [{ name: "Boiled eggs", quantity: 3, unit: "pcs", confidence: "high" }], candidates: [{ name: "Mixed plate", confidence: "95%" }] }) } }] });
+      const result = await analyzeMealWithDeepSeek({ base64: "dummy", mimeType: "image/jpeg" });
+      expect(result.foods[0]).toMatchObject({ quantity: 3, unit: "piece", confidence: .85 });
+      expect(result.candidates[0].rawConfidence).toBe(.95);
+    });
+
+    it("recovers one truncated JSON reply with exactly one explicit retry", async () => {
+      createMock.mockResolvedValueOnce({ choices: [{ finish_reason: "length", message: { content: '{"foods":[' } }] });
+      createMock.mockResolvedValueOnce({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify({ foods: [{ name: "Rice", quantity: 100, unit: "grams", confidence: .8 }] }) } }] });
+      const result = await analyzeMealWithDeepSeek({ base64: "dummy", mimeType: "image/jpeg" });
+      expect(createMock).toHaveBeenCalledTimes(2);
+      expect(result.foods[0].unit).toBe("g");
+      expect(result.calls?.[0].errorCategory).toBe("parse_error");
+    });
+
+    it("does not mistake an empty object for a confirmed non-food photo", async () => {
+      createMock.mockResolvedValue({ choices: [{ message: { content: '{}' } }] });
+      await expect(analyzeMealWithDeepSeek({ base64: "dummy", mimeType: "image/jpeg" })).rejects.toThrow(PhotoUnavailableError);
+      expect(createMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("keeps nutrition attempts and backoff inside the supplied total deadline", async () => {
+      createMock.mockRejectedValue({ status: 503, message: "Unavailable" });
+      await expect(estimateNutritionWithDeepSeek({ systemPrompt: "json", userPrompt: "test", timeoutMs: 600 })).rejects.toThrow();
+      expect(createMock).toHaveBeenCalledTimes(1);
+      expect(createMock.mock.calls[0][1].timeout).toBeLessThanOrEqual(600);
+      expect(vi.mocked(OpenAI).mock.calls[0][0]).toMatchObject({ maxRetries: 0 });
     });
 
     it("handles missing fields in DeepSeek output with resilient defaults", async () => {
