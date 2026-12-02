@@ -1,0 +1,40 @@
+{
+  "schema": "satat-component-collection-plan-v2",
+  "purpose": "research_candidate_collection",
+  "base_policy_sha256": "a5fb9d22e2d7cc3adbd098ca5cde3b25b1967012973cae5bfb9114e0d2e3b3e1",
+  "additional_classes": ["whole_boiled_egg", "khaman_dhokla"],
+  "focus_classes": {
+    "whole_boiled_egg": {
+      "include": "Plain peeled boiled chicken eggs, whole or cut; count visible egg equivalents only when identifiable.",
+      "exclude": "Egg curry, scrambled eggs, omelette, unknown white round foods. A photo cannot establish ingredients or mass."
+    },
+    "khaman_dhokla": {
+      "include": "Broad recognition family of steamed khaman/dhokla pieces; record subtype separately when supported.",
+      "exclude": "Do not infer besan/rice recipe, oil, grams or nutrition from the family label. Source dhokla labels need visual review."
+    },
+    "curd": {
+      "include": "Plain curd/dahi in a bowl or serving region.",
+      "exclude": "Chaas/buttermilk, milk, raita, custard or an unidentified white liquid."
+    }
+  },
+  "source_page": "https://khana.omkarprabhu.in/",
+  "labels_reference": "https://khana.omkarprabhu.in/files/labels.txt",
+  "source_rules": {
+    "dhokla": {"label_hint": "khaman_dhokla", "unknown_kind_hint": null, "limit": 300},
+    "anda curry": {"label_hint": "unknown", "unknown_kind_hint": "unsupported_indian", "limit": 75},
+    "chaas": {"label_hint": "unknown", "unknown_kind_hint": "unsupported_indian", "limit": 75},
+    "gulab jamun": {"label_hint": "unknown", "unknown_kind_hint": "unsupported_indian", "limit": 75},
+    "margherita pizza": {"label_hint": "unknown", "unknown_kind_hint": "international", "limit": 75},
+    "garlic bread": {"label_hint": "unknown", "unknown_kind_hint": "international", "limit": 75},
+    "grilled sandwich": {"label_hint": "unknown", "unknown_kind_hint": "international", "limit": 75},
+    "thali": {"label_hint": null, "unknown_kind_hint": null, "limit": 75}
+  },
+  "unknown_kinds": ["unsupported_indian", "international", "non_food", "ambiguous"],
+  "publication_rules": {
+    "source_labels_are_hints": true,
+    "assign_splits_automatically": false,
+    "derive_boxes_counts_mass_or_nutrition": false,
+    "production_qualified": false,
+    "independent_release_benchmark": false
+  }
+}

@@ -178,6 +178,52 @@ Checkpoints save every epoch; an unchanged interrupted run resumes automatically
 
 The notebook is generated from reviewed source using `python ml/indian_meals/build_finetune_notebook.py`. Regenerate it after changing an embedded source file. Notebook contracts check exact source parity, empty saved outputs, executable cells and complete atomic report export. Full offline tests need CPU PyTorch `2.8.0`, NumPy `2.3.2` and Pillow; CI installs pinned CPU packages separately from the Next.js app and downloads no pretrained model or food images. GPU runs record their actual preinstalled versions; numerical identity across different hardware is not assumed.
 
+## Component data collection (version 2)
+
+`component_collection.v2.json` extends the collection vocabulary with
+`whole_boiled_egg` and the broad `khaman_dhokla` family; `curd` already exists in
+the original 30 classes. It binds the unchanged original acceptance policy by
+canonical checksum. This is a collection plan, **not a relaxed release policy**.
+
+`component_data.py` reuses the saved Khana archive only after matching its complete
+checksum to the preserved preparation receipt. It stages dhokla, selected
+unsupported Indian/international foods and thali candidates outside old data.
+Source labels are hints; anda curry is not boiled egg, chaas is not curd, and a
+thali label supplies neither component boxes nor an automatic unknown label.
+
+```bash
+python ml/indian_meals/component_data.py --archive /path/to/dataset.tar.gz --prior-manifest /path/to/khana-10-v1/manifest.json --output /path/to/new-component-collection --research-only --acknowledge-source-terms
+```
+
+Old member identities and exact image hashes are excluded, and similar new images
+are grouped as visual proxies. Images are decoded/re-encoded without EXIF. Every
+row remains `pending`, `unassigned`, with no component truth. The output deliberately
+is `collection.json`, not a training manifest. `verify_pool()` checks its image and
+JSON identities without modifying it. No download, model fitting, automatic split,
+gram mass or nutrition labels are generated.
+
+`component_intake.py` offers the same local-only staging for supplied meal images:
+
+```bash
+python ml/indian_meals/component_intake.py --images /path/to/meal.jpg --output /path/to/new-supplied-collection --permission-reference "Recorded source permission" --research-only
+```
+
+This performs no cloud upload. Supplied failures are marked exposed development
+data and cannot become a fresh sealed holdout. Original files stay unchanged.
+The owner's dish descriptions are context, not independently reviewed boxes or
+weighed reference labels.
+
+`validate_annotations(pool_root, annotations)` checks a separate
+`satat-component-annotations-v2` review object bound to the collection checksum.
+Records supply image ID/hash, two distinct human review attestations, capture
+group/provenance, explicit split, prior-overlap review, scene/completeness and
+normalized `bbox_xywh` component boxes. Components carry a class or unknown kind
+and `visible_count` as an integer or null. It rejects out-of-image/duplicate boxes,
+invalid counts, AI-only adjudication and capture/proxy leakage across splits.
+It never changes original data or asserts that attestations are genuine. Coverage,
+rights, independent holdout review and model/detection qualification remain
+separate; a structurally valid review alone cannot mark training or production ready.
+
 ## Research crop inference
 
 After an encoder experiment has completed, `infer_crop.py` can load its full
