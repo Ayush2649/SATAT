@@ -4,7 +4,7 @@ Version: 0.1 · Created: 27 November 2026 · Owner: SATAT product owner
 
 Branch: `feat/indian-meal-specialist`
 
-Status: **Offline starter, first research-only GPU pilot and delegated visual triage of all 2,090 training images completed. Pilot test agreement remains 94.71% against original source labels; AI review proposals are not adjudicated labels. Independent model qualification and application integration remain pending.**
+Status: **Offline starter, first research-only GPU pilot, delegated visual triage and the planned encoder fine-tune completed. The encoder candidate regressed on exposed validation (406/437 versus baseline 410/437); baseline retained. Pilot test agreement remains 94.71% against original source labels; AI review proposals are not adjudicated labels. Independent model qualification and application integration remain pending.**
 
 Research decision (27 November 2026): user selected a non-commercial Khana prototype first, kept separate from all production training/weights. The optional 10-class pilot below is development data, not a revision or relaxation of the 30-class release protocol.
 
@@ -271,12 +271,33 @@ Use `ml/indian_meals/train_colab.ipynb` after the starter is present and the app
 
 ## 12. Development sequence and completion ledger
 
+### Active execution plan — 2 December 2026
+
+Resume from the saved artifacts. Do not repeat starter upload, annotation setup,
+the completed head/kernel experiments or the exposed diagnostic test merely to
+restart a conversation. PR #55 is merged into main; its scanner repairs are a
+separate completed software milestone, not classifier training.
+
+| Order | Implemented work / next action | Exit condition |
+|---|---|---|
+| 1 | **Complete:** ran the unchanged `finetune-tail-v1-001` on a standard T4: 12 training-only selection epochs, five fresh all-training refit epochs, checkpoints and report saved. | Complete report and exported evidence received; do not repeat the pilot. |
+| 2 | **Complete:** candidate 406/437 versus baseline 410/437 exposed validation predictions correct; macro-F1 gain −0.009317, paired 95% interval −0.027737 to +0.008034. **Baseline retained.** | Unchanged promotion rules failed; no lowered threshold, test reuse, automatic relabelling or deployment. |
+| 3 | Build the next data version around missing meal components, starting with khaman/dhokla, whole boiled egg and curd/dahi, plus the required unknown groups. Add independently reviewed component/count labels and preserve household/capture separation. | A versioned, permitted, reviewed dataset with these classes actually present. The ten-class Khana pilot cannot establish recognition for absent classes. Do not change the original 30-class benchmark retroactively; any expanded release taxonomy needs a new version and fresh holdout. |
+| 4 | Train/evaluate component recognition and connect a qualified Indian specialist through M4/M6, retaining the API fallback for unsupported foods. | Real multi-food evidence, paired baseline comparison and tested fallback. A crop classifier cannot be silently applied as a complete thali detector. |
+| 5 | Qualify portions and recipe nutrition through the existing P1/N1 path. | Weighed references and all original gates pass. Recognition progress alone does not establish portion/macronutrient accuracy. |
+
+The current source of truth is this ledger plus `PROJECT_STATUS.md`; large run
+artifacts stay in their existing research directories. Each completed run records
+its immutable hashes, decision, unresolved error groups and exact next action.
+If a prerequisite is unavailable, finish independent implementation and report
+that prerequisite once; do not replace progress with another equivalent pilot.
+
 | Milestone | Deliverable | Status | Completion rule |
 |---|---|---|---|
 | M0 | New synchronized branch, detailed PRD, acceptance protocol | Prepared | Source links and executable taxonomy checked; owner can review this specification |
 | M1 | Offline manifest validator, C1 evaluator, unit tests and Colab classifier starter | Implemented; CPU checks and first research GPU run completed | Software checks and research execution demonstrated; independent qualification remains separate |
 | M2 | Approved, versioned data and independently sealed benchmark | Pending external data | Rights, annotations, hashes and split review complete |
-| M3 | Trained crop classifier and C1/C1b evidence | Ten-class pilot plus two real frozen-feature refinements trained; neither refinement promoted; GPU encoder fine-tuning prepared; C1 failed, C1b pending | Independent benchmark and baseline comparison pass |
+| M3 | Trained crop classifier and C1/C1b evidence | Ten-class pilot, two frozen-feature refinements and GPU encoder fine-tune completed; no new candidate promoted; read-only encoder inference implemented; C1 failed, C1b pending | Independent benchmark and baseline comparison pass |
 | M4 | Thali detector and duplicate reconciliation | Not implemented | D1 passes on real data |
 | M5 | Portion estimator and recipe/nutrition qualification | P1/N1 evaluator and bounded Nutrition5k development importer implemented; estimator and Indian release qualification pending | P1/N1 pass with weighed references |
 | M6 | Private service, provider adapter, fallback, UI and rollout | Not implemented | I1/O1 and all prior gates pass |
@@ -309,5 +330,5 @@ Use `ml/indian_meals/train_colab.ipynb` after the starter is present and the app
 - Research-update logs: `artifacts/khana-{typecheck,lint,app-tests,python-tests,build}.log`. The follow-up review records its own checks in `PROJECT_STATUS.md`; source images/weights stay outside Git.
 - On 30 November 2026, prepared 24 official-training Nutrition5k development food plates (about 13.4 MB of source objects) and validated the final weighed-reference schema. Component-region, oil/cooked-yield and Indian-domain evidence remain missing, so this subset cannot qualify P1/N1. A four-image isolated DeepSeek scan experiment returned four HTTP 200 responses but only two complete nutrition estimates; both complete estimates substantially overestimated publisher calorie references. The separate live completeness test failed and remains preserved. This does not retrain or qualify any model. See [measured development findings](docs/indian-meal-measured-evaluation-2026-11-30.md).
 - On 30 November, actually fitted three classifier-head families and a bounded 12-configuration kernel experiment on the original training features, without test features or automatic relabelling. Both final candidates matched 411/437 exposed validation labels versus 410/437 for the baseline; neither passed the unchanged research promotion rule. Baseline retained. A resumable last-two-block DINOv2 fine-tune and self-contained Colab notebook are implemented/tested; the real GPU experiment is pending. See [refinement evidence](docs/indian-meal-refinement-2026-11-30.md). These recognition experiments do not train portions/macros, complete missing taxonomy/unknown data or qualify production.
-- The prepared encoder fine-tune was opened as a saved Colab copy and a standard T4 runtime requested. Colab returned **“No backend with GPU available”** after the CPU preflight correctly stopped; encoder training is externally blocked by accelerator availability. The notebook is ready to resume without new uploads or annotation. No paid upgrade or application deployment occurred.
+- On 30 November the prepared encoder fine-tune was blocked by Colab's **“No backend with GPU available”** response. This blocker cleared on 2 December: the real standard-T4 run completed without a paid upgrade, new dataset upload or annotation setup. Its candidate regressed on validation, so the baseline was retained. The complete result, artifact hashes, generated-image inference smoke check and next dataset boundary are recorded in [encoder execution evidence](docs/indian-meal-encoder-result-2026-12-02.md). This closes the pilot search; independent qualification, missing classes/unknowns, component detection and portions/nutrition remain separate work.
 - No production scan behaviour or existing logo/UI is changed by the offline starter.
