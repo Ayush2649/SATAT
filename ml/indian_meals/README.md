@@ -161,11 +161,45 @@ python ml/indian_meals/refine_kernel.py --help
 
 Both were actually run on the research pilot on 30 November. Each correctly matched 411/437 validation labels versus the baseline's 410/437, with uncertain macro-F1 gains and a class-recall regression. Neither is promoted. See [executed refinement evidence](../../docs/indian-meal-refinement-2026-11-30.md). No labels were automatically corrected, no release test was reused and no application model was replaced.
 
-For the next experiment, open **`finetune_colab.ipynb`** in ordinary Colab with a standard GPU if available. It is self-contained: no new ZIP upload, manual code copying or dataset download is needed when the existing SATAT research files are present in Drive. Run its cells in order, complete any Drive permission consent yourself, then leave the training cell running. The notebook adapts the last two pinned encoder blocks, selects epochs on training rows only, resets/refits and finally scores the exposed research validation set. It does not train portions/macros or use test photos. Saves go to a new `SATAT/research/meal-runs/finetune-tail-v1-001` directory, never the baseline.
+The encoder experiment **completed on 2 December**: 12 selection epochs and five
+fresh refit epochs on a standard T4. It regressed to 406/437 validation labels
+correct versus baseline 410/437, so the baseline is retained. See [saved encoder
+result](../../docs/indian-meal-encoder-result-2026-12-02.md). Do not rerun this pilot
+as setup; next work is the missing component classes, unknowns and fresh holdout.
+
+For reproducibility, **`finetune_colab.ipynb`** is self-contained: no new ZIP upload,
+manual source copying or dataset download is needed when existing SATAT research
+files are present in Drive. It adapts the last two pinned encoder blocks, selects
+epochs on training rows only, resets/refits and scores exposed research
+validation. It does not train portions/macros or use test photos. Saves remain in
+`SATAT/research/meal-runs/finetune-tail-v1-001`, separate from the baseline.
 
 Checkpoints save every epoch; an unchanged interrupted run resumes automatically. A changed source/configuration requires a new run name. Keep the GPU run within the standard resources offered to the account; no paid benefit is required or activated by this code. Disconnect the runtime when finished. A better research score still cannot qualify the production scanner.
 
 The notebook is generated from reviewed source using `python ml/indian_meals/build_finetune_notebook.py`. Regenerate it after changing an embedded source file. Notebook contracts check exact source parity, empty saved outputs, executable cells and complete atomic report export. Full offline tests need CPU PyTorch `2.8.0`, NumPy `2.3.2` and Pillow; CI installs pinned CPU packages separately from the Next.js app and downloads no pretrained model or food images. GPU runs record their actual preinstalled versions; numerical identity across different hardware is not assumed.
+
+## Research crop inference
+
+After an encoder experiment has completed, `infer_crop.py` can load its full
+`candidate-encoder.pt` and run **single-food crop** rankings. It verifies model,
+report, configuration, calibration and prediction hashes before constructing the
+pinned architecture. It uses the fine-tuned encoder, not the baseline feature
+cache, and does not download pretrained weights again. The pinned architecture
+source may be downloaded from the official DINOv2 repository on first use.
+
+```bash
+python ml/indian_meals/infer_crop.py --run /path/to/completed-encoder-run --input-kind single_food_crop --images /path/to/crop.jpg --output /path/to/new-crop-predictions.json
+```
+
+This does not detect/crop a whole thali or estimate portions/nutrition. Failed
+calibration abstains; even a diagnostic acceptance retains `research` scope,
+`production_qualified=false` and the API-fallback requirement. Existing output
+files are never overwritten. Input images, checkpoints and reports remain
+unchanged. Hash agreement establishes artifact consistency, not independent
+accuracy, data rights or release approval. CPU/generated-image contracts run in
+CI without a model/dataset download. The same module also loaded the actual
+candidate in Colab and passed a generated-image smoke check; this checks the
+loading/prediction path, not food-recognition accuracy.
 
 ## Classifier results to return
 
