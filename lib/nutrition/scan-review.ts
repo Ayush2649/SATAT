@@ -10,6 +10,7 @@ export interface ScanComponent {
   per100g: Nutrition | null; micros: Micros; source: string; sourceUrl?: string;
   perUnit?: { unit: string; values: Nutrition };
   confirmed: boolean; portionSource: "photo" | "user"; gramsPerUnit?: number;
+  unitWeight?: { unit: string; grams: string };
   recipe?: RecipeDraft;
   nutrientSource?: string;
   reviewNote?: string;
@@ -55,7 +56,7 @@ export function replaceComponent(row: ScanComponent, name: string): ScanComponen
   const food = exactScanFood(name);
   const recipe = referenceRecipe(name);
   return { ...row, name, per100g: recipe ? recipeNutrition(recipe) : food?.per100g || null, perUnit: undefined,
-    micros: { ...UNKNOWN_MICROS }, recipe,
+    micros: { ...UNKNOWN_MICROS }, recipe, unitWeight: undefined, nutrientSource: undefined,
     source: recipe ? "Editable reference recipe · ingredients and cooked yield need checking" : food ? "SATAT reference estimate · photo identity is unverified" : "Nutrition unavailable · choose a reference or enter per-100g values",
     sourceUrl: recipe?.ingredients.some(item => item.name.startsWith("Raw plantain")) ? PLANTAIN_SOURCE : undefined,
     gramsPerUnit: food?.gramsPerDefaultUnit, confirmed: false, portionSource: "user" };
@@ -74,9 +75,9 @@ export function componentsFromScan(foods: any[]): ScanComponent[] {
       [food.calories, food.proteinG, food.carbsG, food.fatG].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0)
       ? { unit: food.unit, values: { calories: food.calories / food.quantity, proteinG: food.proteinG / food.quantity, carbsG: food.carbsG / food.quantity, fatG: food.fatG / food.quantity, fiberG: (food.fiberG || 0) / food.quantity } } : undefined;
     return { id: food.componentId || `scan-${index}`, name: food.name, amount: String(grams ?? food.quantity ?? ""), unit: grams ? "g" : food.unit || "g",
-      per100g: known ? { calories: food.calories * 100 / grams, proteinG: food.proteinG * 100 / grams, carbsG: food.carbsG * 100 / grams, fatG: food.fatG * 100 / grams, fiberG: (food.fiberG || 0) * 100 / grams } : matched?.per100g || null,
+      per100g: known ? { calories: food.calories * 100 / grams, proteinG: food.proteinG * 100 / grams, carbsG: food.carbsG * 100 / grams, fatG: food.fatG * 100 / grams, fiberG: (food.fiberG || 0) * 100 / grams } : perUnit ? null : matched?.per100g || null,
       ...(perUnit ? { perUnit } : {}),
-      micros: { ...UNKNOWN_MICROS }, source: food.source === "ai_estimate" ? "AI nutrition estimate · unverified" : "SATAT reference estimate · photo identity is unverified",
+      micros: { ...UNKNOWN_MICROS }, source: food.source === "ai_estimate" ? "AI nutrition estimate · unverified" : known || matched ? "SATAT reference estimate · photo identity is unverified" : "Nutrition unavailable · enter label or prepared-recipe values",
       reviewNote: food.reviewNote, confirmed: false, portionSource: "photo", gramsPerUnit: matched?.gramsPerDefaultUnit,
     };
   });
@@ -101,8 +102,31 @@ export function componentGrams(row: ScanComponent): number | null {
   const amount = Number(row.amount);
   if (!row.amount.trim() || !Number.isFinite(amount) || amount <= 0 || amount > 10000) return null;
   if (["g", "ml"].includes(row.unit)) return amount;
+  if (row.unitWeight && normalizeUnit(row.unitWeight.unit) === normalizeUnit(row.unit)) {
+    const grams = Number(row.unitWeight.grams);
+    return row.unitWeight.grams.trim() && Number.isFinite(grams) && grams > 0 && grams <= 10000 ? amount * grams : null;
+  }
   const matched = exactScanFood(row.name);
   return matched ? normalizeQuantityToGrams(matched, amount, row.unit) : null;
+}
+
+/** Changing units is a conversion or a request for a fresh amount, never relabelling 3 pieces as 3 g. */
+export function changeComponentUnit(row: ScanComponent, unit: string): ScanComponent {
+  const next = { ...row, unit, confirmed: false, portionSource: "user" as const };
+  if (normalizeUnit(row.unit) === normalizeUnit(unit)) return next;
+  // No unmeasured density assumption when switching mass and volume.
+  if (row.unit === "ml" || unit === "ml") return { ...next, amount: "", perUnit: undefined };
+  const grams = componentGrams(row);
+  const one = componentGrams({ ...next, amount: "1" });
+  return { ...next, perUnit: undefined, amount: grams !== null && one !== null ? String(Math.round(grams / one * 1000) / 1000) : "" };
+}
+
+export function componentNutritionIssue(row: ScanComponent): string | null {
+  if (componentNutrition(row)) return null;
+  const amount = Number(row.amount);
+  if (!row.amount.trim() || !Number.isFinite(amount) || amount <= 0 || amount > 10000) return "Enter an amount in the selected unit.";
+  if (row.per100g && validNutrition(row.per100g) && componentGrams(row) === null) return `Enter the total grams or the weight of one ${normalizeUnit(row.unit)} to use nutrition per 100 g.`;
+  return "Choose a matching prepared food, or enter label / recipe nutrition in the basis shown below. Blank values remain unknown.";
 }
 export function summarizeComponents(rows: ScanComponent[]) {
   const totals: Nutrition = { calories: 0, proteinG: 0, carbsG: 0, fatG: 0, fiberG: 0 };

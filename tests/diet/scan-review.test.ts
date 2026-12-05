@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildScanInventory, restoreScanDraft, componentGrams, componentsFromScan, exactScanFood, recipeNutrition, reconcileScanInventory, referenceRecipe, replaceComponent, summarizeComponents, UNKNOWN_MICROS } from "@/lib/nutrition/scan-review";
+import { buildScanInventory, changeComponentUnit, componentNutritionIssue, restoreScanDraft, componentGrams, componentsFromScan, exactScanFood, recipeNutrition, reconcileScanInventory, referenceRecipe, replaceComponent, summarizeComponents, UNKNOWN_MICROS, type Nutrition } from "@/lib/nutrition/scan-review";
 import { parsePortionFromText } from "@/lib/ai/providers/common";
 import { calculateMealNutrition, resolveFoodItem, normalizeQuantityToGrams } from "@/lib/ai/nutrition/calculator";
 const scan = () => componentsFromScan([{ name: "Steamed Rice", quantity: 200, unit: "g", grams: 200, calories: 260, proteinG: 5.4, carbsG: 57.4, fatG: .6, source: "canonical" }, { name: "Paneer Bhurji", quantity: 100, unit: "g", grams: 100, calories: 193, proteinG: 13.3, carbsG: 3.3, fatG: 14.7, source: "canonical" }]);
@@ -164,6 +164,48 @@ describe("Single counted scan inventory regression", () => {
 });
 
 describe("Review uncertain reference quantities without inventing piece mass", () => {
+  // Deliberately synthetic label values exercise units, not real food composition.
+  const values: Nutrition = { calories: 100, proteinG: 5, carbsG: 11, fatG: 4 };
+  const unknown = () => componentsFromScan([{ name: "Yellow Dhokla/Khaman", quantity: 3, unit: "piece", grams: null,
+    calories: null, proteinG: null, carbsG: null, fatG: null, source: "unresolved", nutritionStatus: "unresolved" }])[0];
+  it("lets a counted unknown food use label nutrition without inventing a gram weight", () => {
+    const row = { ...unknown(), perUnit: { unit: "piece", values } };
+    expect(componentGrams(row)).toBeNull();
+    expect(summarizeComponents([row])).toMatchObject({ complete: true, reviewed: false, totals: { calories: 300 } });
+    expect(summarizeComponents([{ ...row, amount: "2" }]).totals.calories).toBe(200);
+    expect(summarizeComponents(JSON.parse(JSON.stringify([row]))).totals.calories).toBe(300);
+    expect(unknown().source).toContain("Nutrition unavailable");
+  });
+  it("requires a weight to use per-100g values for three unweighed pieces", () => {
+    const row = { ...unknown(), per100g: values };
+    expect(summarizeComponents([row]).complete).toBe(false);
+    expect(componentNutritionIssue(row)).toContain("weight of one piece");
+    const weighed = { ...row, unitWeight: { unit: "piece", grams: "40" } };
+    expect(componentGrams(weighed)).toBe(120);
+    expect(summarizeComponents([weighed])).toMatchObject({ complete: true, totals: { calories: 120 } });
+    expect(componentNutritionIssue(weighed)).toBeNull();
+    expect(summarizeComponents([{ ...weighed, amount: "2" }]).totals.calories).toBe(80);
+    expect(componentGrams({ ...weighed, unit: "bowl" })).toBeNull();
+    for (const grams of ["", "-10", "Infinity", "NaN", "10001"]) expect(componentGrams({ ...weighed, unitWeight: { unit: "piece", grams } })).toBeNull();
+    expect(replaceComponent(weighed, "Different food").unitWeight).toBeUndefined();
+  });
+  it("changes unit by a known conversion or clears the amount instead of relabelling the count", () => {
+    const row = { ...unknown(), per100g: values };
+    expect(changeComponentUnit(row, "g").amount).toBe("");
+    expect(componentNutritionIssue(changeComponentUnit(row, "g"))).toContain("Enter an amount");
+    const weighed = { ...row, unitWeight: { unit: "piece", grams: "40" } };
+    const grams = changeComponentUnit(weighed, "g");
+    expect(grams).toMatchObject({ amount: "120", unit: "g", confirmed: false });
+    expect(changeComponentUnit(grams, "piece").amount).toBe("3");
+    expect(changeComponentUnit(grams, "ml").amount).toBe("");
+    expect(changeComponentUnit({ ...row, per100g: null, perUnit: { unit: "piece", values } }, "bowl").perUnit).toBeUndefined();
+  });
+  it("preserves a per-piece API estimate even when a similarly named database food only has a bowl reference", () => {
+    const row = componentsFromScan([{ name: "Strawberries", quantity: 3, unit: "piece", grams: null, calories: 30,
+      proteinG: 1, carbsG: 5, fatG: 1, source: "ai_estimate", nutritionStatus: "estimated" }])[0];
+    expect(row.per100g).toBeNull();
+    expect(summarizeComponents([row])).toMatchObject({ complete: true, totals: { calories: 30 } });
+  });
   it("does not convert three strawberries into three bowl-sized servings", () => {
     const reference = resolveFoodItem("Strawberries")!;
     expect(normalizeQuantityToGrams(reference, 3, "piece")).toBeNull();

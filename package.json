@@ -13,7 +13,8 @@
     "benchmark:phase-2b": "vitest run --config vitest.benchmark.config.ts",
     "check:models": "ts-node scripts/check-groq-models.ts",
     "smoke:ai": "ts-node scripts/ai-smoke-test.ts",
-    "eval:photos": "ts-node scripts/photo-eval.ts"
+    "eval:photos": "ts-node scripts/photo-eval.ts",
+    "scan:compare": "vitest run --config vitest.scan-eval.config.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.98.0",
