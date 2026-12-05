@@ -2,7 +2,7 @@
  * lib/ai/providers/types.ts
  *
  * Core interfaces and types for Stage 1 (Vision) Meal Analysis Providers.
- * Both Gemini and DeepSeek implement these identical contracts.
+ * All vision providers implement these identical contracts.
  */
 
 export interface MealVisionInput {
@@ -47,7 +47,7 @@ export interface MealVisionResult {
   ambiguity: "low" | "medium" | "high";
   notes: string;
   model: string;
-  provider: "gemini" | "deepseek" | "nemotron";
+  provider: "gemini" | "deepseek" | "nemotron" | "openai";
   usage: MealVisionUsage;
   calls?: ApiCallTraceRecord[];
   retryBackoffMs?: number;
@@ -61,7 +61,7 @@ export interface CircuitBreakerState {
 }
 
 export interface MealVisionProvider {
-  readonly id: "gemini" | "deepseek" | "nemotron";
+  readonly id: "gemini" | "deepseek" | "nemotron" | "openai";
   analyzeMeal(input: MealVisionInput): Promise<MealVisionResult>;
   isCircuitOpen(userKey?: string): boolean;
   recordSuccess(userKey?: string): void;

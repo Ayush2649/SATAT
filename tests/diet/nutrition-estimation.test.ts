@@ -293,6 +293,30 @@ describe("Phase 2B: Real AI Nutrition Estimation Pipeline", () => {
   // ── 4. Batch AI Estimation Tests ────────────────────────────────────────────
 
   describe("Batch AI Nutrition Estimator (estimateNutritionBatch)", () => {
+    it("scales an explicit per-serving response by the number of requested bowls exactly once", async () => {
+      const provider = vi.fn().mockResolvedValue({ rawContent: JSON.stringify({ items: [{ foodName: "Custom stew", basis: "per_serving", calories: 100, proteinG: 5, carbsG: 11, fatG: 4, calorieRange: { low: 80, high: 120 } }] }) });
+      const input = [{ name: "Custom stew", quantity: 3, unit: "bowl", confidence: .9 }];
+      const estimates = await estimateNutritionBatch(input, { providerFn: provider });
+      expect(estimates.get("Custom stew")).toMatchObject({ calories: 300, proteinG: 15, carbsG: 33, fatG: 12, calorieRange: { low: 240, high: 360 } });
+      const final = calculateMealNutrition(mergeRoutedNutrition({ canonical: [], components: [], unresolved: [], aiEligible: input }, estimates));
+      expect(final.calories).toBe(300);
+    });
+    it("uses explicit per-unit values for one piece rather than unrelated top-level totals", async () => {
+      const provider = vi.fn().mockResolvedValue({ rawContent: JSON.stringify({ items: [{ foodName: "Custom snack", calories: 900, proteinG: 10, carbsG: 100, fatG: 50,
+        nutritionPerUnit: { calories: 100, proteinG: 5, carbsG: 11, fatG: 4 } }] }) });
+      const result = await estimateNutritionBatch([{ name: "Custom snack", quantity: 1, unit: "piece", confidence: .9 }], { providerFn: provider });
+      expect(result.get("Custom snack")?.calories).toBe(100);
+    });
+    it.each([["piece", "per_100g"], ["piece", "per_100ml"], ["g", "per_unit"], ["g", "per_100ml"], ["ml", "per_100g"]])("leaves %s unresolved for an incompatible %s basis", async (unit, basis) => {
+      const provider = vi.fn().mockResolvedValue({ rawContent: JSON.stringify({ items: [{ foodName: "Custom food", basis, calories: 100, proteinG: 5, carbsG: 11, fatG: 4 }] }) });
+      const result = await estimateNutritionBatch([{ name: "Custom food", quantity: 3, unit, confidence: .9 }], { providerFn: provider });
+      expect(result.size).toBe(0);
+    });
+    it("does not let an invalid nested reference bypass sanity checks on plausible top-level values", async () => {
+      const provider = vi.fn().mockResolvedValue({ rawContent: JSON.stringify({ items: [{ foodName: "Custom food", basis: "per_unit", calories: 100, proteinG: 5, carbsG: 11, fatG: 4,
+        nutritionPerUnit: { calories: 900, proteinG: 0, carbsG: 0, fatG: 0 } }] }) });
+      expect((await estimateNutritionBatch([{ name: "Custom food", quantity: 3, unit: "piece", confidence: .9 }], { providerFn: provider })).size).toBe(0);
+    });
     it("keeps different portions of the same estimated dish independent by serving ID", async () => {
       const foods: InputFoodItem[] = [
         { componentId: "bowl-1", name: "Custom vegetable stew", quantity: 100, unit: "g", confidence: .9 },

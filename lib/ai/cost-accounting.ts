@@ -42,6 +42,12 @@ export interface ModelPricingDefinition {
  * Do not invent prices. Verified against published provider documentation.
  */
 export const MODEL_PRICING_CATALOG: Record<string, ModelPricingDefinition> = {
+  // Standard text/image input and text output; verified 3 December 2026.
+  "openai:gpt-6.2-sol": {
+    provider: "openai", model: "gpt-6.2-sol", effectiveDate: "2026-12-03",
+    pricingSource: "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+    inputPer1MTokensUsd: 2, outputPer1MTokensUsd: 10,
+  },
   // DeepSeek Chat & Flash (V3 / V4.1)
   // Source: https://api-docs.deepseek.com/quick_start/pricing (effective 2024-12)
   "deepseek:deepseek-flash": {

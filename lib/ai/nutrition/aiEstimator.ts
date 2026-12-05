@@ -28,7 +28,8 @@ CRITICAL RULES:
 - Provide estimates for ONLY the requested foods.
 - For items measured in grams ('g' or 'grams'), provide standard nutritional values per 100g and set basis="per_100g" (or provide values in nutritionPer100g).
 - For items measured in milliliters ('ml'), provide nutritional values per 100ml and set basis="per_100ml".
-- For countable or serving-based items (pieces, katori, bowl, plate, cup, serving), provide nutritional values per 1 unit/serving and set basis="per_unit" or "per_serving".
+- For countable or serving-based items (pieces, katori, bowl, plate, cup, serving), provide nutritional values per 1 requested unit and set basis="per_unit". If using basis="per_serving", it ALSO means one requested serving, not the total for multiple servings. The application multiplies by the requested count exactly once.
+- Never supply values per 100g for a counted food without its weight. Do not invent a gram weight for a piece or bowl. Do not return a total for multiple units.
 - For each food, return realistic calories, proteinG, carbsG, fatG, and optional fiberG (all non-negative numbers).
 - Return a realistic calorieRange {low, high} reflecting cooking and oil variance (low > 0, high >= low).
 - Ensure calories are physically consistent with macros (~4 kcal/g protein, ~4 kcal/g carbs, ~9 kcal/g fat).
@@ -46,14 +47,7 @@ Return ONLY a JSON object matching this schema:
       "fatG": <non-negative number>,
       "fiberG": <non-negative number>,
       "calorieRange": {"low": <positive number>, "high": <positive number>},
-      "confidence": <float 0.0 to 1.0>,
-      "nutritionPer100g": {
-        "calories": <positive number>,
-        "proteinG": <non-negative number>,
-        "carbsG": <non-negative number>,
-        "fatG": <non-negative number>,
-        "fiberG": <non-negative number>
-      }
+      "confidence": <float 0.0 to 1.0>
     }
   ]
 }`;
@@ -288,6 +282,17 @@ export async function estimateNutritionBatch(
     const isGram = u === "g" || u === "gram" || u === "grams";
     const isMl = u === "ml" || u === "milliliter" || u === "milliliters";
 
+    // An explicit mass/volume/count basis must agree with the requested unit.
+    // Legacy responses without a basis retain the existing contract, but an
+    // explicit conflicting basis must never be silently reinterpreted.
+    if (matched.basis && (isGram ? matched.basis !== "per_100g" : isMl
+      ? matched.basis !== "per_100ml" : !["per_unit", "per_serving"].includes(matched.basis))) continue;
+    const values = isGram ? matched.nutritionPer100g || matched : isMl
+      ? matched.nutritionPer100ml || matched : matched.nutritionPerUnit || matched;
+    if (!validateNutritionSanity({ ...matched, ...values })) continue;
+    if (!isGram && !isMl && !matched.basis && !matched.nutritionPerUnit &&
+      (matched.nutritionPer100g || matched.nutritionPer100ml)) continue;
+
     if (isGram) {
       const detectedGrams = requested.quantity ?? 100;
       const factor = detectedGrams / 100;
@@ -373,7 +378,7 @@ export async function estimateNutritionBatch(
       let scaledFib: number | undefined;
       let scaledRange: { low: number; high: number } | undefined;
 
-      if ((matched.nutritionPerUnit || matched.basis === "per_unit") && qty !== 1) {
+      if (matched.nutritionPerUnit || matched.basis === "per_unit" || matched.basis === "per_serving") {
         const perUnit = matched.nutritionPerUnit || matched;
         scaledCals = Math.round(perUnit.calories * qty);
         scaledProt = Math.round(perUnit.proteinG * qty);
