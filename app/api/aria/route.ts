@@ -7,7 +7,7 @@ import { buildOrbitContext } from "@/lib/orbit/contextEngine";
 import { inferContextRequirements } from "@/lib/orbit/contextRequirement";
 import { resolveTemporalReference } from "@/lib/orbit/temporalResolver";
 import { serializeOrbitContext } from "@/lib/orbit/contextSerializer";
-import { TEXT_FALLBACK, MAX_TOKENS } from "@/lib/ai/models";
+import { TEXT_FALLBACK, TEXT_RECOVERY_FALLBACK, MAX_TOKENS } from "@/lib/ai/models";
 import { parseAriaRequestBody } from "@/lib/orbit/requestSchema";
 import { fitSystemPrompt } from "@/lib/orbit/promptBudget";
 import {
@@ -1042,7 +1042,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
           "\n\n[Context truncated for token recovery. Provide direct coaching.]"
         );
 
-        const fallbackChain = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+        const fallbackChain = TEXT_RECOVERY_FALLBACK;
         const fallbackResult = await callTextWithFallback(fallbackChain, {
           messages: [
             { role: "system", content: ultraCompactSystem },

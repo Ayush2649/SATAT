@@ -57,12 +57,24 @@ export const MODELS: Record<AiFeature, string> = {
 export const GROQ_VISION_ENABLED: boolean =
   process.env.GROQ_VISION_ENABLED === "true";
 
-/** Fallback chain for text features only (no vision fallback — qwen is the only option). */
+/**
+ * Fallback chain for text features only (no vision fallback — qwen is the only option).
+ *
+ * llama-3.3-70b-versatile was retired by Groq on 2026-08-16 (docs/MEMORY.md), so
+ * every primary failure used to waste a round trip on a 404. D-001 names
+ * gpt-oss-20b as the text fallback, and AI_RULES forbids silently dropping to a
+ * much weaker model, so the 8B instant model is no longer a default. An optional
+ * third model can still be supplied with GROQ_MODEL_TEXT_FALLBACK_INSTANT.
+ */
 export const TEXT_FALLBACK: string[] = [
   resolve("GROQ_MODEL_TEXT_PRIMARY",  "openai/gpt-oss-120b"),
-  resolve("GROQ_MODEL_TEXT_FALLBACK", "llama-3.3-70b-versatile"),
-  resolve("GROQ_MODEL_TEXT_FALLBACK_INSTANT", "llama-3.1-8b-instant"),
-];
+  resolve("GROQ_MODEL_TEXT_FALLBACK", "openai/gpt-oss-20b"),
+  process.env.GROQ_MODEL_TEXT_FALLBACK_INSTANT?.trim() || "",
+].filter((id, i, all) => id && all.indexOf(id) === i);
+
+/** Models to try after the primary hit a token or rate limit. */
+export const TEXT_RECOVERY_FALLBACK: string[] =
+  TEXT_FALLBACK.length > 1 ? TEXT_FALLBACK.slice(1) : TEXT_FALLBACK;
 
 /** Whisper transcription model. */
 export const TRANSCRIPTION_MODEL: string = resolve(
