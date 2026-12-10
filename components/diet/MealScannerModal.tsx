@@ -1,7 +1,7 @@
 "use client";
 
 import ScanComponentEditor from "@/components/diet/ScanComponentEditor";
-import { componentsFromScan, restoreScanDraft, summarizeComponents, type ScanComponent, type ScanSuggestion } from "@/lib/nutrition/scan-review";
+import { componentsForSave, componentsFromScan, restoreScanDraft, summarizeComponents, type ScanComponent, type ScanSuggestion } from "@/lib/nutrition/scan-review";
 import { includesIngredient } from "@/lib/nutrition/hints";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { createPortal } from "react-dom";
@@ -434,7 +434,7 @@ export default function MealScannerModal({
     setSaving(true);
     try {
       const thumbnail = lastUploadedFileRef.current ? await resizeImageClient(lastUploadedFileRef.current, 500, 0.78) : null;
-      const saved = await onSave({ userId, date, name: detectedDishName, macros: { calories: currentCalories, proteinG: currentProtein, carbsG: currentCarbs, fatG: currentFat }, ...(thumbnail && thumbnail.base64.length < 150000 ? { photoUrl: `data:${thumbnail.mimeType};base64,${thumbnail.base64}` } : {}), createdAt: Date.now(), nutritionStatus: "estimated", hasIncompleteNutrition: false, scanReview: JSON.parse(JSON.stringify({ version: 1, components: components.map(row => ({ ...row, confirmed: true })), micronutrients: componentSummary.micronutrients })) });
+      const saved = await onSave({ userId, date, name: detectedDishName, macros: { calories: currentCalories, proteinG: currentProtein, carbsG: currentCarbs, fatG: currentFat }, ...(thumbnail && thumbnail.base64.length < 150000 ? { photoUrl: `data:${thumbnail.mimeType};base64,${thumbnail.base64}` } : {}), createdAt: Date.now(), nutritionStatus: "estimated", hasIncompleteNutrition: false, scanReview: JSON.parse(JSON.stringify({ version: 1, components: componentsForSave(components), micronutrients: componentSummary.micronutrients })) });
       if (saved !== false) { try { localStorage.removeItem(draftKey); } catch { /* Storage restricted. */ } }
     } catch { setError("Could not save. Your reviewed components are kept; try again."); }
     finally { setSaving(false); }

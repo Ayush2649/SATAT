@@ -14,6 +14,14 @@ export interface ScanComponent {
   recipe?: RecipeDraft;
   nutrientSource?: string;
   reviewNote?: string;
+  /** What the photo model originally called this food; kept so future scans can learn corrections. */
+  scanName?: string;
+  /** The photo model's gram estimate before any learned adjustment. */
+  scanGrams?: number;
+  /** Grams the user confirmed, written at save time. */
+  finalGrams?: number;
+  /** Non-blocking note when a past correction was applied. */
+  memoryNote?: string;
 }
 export interface RecipeDraft { ingredients: { name: string; grams: string; per100g: Nutrition; source: string }[]; yieldGrams: string }
 
@@ -79,6 +87,9 @@ export function componentsFromScan(foods: any[]): ScanComponent[] {
       ...(perUnit ? { perUnit } : {}),
       micros: { ...UNKNOWN_MICROS }, source: food.source === "ai_estimate" ? "AI nutrition estimate · unverified" : known || matched ? "SATAT reference estimate · photo identity is unverified" : "Nutrition unavailable · enter label or prepared-recipe values",
       reviewNote: food.reviewNote, confirmed: false, portionSource: "photo", gramsPerUnit: matched?.gramsPerDefaultUnit,
+      scanName: typeof food.originalName === "string" ? food.originalName : food.name,
+      ...(typeof food.photoGrams === "number" && food.photoGrams > 0 ? { scanGrams: food.photoGrams } : grams ? { scanGrams: grams } : {}),
+      ...(typeof food.memoryNote === "string" ? { memoryNote: food.memoryNote } : {}),
     };
   });
 }
@@ -96,6 +107,15 @@ export function componentNutrition(row: ScanComponent): Nutrition | null {
   const factor = useUnit ? amount : grams === null ? null : grams / 100;
   if (!values || !validNutrition(values) || factor === null) return null;
   return Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value * factor])) as Nutrition;
+}
+
+/** Rows as stored on a saved meal: confirmed, with the grams the user settled on. */
+export function componentsForSave(rows: ScanComponent[]): ScanComponent[] {
+  return rows.map(row => {
+    const grams = componentGrams(row);
+    const { memoryNote: _memoryNote, ...rest } = row;
+    return { ...rest, confirmed: true, ...(grams !== null ? { finalGrams: Math.round(grams) } : {}) };
+  });
 }
 
 export function componentGrams(row: ScanComponent): number | null {

@@ -49,7 +49,7 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
   };
   const save = () => {
     if (!editing || !summarizeComponents([editing.row]).complete) return;
-    const next = { ...editing.row, reviewNote: undefined, confirmed: true };
+    const next = { ...editing.row, reviewNote: undefined, memoryNote: undefined, confirmed: true };
     onChange(editing.index === null ? [...rows, next] : rows.map(row => row.id === next.id ? next : row));
     if (editing.suggestionId) onSuggestionsChange?.(suggestions.filter(item => item.id !== editing.suggestionId));
     close();
@@ -68,7 +68,7 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
             <button key={row.id} type="button" disabled={isEditing} aria-label={`Edit ${row.name || "food"}`} aria-expanded={editing?.row.id === row.id} aria-controls="scan-food-editor"
               onClick={event => open(event.currentTarget, row, index)}
               className={cn("inline-flex max-w-full items-center gap-1.5 border px-3 py-2 text-left", dark ? "min-h-9 rounded-full border-white/[0.15] bg-white/[0.08] text-[11px] hover:border-white/40" : "min-h-11 rounded-2xl border-[var(--satat-border-strong)] bg-[var(--satat-bg)] text-sm hover:border-[var(--satat-sage)]")}>
-              <span className="min-w-0 break-words"><span className="font-semibold">{row.name || "Unnamed food"}</span><span className={cn("ml-1", dark ? "text-[10px] text-white/70" : "text-xs text-[var(--satat-text-secondary)]")}>{row.amount} {row.unit}</span>{needsInfo && <span className="ml-1.5 text-xs text-[var(--satat-brand)]">Check</span>}</span>
+              <span className="min-w-0 break-words"><span className="font-semibold">{row.name || "Unnamed food"}</span><span className={cn("ml-1", dark ? "text-[10px] text-white/70" : "text-xs text-[var(--satat-text-secondary)]")}>{row.amount} {row.unit}</span>{needsInfo ? <span className="ml-1.5 text-xs text-[var(--satat-brand)]">Check</span> : row.memoryNote ? <span title={row.memoryNote} className={cn("ml-1.5 text-xs", dark ? "text-white/70" : "text-[var(--satat-sage)]")}>Learned</span> : null}</span>
               <Pencil aria-hidden="true" className={cn("h-3 w-3 shrink-0", dark ? "text-white/60" : "text-[var(--satat-text-muted)]")} />
             </button>
           );
@@ -93,6 +93,7 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
             <button type="button" aria-label="Close food editor" onClick={close} className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--satat-surface-inset)]"><X className="h-4 w-4" /></button>
           </div>
           {editing.row.reviewNote && <p role="status" className="text-xs text-[var(--satat-brand)]">{editing.row.reviewNote}</p>}
+          {editing.row.memoryNote && <p className="text-xs text-[var(--satat-text-secondary)]">{editing.row.memoryNote}</p>}
           <FoodForm row={editing.row} index={editing.index ?? rows.length} onChange={row => setEditing({ ...editing, row })} />
           <div className="flex items-center justify-between gap-3">
             {editing.index !== null ? <button type="button" className="text-xs text-[var(--satat-brand)] underline" onClick={() => { onChange(rows.filter(row => row.id !== editing.row.id)); close(); }}>Remove dish</button> : <span />}

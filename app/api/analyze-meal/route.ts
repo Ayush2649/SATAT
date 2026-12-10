@@ -15,6 +15,7 @@ import {
   PhotoUnavailableError,
 } from "@/lib/ai/providers";
 import { parsePortionFromText, cleanDishName } from "@/lib/ai/providers/common";
+import { applyScanMemory, loadScanMemory, renameInLabels, type MemoryApplication } from "@/lib/nutrition/scanMemory";
 
 export const maxDuration = 30;
 
@@ -129,6 +130,8 @@ export async function POST(req: NextRequest) {
   const userId = (session?.user as any)?.id || session?.user?.email || "anonymous";
 
   const tServer0 = performance.now();
+  // Past reviewed scans, read while the image is preprocessed. Best effort, bounded.
+  const memoryPromise = loadScanMemory((session?.user as any)?.id);
 
   // Server-side image preprocessing & downscaling
   let scaledBase64 = imageBase64;
@@ -211,11 +214,13 @@ export async function POST(req: NextRequest) {
     } else {
       // ── Stage 1 Vision Path: Configured Provider (Default: Gemini) ───────────
       const provider = getMealVisionProvider();
+      const { knownFoods } = await memoryPromise;
       const visionResult = await provider.analyzeMeal({
         base64: scaledBase64,
         mimeType: scaledMime,
         hint,
         userKey: userId,
+        knownFoods,
       });
       visionResultRaw = visionResult;
 
@@ -357,6 +362,17 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Apply the user's own past corrections (renames, usual gram portions) before pricing.
+    const memory = await memoryPromise;
+    const remembered = applyScanMemory(nutritionFoods, memory);
+    nutritionFoods.splice(0, nutritionFoods.length, ...remembered.foods);
+    const labelsAfterMemory = renameInLabels(finalVisibleItems, remembered.applied, nutritionFoods);
+    finalVisibleItems.splice(0, finalVisibleItems.length, ...labelsAfterMemory);
+    const memoryByComponent: Record<string, MemoryApplication> = {};
+    remembered.applied.forEach((applied, index) => {
+      if (applied.memoryNote) memoryByComponent[`scan-${index}`] = applied;
+    });
+
     const tDb0 = performance.now();
     const inventory = buildScanInventory(nutritionFoods, finalVisibleItems, parsePortionFromText);
     const routed = routeFoodItems(inventory.foods);
@@ -426,7 +442,11 @@ export async function POST(req: NextRequest) {
       candidates: distinctCandidates,
       visibleItems: finalVisibleItems,
       ambiguity,
-      foods: nutritionResult.items.map(food => ({ ...food, ...(food.componentId && inventory.reviewNotes[food.componentId] ? { reviewNote: inventory.reviewNotes[food.componentId] } : {}) })),
+      foods: nutritionResult.items.map(food => ({
+        ...food,
+        ...(food.componentId && inventory.reviewNotes[food.componentId] ? { reviewNote: inventory.reviewNotes[food.componentId] } : {}),
+        ...(food.componentId && memoryByComponent[food.componentId] ? memoryByComponent[food.componentId] : {}),
+      })),
       reviewSuggestions: inventory.suggestions,
       unknownFoods: nutritionResult.unknownFoods,
       allFoodsVerified: nutritionResult.allFoodsVerified,
