@@ -2,6 +2,7 @@ import { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 
 import { PRELAUNCH_EXEMPT_USER_IDS } from "@/lib/onboarding/constants";
+import { readOnboardingComplete } from "@/lib/onboarding/serverStatus";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -19,9 +20,12 @@ export const authOptions: NextAuthOptions = {
       }
       if (token.sub && PRELAUNCH_EXEMPT_USER_IDS.includes(token.sub)) {
         token.onboarded = true;
-      }
-      if (trigger === "update" && session?.onboarded !== undefined) {
-        token.onboarded = session.onboarded;
+      } else if (account || trigger === "update") {
+        // Derive onboarding from Firestore on sign-in and on session refresh.
+        // The update() payload is client-controlled and is deliberately ignored:
+        // trusting session.onboarded let any user skip onboarding from devtools.
+        const complete = await readOnboardingComplete(token.sub);
+        if (complete !== null) token.onboarded = complete;
       }
       return token;
     },

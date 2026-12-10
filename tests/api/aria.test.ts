@@ -696,7 +696,8 @@ describe("/api/aria Route Authentication & Integration", () => {
 
       // Verify second call used fallback models chain
       const secondCallArgs = mockCallTextWithFallback.mock.calls[1];
-      expect(secondCallArgs[0]).toEqual(["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]);
+      expect(secondCallArgs[0]).toEqual(["openai/gpt-oss-20b"]);
+      expect(secondCallArgs[0]).not.toContain("llama-3.3-70b-versatile");
     });
 
 

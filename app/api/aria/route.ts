@@ -7,7 +7,9 @@ import { buildOrbitContext } from "@/lib/orbit/contextEngine";
 import { inferContextRequirements } from "@/lib/orbit/contextRequirement";
 import { resolveTemporalReference } from "@/lib/orbit/temporalResolver";
 import { serializeOrbitContext } from "@/lib/orbit/contextSerializer";
-import { TEXT_FALLBACK, MAX_TOKENS } from "@/lib/ai/models";
+import { TEXT_FALLBACK, TEXT_RECOVERY_FALLBACK, MAX_TOKENS } from "@/lib/ai/models";
+import { parseAriaRequestBody } from "@/lib/orbit/requestSchema";
+import { fitSystemPrompt } from "@/lib/orbit/promptBudget";
 import {
   classifyOrbitIntentDetailed,
   getSimpleConversationReply,
@@ -148,10 +150,14 @@ export async function POST(req: NextRequest) {
 
   const userId = getUserKey(session) || (session.user as any)?.id || session.user?.email || "";
   const userName = session.user?.name?.split(" ")[0] ?? "there";
-  const reqBody = await req.json();
+  const parsedBody = parseAriaRequestBody(await req.text());
+  if (!parsedBody.ok) {
+    return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
+  }
+  const reqBody = parsedBody.data;
   const {
     message,
-    messages,
+    messages: bodyMessages,
     mode,
     clientDate: rawClientDate,
     activeContext: reqActiveContext,
@@ -159,6 +165,7 @@ export async function POST(req: NextRequest) {
     workoutContext,
     taskContext,
   } = reqBody;
+  const messages = bodyMessages ?? [];
 
   const effectiveDate =
     typeof rawClientDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawClientDate)
@@ -735,7 +742,7 @@ The user has opened Orbit without selecting a specific mode. Give helpful, groun
   }
 
   // ── Single-Pass Structured Entity Extraction Directives ────────────────────
-  system += `\n\n=== STRUCTURED ENTITY EXTRACTION & ACTIONS (CRITICAL) ===
+  const actionDirectives = `\n\n=== STRUCTURED ENTITY EXTRACTION & ACTIONS (CRITICAL) ===
 Whenever the user's message contains an intent to log, record, add, modify, edit, or schedule an item in Fuel (Meals), Train (Workouts), or Plan (Tasks), you MUST respond in JSON format matching this schema:
 {
   "reply": "Your concise, direct, personalized coaching response (under 200 words).",
@@ -811,10 +818,12 @@ STRICT ENTITY EXTRACTION & DATE RULES:
   const MAX_PROMPT_CHARS = 14_000;
   const CONTEXT_TRIM_THRESHOLD = 10_000;
 
-  if (system.length > CONTEXT_TRIM_THRESHOLD) {
-    console.warn(`[aria] System context string exceeded ${CONTEXT_TRIM_THRESHOLD} chars (${system.length}). Trimming historical items.`);
-    system = system.slice(0, CONTEXT_TRIM_THRESHOLD) + "\n\n[Earlier historical records trimmed for token budget]";
+  // The action schema must survive trimming, so only the context block is cut.
+  const contextBlock = system;
+  if (contextBlock.length + actionDirectives.length > CONTEXT_TRIM_THRESHOLD) {
+    console.warn(`[aria] System prompt exceeded ${CONTEXT_TRIM_THRESHOLD} chars (${contextBlock.length + actionDirectives.length}). Trimming context, keeping action schema.`);
   }
+  system = fitSystemPrompt(contextBlock, actionDirectives, CONTEXT_TRIM_THRESHOLD);
 
   let totalChars = system.length + cleanedMessages.reduce((sum, m) => sum + m.content.length, 0);
   if (totalChars > MAX_PROMPT_CHARS) {
@@ -825,7 +834,8 @@ STRICT ENTITY EXTRACTION & DATE RULES:
 
   if (totalChars > MAX_PROMPT_CHARS) {
     const overflow = totalChars - MAX_PROMPT_CHARS;
-    system = system.slice(0, Math.max(2000, system.length - overflow - 100)) + "\n\n[Context trimmed for token budget]";
+    const target = Math.max(actionDirectives.length + 2000, system.length - overflow - 100);
+    system = fitSystemPrompt(contextBlock, actionDirectives, target, "\n\n[Context trimmed for token budget]");
   }
 
   const promptMessages = [
@@ -1024,11 +1034,15 @@ STRICT ENTITY EXTRACTION & DATE RULES:
           content: typeof m.content === "string" ? m.content.slice(0, 300) : "",
         }));
 
-        const ultraCompactSystem = system.length > 2500
-          ? system.slice(0, 2500) + "\n\n[Context truncated for token recovery. Provide direct coaching.]"
-          : system;
+        // Keep the action schema intact; cut context down to ~2.5k chars.
+        const ultraCompactSystem = fitSystemPrompt(
+          contextBlock,
+          actionDirectives,
+          actionDirectives.length + 2500,
+          "\n\n[Context truncated for token recovery. Provide direct coaching.]"
+        );
 
-        const fallbackChain = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+        const fallbackChain = TEXT_RECOVERY_FALLBACK;
         const fallbackResult = await callTextWithFallback(fallbackChain, {
           messages: [
             { role: "system", content: ultraCompactSystem },

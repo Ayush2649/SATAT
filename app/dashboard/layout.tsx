@@ -2,8 +2,7 @@ import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { getUserKey } from "@/lib/auth/userKey";
-import { adminDb } from "@/lib/firebaseAdmin";
-import { PRELAUNCH_EXEMPT_USER_IDS } from "@/lib/onboarding/constants";
+import { readOnboardingComplete } from "@/lib/onboarding/serverStatus";
 import Navigation from "@/components/Navigation";
 import ProductTour from "@/components/ui/ProductTour";
 import AriaChatbot from "@/components/ui/AriaChatbot";
@@ -19,25 +18,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect("/");
   }
 
-  if (userId) {
-    const isExempt = PRELAUNCH_EXEMPT_USER_IDS.includes(userId);
-    const isSessionOnboarded = (session?.user as any)?.onboarded === true;
-
-    if (!isExempt && !isSessionOnboarded) {
-      try {
-        const snap = await adminDb.collection("userProfiles").doc(userId).get();
-        const isProfileCompleted = snap.exists && typeof snap.data()?.completedAt === "number";
-
-        if (!isProfileCompleted) {
-          redirect("/onboarding");
-        }
-      } catch (err: any) {
-        // If error is NEXT_REDIRECT, let Next.js throw it
-        if (err?.digest?.startsWith("NEXT_REDIRECT")) {
-          throw err;
-        }
-        console.warn("[dashboard/layout] Could not verify onboarding status:", err?.message);
-      }
+  // session.user.onboarded is set only by the server (lib/auth.ts jwt callback).
+  const isSessionOnboarded = (session?.user as any)?.onboarded === true;
+  if (!isSessionOnboarded) {
+    // Fail closed: if the profile cannot be read, send the user to onboarding,
+    // which re-checks status and returns completed users to the dashboard.
+    const complete = await readOnboardingComplete(userId);
+    if (complete !== true) {
+      redirect("/onboarding");
     }
   }
   return (

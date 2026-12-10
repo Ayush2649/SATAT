@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 import type { NotificationPrefs } from "@/types";
 import { DEFAULT_NOTIFICATION_PREFS } from "@/types";
+import { displayNotification, safeAppPath } from "@/lib/notifications/display";
 
 export type NotificationPermission = "default" | "granted" | "denied";
 
@@ -17,17 +18,14 @@ function msUntil(target: Date): number {
   return Math.max(0, target.getTime() - Date.now());
 }
 
-function showNotification(title: string, body: string, url = "/dashboard", tag?: string) {
-  if (typeof window === "undefined" || typeof Notification === "undefined" || Notification.permission !== "granted") return;
-  const n = new Notification(title, {
-    body,
-    icon: "/satat-icon-192.png",
-    badge: "/satat-icon-192.png",
-    tag: tag || `satat-${Date.now()}`,
-    requireInteraction: false,
-    vibrate: [100, 50, 100],
-  } as NotificationOptions);
-  n.onclick = () => { window.focus(); window.location.href = url; n.close(); };
+// Each effect owns its own timers. A shared array let one effect's cleanup
+// cancel every other reminder type.
+type Timers = ReturnType<typeof setTimeout>[];
+function scheduleIn(timers: Timers, delayMs: number, fn: () => void) {
+  if (delayMs > 0) timers.push(setTimeout(fn, delayMs));
+}
+function clearTimers(timers: Timers) {
+  return () => timers.forEach(clearTimeout);
 }
 
 // ── Hook ──────────────────────────────────────────────────────────────────────
@@ -44,27 +42,25 @@ export function useNotifications({
   lastWorkoutAt,
   pendingTasksCount,
 }: UseNotificationsOptions) {
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-
-  const clearAll = () => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-  };
-
-  const schedule = useCallback((delayMs: number, fn: () => void) => {
-    if (delayMs <= 0) return;
-    timers.current.push(setTimeout(fn, delayMs));
-  }, []);
-
   // ── Register service worker ───────────────────────────────────────────────
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
     navigator.serviceWorker.register("/sw.js").catch(() => {});
+
+    // sw.js posts NAVIGATE when a notification is tapped while the app is open.
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type !== "NAVIGATE") return;
+      const path = safeAppPath(event.data.url);
+      if (path && path !== window.location.pathname) window.location.assign(path);
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
   }, []);
 
   // ── Meal reminders ────────────────────────────────────────────────────────
   useEffect(() => {
     if (!userId || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    const timers: Timers = [];
     const p = prefs ?? DEFAULT_NOTIFICATION_PREFS;
     if (!p.mealReminders) return;
 
@@ -78,16 +74,17 @@ export function useNotifications({
       const target = parseTimeToday(time);
       const delay  = msUntil(target);
       if (delay > 0) {
-        schedule(delay, () => showNotification(title, body, "/dashboard/diet", tag));
+        scheduleIn(timers, delay, () => void displayNotification({ title, body, url: "/dashboard/diet", tag }));
       }
     });
 
-    return clearAll;
-  }, [userId, prefs, schedule]);
+    return clearTimers(timers);
+  }, [userId, prefs]);
 
   // ── Workout reminders ─────────────────────────────────────────────────────
   useEffect(() => {
     if (!userId || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    const timers: Timers = [];
     const p = prefs ?? DEFAULT_NOTIFICATION_PREFS;
     if (!p.workoutReminders) return;
 
@@ -98,26 +95,27 @@ export function useNotifications({
     const target = parseTimeToday(p.workoutTime);
     const delay  = msUntil(target);
     if (delay > 0) {
-      schedule(delay, () => {
+      scheduleIn(timers, delay, () => {
         const start = new Date(); start.setHours(0, 0, 0, 0);
         const logged = lastWorkoutAt ? lastWorkoutAt >= start.getTime() : false;
         if (!logged) {
-          showNotification(
-            "💪 Workout reminder",
-            "Time to crush your session! Log it to track your progress.",
-            "/dashboard/workout",
-            "workout-reminder"
-          );
+          void displayNotification({
+            title: "💪 Workout reminder",
+            body: "Time to crush your session! Log it to track your progress.",
+            url: "/dashboard/workout",
+            tag: "workout-reminder",
+          });
         }
       });
     }
 
-    return clearAll;
-  }, [userId, prefs, lastWorkoutAt, schedule]);
+    return clearTimers(timers);
+  }, [userId, prefs, lastWorkoutAt]);
 
   // ── Task reminders ────────────────────────────────────────────────────────
   useEffect(() => {
     if (!userId || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    const timers: Timers = [];
     const p = prefs ?? DEFAULT_NOTIFICATION_PREFS;
     if (!p.taskReminders) return;
     if (!pendingTasksCount || pendingTasksCount === 0) return;
@@ -125,20 +123,20 @@ export function useNotifications({
     const target = parseTimeToday(p.taskReminderTime);
     const delay  = msUntil(target);
     if (delay > 0) {
-      schedule(delay, () => {
+      scheduleIn(timers, delay, () => {
         if (pendingTasksCount > 0) {
-          showNotification(
-            "✅ Tasks pending",
-            `You have ${pendingTasksCount} task${pendingTasksCount > 1 ? "s" : ""} pending. Check them off!`,
-            "/dashboard/tasks",
-            "task-reminder"
-          );
+          void displayNotification({
+            title: "✅ Tasks pending",
+            body: `You have ${pendingTasksCount} task${pendingTasksCount > 1 ? "s" : ""} pending. Check them off!`,
+            url: "/dashboard/tasks",
+            tag: "task-reminder",
+          });
         }
       });
     }
 
-    return clearAll;
-  }, [userId, prefs, pendingTasksCount, schedule]);
+    return clearTimers(timers);
+  }, [userId, prefs, pendingTasksCount]);
 
   // ── Subscribe / Unsubscribe ───────────────────────────────────────────────
   const requestPermission = useCallback(async (): Promise<NotificationPermission> => {
