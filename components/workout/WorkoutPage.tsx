@@ -63,7 +63,7 @@ import {
 } from "@/lib/workouts/workoutMeta";
 import { setWorkoutContext, getWorkoutContext } from "@/lib/orbitContext";
 import { useToast } from "@/components/ui/Toast";
-import { useDialogFocus } from "@/lib/useDialogFocus";
+import Sheet from "@/components/ui/Sheet";
 import VoiceLogModal from "@/components/workout/VoiceLogModal";
 import type {
   WorkoutSession,
@@ -217,7 +217,6 @@ export default function WorkoutPage() {
 
   // Template builder modal
   const [showCreateTemplate, setShowCreateTemplate] = useState(false);
-  useDialogFocus(() => { setShowBodyWeightModal(false); setShowCreateTemplate(false); }, showBodyWeightModal || showCreateTemplate);
   const [templateName, setTemplateName] = useState("");
   const [savingTemplate, setSavingTemplate] = useState(false);
 
@@ -2635,140 +2634,114 @@ export default function WorkoutPage() {
 
       {/* ── BODY WEIGHT MODAL ── */}
       {showBodyWeightModal && (
-        <div role="dialog" aria-modal="true" aria-label="Log Body Weight" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4 pt-4 pb-24 sm:p-4 animate-fade-in">
-          <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setShowBodyWeightModal(false)}
-          />
-          <div className="relative rounded-[28px] shadow-2xl w-full max-w-sm p-6 bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.08] animate-slide-up text-[#1C1917] dark:text-[#F4F1EA]">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-serif text-xl text-[#1C1917]">Log Body Weight</h3>
+        <Sheet
+          title="Log Body Weight"
+          onClose={() => setShowBodyWeightModal(false)}
+          size="sm"
+          bodyClassName="space-y-4"
+          footer={(
+            <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setShowBodyWeightModal(false)}
-                aria-label="Close body weight"
-                className="text-[#8C857B] hover:text-[#1C1917] p-1.5 cursor-pointer"
+                className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleLogBodyWeight}
+                disabled={!newBodyWeight}
+                className="flex-1 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                Save Weight
               </button>
             </div>
-            <div className="space-y-4">
-              <div>
-                <label className="text-xs font-bold text-[#8C857B] uppercase tracking-wider block mb-1.5">
-                  Body Weight (kg)
-                </label>
-                <input
-                  autoFocus
-                  type="number"
-                  step="0.1"
-                  placeholder="74.5"
-                  value={newBodyWeight}
-                  onChange={(e) => setNewBodyWeight(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleLogBodyWeight()}
-                  className="w-full bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-2xl py-3 px-4 text-center text-xl font-bold text-[#1C1917] outline-none focus:border-[#2D6A4F]"
-                />
-              </div>
-
-              {bodyWeightEntries.slice(0, 3).length > 0 && (
-                <div className="space-y-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C857B]">
-                    Recent Entries
-                  </span>
-                  {bodyWeightEntries.slice(0, 3).map((e) => (
-                    <div
-                      key={e.id}
-                      className="flex justify-between items-center text-xs px-3 py-2 rounded-xl bg-[#F6F3EC]"
-                    >
-                      <span className="text-[#57534E]">{formatDate(e.date)}</span>
-                      <span className="font-bold text-[#1C1917]">{e.weightKg} kg</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowBodyWeightModal(false)}
-                  className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLogBodyWeight}
-                  disabled={!newBodyWeight}
-                  className="flex-1 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
-                >
-                  Save Weight
-                </button>
-              </div>
-            </div>
+          )}
+        >
+          <div>
+            <label className="text-xs font-bold text-[#8C857B] uppercase tracking-wider block mb-1.5">
+              Body Weight (kg)
+            </label>
+            <input
+              data-autofocus
+              type="number"
+              step="0.1"
+              placeholder="74.5"
+              value={newBodyWeight}
+              onChange={(e) => setNewBodyWeight(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleLogBodyWeight()}
+              className="w-full bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-2xl py-3 px-4 text-center text-xl font-bold text-[#1C1917] outline-none focus:border-[#2D6A4F]"
+            />
           </div>
-        </div>
+
+          {bodyWeightEntries.slice(0, 3).length > 0 && (
+            <div className="space-y-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C857B]">
+                Recent Entries
+              </span>
+              {bodyWeightEntries.slice(0, 3).map((e) => (
+                <div
+                  key={e.id}
+                  className="flex justify-between items-center text-xs px-3 py-2 rounded-xl bg-[#F6F3EC]"
+                >
+                  <span className="text-[#57534E]">{formatDate(e.date)}</span>
+                  <span className="font-bold text-[#1C1917]">{e.weightKg} kg</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Sheet>
       )}
 
       {/* ── CREATE SPLIT TEMPLATE MODAL ── */}
       {showCreateTemplate && (
-        <div role="dialog" aria-modal="true" aria-label="Build New Split Template" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4 pt-4 pb-24 sm:p-4 animate-fade-in">
-          <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setShowCreateTemplate(false)}
-          />
-          <div className="relative rounded-[28px] shadow-2xl w-full max-w-sm p-6 bg-[#FCFBF9] border border-[#1C1917]/[0.08] animate-slide-up text-[#1C1917]">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-serif text-xl text-[#1C1917] dark:text-[#F4F1EA]">Build New Split Template</h3>
+        <Sheet
+          title="Build New Split Template"
+          onClose={() => setShowCreateTemplate(false)}
+          size="sm"
+          bodyClassName="space-y-4"
+          footer={(
+            <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setShowCreateTemplate(false)}
-                aria-label="Close template builder"
-                className="text-[#8C857B] hover:text-[#1C1917] p-1.5 cursor-pointer"
+                className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleBuildNewTemplate}
+                disabled={!templateName.trim() || savingTemplate}
+                className="flex-1 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                {savingTemplate ? "Saving..." : "Create Template"}
               </button>
             </div>
-            <div className="space-y-4">
-              <div>
-                <label className="text-xs font-bold text-[#8C857B] uppercase tracking-wider block mb-1.5">
-                  Template Name
-                </label>
-                <input
-                  autoFocus
-                  type="text"
-                  placeholder="e.g. My Push Day Heavy"
-                  value={templateName}
-                  onChange={(e) => setTemplateName(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleBuildNewTemplate()}
-                  className="w-full bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-2xl py-3 px-4 text-sm font-semibold text-[#1C1917] outline-none focus:border-[#2D6A4F]"
-                />
-              </div>
-
-              <p className="text-xs text-[#57534E] dark:text-[#9CA39E] leading-relaxed">
-                {exercises.length > 0
-                  ? `Saves the current ${exercises.length} exercises and sets into your library.`
-                  : "Creates a starter upper body split template with compound movements."}
-              </p>
-
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateTemplate(false)}
-                  className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleBuildNewTemplate}
-                  disabled={!templateName.trim() || savingTemplate}
-                  className="flex-1 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
-                >
-                  {savingTemplate ? "Saving..." : "Create Template"}
-                </button>
-              </div>
-            </div>
+          )}
+        >
+          <div>
+            <label className="text-xs font-bold text-[#8C857B] uppercase tracking-wider block mb-1.5">
+              Template Name
+            </label>
+            <input
+              data-autofocus
+              type="text"
+              placeholder="e.g. My Push Day Heavy"
+              value={templateName}
+              onChange={(e) => setTemplateName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleBuildNewTemplate()}
+              className="w-full bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-2xl py-3 px-4 text-sm font-semibold text-[#1C1917] outline-none focus:border-[#2D6A4F]"
+            />
           </div>
-        </div>
+
+          <p className="text-xs text-[#57534E] dark:text-[#9CA39E] leading-relaxed">
+            {exercises.length > 0
+              ? `Saves the current ${exercises.length} exercises and sets into your library.`
+              : "Creates a starter upper body split template with compound movements."}
+          </p>
+        </Sheet>
       )}
 
       {/* ── VOICE LOG MODAL ── */}
@@ -2789,7 +2762,6 @@ function AddCardioModal({
   onAdd: (log: Omit<CardioLog, "id">) => void;
   onClose: () => void;
 }) {
-  useDialogFocus(onClose);
   const [activity, setActivity] = useState<CardioActivity>("walking");
   const [duration, setDuration] = useState("20");
   const [distance, setDistance] = useState("");
@@ -2813,86 +2785,12 @@ function AddCardioModal({
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Add Cardio & Zone 2" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4 pt-4 pb-24 sm:p-4 animate-fade-in">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative rounded-[28px] shadow-2xl w-full max-w-sm p-6 bg-[#FCFBF9] border border-[#1C1917]/[0.08] animate-slide-up text-[#1C1917]">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-serif text-xl text-[#1C1917]">Add Cardio & Zone 2</h3>
-          <button type="button" onClick={onClose} className="text-[#8C857B] hover:text-[#1C1917] p-1.5 cursor-pointer">
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Activity picker */}
-        <div className="mb-4">
-          <label className="text-[10px] font-bold text-[#8C857B] uppercase tracking-wider block mb-2">
-            SELECT ACTIVITY
-          </label>
-          <div className="grid grid-cols-2 gap-2">
-            {(Object.keys(CARDIO_META) as CardioActivity[]).slice(0, 6).map((act) => {
-              const m = CARDIO_META[act];
-              const Icon = m.icon;
-              const isSelected = activity === act;
-              return (
-                <button
-                  key={act}
-                  type="button"
-                  onClick={() => setActivity(act)}
-                  className={cn(
-                    "flex items-center gap-2 p-2.5 rounded-2xl text-xs font-semibold border transition-all cursor-pointer",
-                    isSelected
-                      ? "bg-[#2D6A4F] text-white border-[#2D6A4F]"
-                      : "bg-[#F6F3EC] text-[#1C1917] border-transparent hover:border-[#1C1917]/10"
-                  )}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{m.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Duration + Distance */}
-        <div className="grid grid-cols-2 gap-3 mb-4">
-          <div>
-            <label className="text-[10px] font-bold text-[#8C857B] uppercase tracking-wider block mb-1">
-              DURATION (MIN)
-            </label>
-            <input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              className="w-full bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-2 px-3 text-sm font-bold text-[#1C1917] outline-none"
-            />
-          </div>
-          <div>
-            <label className="text-[10px] font-bold text-[#8C857B] uppercase tracking-wider block mb-1">
-              DISTANCE ({meta.unit})
-            </label>
-            <input
-              type="number"
-              inputMode="decimal"
-              step="0.1"
-              min={0}
-              placeholder="optional"
-              value={distance}
-              onChange={(e) => setDistance(e.target.value)}
-              className="w-full bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-2 px-3 text-sm font-bold text-[#1C1917] outline-none"
-            />
-          </div>
-        </div>
-
-        {/* Burn preview */}
-        {estCals > 0 && (
-          <div className="bg-[#FADCD5]/70 border border-[#E05A47]/20 rounded-2xl p-2.5 mb-4 flex items-center gap-2 text-xs font-bold text-[#C94A38]">
-            <Flame className="w-4 h-4 text-[#E05A47]" />
-            <span>🔥 ~{estCals} kcal estimated burn</span>
-          </div>
-        )}
-
+    <Sheet
+      title="Add Cardio & Zone 2"
+      onClose={onClose}
+      size="sm"
+      bodyClassName="space-y-4"
+      footer={(
         <div className="flex gap-2">
           <button
             type="button"
@@ -2910,7 +2808,77 @@ function AddCardioModal({
             Add Cardio
           </button>
         </div>
+      )}
+    >
+      {/* Activity picker */}
+      <div className="mb-4">
+        <label className="text-[10px] font-bold text-[#8C857B] uppercase tracking-wider block mb-2">
+          SELECT ACTIVITY
+        </label>
+        <div className="grid grid-cols-2 gap-2">
+          {(Object.keys(CARDIO_META) as CardioActivity[]).slice(0, 6).map((act) => {
+            const m = CARDIO_META[act];
+            const Icon = m.icon;
+            const isSelected = activity === act;
+            return (
+              <button
+                key={act}
+                type="button"
+                onClick={() => setActivity(act)}
+                className={cn(
+                  "flex items-center gap-2 p-2.5 rounded-2xl text-xs font-semibold border transition-all cursor-pointer",
+                  isSelected
+                    ? "bg-[#2D6A4F] text-white border-[#2D6A4F]"
+                    : "bg-[#F6F3EC] text-[#1C1917] border-transparent hover:border-[#1C1917]/10"
+                )}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{m.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
-    </div>
+
+      {/* Duration + Distance */}
+      <div className="grid grid-cols-2 gap-3 mb-4">
+        <div>
+          <label className="text-[10px] font-bold text-[#8C857B] uppercase tracking-wider block mb-1">
+            DURATION (MIN)
+          </label>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            value={duration}
+            onChange={(e) => setDuration(e.target.value)}
+            className="w-full bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-2 px-3 text-sm font-bold text-[#1C1917] outline-none"
+          />
+        </div>
+        <div>
+          <label className="text-[10px] font-bold text-[#8C857B] uppercase tracking-wider block mb-1">
+            DISTANCE ({meta.unit})
+          </label>
+          <input
+            type="number"
+            inputMode="decimal"
+            step="0.1"
+            min={0}
+            placeholder="optional"
+            value={distance}
+            onChange={(e) => setDistance(e.target.value)}
+            className="w-full bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-2 px-3 text-sm font-bold text-[#1C1917] outline-none"
+          />
+        </div>
+      </div>
+
+      {/* Burn preview */}
+      {estCals > 0 && (
+        <div className="bg-[#FADCD5]/70 border border-[#E05A47]/20 rounded-2xl p-2.5 mb-4 flex items-center gap-2 text-xs font-bold text-[#C94A38]">
+          <Flame className="w-4 h-4 text-[#E05A47]" />
+          <span>🔥 ~{estCals} kcal estimated burn</span>
+        </div>
+      )}
+    </Sheet>
   );
 }

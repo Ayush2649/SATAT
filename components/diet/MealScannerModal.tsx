@@ -3,8 +3,7 @@
 import ScanComponentEditor from "@/components/diet/ScanComponentEditor";
 import { componentsForSave, componentsFromScan, restoreScanDraft, summarizeComponents, type ScanComponent, type ScanSuggestion } from "@/lib/nutrition/scan-review";
 import { includesIngredient } from "@/lib/nutrition/hints";
-import { useDialogFocus } from "@/lib/useDialogFocus";
-import { createPortal } from "react-dom";
+import Sheet from "@/components/ui/Sheet";
 import React, { useState, useRef, useEffect } from "react";
 import NextImage from "next/image";
 import {
@@ -418,7 +417,6 @@ export default function MealScannerModal({
 
   const isNoFoodDetected = Boolean(result?.noFoodDetected);
   const [editingFood, setEditingFood] = useState(false);
-  useDialogFocus(handleClose, mounted);
 
   const componentSummary = summarizeComponents(components);
   const { calories: currentCalories, proteinG: currentProtein, carbsG: currentCarbs, fatG: currentFat } = componentSummary.totals;
@@ -444,42 +442,15 @@ export default function MealScannerModal({
     return null;
   }
 
-  return createPortal(
-    <div className="fixed inset-0 z-[9999] bg-[#191D1A]/65 backdrop-blur-xs flex flex-col justify-end sm:justify-center items-center sm:p-4 animate-fade-in">
-      <div className="fixed inset-0" onClick={handleClose} />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Fuel Scanner"
-        className="relative w-full max-w-lg bg-[#FCFBF9] text-[#1C1917] rounded-t-[32px] sm:rounded-[32px] max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border border-[#1C1917]/10 animate-slide-up"
-      >
-        {/* Sticky Modal Header (Never scrolls away) */}
-        <div className="shrink-0 px-5 pt-4 pb-3 bg-[#FCFBF9] border-b border-[#1C1917]/[0.06] flex items-center justify-between gap-3">
-          <button
-            onClick={handleClose}
-            type="button"
-            className="w-8 h-8 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center transition-all cursor-pointer"
-            aria-label="Close Scanner"
-          >
-            <X className="w-4 h-4" />
-          </button>
-
-          <div className="text-center flex-1 min-w-0">
-            <span className="text-[9px] font-bold tracking-[0.16em] uppercase text-[#2D6A4F] block leading-none">
-              RITUAL SCAN
-            </span>
-            <span className="font-sans font-bold text-base text-[#1C1917] leading-tight mt-0.5 block truncate">
-              Fuel Scanner
-            </span>
-          </div>
-
-          <div className="w-8 h-8 rounded-full bg-[#E0F2E9] text-[#2D6A4F] flex items-center justify-center shrink-0">
-            <Sparkles className="w-4 h-4" />
-          </div>
-        </div>
-
-        {/* Independently Scrollable Modal Body */}
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 space-y-4 no-scrollbar">
+  return (
+    <Sheet
+      title="Fuel Scanner"
+      eyebrow="RITUAL SCAN"
+      onClose={handleClose}
+      size="lg"
+      closeLabel="Close Scanner"
+      bodyClassName="px-4 sm:px-6 space-y-4"
+    >
           {/* Editorial Serif Title */}
           {(!result || !isNoFoodDetected) && <div className="text-center">
             <h2 className="font-serif text-2xl sm:text-3xl text-[#1C1917] tracking-tight leading-snug">
@@ -728,10 +699,6 @@ export default function MealScannerModal({
                 </div>
               )}
             </div>
-        </div>
-      </div>
-    </div>,
-    document.body
+    </Sheet>
   );
 }
-

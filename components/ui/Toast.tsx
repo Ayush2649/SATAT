@@ -65,7 +65,8 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
       <span className="flex-1 leading-snug">{toast.message}</span>
       <button
         onClick={() => { setVisible(false); setTimeout(() => onRemove(toast.id), 300); }}
-        className="flex-shrink-0 opacity-50 hover:opacity-100 transition-opacity"
+        type="button"
+        className="flex-shrink-0 -m-2.5 p-2.5 opacity-50 hover:opacity-100 transition-opacity"
         aria-label="Dismiss notification"
       >
         <X className="w-3.5 h-3.5" />
@@ -90,7 +91,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ toast }}>
       {children}
       {/* Toast portal */}
-      <div className="fixed bottom-24 md:bottom-6 right-4 z-[100] flex flex-col gap-2 items-end pointer-events-none">
+      {/* Above sheets (z 9999) and clear of the bottom nav + iPhone home indicator. */}
+      <div
+        role="status"
+        aria-live="polite"
+        className="fixed right-4 left-4 sm:left-auto md:!bottom-6 z-[10000] flex flex-col gap-2 items-end pointer-events-none"
+        style={{ bottom: "calc(6.5rem + env(safe-area-inset-bottom, 0px))" }}
+      >
         {toasts.map((t) => (
           <div key={t.id} className="pointer-events-auto">
             <ToastItem toast={t} onRemove={remove} />

@@ -878,3 +878,13 @@ button:disabled { cursor: not-allowed; }
     transform: translateY(-6px);
   }
 }
+
+/* ── On-screen keyboard (set by components/KeyboardViewport) ── */
+/* The bottom nav hides while typing, so drop the space reserved for it. */
+html[data-keyboard="open"] .app-shell-content {
+  padding-bottom: var(--space-4, 1rem);
+}
+/* Above the keyboard there is no home indicator to clear. */
+html[data-keyboard="open"] .sheet-safe-bottom {
+  padding-bottom: 0.75rem !important;
+}

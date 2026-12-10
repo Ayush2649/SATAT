@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import Sheet from "@/components/ui/Sheet";
 import {
   Mic,
   Square,
@@ -166,42 +166,19 @@ export default function VoiceLogModal({
     return null;
   }
 
-  return createPortal(
-    <div className="fixed inset-0 z-[9999] bg-[#191D1A]/65 backdrop-blur-xs flex flex-col justify-end sm:justify-center items-center sm:p-4 animate-fade-in">
-      <div className="fixed inset-0" onClick={onClose} />
-
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Voice Workout Parser"
-        className="relative w-full max-w-md bg-[#FCFBF9] text-[#1C1917] rounded-t-[32px] sm:rounded-[32px] max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border border-[#1C1917]/10 animate-slide-up"
-      >
-        {/* Sticky Header */}
-        <div className="shrink-0 px-5 pt-4 pb-3 bg-[#FCFBF9] border-b border-[#1C1917]/[0.06] flex items-start justify-between gap-3">
-          <div>
-            <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#E05A47] block">
-              TRAIN VOICE LOG
-            </span>
-            <h3 className="font-serif italic text-2xl text-[#1C1917] mt-0.5 leading-tight">
-              Speak your workout
-            </h3>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-1 text-[10px] font-semibold whitespace-nowrap">
-              {phase === "recording" ? "Listening..." : "Tap mic to speak"}
-            </span>
-            <button
-              onClick={onClose}
-              type="button"
-              className="w-8 h-8 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center transition-all cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 space-y-4 no-scrollbar">
+  return (
+    <Sheet
+      title="Speak your workout"
+      eyebrow="TRAIN VOICE LOG"
+      onClose={onClose}
+      closeLabel="Close voice logger"
+      bodyClassName="space-y-4"
+      headerActions={phase === "recording" ? (
+        <span className="bg-[#E05A47]/10 text-[#E05A47] rounded-full px-2.5 py-1 text-[10px] font-bold whitespace-nowrap animate-pulse">
+          Listening...
+        </span>
+      ) : undefined}
+    >
           {/* ── Idle Phase ── */}
           {phase === "idle" && (
             <div className="text-center py-6">
@@ -387,9 +364,6 @@ export default function VoiceLogModal({
               )}
             </div>
           )}
-        </div>
-      </div>
-    </div>,
-    document.body
+    </Sheet>
   );
 }
