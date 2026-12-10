@@ -27,7 +27,7 @@ import {
 } from "./types";
 import {
   VISION_SYSTEM_PROMPT,
-  STATIC_INSTRUCTIONS_AND_VOCAB,
+  buildVisionUserPrompt,
   cleanDishName,
   computeEffectiveAmbiguity,
   createUserCircuitBreaker,
@@ -139,13 +139,12 @@ export async function analyzeMealWithDeepSeek(
   });
 
   const t0 = performance.now();
+  const budgetMs = Math.min(BUDGET_MS, opts.budgetMs ?? BUDGET_MS);
   const calls: ApiCallTraceRecord[] = [];
   let totalRetryBackoffMs = 0;
 
-  // User text instructions with hint if provided
-  const userTextPrompt = opts.hint && opts.hint.trim()
-    ? `${STATIC_INSTRUCTIONS_AND_VOCAB}\n\nUSER HINT: "${opts.hint.trim()}" (Take this into account if compatible with the image)`
-    : STATIC_INSTRUCTIONS_AND_VOCAB;
+  // Static instructions first, then the user's usual foods and hint, image last
+  const userTextPrompt = buildVisionUserPrompt(opts.hint, opts.knownFoods);
 
   // Single multimodal user message with base64 data URL
   const userContent: OpenAI.Chat.ChatCompletionContentPart[] = [
@@ -218,7 +217,7 @@ export async function analyzeMealWithDeepSeek(
   // Attempt up to 2 times (1 retry) on 5xx or timeouts within budget
   for (let attempt = 0; attempt < 2; attempt++) {
     const elapsed = performance.now() - t0;
-    const remainingBudget = BUDGET_MS - elapsed;
+    const remainingBudget = budgetMs - elapsed;
     if (remainingBudget < 2000) break;
 
     const attemptTimeout = Math.floor(Math.min(20_000, remainingBudget));
@@ -272,7 +271,7 @@ export async function analyzeMealWithDeepSeek(
       if (isRetryableServerError(err) && attempt === 0) {
         retryCount++;
         const waitMs = 1000 + Math.floor(Math.random() * 300);
-        if (performance.now() - t0 + waitMs < BUDGET_MS - 2000) {
+        if (performance.now() - t0 + waitMs < budgetMs - 2000) {
           console.warn(`[ai/deepseek] Retryable server error. Retrying in ${waitMs}ms...`);
           const backoffStart = performance.now();
           await new Promise((r) => setTimeout(r, waitMs));

@@ -70,8 +70,8 @@ export const INDIAN_FOOD_DATABASE: FoodCompositionItem[] = [
     aliases: ["ghee roti", "roti with ghee", "ghee chapati", "butter roti"],
     category: "flatbread",
     defaultUnit: "piece",
-    gramsPerDefaultUnit: 35, // 1 medium standard roti = 35g
-    per100g: { calories: 297, proteinG: 8.86, carbsG: 60.0, fatG: 2.29, fiberG: 3.9 }, // ~104 kcal / 3.1g P / 21g C / 0.8g F per 35g
+    gramsPerDefaultUnit: 38, // 35g roti + ~3g ghee brushed on top
+    per100g: { calories: 345, proteinG: 8.2, carbsG: 55.3, fatG: 10.0, fiberG: 3.6 }, // ~131 kcal / 3.1g P / 21g C / 3.8g F per 38g (plain roti + 3g ghee)
     verified: true,
   },
   {

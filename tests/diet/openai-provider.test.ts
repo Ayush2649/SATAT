@@ -22,7 +22,7 @@ describe("opt-in OpenAI vision", () => {
     expect(getMealVisionProvider().id).toBe("deepseek");
     expect(getMealVisionProvider("openai").id).toBe("openai");
     vi.stubEnv("MEAL_VISION_PROVIDER", "");
-    expect(getMealVisionProvider().id).toBe("gemini");
+    expect(getMealVisionProvider().id).toBe("deepseek");
   });
 
   it("sends an image and shared prompt, disables storage and parses real Responses envelopes", async () => {

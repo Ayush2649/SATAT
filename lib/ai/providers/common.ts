@@ -25,7 +25,14 @@ CRITICAL RULES:
 - The plate can be ANY Indian dish (cheela, dosa, uttapam, poha, upma, khichdi, halwa, rice dishes, thalis, street food, snacks, samosas, etc.) or global fitness/cafe meal (oatmeal bowls, quinoa/buddha bowls, avocado toast, grilled salmon/fish with veggies, pasta arrabbiata, protein smoothies/shakes). Do not assume it is a flatbread unless clearly visible.
 - Chapati vs Paratha: Chapati is thin, soft, puffed with dry tawa spots; Paratha is thicker, layered, crisp or golden-brown with ghee/oil.
 - Preparation: Do not assume home cooking means low oil. Oil, fillings and preparation can be hidden; state uncertainty and ask for a correction.
-- Portions: Estimate each visible component independently. Never force a usual serving or calorie target. A single photo has no reliable gram scale: state uncertainty in notes. Large rice mounds can exceed a typical serving. Distinguish paneer from egg bhurji and cooking banana from fish/potato; when unclear, describe the appearance instead of inventing identity. Inspect dal poured over rice as well as separate bowls.
+- Portions: Estimate each visible component independently. Never force a usual serving or calorie target. Always anchor portions to a visible scale reference (see method below) and state remaining uncertainty in notes. Large rice mounds can exceed a typical serving. Distinguish paneer from egg bhurji and cooking banana from fish/potato; when unclear, describe the appearance instead of inventing identity. Inspect dal poured over rice as well as separate bowls.
+- PORTION ESTIMATION METHOD (follow in order; portion size causes most calorie error):
+  1. Find a scale reference before judging any portion: steel thali ~28-30 cm across, dinner plate ~25-27 cm, quarter plate ~18 cm, katori ~8-9 cm wide and ~150 ml when full, roti/chapati ~15-18 cm, dosa on a plate often wider than 25 cm, tablespoon ~15 ml, teaspoon ~5 ml, standard glass ~250 ml, coffee mug ~300 ml, fork ~19 cm, an adult hand or fingers. Name the reference you used in notes.
+  2. For containers, judge how full they are: a katori filled to the brim is ~150 g of dal/sabzi/curd, two-thirds full ~100 g, half full ~75 g. A glass two-thirds full is ~170 ml.
+  3. For loose mounds (rice, poha, upma, biryani, pasta), compare the footprint and height with the plate: a mound covering a quarter of a dinner plate and ~3 cm high is ~150 g cooked rice; a heaped mound filling half the plate is ~300 g or more.
+  4. Count countable items exactly (rotis, idlis, puris, eggs, samosas, slices, pieces of chicken) and use unit "piece"; a stack of flatbreads can hide pieces, so state "at least N" in notes when the stack is partly hidden.
+  5. Use grams ("g") or "ml" for everything that is not countable. Prefer realistic numbers such as 85 g or 140 g over round guesses.
+  6. Visible richness changes calories: when you see an oil or ghee layer on dal or curry, a glossy or creamy gravy, butter on top, or deep-fried items, say so in the food name (for example "Dal tadka with ghee layer", "Paneer butter masala, creamy gravy", "Fried egg"). Do not add a separate oil item.
 - Portion accounting: Describe ALL edible food visible in the photo. Count every piece, bowl and glass; never silently replace a sharing platter with one standard serving. State when the photo may show multiple servings, so the user can adjust their share.
 - Inspect every side bowl separately. Potato masala, semolina halwa, rice, chutneys and sambar are different foods; do not omit a side merely because the main dish is recognized. Do not include tableware, garnishes too small to affect nutrition, or the background as food components.
 - Do not infer protein powder, hidden fillings, oil amount, precise depth or weighed quantities from appearance. Offer alternatives or request a hint when identity is ambiguous. Reference portions are examples, not mandatory caps or targets.
@@ -54,6 +61,27 @@ export const STATIC_INSTRUCTIONS_AND_VOCAB = `Identify all visible food items wi
 
 DISH VOCABULARY LIST: [${DISH_NAMES_LIST}]
 RULE: Pick the closest name from this vocabulary list; if none fits, return your best name prefixed with 'other:'.`;
+
+// ── Per-user Prompt Context (all vision providers) ───────────────────────────
+
+/**
+ * Static text stays first so the provider can cache the prefix; per-user
+ * context follows. Known foods only break ties between look-alike dishes.
+ */
+export function buildVisionUserPrompt(hint?: string, knownFoods?: string[]): string {
+  let prompt = STATIC_INSTRUCTIONS_AND_VOCAB;
+  const foods = (knownFoods || [])
+    .map((f) => f.replace(/["\n\r]/g, " ").trim().slice(0, 60))
+    .filter(Boolean)
+    .slice(0, 15);
+  if (foods.length) {
+    prompt += `\n\nFOODS THIS USER OFTEN LOGS: ${foods.join(", ")}.\nUse this list only to choose between visually similar options (for example paneer vs egg bhurji). Never add a food that is not clearly visible, and never rename a clearly different food to match this list.`;
+  }
+  if (hint && hint.trim()) {
+    prompt += `\n\nUSER HINT: "${hint.trim()}" (Take this into account if compatible with the image)`;
+  }
+  return prompt;
+}
 
 // ── Shared Zod Schema & Output Parsing ───────────────────────────────────────
 
