@@ -212,7 +212,7 @@ export async function POST(req: NextRequest) {
         notes: visionResult.data.notes,
       };
     } else {
-      // ── Stage 1 Vision Path: Configured Provider (Default: Gemini) ───────────
+      // ── Stage 1 Vision Path: DeepSeek first, Gemini backup (lib/ai/providers) ─
       const provider = getMealVisionProvider();
       const { knownFoods } = await memoryPromise;
       const visionResult = await provider.analyzeMeal({

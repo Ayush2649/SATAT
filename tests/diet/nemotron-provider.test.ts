@@ -275,10 +275,10 @@ describe("Nemotron Vision Provider & Integration", () => {
   });
 
   describe("Provider Factory & Switching (MEAL_VISION_PROVIDER)", () => {
-    it("defaults to Gemini when MEAL_VISION_PROVIDER is not set", () => {
+    it("defaults to DeepSeek (with Gemini backup) when MEAL_VISION_PROVIDER is not set", () => {
       delete process.env.MEAL_VISION_PROVIDER;
       const provider = getMealVisionProvider();
-      expect(provider.id).toBe("gemini");
+      expect(provider.id).toBe("deepseek");
     });
 
     it("selects Nemotron when MEAL_VISION_PROVIDER=nemotron", () => {

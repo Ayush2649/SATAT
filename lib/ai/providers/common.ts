@@ -62,6 +62,27 @@ export const STATIC_INSTRUCTIONS_AND_VOCAB = `Identify all visible food items wi
 DISH VOCABULARY LIST: [${DISH_NAMES_LIST}]
 RULE: Pick the closest name from this vocabulary list; if none fits, return your best name prefixed with 'other:'.`;
 
+// ── Per-user Prompt Context (all vision providers) ───────────────────────────
+
+/**
+ * Static text stays first so the provider can cache the prefix; per-user
+ * context follows. Known foods only break ties between look-alike dishes.
+ */
+export function buildVisionUserPrompt(hint?: string, knownFoods?: string[]): string {
+  let prompt = STATIC_INSTRUCTIONS_AND_VOCAB;
+  const foods = (knownFoods || [])
+    .map((f) => f.replace(/["\n\r]/g, " ").trim().slice(0, 60))
+    .filter(Boolean)
+    .slice(0, 15);
+  if (foods.length) {
+    prompt += `\n\nFOODS THIS USER OFTEN LOGS: ${foods.join(", ")}.\nUse this list only to choose between visually similar options (for example paneer vs egg bhurji). Never add a food that is not clearly visible, and never rename a clearly different food to match this list.`;
+  }
+  if (hint && hint.trim()) {
+    prompt += `\n\nUSER HINT: "${hint.trim()}" (Take this into account if compatible with the image)`;
+  }
+  return prompt;
+}
+
 // ── Shared Zod Schema & Output Parsing ───────────────────────────────────────
 
 const confidenceSchema = (fallback: number) => z.preprocess(value => {

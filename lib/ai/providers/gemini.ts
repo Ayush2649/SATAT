@@ -20,9 +20,8 @@
 
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
-import dishVocab from "../data/dish-vocab.json";
 import { MealVisionProvider } from "./types";
-import { VISION_SYSTEM_PROMPT as SHARED_VISION_SYSTEM_PROMPT, parsePortionFromText, reconcileFoodPortions } from "./common";
+import { VISION_SYSTEM_PROMPT as SHARED_VISION_SYSTEM_PROMPT, buildVisionUserPrompt, parsePortionFromText, reconcileFoodPortions } from "./common";
 
 // ── Circuit Breaker State (Per-User Scoped) ──────────────────────────────────
 
@@ -134,24 +133,8 @@ export class PhotoUnavailableError extends Error {
 
 // ── Per-user Prompt Context ────────────────────────────────────────────────────
 
-/**
- * Static text stays first so the provider can cache the prefix; per-user
- * context follows. Known foods only break ties between look-alike dishes.
- */
-export function buildGeminiUserPrompt(hint?: string, knownFoods?: string[]): string {
-  let prompt = STATIC_INSTRUCTIONS_AND_VOCAB;
-  const foods = (knownFoods || [])
-    .map((f) => f.replace(/["\n\r]/g, " ").trim().slice(0, 60))
-    .filter(Boolean)
-    .slice(0, 15);
-  if (foods.length) {
-    prompt += `\n\nFOODS THIS USER OFTEN LOGS: ${foods.join(", ")}.\nUse this list only to choose between visually similar options (for example paneer vs egg bhurji). Never add a food that is not clearly visible, and never rename a clearly different food to match this list.`;
-  }
-  if (hint && hint.trim()) {
-    prompt += `\n\nUSER HINT: "${hint.trim()}" (Take this into account if compatible with the image)`;
-  }
-  return prompt;
-}
+/** Shared with every vision provider; kept under this name for existing callers. */
+export const buildGeminiUserPrompt = buildVisionUserPrompt;
 
 // ── Thinking Level ────────────────────────────────────────────────────────────
 
@@ -175,13 +158,6 @@ export function resolveVisionThinkingLevel(raw = process.env.GEMINI_VISION_THINK
 // ── Shared Vision Prompt & Vocabulary ─────────────────────────────────────────
 
 export const VISION_SYSTEM_PROMPT = SHARED_VISION_SYSTEM_PROMPT;
-
-const DISH_NAMES_LIST = (dishVocab as { name: string }[]).map((d) => d.name).join(", ");
-
-const STATIC_INSTRUCTIONS_AND_VOCAB = `Identify all visible food items with approximate quantities, units, and gram weights, and up to 3 distinct candidate dishes with numeric confidence (0.0 to 1.0).
-
-DISH VOCABULARY LIST: [${DISH_NAMES_LIST}]
-RULE: Pick the closest name from this vocabulary list; if none fits, return your best name prefixed with 'other:'.`;
 
 // ── Zod Schema & Output Parsing (Resilient Defaults) ──────────────────────────
 
@@ -407,6 +383,7 @@ export interface GeminiVisionOptions {
   hint?: string;
   userKey?: string;
   knownFoods?: string[];
+  budgetMs?: number;
 }
 
 export interface CandidateItem {
@@ -459,6 +436,7 @@ export async function analyzeMealWithGemini(
 
   const ai = new GoogleGenAI({ apiKey: key });
   const t0 = Date.now();
+  const budgetMs = Math.min(BUDGET_MS, opts.budgetMs ?? BUDGET_MS);
 
   const primaryModel = process.env.GEMINI_VISION_MODEL || "gemini-3.8-flash";
   const fallbackModel = process.env.GEMINI_VISION_FALLBACK_MODEL || "gemini-3.7-flash";
@@ -513,7 +491,7 @@ export async function analyzeMealWithGemini(
 
   for (let attempt = 0; attempt < 2; attempt++) {
     const elapsed = Date.now() - t0;
-    const remainingBudget = BUDGET_MS - elapsed;
+    const remainingBudget = budgetMs - elapsed;
     if (remainingBudget < 1500) {
       break; // Not enough budget remaining
     }
@@ -541,7 +519,7 @@ export async function analyzeMealWithGemini(
         if (!hasWaited429 && rl.retryDelayMs <= 3000) {
           hasWaited429 = true;
           const waitMs = rl.retryDelayMs + 250;
-          if (Date.now() - t0 + waitMs < BUDGET_MS - 2000) {
+          if (Date.now() - t0 + waitMs < budgetMs - 2000) {
             console.warn(`[ai/gemini] 429 PerMinute on ${primaryModel}. Waiting ${(waitMs / 1000).toFixed(1)}s once...`);
             await new Promise((r) => setTimeout(r, waitMs));
             continue; // retry
@@ -555,7 +533,7 @@ export async function analyzeMealWithGemini(
       if (isRetryableServerError(err) && attempt === 0) {
         const waitMs = 1000 + Math.floor(Math.random() * 300);
 
-        if (Date.now() - t0 + waitMs < BUDGET_MS - 2000) {
+        if (Date.now() - t0 + waitMs < budgetMs - 2000) {
           console.warn(`[ai/gemini] Retryable error (${err.message}) on attempt 1. Retrying in ${waitMs}ms...`);
           await new Promise((r) => setTimeout(r, waitMs));
           continue;
@@ -574,7 +552,7 @@ export async function analyzeMealWithGemini(
   }
 
   // If primary failed, check remaining budget and try fallback model (gemini-3.7-flash)
-  const remainingForFallback = BUDGET_MS - (Date.now() - t0);
+  const remainingForFallback = budgetMs - (Date.now() - t0);
   if (remainingForFallback >= 2500) {
     console.warn(`[ai/gemini] Primary model ${primaryModel} failed. Attempting fallback to ${fallbackModel}...`);
     const fbTimeout = Math.min(15_000, remainingForFallback);

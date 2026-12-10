@@ -12,6 +12,8 @@ export interface MealVisionInput {
   userKey?: string;
   /** Foods this user logs often; only to choose between visually similar options. */
   knownFoods?: string[];
+  /** Total time this provider may spend, when it runs inside a fallback chain. */
+  budgetMs?: number;
 }
 
 export interface MealVisionFoodItem {
