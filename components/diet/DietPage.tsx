@@ -2,9 +2,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "@/components/ui/Toast";
 import { DEFAULT_MACRO_GOALS, validMealMacros, parseMealMacroFields } from "@/lib/nutrition/goals";
-import { useDialogFocus } from "@/lib/useDialogFocus";
 
-import { createPortal } from "react-dom";
 import React, { useState, useEffect, useRef } from "react";
 import NextImage from "next/image";
 import { useSession } from "next-auth/react";
@@ -55,6 +53,7 @@ import { setDietContext } from "@/lib/orbitContext";
 // import { useToast } from "@/components/ui/Toast";
 import type { MealEntry, MealMacros, MacroGoals, MealTemplate } from "@/types";
 import EmptyState from "@/components/ui/EmptyState";
+import Sheet from "@/components/ui/Sheet";
 import { FuelPageSkeleton } from "@/components/ui/PageSkeletons";
 
 const defaultGoals: MacroGoals = DEFAULT_MACRO_GOALS;
@@ -1335,56 +1334,17 @@ function Modal({
   title,
   onClose,
   children,
+  footer,
 }: {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
+  footer?: React.ReactNode;
 }) {
-  const [mounted, setMounted] = useState(false);
-  useDialogFocus(onClose, mounted);
-
-  useEffect(() => {
-    setMounted(true);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, []);
-
-  if (!mounted || typeof document === "undefined") {
-    return null;
-  }
-
-  return createPortal(
-    <div className="fixed inset-0 z-[9999] bg-[#191D1A]/65 backdrop-blur-xs flex flex-col justify-end sm:justify-center items-center sm:p-4 animate-fade-in">
-      <div className="fixed inset-0" onClick={onClose} />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="relative w-full max-w-md bg-[#FCFBF9] text-[#1C1917] rounded-t-[32px] sm:rounded-[32px] max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border border-[#1C1917]/10 animate-slide-up"
-      >
-        {/* Sticky Modal Header (Never scrolls away) */}
-        <div className="shrink-0 px-5 pt-4 pb-3 bg-[#FCFBF9] border-b border-[#1C1917]/[0.06] flex items-center justify-between">
-          <h3 className="font-serif text-xl sm:text-2xl text-[#1C1917]">{title}</h3>
-          <button
-            onClick={onClose}
-            type="button"
-            className="w-8 h-8 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center transition-all cursor-pointer"
-            aria-label={`Close ${title}`}
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Independently Scrollable Modal Body */}
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 space-y-4 no-scrollbar">
-          {children}
-        </div>
-      </div>
-    </div>,
-    document.body
+  return (
+    <Sheet title={title} onClose={onClose} footer={footer} bodyClassName="space-y-4">
+      {children}
+    </Sheet>
   );
 }
 
@@ -1487,7 +1447,25 @@ function AddMealModal({
   };
 
   return (
-    <Modal title="Log a Custom Dish" onClose={onClose}>
+    <Modal title="Log a Custom Dish" onClose={onClose} footer={(
+<div className="flex gap-2">
+          <button
+            onClick={onClose}
+            type="button"
+            className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-3.5 text-xs font-semibold cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={saving || !name.trim() || Boolean(initialDraft?.incomplete && !missingConfirmed) || !parseMealMacroFields({ calories, proteinG: protein, carbsG: carbs, fatG: fat })}
+            type="button"
+            className="flex-1 bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer disabled:opacity-50"
+          >
+            {saving ? "Saving meal…" : "Add to Today's Fuel →"}
+          </button>
+        </div>
+)}>
       <div className="space-y-4">
         {/* Header badges */}
         <div className="flex items-center justify-between -mt-2">
@@ -1507,7 +1485,7 @@ function AddMealModal({
               DISH NAME / RECIPE *
             </label>
             <input
-              autoFocus
+              data-autofocus
               className="w-full bg-transparent text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] outline-none"
               placeholder="e.g. 2 besan cheela with curd"
               value={name}
@@ -1716,24 +1694,6 @@ function AddMealModal({
 
         {initialDraft?.incomplete && <label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={missingConfirmed} onChange={event => setMissingConfirmed(event.target.checked)} />The scan contained missing foods. I have included them in these nutrition totals.</label>}
         <p className="text-xs text-[#57534E]">Fill every nutrition field. Calories must be positive; enter 0 explicitly for a nutrient that is absent.</p>
-        {/* Buttons */}
-        <div className="flex gap-2 pt-2">
-          <button
-            onClick={onClose}
-            type="button"
-            className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-3.5 text-xs font-semibold cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={saving || !name.trim() || Boolean(initialDraft?.incomplete && !missingConfirmed) || !parseMealMacroFields({ calories, proteinG: protein, carbsG: carbs, fatG: fat })}
-            type="button"
-            className="flex-1 bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer disabled:opacity-50"
-          >
-            {saving ? "Saving meal…" : "Add to Today's Fuel →"}
-          </button>
-        </div>
       </div>
     </Modal>
   );
@@ -1936,7 +1896,26 @@ function LogTemplateView({
   };
 
   return (
-    <Modal title={template.name} onClose={onClose}>
+    <Modal title={template.name} onClose={onClose} footer={(
+<div className="flex gap-2">
+          <button
+            onClick={onBack}
+            type="button"
+            className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-3.5 text-xs font-semibold cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleLog}
+            disabled={!canLog || saving}
+            type="button"
+            className="flex-1 bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer inline-flex items-center justify-center gap-1.5"
+          >
+            <Check className="w-3.5 h-3.5" />
+            <span>{saving ? "Saving meal…" : "Log Meal"}</span>
+          </button>
+        </div>
+)}>
       <div className="space-y-4">
         <button
           onClick={onBack}
@@ -1993,24 +1972,6 @@ function LogTemplateView({
         </div>
 
         {!canLog && <p className="text-xs text-[var(--satat-brand)]">Enter a positive portion with valid nutrition before logging.</p>}
-        <div className="flex gap-2 pt-2">
-          <button
-            onClick={onBack}
-            type="button"
-            className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-3.5 text-xs font-semibold cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleLog}
-            disabled={!canLog || saving}
-            type="button"
-            className="flex-1 bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer inline-flex items-center justify-center gap-1.5"
-          >
-            <Check className="w-3.5 h-3.5" />
-            <span>{saving ? "Saving meal…" : "Log Meal"}</span>
-          </button>
-        </div>
       </div>
     </Modal>
   );
@@ -2059,7 +2020,25 @@ function SaveTemplateModal({
   };
 
   return (
-    <Modal title="Save to Repertoire" onClose={onClose}>
+    <Modal title="Save to Repertoire" onClose={onClose} footer={(
+<div className="flex gap-2">
+          <button
+            onClick={onClose}
+            type="button"
+            className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-3 text-xs font-semibold cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={!name.trim() || !validMealMacros(initial.macros)}
+            type="button"
+            className="flex-1 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full py-3 text-xs font-semibold shadow-md cursor-pointer disabled:opacity-50"
+          >
+            Save Staple
+          </button>
+        </div>
+)}>
       <div className="space-y-4">
         <div>
           <label className="text-[10px] font-bold uppercase tracking-wider text-[#8C857B] block mb-1">
@@ -2070,7 +2049,7 @@ function SaveTemplateModal({
             aria-label="Saved meal name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            autoFocus
+            data-autofocus
           />
         </div>
 
@@ -2095,23 +2074,6 @@ function SaveTemplateModal({
           </div>
         </div>
 
-        <div className="flex gap-2 pt-2">
-          <button
-            onClick={onClose}
-            type="button"
-            className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-3 text-xs font-semibold cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={!name.trim() || !validMealMacros(initial.macros)}
-            type="button"
-            className="flex-1 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full py-3 text-xs font-semibold shadow-md cursor-pointer disabled:opacity-50"
-          >
-            Save Staple
-          </button>
-        </div>
       </div>
     </Modal>
   );
@@ -2156,7 +2118,25 @@ function GoalsModal({
   ];
 
   return (
-    <Modal title="Daily Macro Goals" onClose={onClose}>
+    <Modal title="Daily Macro Goals" onClose={onClose} footer={(
+<div className="flex gap-2">
+        <button
+          onClick={onClose}
+          type="button"
+          className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-3 text-xs font-semibold cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={handleSave}
+          type="button"
+          disabled={!validMealMacros({ calories: Number(form.calories), proteinG: Number(form.proteinG), carbsG: Number(form.carbsG), fatG: Number(form.fatG) })}
+          className="flex-1 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full py-3 text-xs font-semibold shadow-md transition-all cursor-pointer"
+        >
+          Save Goals
+        </button>
+      </div>
+)}>
       <p className="text-xs text-[#57534E] -mt-2 mb-4 font-medium">
         Calibrate your daily nutritional anchors
       </p>
@@ -2178,23 +2158,6 @@ function GoalsModal({
             <span className="col-span-2 text-xs font-semibold text-[#8C857B] whitespace-nowrap text-left">{unit}</span>
           </div>
         ))}
-      </div>
-      <div className="flex gap-2">
-        <button
-          onClick={onClose}
-          type="button"
-          className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-3 text-xs font-semibold cursor-pointer"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={handleSave}
-          type="button"
-          disabled={!validMealMacros({ calories: Number(form.calories), proteinG: Number(form.proteinG), carbsG: Number(form.carbsG), fatG: Number(form.fatG) })}
-          className="flex-1 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full py-3 text-xs font-semibold shadow-md transition-all cursor-pointer"
-        >
-          Save Goals
-        </button>
       </div>
     </Modal>
   );
@@ -2284,151 +2247,138 @@ function EditMealModal({ meal, onSave, onClose }: EditMealModalProps) {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fade-in">
-      <div className="bg-[#FCFBF9] rounded-[28px] max-w-md w-full p-6 border border-[#1C1917]/[0.08] shadow-2xl space-y-4">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-[#1C1917]/[0.06]">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#E05A47]" />
-            <h2 className="text-base font-bold text-[#191D1A]">Edit Meal Details</h2>
-          </div>
+    <Sheet
+      title="Edit meal"
+      onClose={onClose}
+      footer={(
+        <div className="flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full hover:bg-[#EFECE4] text-[#8C857B] hover:text-[#191D1A] flex items-center justify-center transition-colors cursor-pointer"
+            disabled={saving}
+            className="h-11 px-5 rounded-full bg-[#EFECE4] hover:bg-[#E5E1D8] text-[#191D1A] text-xs font-bold cursor-pointer transition-all active:scale-95"
           >
-            <X className="w-4 h-4" />
+            Cancel
+          </button>
+          <button
+            type="submit"
+            form="edit-meal-form"
+            disabled={saving || !name.trim()}
+            className="h-11 px-6 rounded-full bg-[#2D6A4F] hover:bg-[#245740] text-white text-xs font-bold cursor-pointer transition-all shadow-sm active:scale-95 disabled:opacity-50"
+          >
+            {saving ? "Saving..." : "Save Changes"}
           </button>
         </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Meal Slot Selector */}
-          <div>
-            <label className="text-[10px] font-bold text-[#8C857B] tracking-wider uppercase block mb-1.5">
-              Meal Slot
-            </label>
-            <div className="grid grid-cols-4 gap-1.5">
-              {slots.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setMealType(s.id)}
-                  className={cn(
-                    "py-2 rounded-xl text-xs font-bold transition-all text-center cursor-pointer",
-                    mealType.toLowerCase() === s.id
-                      ? "bg-[#191D1A] text-white shadow-2xs"
-                      : "bg-[#EFECE4] text-[#57534E] hover:text-[#191D1A]"
-                  )}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
+      )}
+    >
+      <form id="edit-meal-form" onSubmit={handleSubmit} className="space-y-4">
+        {/* Meal Slot Selector */}
+        <div>
+          <label className="text-[10px] font-bold text-[#8C857B] tracking-wider uppercase block mb-1.5">
+            Meal Slot
+          </label>
+          <div className="grid grid-cols-4 gap-1.5">
+            {slots.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setMealType(s.id)}
+                className={cn(
+                  "py-2 rounded-xl text-xs font-bold transition-all text-center cursor-pointer",
+                  mealType.toLowerCase() === s.id
+                    ? "bg-[#191D1A] text-white shadow-2xs"
+                    : "bg-[#EFECE4] text-[#57534E] hover:text-[#191D1A]"
+                )}
+              >
+                {s.label}
+              </button>
+            ))}
           </div>
+        </div>
 
-          {/* Meal Name Input */}
-          <div>
-            <label className="text-[10px] font-bold text-[#8C857B] tracking-wider uppercase block mb-1">
-              Meal Name &amp; Description
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. 2 Chapatis, Dal, and Curd"
-              required
-              className="w-full bg-[#F6F3EC] rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-[#191D1A] outline-none border border-[#1C1917]/[0.06] focus:border-[#2D6A4F]"
-            />
-          </div>
+        {/* Meal Name Input */}
+        <div>
+          <label className="text-[10px] font-bold text-[#8C857B] tracking-wider uppercase block mb-1">
+            Meal Name &amp; Description
+          </label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. 2 Chapatis, Dal, and Curd"
+            required
+            className="w-full bg-[#F6F3EC] rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-[#191D1A] outline-none border border-[#1C1917]/[0.06] focus:border-[#2D6A4F]"
+          />
+        </div>
 
-          {/* Macros Grid */}
-          <div>
-            <label className="text-[10px] font-bold text-[#8C857B] tracking-wider uppercase block mb-1.5">
-              Nutrition Values
-            </label>
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
-                <span className="text-[10px] font-bold text-[#C94A38] uppercase block">Calories</span>
-                <div className="flex items-center gap-1 mt-0.5">
-                  <input
-                    type="number"
-                    min="1"
-                    max="5000"
-                    value={calories}
-                    onChange={(e) => setCalories(Number(e.target.value))}
-                    className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
-                  />
-                  <span className="text-[10px] text-[#8C857B] font-mono">kcal</span>
-                </div>
-              </div>
-
-              <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
-                <span className="text-[10px] font-bold text-[#2D6A4F] uppercase block">Protein</span>
-                <div className="flex items-center gap-1 mt-0.5">
-                  <input
-                    type="number"
-                    min="0"
-                    max="500"
-                    value={protein}
-                    onChange={(e) => setProtein(Number(e.target.value))}
-                    className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
-                  />
-                  <span className="text-[10px] text-[#8C857B] font-mono">g</span>
-                </div>
-              </div>
-
-              <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
-                <span className="text-[10px] font-bold text-[#57534E] uppercase block">Carbs</span>
-                <div className="flex items-center gap-1 mt-0.5">
-                  <input
-                    type="number"
-                    min="0"
-                    max="800"
-                    value={carbs}
-                    onChange={(e) => setCarbs(Number(e.target.value))}
-                    className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
-                  />
-                  <span className="text-[10px] text-[#8C857B] font-mono">g</span>
-                </div>
-              </div>
-
-              <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
-                <span className="text-[10px] font-bold text-[#57534E] uppercase block">Fat</span>
-                <div className="flex items-center gap-1 mt-0.5">
-                  <input
-                    type="number"
-                    min="0"
-                    max="500"
-                    value={fat}
-                    onChange={(e) => setFat(Number(e.target.value))}
-                    className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
-                  />
-                  <span className="text-[10px] text-[#8C857B] font-mono">g</span>
-                </div>
+        {/* Macros Grid */}
+        <div>
+          <label className="text-[10px] font-bold text-[#8C857B] tracking-wider uppercase block mb-1.5">
+            Nutrition Values
+          </label>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
+              <span className="text-[10px] font-bold text-[#C94A38] uppercase block">Calories</span>
+              <div className="flex items-center gap-1 mt-0.5">
+                <input
+                  type="number"
+                  min="1"
+                  max="5000"
+                  value={calories}
+                  onChange={(e) => setCalories(Number(e.target.value))}
+                  className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
+                />
+                <span className="text-[10px] text-[#8C857B] font-mono">kcal</span>
               </div>
             </div>
-          </div>
 
-          {/* Action Buttons */}
-          <div className="pt-2 flex items-center justify-end gap-2.5">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={saving}
-              className="h-11 px-5 rounded-full bg-[#EFECE4] hover:bg-[#E5E1D8] text-[#191D1A] text-xs font-bold cursor-pointer transition-all active:scale-95"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving || !name.trim()}
-              className="h-11 px-6 rounded-full bg-[#2D6A4F] hover:bg-[#245740] text-white text-xs font-bold cursor-pointer transition-all shadow-sm active:scale-95 disabled:opacity-50"
-            >
-              {saving ? "Saving..." : "Save Changes"}
-            </button>
+            <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
+              <span className="text-[10px] font-bold text-[#2D6A4F] uppercase block">Protein</span>
+              <div className="flex items-center gap-1 mt-0.5">
+                <input
+                  type="number"
+                  min="0"
+                  max="500"
+                  value={protein}
+                  onChange={(e) => setProtein(Number(e.target.value))}
+                  className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
+                />
+                <span className="text-[10px] text-[#8C857B] font-mono">g</span>
+              </div>
+            </div>
+
+            <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
+              <span className="text-[10px] font-bold text-[#57534E] uppercase block">Carbs</span>
+              <div className="flex items-center gap-1 mt-0.5">
+                <input
+                  type="number"
+                  min="0"
+                  max="800"
+                  value={carbs}
+                  onChange={(e) => setCarbs(Number(e.target.value))}
+                  className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
+                />
+                <span className="text-[10px] text-[#8C857B] font-mono">g</span>
+              </div>
+            </div>
+
+            <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
+              <span className="text-[10px] font-bold text-[#57534E] uppercase block">Fat</span>
+              <div className="flex items-center gap-1 mt-0.5">
+                <input
+                  type="number"
+                  min="0"
+                  max="500"
+                  value={fat}
+                  onChange={(e) => setFat(Number(e.target.value))}
+                  className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
+                />
+                <span className="text-[10px] text-[#8C857B] font-mono">g</span>
+              </div>
+            </div>
           </div>
-        </form>
-      </div>
-    </div>
+        </div>
+      </form>
+    </Sheet>
   );
 }

@@ -136,6 +136,7 @@ export default function Navigation() {
       const heightDelta = initialHeightRef.current - currentViewportHeight;
 
       const isInputFocused =
+        document.documentElement.getAttribute("data-keyboard") === "open" ||
         document.documentElement.getAttribute("data-keyboard-open") === "true" ||
         document.body.getAttribute("data-keyboard-open") === "true";
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
-import { createPortal } from "react-dom";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useFirebaseAuth } from "@/components/FirebaseAuthProvider";
@@ -44,7 +43,7 @@ import {
   deleteProject,
   ensureStarterProject,
 } from "@/lib/firestore";
-import { useDialogFocus } from "@/lib/useDialogFocus";
+import Sheet from "@/components/ui/Sheet";
 import { useRituals } from "@/lib/useRituals";
 import { taskFocusMinutes, withFocusTarget } from "@/lib/tasks/focus";
 import { createTaskActions } from "@/lib/tasks/taskActions";
@@ -2179,17 +2178,6 @@ function TaskComposerModal({
     initialTask?.projectId ?? selectedProjectId
   );
   const [focusBlocks, setFocusBlocks] = useState((taskFocusMinutes(initialTask?.description) || 25) / 25);
-  const [mounted, setMounted] = useState(false);
-  useDialogFocus(onClose, mounted);
-
-  useEffect(() => {
-    setMounted(true);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, []);
 
   const activeProjectName =
     projects.find((p) => p.id === activeProjectId)?.name || "Workspace";
@@ -2217,264 +2205,240 @@ function TaskComposerModal({
     }
   };
 
-  if (!mounted || typeof document === "undefined") return null;
-
-  return createPortal(
-    <div className="fixed inset-0 z-[9999] bg-[#191D1A]/70 backdrop-blur-xs flex flex-col justify-end sm:justify-center items-center sm:p-4 animate-fade-in">
-      <div className="fixed inset-0" onClick={onClose} />
-
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Schedule Deep Work or Task"
-        className="relative w-full max-w-lg bg-[#FCFBF9] text-[#1C1917] rounded-t-[32px] sm:rounded-[32px] max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border border-[#1C1917]/10 animate-slide-up"
-      >
-        {/* Sticky Header */}
-        <div className="shrink-0 px-6 pt-5 pb-3 bg-[#FCFBF9] border-b border-[#1C1917]/[0.06] flex items-start justify-between gap-3">
-          <div>
-            <span className="text-[9px] font-bold tracking-[0.16em] uppercase text-[#2D6A4F] block">
-              PLAN YOUR DAY
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl text-[#1C1917] mt-0.5 leading-tight">
-              {initialTask ? "Edit Deep Work Task" : "Schedule Deep Work or Task"}
-            </h2>
-          </div>
+  return (
+    <Sheet
+      eyebrow="PLAN YOUR DAY"
+      title={initialTask ? "Edit Deep Work Task" : "Schedule Deep Work or Task"}
+      onClose={onClose}
+      size="lg"
+      closeLabel="Close task editor"
+      bodyClassName="px-6"
+      footer={(
+        <div className="space-y-1">
           <button
-            aria-label="Close task editor"
-            onClick={onClose}
-            type="button"
-            className="w-8 h-8 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center transition-all cursor-pointer shrink-0"
+            type="submit"
+            form="task-composer-form"
+            disabled={!title.trim()}
+            className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3.5 text-sm font-semibold shadow-md transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            {initialTask ? "Save Changes →" : "Schedule into Today's Rhythm →"}
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full py-2.5 text-xs font-semibold text-[#8C857B] hover:text-[#1C1917] transition-colors cursor-pointer"
+          >
+            Cancel
           </button>
         </div>
-
-        {/* Scrollable Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto overscroll-contain px-6 py-4 space-y-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      )}
+    >
+      <form id="task-composer-form" onSubmit={handleSubmit} className="space-y-4">
           {/* 1. Task Objective Input Box with Live Matched Thumbnail */}
-          <div className="bg-[#F6F3EC] rounded-[22px] p-3.5 flex items-center justify-between gap-3 border border-[#1C1917]/[0.06]">
-            <div className="min-w-0 flex-1">
-              <label className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block">
-                TASK OBJECTIVE
-              </label>
-              <input
-                autoFocus
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="What needs to be done?"
-                aria-label="Task title"
-                className="w-full bg-transparent text-sm font-bold text-[#1C1917] focus:outline-none mt-1 placeholder:text-stone-400 placeholder:font-normal"
-              />
-              <div className="text-[11px] text-[#57534E] flex items-center gap-1.5 mt-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E05A47]" />
-                <span>
-                  Task effort:{" "}
-                  {priority === "high"
-                    ? "High Focus"
-                    : priority === "medium"
-                    ? "Medium Execution"
-                    : "Light Admin"}
-                </span>
-              </div>
-            </div>
-
-            {/* Live Auto-Matched Photo Preview */}
-            <div className="w-14 h-14 rounded-2xl overflow-hidden relative shrink-0 shadow-2xs bg-[#EFECE4]">
-              <img
-                src={matchedPhoto}
-                alt="Matched"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute bottom-0 inset-x-0 bg-[#2D6A4F]/90 text-white text-[8px] font-bold text-center py-0.5">
-                ✓ Matched
-              </div>
+        <div className="bg-[#F6F3EC] rounded-[22px] p-3.5 flex items-center justify-between gap-3 border border-[#1C1917]/[0.06]">
+          <div className="min-w-0 flex-1">
+            <label className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block">
+              TASK OBJECTIVE
+            </label>
+            <input
+              data-autofocus
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="What needs to be done?"
+              aria-label="Task title"
+              className="w-full bg-transparent text-sm font-bold text-[#1C1917] focus:outline-none mt-1 placeholder:text-stone-400 placeholder:font-normal"
+            />
+            <div className="text-[11px] text-[#57534E] flex items-center gap-1.5 mt-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E05A47]" />
+              <span>
+                Task effort:{" "}
+                {priority === "high"
+                  ? "High Focus"
+                  : priority === "medium"
+                  ? "Medium Execution"
+                  : "Light Admin"}
+              </span>
             </div>
           </div>
 
-          {/* Optional Notes Input (Preserves Test & Integration Contracts) */}
-          <div>
-            <label className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block mb-1">
-              NOTES (OPTIONAL)
-            </label>
-            <textarea
-              value={desc}
-              onChange={(e) => setDesc(e.target.value)}
-              placeholder="Add key deliverables, links, or execution context..."
-              rows={2}
-              className="w-full bg-[#F6F3EC] rounded-2xl p-3 text-xs text-[#1C1917] border border-[#1C1917]/[0.06] focus:outline-none focus:border-[#E05A47] resize-none"
+          {/* Live Auto-Matched Photo Preview */}
+          <div className="w-14 h-14 rounded-2xl overflow-hidden relative shrink-0 shadow-2xs bg-[#EFECE4]">
+            <img
+              src={matchedPhoto}
+              alt="Matched"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute bottom-0 inset-x-0 bg-[#2D6A4F]/90 text-white text-[8px] font-bold text-center py-0.5">
+              ✓ Matched
+            </div>
+          </div>
+        </div>
+
+        {/* Optional Notes Input (Preserves Test & Integration Contracts) */}
+        <div>
+          <label className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block mb-1">
+            NOTES (OPTIONAL)
+          </label>
+          <textarea
+            value={desc}
+            onChange={(e) => setDesc(e.target.value)}
+            placeholder="Add key deliverables, links, or execution context..."
+            rows={2}
+            className="w-full bg-[#F6F3EC] rounded-2xl p-3 text-xs text-[#1C1917] border border-[#1C1917]/[0.06] focus:outline-none focus:border-[#E05A47] resize-none"
+          />
+        </div>
+
+        {/* 2. Domain Workspace Selector Pills */}
+        <div>
+          <label className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block mb-1.5">
+            DOMAIN WORKSPACE
+          </label>
+          {projects.length === 0 ? (
+            <p className="text-xs text-[#8C857B] italic">No workspaces created yet (task will be logged under General)</p>
+          ) : (
+            <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1">
+              {projects.map((p) => {
+                const active = activeProjectId === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setActiveProjectId(p.id)}
+                    className={cn(
+                      "px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer inline-flex items-center gap-1.5",
+                      active
+                        ? "bg-[#191D1A] text-white shadow-xs"
+                        : "bg-[#EFECE4] text-[#57534E] hover:text-[#1C1917]"
+                    )}
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full"
+                      style={{ backgroundColor: active ? "#6EE7B7" : p.color }}
+                    />
+                    {p.name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* 3. Circadian Energy Window / Priority (3 Columns) */}
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B]">
+              TASK PRIORITY
+            </span>
+            <span className="text-[10px] text-[#2D6A4F] font-bold">
+              Choose importance
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5">
+            {/* Morning Deep */}
+            <button
+              type="button"
+              onClick={() => setPriority("high")}
+              className={cn(
+                "p-3 rounded-2xl border text-center transition-all cursor-pointer",
+                priority === "high"
+                  ? "bg-[#FADCD5]/80 border-[#E05A47]/40 text-[#991B1B] shadow-2xs font-bold"
+                  : "bg-[#F6F3EC] border-[#1C1917]/[0.06] text-[#57534E] hover:text-[#1C1917]"
+              )}
+            >
+              <Sunrise className="w-4 h-4 mx-auto mb-1 text-[#E05A47]" />
+              <p className="text-xs font-bold leading-tight">High priority</p>
+              <p className="text-[10px] opacity-75 mt-0.5">High Load</p>
+            </button>
+
+            {/* Afternoon Execution */}
+            <button
+              type="button"
+              onClick={() => setPriority("medium")}
+              className={cn(
+                "p-3 rounded-2xl border text-center transition-all cursor-pointer",
+                priority === "medium"
+                  ? "bg-[#FEF3C7] border-[#F59E0B]/40 text-[#92400E] shadow-2xs font-bold"
+                  : "bg-[#F6F3EC] border-[#1C1917]/[0.06] text-[#57534E] hover:text-[#1C1917]"
+              )}
+            >
+              <Sun className="w-4 h-4 mx-auto mb-1 text-amber-600" />
+              <p className="text-xs font-bold leading-tight">Medium priority</p>
+              <p className="text-[10px] opacity-75 mt-0.5">Med Load</p>
+            </button>
+
+            {/* Evening Restoration / Admin */}
+            <button
+              type="button"
+              onClick={() => setPriority("low")}
+              className={cn(
+                "p-3 rounded-2xl border text-center transition-all cursor-pointer",
+                priority === "low"
+                  ? "bg-[#E0F2E9] border-[#2D6A4F]/40 text-[#1B4332] shadow-2xs font-bold"
+                  : "bg-[#F6F3EC] border-[#1C1917]/[0.06] text-[#57534E] hover:text-[#1C1917]"
+              )}
+            >
+              <Moon className="w-4 h-4 mx-auto mb-1 text-[#2D6A4F]" />
+              <p className="text-xs font-bold leading-tight">Low priority</p>
+              <p className="text-[10px] opacity-75 mt-0.5">Low Load</p>
+            </button>
+          </div>
+        </div>
+
+        {/* 4. Assigned Slot & Focus Target 2-Column Row */}
+        <div className="grid grid-cols-2 gap-3">
+          {/* Assigned Slot */}
+          <div className="bg-[#F6F3EC] rounded-2xl p-3 border border-[#1C1917]/[0.06]">
+            <span className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B] flex items-center gap-1">
+              <Calendar className="w-3 h-3" /> ASSIGNED SLOT
+            </span>
+            <input
+              type="date"
+              aria-label="Task date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="w-full bg-transparent text-xs font-bold text-[#1C1917] mt-1.5 focus:outline-none"
             />
           </div>
 
-          {/* 2. Domain Workspace Selector Pills */}
-          <div>
-            <label className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block mb-1.5">
-              DOMAIN WORKSPACE
-            </label>
-            {projects.length === 0 ? (
-              <p className="text-xs text-[#8C857B] italic">No workspaces created yet (task will be logged under General)</p>
-            ) : (
-              <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1">
-                {projects.map((p) => {
-                  const active = activeProjectId === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => setActiveProjectId(p.id)}
-                      className={cn(
-                        "px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer inline-flex items-center gap-1.5",
-                        active
-                          ? "bg-[#191D1A] text-white shadow-xs"
-                          : "bg-[#EFECE4] text-[#57534E] hover:text-[#1C1917]"
-                      )}
-                    >
-                      <span
-                        className="w-1.5 h-1.5 rounded-full"
-                        style={{ backgroundColor: active ? "#6EE7B7" : p.color }}
-                      />
-                      {p.name}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* 3. Circadian Energy Window / Priority (3 Columns) */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B]">
-                TASK PRIORITY
-              </span>
-              <span className="text-[10px] text-[#2D6A4F] font-bold">
-                Choose importance
-              </span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2.5">
-              {/* Morning Deep */}
-              <button
-                type="button"
-                onClick={() => setPriority("high")}
-                className={cn(
-                  "p-3 rounded-2xl border text-center transition-all cursor-pointer",
-                  priority === "high"
-                    ? "bg-[#FADCD5]/80 border-[#E05A47]/40 text-[#991B1B] shadow-2xs font-bold"
-                    : "bg-[#F6F3EC] border-[#1C1917]/[0.06] text-[#57534E] hover:text-[#1C1917]"
-                )}
-              >
-                <Sunrise className="w-4 h-4 mx-auto mb-1 text-[#E05A47]" />
-                <p className="text-xs font-bold leading-tight">High priority</p>
-                <p className="text-[10px] opacity-75 mt-0.5">High Load</p>
-              </button>
-
-              {/* Afternoon Execution */}
-              <button
-                type="button"
-                onClick={() => setPriority("medium")}
-                className={cn(
-                  "p-3 rounded-2xl border text-center transition-all cursor-pointer",
-                  priority === "medium"
-                    ? "bg-[#FEF3C7] border-[#F59E0B]/40 text-[#92400E] shadow-2xs font-bold"
-                    : "bg-[#F6F3EC] border-[#1C1917]/[0.06] text-[#57534E] hover:text-[#1C1917]"
-                )}
-              >
-                <Sun className="w-4 h-4 mx-auto mb-1 text-amber-600" />
-                <p className="text-xs font-bold leading-tight">Medium priority</p>
-                <p className="text-[10px] opacity-75 mt-0.5">Med Load</p>
-              </button>
-
-              {/* Evening Restoration / Admin */}
-              <button
-                type="button"
-                onClick={() => setPriority("low")}
-                className={cn(
-                  "p-3 rounded-2xl border text-center transition-all cursor-pointer",
-                  priority === "low"
-                    ? "bg-[#E0F2E9] border-[#2D6A4F]/40 text-[#1B4332] shadow-2xs font-bold"
-                    : "bg-[#F6F3EC] border-[#1C1917]/[0.06] text-[#57534E] hover:text-[#1C1917]"
-                )}
-              >
-                <Moon className="w-4 h-4 mx-auto mb-1 text-[#2D6A4F]" />
-                <p className="text-xs font-bold leading-tight">Low priority</p>
-                <p className="text-[10px] opacity-75 mt-0.5">Low Load</p>
-              </button>
-            </div>
-          </div>
-
-          {/* 4. Assigned Slot & Focus Target 2-Column Row */}
-          <div className="grid grid-cols-2 gap-3">
-            {/* Assigned Slot */}
-            <div className="bg-[#F6F3EC] rounded-2xl p-3 border border-[#1C1917]/[0.06]">
+          {/* Focus Target Stepper */}
+          <div className="bg-[#F6F3EC] rounded-2xl p-3 border border-[#1C1917]/[0.06] flex flex-wrap items-center justify-between gap-2">
+            <div>
               <span className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B] flex items-center gap-1">
-                <Calendar className="w-3 h-3" /> ASSIGNED SLOT
+                <Clock className="w-3 h-3" /> FOCUS TARGET
               </span>
-              <input
-                type="date"
-                aria-label="Task date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-full bg-transparent text-xs font-bold text-[#1C1917] mt-1.5 focus:outline-none"
-              />
+              <p className="text-xs font-bold text-[#1C1917] mt-1">
+                {focusBlocks * 25} min
+              </p>
             </div>
 
-            {/* Focus Target Stepper */}
-            <div className="bg-[#F6F3EC] rounded-2xl p-3 border border-[#1C1917]/[0.06] flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B] flex items-center gap-1">
-                  <Clock className="w-3 h-3" /> FOCUS TARGET
-                </span>
-                <p className="text-xs font-bold text-[#1C1917] mt-1">
-                  {focusBlocks * 25} min
-                </p>
-              </div>
-
-              <div className="flex items-center gap-1.5 bg-white rounded-full p-0.5 shadow-2xs border border-[#1C1917]/[0.06]">
-                <button
-                  type="button"
-                  aria-label="Decrease focus target"
-                  onClick={() => setFocusBlocks((prev) => Math.max(1, prev - 1))}
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-[#57534E] hover:bg-[#EFECE4] cursor-pointer"
-                >
-                  -
-                </button>
-                <span className="text-xs font-bold px-1 tabular-nums">
-                  {focusBlocks}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Increase focus target"
-                  onClick={() => setFocusBlocks((prev) => Math.min(6, prev + 1))}
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-[#57534E] hover:bg-[#EFECE4] cursor-pointer"
-                >
-                  +
-                </button>
-              </div>
+            <div className="flex items-center gap-1.5 bg-white rounded-full p-0.5 shadow-2xs border border-[#1C1917]/[0.06]">
+              <button
+                type="button"
+                aria-label="Decrease focus target"
+                onClick={() => setFocusBlocks((prev) => Math.max(1, prev - 1))}
+                className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-[#57534E] hover:bg-[#EFECE4] cursor-pointer"
+              >
+                -
+              </button>
+              <span className="text-xs font-bold px-1 tabular-nums">
+                {focusBlocks}
+              </span>
+              <button
+                type="button"
+                aria-label="Increase focus target"
+                onClick={() => setFocusBlocks((prev) => Math.min(6, prev + 1))}
+                className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-[#57534E] hover:bg-[#EFECE4] cursor-pointer"
+              >
+                +
+              </button>
             </div>
           </div>
+        </div>
 
-          {/* Primary Action Buttons */}
-          <div className="pt-2 space-y-2">
-            <button
-              type="submit"
-              disabled={!title.trim()}
-              className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3.5 text-sm font-semibold shadow-md transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
-            >
-              {initialTask ? "Save Changes →" : "Schedule into Today's Rhythm →"}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-full py-2 text-xs font-semibold text-[#8C857B] hover:text-[#1C1917] transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>,
-    document.body
+      </form>
+    </Sheet>
   );
 }
 
@@ -2488,93 +2452,65 @@ function AddProjectModal({
 }) {
   const [name, setName] = useState("");
   const [color, setColor] = useState(PROJECT_COLORS[0]);
-  const [mounted, setMounted] = useState(false);
-  useDialogFocus(onClose, mounted);
 
-  useEffect(() => {
-    setMounted(true);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, []);
-
-  if (!mounted || typeof document === "undefined") return null;
-
-  return createPortal(
-    <div className="fixed inset-0 z-[9999] bg-[#191D1A]/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-      <div className="fixed inset-0" onClick={onClose} />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="New workspace"
-        className="relative bg-[#FCFBF9] text-[#1C1917] rounded-[32px] w-full max-w-md p-6 shadow-2xl border border-[#1C1917]/10 animate-slide-up"
-      >
-        <div className="flex items-center justify-between mb-4 pb-2 border-b border-[#1C1917]/[0.06]">
-          <h3 className="font-serif italic text-2xl text-[#1C1917]">New Workspace</h3>
+  return (
+    <Sheet
+      title="New Workspace"
+      onClose={onClose}
+      bodyClassName="space-y-4"
+      footer={(
+        <div className="flex gap-2">
           <button
-            aria-label="Close New Workspace"
-            onClick={onClose}
             type="button"
-            className="w-8 h-8 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] flex items-center justify-center text-[#1C1917] cursor-pointer"
+            onClick={onClose}
+            className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex-1 py-3 rounded-full text-xs font-semibold cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => name.trim() && onAdd(name, color)}
+            disabled={!name.trim()}
+            className="bg-[#E05A47] hover:bg-[#C94A38] text-white flex-1 py-3 rounded-full text-xs font-semibold shadow-md active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
+          >
+            Create Workspace
           </button>
         </div>
-
-        <div className="space-y-4">
-          <div>
-            <label className="text-xs font-bold text-[#1C1917] block mb-1">
-              Workspace Name *
-            </label>
-            <input
-              autoFocus
-              className="w-full bg-[#F6F3EC] rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#1C1917] border border-[#1C1917]/10 focus:outline-none focus:border-[#E05A47]"
-              placeholder="e.g. SATAT Ops, Core System, Vitality"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && name.trim() && onAdd(name, color)}
+      )}
+    >
+      <div>
+        <label className="text-xs font-bold text-[#1C1917] block mb-1">
+          Workspace Name *
+        </label>
+        <input
+          data-autofocus
+          className="w-full bg-[#F6F3EC] rounded-2xl px-4 py-2.5 text-sm font-semibold text-[#1C1917] border border-[#1C1917]/10 focus:outline-none focus:border-[#E05A47]"
+          placeholder="e.g. SATAT Ops, Core System, Vitality"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && name.trim() && onAdd(name, color)}
+        />
+      </div>
+      <div>
+        <label className="text-xs font-bold text-[#1C1917] flex items-center gap-1.5 mb-2">
+          <Palette className="w-3.5 h-3.5" /> Workspace Color
+        </label>
+        <div className="flex gap-2.5 flex-wrap">
+          {PROJECT_COLORS.map((c) => (
+            <button
+              key={c}
+              onClick={() => setColor(c)}
+              type="button"
+              aria-label={`Select color ${c}`}
+              className="w-9 h-9 rounded-full border-2 transition-transform active:scale-95 cursor-pointer"
+              style={{
+                backgroundColor: c,
+                borderColor: color === c ? "#1C1917" : "transparent",
+              }}
             />
-          </div>
-          <div>
-            <label className="text-xs font-bold text-[#1C1917] flex items-center gap-1.5 mb-2">
-              <Palette className="w-3.5 h-3.5" /> Workspace Color
-            </label>
-            <div className="flex gap-2.5 flex-wrap">
-              {PROJECT_COLORS.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => setColor(c)}
-                  type="button"
-                  aria-label={`Select color ${c}`}
-                  className="w-9 h-9 rounded-full border-2 transition-transform active:scale-95 cursor-pointer"
-                  style={{
-                    backgroundColor: c,
-                    borderColor: color === c ? "#1C1917" : "transparent",
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-          <div className="flex gap-2 pt-2">
-            <button
-              onClick={onClose}
-              className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex-1 py-3 rounded-full text-xs font-semibold cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={() => name.trim() && onAdd(name, color)}
-              disabled={!name.trim()}
-              className="bg-[#E05A47] hover:bg-[#C94A38] text-white flex-1 py-3 rounded-full text-xs font-semibold shadow-md active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
-            >
-              Create Workspace
-            </button>
-          </div>
+          ))}
         </div>
       </div>
-    </div>,
-    document.body
+    </Sheet>
   );
 }

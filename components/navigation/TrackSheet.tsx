@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Utensils, Dumbbell, CheckSquare, X } from "lucide-react";
 import { Orbit3DCore } from "@/components/orbit/Orbit3DCore";
+import { useSheet } from "@/lib/useSheet";
 
 interface TrackSheetProps {
   isOpen: boolean;
@@ -19,20 +20,17 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
     setMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [isOpen]);
+  // Escape / Back closes it, focus is trapped, the page behind stops scrolling.
+  const { releaseHistory } = useSheet(onClose, { active: isOpen && mounted });
 
   if (!isOpen || !mounted || typeof document === "undefined") return null;
 
   const handleAction = (route: string) => {
+    // The sheet owns a history entry; swap it for the destination so Back
+    // from there returns to the page the sheet was opened on.
+    releaseHistory();
     onClose();
-    router.push(route);
+    router.replace(route);
   };
 
   return createPortal(
@@ -48,8 +46,9 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
 
       {/* Sheet Content */}
       <div
-        className="relative w-full sm:max-w-md bg-[#191D1A] text-[#FCFBF9] rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-6 z-10 shadow-2xl border border-white/[0.08] animate-slide-up"
+        className="relative w-full sm:max-w-md bg-[#191D1A] text-[#FCFBF9] rounded-t-[32px] sm:rounded-[32px] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 z-10 max-h-[94dvh] overflow-y-auto overscroll-contain no-scrollbar shadow-2xl border border-white/[0.08] animate-slide-up"
         role="dialog"
+        aria-modal="true"
         aria-label="Quick Track Actions"
       >
         {/* Mobile handle indicator */}
@@ -58,7 +57,7 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-2">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#E05A47]">
                 SATAT INSTANT CAPTURE
               </span>
@@ -72,8 +71,9 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
           </div>
           <button
             onClick={onClose}
+            type="button"
             aria-label="Close track sheet"
-            className="w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-stone-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-10 h-10 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-stone-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>

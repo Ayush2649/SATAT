@@ -5,6 +5,7 @@ import "./globals.css";
 import AuthProvider from "@/components/AuthProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import KeyboardViewport from "@/components/KeyboardViewport";
 
 // Editorial Serif font for distinctive headings and milestones
 const instrumentSerif = Instrument_Serif({
@@ -135,6 +136,7 @@ export default function RootLayout({
       className={`${jakarta.variable} ${inter.variable} ${instrumentSerif.variable}`}
     >
       <body suppressHydrationWarning>
+        <KeyboardViewport />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

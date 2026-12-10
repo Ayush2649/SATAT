@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import Sheet from "@/components/ui/Sheet";
 import {
   Mic,
   Square,
@@ -102,46 +102,20 @@ export default function VoiceMealModal({
     return null;
   }
 
-  return createPortal(
-    <div className="fixed inset-0 z-[9999] bg-[#191D1A]/65 backdrop-blur-xs flex flex-col justify-end sm:justify-center items-center sm:p-4 animate-fade-in">
-      <div className="fixed inset-0" onClick={onClose} />
-
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Voice Nourishment Parser"
-        className="relative w-full max-w-md bg-[#FCFBF9] text-[#1C1917] rounded-t-[32px] sm:rounded-[32px] max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border border-[#1C1917]/10 animate-slide-up"
-      >
-        {/* Sticky Header */}
-        <div className="shrink-0 px-5 pt-4 pb-3 bg-[#FCFBF9] dark:bg-[#141916] border-b border-[#1C1917]/[0.06] dark:border-white/[0.06] flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <span className="text-[10px] font-bold tracking-[0.16em] uppercase text-[#E05A47] block">
-              NATURAL VOICE PARSER
-            </span>
-            <h3 className="font-serif text-2xl sm:text-3xl text-[#1C1917] dark:text-[#F4F1EA] mt-0.5 leading-tight whitespace-nowrap">
-              Speak what you ate
-            </h3>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {phase === "recording" && (
-              <span className="bg-[#E05A47]/10 text-[#E05A47] rounded-full px-2.5 py-1 text-[10px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 animate-pulse">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E05A47]" />
-                Listening...
-              </span>
-            )}
-            <button
-              onClick={onClose}
-              type="button"
-              aria-label="Close modal"
-              className="w-8 h-8 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#E2DDD2] dark:hover:bg-[#28332C] text-[#1C1917] dark:text-[#F4F1EA] flex items-center justify-center transition-all cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 space-y-4 no-scrollbar">
+  return (
+    <Sheet
+      title="Speak what you ate"
+      eyebrow="NATURAL VOICE PARSER"
+      onClose={onClose}
+      closeLabel="Close voice logger"
+      bodyClassName="space-y-4"
+      headerActions={phase === "recording" ? (
+        <span className="bg-[#E05A47]/10 text-[#E05A47] rounded-full px-2.5 py-1 text-[10px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 animate-pulse">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#E05A47]" />
+          Listening...
+        </span>
+      ) : undefined}
+    >
 
         {/* ── Idle Phase ── */}
         {phase === "idle" && (
@@ -324,9 +298,6 @@ export default function VoiceMealModal({
             </div>
           </div>
         )}
-        </div>
-      </div>
-    </div>,
-    document.body
+    </Sheet>
   );
 }
