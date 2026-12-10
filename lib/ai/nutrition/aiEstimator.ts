@@ -5,7 +5,7 @@
  *
  * Responsibilities:
  * - Batches all non-canonical, AI-eligible foods into a single provider call
- * - Invokes DeepSeek using existing client, circuit-breaker, retry, and telemetry
+ * - Invokes DeepSeek when configured, falling back to Groq gpt-oss (estimationProvider.ts)
  * - Validates provider responses strictly against Zod schema and nutrition sanity rules
  * - Deterministically maps results back to requested foods (no fuzzy or substring mapping)
  * - Safely degrades any failed/unmappable items or provider errors to UNRESOLVED
@@ -15,11 +15,11 @@
 import { z } from "zod";
 import { InputFoodItem } from "./calculator";
 import { RoutedFoodItems } from "./router";
-import {
-  estimateNutritionWithDeepSeek,
+import type {
   DeepSeekEstimateNutritionInput,
   DeepSeekEstimateNutritionOutput,
 } from "../providers/deepseek";
+import { estimateNutritionWithBestProvider } from "./estimationProvider";
 
 export const NUTRITION_ESTIMATION_SYSTEM_PROMPT = `You are an expert culinary nutrition estimator.
 Given a list of identified food items with quantities and units, estimate realistic nutritional values for each item based on standard preparation methods.
@@ -204,7 +204,7 @@ export async function estimateNutritionBatch(
     return resultMap;
   }
 
-  const provider = opts?.providerFn || estimateNutritionWithDeepSeek;
+  const provider = opts?.providerFn || estimateNutritionWithBestProvider;
 
   // Build compact batch prompt without sending user PII
   const foodList = items
