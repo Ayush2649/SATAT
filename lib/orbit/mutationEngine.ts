@@ -20,6 +20,44 @@ import type {
 
 // ── Types & Parameter Schemas ─────────────────────────────────────────────────
 
+/**
+ * Thrown when a mutation targets a document the user does not own, or that does
+ * not exist. Both cases share one message so ids cannot be probed.
+ */
+export class OrbitOwnershipError extends Error {
+  constructor(collection: string) {
+    super(`No matching ${collection} entry found for this account`);
+    this.name = "OrbitOwnershipError";
+  }
+}
+
+/**
+ * The Admin SDK bypasses Firestore rules, and document ids here can come from
+ * the LLM or from client-supplied Orbit context. Every write to a caller-supplied
+ * id must go through this check first.
+ */
+export async function assertOwnedDoc(
+  collection: "meals" | "workouts" | "tasks" | "habits",
+  docId: string,
+  userId: string
+): Promise<Record<string, any>> {
+  if (!docId || typeof docId !== "string" || docId.includes("/")) {
+    throw new OrbitOwnershipError(collection);
+  }
+  const snap = await adminDb.collection(collection).doc(docId).get();
+  const data = snap.exists ? (snap.data() as Record<string, any> | undefined) : undefined;
+  if (!data || data.userId !== userId) {
+    throw new OrbitOwnershipError(collection);
+  }
+  return data;
+}
+
+/** Fields an Orbit patch may never change. */
+function withoutProtectedFields<T extends Record<string, any>>(patch: T): T {
+  const { userId: _u, id: _i, createdAt: _c, ...rest } = patch;
+  return rest as T;
+}
+
 export interface DietItemInput {
   name: string;
   portion?: string;
@@ -567,6 +605,8 @@ export async function modify_diet_entry(params: ModifyDietParams): Promise<{
   if (!targetId) {
     throw new Error("No existing meal entry found to modify");
   }
+  const ownedMeal = await assertOwnedDoc("meals", targetId, userId);
+  existingData = existingData ?? ownedMeal;
 
   const patch: Record<string, any> = {};
   if (updates.name) patch.name = updates.name;
@@ -612,6 +652,7 @@ export async function delete_diet_entry(params: DeleteDietParams): Promise<{
   if (!targetId) {
     throw new Error("Meal entry not found to delete");
   }
+  await assertOwnedDoc("meals", targetId, userId);
 
   const ref = adminDb.collection("meals").doc(targetId);
   if (typeof ref.delete === "function") {
@@ -1300,6 +1341,7 @@ export async function complete_workout_session(params: CompleteWorkoutParams): P
 
   const targetId = sessionId || snap.docs[0]?.id;
   if (!targetId) throw new Error("No active workout session found to complete");
+  await assertOwnedDoc("workouts", targetId, userId);
 
   await adminDb.collection("workouts").doc(targetId).update({
     completed: true,
@@ -1402,6 +1444,7 @@ export async function reschedule_task_entry(params: RescheduleTaskParams): Promi
   }
 
   const validTime = /^\d{2}:\d{2}$/.test(scheduledTime) ? scheduledTime : parseTimeString(scheduledTime);
+  await assertOwnedDoc("tasks", resolvedId, userId);
   await adminDb.collection("tasks").doc(resolvedId).update({
     scheduledTime: validTime,
     updatedAt: Date.now(),
@@ -1444,6 +1487,7 @@ export async function complete_task_entry(params: CompleteTaskParams): Promise<{
   }
 
   if (!resolvedId) throw new Error("No task found to complete");
+  await assertOwnedDoc("tasks", resolvedId, userId);
 
   await adminDb.collection("tasks").doc(resolvedId).update({
     status: "completed",
@@ -1484,6 +1528,7 @@ export async function delete_task_entry(params: DeleteTaskParams): Promise<{
   }
 
   if (!resolvedId) throw new Error("No task found to delete");
+  await assertOwnedDoc("tasks", resolvedId, userId);
 
   const ref = adminDb.collection("tasks").doc(resolvedId);
   if (typeof ref.delete === "function") {
@@ -1517,8 +1562,9 @@ export async function modify_plan_schedule(params: ModifyPlanParams & { taskId?:
   }
 
   if (resolvedId && resolvedId !== "new") {
+    await assertOwnedDoc("tasks", resolvedId, userId);
     const patchData: Record<string, any> = {
-      ...updates,
+      ...withoutProtectedFields(updates as Record<string, any>),
       updatedAt: Date.now(),
     };
     if (params.title || params.taskTitle) patchData.title = params.title || params.taskTitle;

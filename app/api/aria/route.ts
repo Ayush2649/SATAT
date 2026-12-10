@@ -8,6 +8,7 @@ import { inferContextRequirements } from "@/lib/orbit/contextRequirement";
 import { resolveTemporalReference } from "@/lib/orbit/temporalResolver";
 import { serializeOrbitContext } from "@/lib/orbit/contextSerializer";
 import { TEXT_FALLBACK, MAX_TOKENS } from "@/lib/ai/models";
+import { parseAriaRequestBody } from "@/lib/orbit/requestSchema";
 import {
   classifyOrbitIntentDetailed,
   getSimpleConversationReply,
@@ -148,10 +149,14 @@ export async function POST(req: NextRequest) {
 
   const userId = getUserKey(session) || (session.user as any)?.id || session.user?.email || "";
   const userName = session.user?.name?.split(" ")[0] ?? "there";
-  const reqBody = await req.json();
+  const parsedBody = parseAriaRequestBody(await req.text());
+  if (!parsedBody.ok) {
+    return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
+  }
+  const reqBody = parsedBody.data;
   const {
     message,
-    messages,
+    messages: bodyMessages,
     mode,
     clientDate: rawClientDate,
     activeContext: reqActiveContext,
@@ -159,6 +164,7 @@ export async function POST(req: NextRequest) {
     workoutContext,
     taskContext,
   } = reqBody;
+  const messages = bodyMessages ?? [];
 
   const effectiveDate =
     typeof rawClientDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawClientDate)
