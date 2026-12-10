@@ -5,7 +5,7 @@
  * Built with the official @google/genai SDK, matching scripts/photo-eval.ts.
  *
  * Features:
- * - Primary model: gemini-3.8-flash with ThinkingLevel.LOW
+ * - Primary model: gemini-3.8-flash with ThinkingLevel.MEDIUM (GEMINI_VISION_THINKING)
  * - Fallback model: gemini-3.7-flash with ThinkingLevel.LOW
  * - Static instructions + dish-vocab.json placed FIRST, dynamic image LAST for implicit prefix caching
  * - Token caching telemetry: logs cachedContentTokenCount if exposed
@@ -129,6 +129,25 @@ export class PhotoUnavailableError extends Error {
   constructor(message = "Photo scan is busy. Type or speak your meal instead.") {
     super(message);
     this.name = "PhotoUnavailableError";
+  }
+}
+
+// ── Thinking Level ────────────────────────────────────────────────────────────
+
+/**
+ * Portion estimation needs the model to find a scale reference and reason about
+ * container fill, which LOW thinking skips. MEDIUM is the default for the
+ * primary model; the fallback stays LOW because it runs on leftover budget.
+ * Override with GEMINI_VISION_THINKING=low|medium|high.
+ */
+export function resolveVisionThinkingLevel(raw = process.env.GEMINI_VISION_THINKING): ThinkingLevel {
+  switch ((raw || "").trim().toLowerCase()) {
+    case "low":
+      return ThinkingLevel.LOW;
+    case "high":
+      return ThinkingLevel.HIGH;
+    default:
+      return ThinkingLevel.MEDIUM;
   }
 }
 
@@ -447,7 +466,9 @@ export async function analyzeMealWithGemini(
       config: {
         systemInstruction: VISION_SYSTEM_PROMPT,
         responseMimeType: "application/json",
-        thinkingConfig: modelId.startsWith("gemini-2.5") ? { thinkingBudget: 0 } : { thinkingLevel: ThinkingLevel.LOW },
+        thinkingConfig: modelId.startsWith("gemini-2.5")
+          ? { thinkingBudget: 0 }
+          : { thinkingLevel: modelId === primaryModel ? resolveVisionThinkingLevel() : ThinkingLevel.LOW },
         abortSignal: AbortSignal.timeout(timeoutMs),
       },
     });
