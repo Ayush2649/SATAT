@@ -47,6 +47,7 @@ import {
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { useRituals } from "@/lib/useRituals";
 import { taskFocusMinutes, withFocusTarget } from "@/lib/tasks/focus";
+import { createTaskActions } from "@/lib/tasks/taskActions";
 import { useFocusTimer } from "@/lib/useFocusTimer";
 import { useToast } from "@/components/ui/Toast";
 import { setTaskContext, computeTaskContext } from "@/lib/orbitContext";
@@ -448,47 +449,41 @@ export default function TaskBoard() {
       .catch(console.error);
   };
 
-  const handleToggleTask = async (task: Task) => {
-    const prevTasks = allTasks;
-    const newStatus = task.status === "pending" ? "completed" : "pending";
-    const updates: Partial<Task> = { status: newStatus };
-    if (newStatus === "completed") updates.completedAt = Date.now();
-    setAllTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, ...updates } : t)));
-    if (newStatus === "completed") toast("Task completed! 🎉", "success");
+  const refreshTasks = () => {
     getAllTasks(userId)
       .then((all) => {
         setAllTasks(all);
         setTaskContext(computeTaskContext(all, projects, todayString()), userId);
       })
       .catch(console.error);
+  };
+
+  const taskActions = createTaskActions({
+    persistUpdate: updateTask,
+    persistDelete: deleteTask,
+    setTasks: setAllTasks,
+    toast,
+    onPersisted: refreshTasks,
+  });
+
+  const handleToggleTask = async (task: Task) => {
+    await taskActions.toggle(task);
   };
 
   const handleDeleteTask = async (taskId: string) => {
-    const prevTasks = allTasks;
-    setAllTasks((prev) => prev.filter((t) => t.id !== taskId));
-    toast("Task deleted", "info");
-    getAllTasks(userId)
-      .then((all) => {
-        setAllTasks(all);
-        setTaskContext(computeTaskContext(all, projects, todayString()), userId);
-      })
-      .catch(console.error);
+    const task = allTasks.find((t) => t.id === taskId);
+    if (!task) return;
+    await taskActions.remove(task);
   };
 
   const handleUpdateTask = async (taskId: string, updates: Partial<Task>) => {
-    const prevTasks = allTasks;
+    const task = allTasks.find((t) => t.id === taskId);
+    if (!task) return;
     const clean = Object.fromEntries(
       Object.entries(updates).filter(([, v]) => v !== undefined)
     ) as Partial<Task>;
-    setAllTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...clean } : t)));
     setEditingTask(null);
-    toast("Task updated", "success");
-    getAllTasks(userId)
-      .then((all) => {
-        setAllTasks(all);
-        setTaskContext(computeTaskContext(all, projects, todayString()), userId);
-      })
-      .catch(console.error);
+    await taskActions.update(task, clean);
   };
 
   const handleAddProject = async (name: string, color: string) => {

@@ -1,7 +1,7 @@
 import { validMealMacros } from "@/lib/nutrition/goals";
 import {
   collection, doc, addDoc, updateDoc, deleteDoc,
-  getDocs, getDoc, query, where, setDoc,
+  getDocs, getDoc, query, where, setDoc, deleteField,
 } from "firebase/firestore";
 import { db } from "./firebase";
 import type { Task, Project, WorkoutSession, BodyWeightEntry, MealEntry, MacroGoals, WorkoutTemplate, NotificationPrefs, MealTemplate, UserProfileDocument } from "@/types";
@@ -72,8 +72,16 @@ export async function createTask(task: Omit<Task, "id">): Promise<Task> {
   return { id: ref.id, ...task };
 }
 
+/**
+ * Fields passed as `undefined` are removed from the document. Firestore rejects
+ * raw `undefined` values, which previously made un-completing a task fail.
+ */
 export async function updateTask(taskId: string, updates: Partial<Task>) {
-  await updateDoc(doc(db, "tasks", taskId), updates);
+  const payload: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(updates)) {
+    payload[key] = value === undefined ? deleteField() : value;
+  }
+  await updateDoc(doc(db, "tasks", taskId), payload);
 }
 
 export async function deleteTask(taskId: string) {
