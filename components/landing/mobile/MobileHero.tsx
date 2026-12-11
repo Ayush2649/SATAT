@@ -7,7 +7,7 @@ import { useLandingAuth } from "@/hooks/useLandingAuth";
 import HeroProductScene from "../HeroProductScene";
 
 export default function MobileHero() {
-  const { handleStartOrSignIn } = useLandingAuth();
+  const { handleStartOrSignIn, isAuthenticated, busy } = useLandingAuth();
   return (
     <section className="relative pt-24 sm:pt-32 pb-12 sm:pb-20 px-6 lg:px-12 overflow-hidden">
       <div className="max-w-md lg:max-w-[1280px] mx-auto lg:grid lg:grid-cols-12 lg:gap-12 lg:items-center text-left">
@@ -41,12 +41,15 @@ export default function MobileHero() {
                 e.preventDefault();
                 handleStartOrSignIn("/dashboard");
               }}
-              className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-7 py-3.5 text-sm font-semibold shadow-md active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              aria-disabled={busy || undefined}
+              className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-7 py-3.5 text-sm font-semibold shadow-md active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer aria-disabled:opacity-60"
             >
-              <span>Start free</span>
-              <span>&rarr;</span>
+              <span>{isAuthenticated ? "Open your dashboard" : busy ? "Opening Google…" : "Start free"}</span>
+              <span aria-hidden="true">&rarr;</span>
             </Link>
+            {!isAuthenticated && (
             <button
+              disabled={busy}
               type="button"
               onClick={() => {
                 handleStartOrSignIn("/dashboard");
@@ -74,6 +77,7 @@ export default function MobileHero() {
               </svg>
               <span>Sign in with Google</span>
             </button>
+            )}
           </div>
 
           {/* Trust points */}

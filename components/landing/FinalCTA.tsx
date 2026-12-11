@@ -13,7 +13,7 @@ if (typeof window !== "undefined") {
 }
 
 export default function FinalCTA() {
-  const { handleStartOrSignIn } = useLandingAuth();
+  const { handleStartOrSignIn, isAuthenticated } = useLandingAuth();
   const sectionRef = useRef<HTMLElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -153,7 +153,7 @@ export default function FinalCTA() {
               onPointerLeave={handlePointerLeave}
               className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-8 py-4 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 cursor-pointer min-h-[44px] hover:scale-105"
             >
-              <span>Begin in 60 seconds</span>
+              <span>{isAuthenticated ? "Open your dashboard" : "Start free"}</span>
               <span>→</span>
             </button>
           </div>

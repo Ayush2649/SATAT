@@ -7,7 +7,7 @@ import { useLandingAuth } from "@/hooks/useLandingAuth";
 import HeroProductScene from "./HeroProductScene";
 
 export default function Hero() {
-  const { handleStartOrSignIn } = useLandingAuth();
+  const { handleStartOrSignIn, isAuthenticated, busy } = useLandingAuth();
   return (
     <section className="relative pt-24 sm:pt-32 pb-12 sm:pb-20 px-6 md:px-12 lg:px-16 overflow-hidden w-full max-w-[1440px] xl:max-w-[1600px] mx-auto">
       {/* Centered Editorial Hook & Actions */}
@@ -40,15 +40,18 @@ export default function Hero() {
               e.preventDefault();
               handleStartOrSignIn("/dashboard");
             }}
-            className="w-full sm:w-auto min-w-[210px] py-3.5 px-7 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white font-semibold text-sm shadow-lg flex items-center justify-center gap-2 hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+            aria-disabled={busy || undefined}
+            className="w-full sm:w-auto min-w-[210px] py-3.5 px-7 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white font-semibold text-sm shadow-lg flex items-center justify-center gap-2 hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap aria-disabled:opacity-60"
           >
-            <span>Start free</span>
-            <span>&rarr;</span>
+            <span>{isAuthenticated ? "Open your dashboard" : busy ? "Opening Google…" : "Start free"}</span>
+            <span aria-hidden="true">&rarr;</span>
           </Link>
 
           {/* Button 2: Sign in with Google with official 4-color logo */}
+          {!isAuthenticated && (
           <button
             type="button"
+            disabled={busy}
             onClick={() => {
               handleStartOrSignIn("/dashboard");
               // fallback: signIn("google", { callbackUrl: "/dashboard" })
@@ -75,6 +78,7 @@ export default function Hero() {
             </svg>
             <span>Sign in with Google</span>
           </button>
+          )}
         </div>
       </div>
 

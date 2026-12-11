@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { CheckSquare, Dumbbell, Utensils, Sparkles, ArrowRight, X, Camera, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { OrbitMark } from "@/components/orbit/OrbitMark";
@@ -29,24 +29,50 @@ export default function ProductTour() {
     setVisible(false);
   };
 
+  // Steps change at once (no taps ignored mid-animation); the new step just
+  // fades in. Previously every step needed two taps.
   const goTo = (next: number, direction: 1 | -1 = 1) => {
-    if (animating) return;
     setDir(direction);
+    setStep(next);
     setAnimating(true);
-    setTimeout(() => { setStep(next); setAnimating(false); }, 220);
+    requestAnimationFrame(() => requestAnimationFrame(() => setAnimating(false)));
   };
 
   const next = () => step < 4 ? goTo(step + 1, 1) : dismiss();
   const back = () => step > 0 && goTo(step - 1, -1);
 
+  // Dialog behaviour: Escape closes, focus moves into the dialog and stays there.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!visible) return;
+    const root = dialogRef.current;
+    root?.querySelector<HTMLElement>("[data-tour-primary]")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); dismiss(); return; }
+      if (e.key !== "Tab" || !root) return;
+      const items = Array.from(root.querySelectorAll<HTMLElement>("button:not([disabled])"));
+      if (items.length === 0) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [visible, step]);
+
   if (!visible) return null;
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/55" onClick={dismiss} />
+      {/* Backdrop tap does nothing: closing is a deliberate choice (X or Escape). */}
+      <div className="absolute inset-0 bg-black/55" aria-hidden="true" />
 
       <div
-        className="relative w-full overflow-hidden border"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Introduction to SATAT, step ${step + 1} of 5`}
+        className="relative w-full overflow-y-auto overflow-x-hidden border max-h-[calc(100dvh-2rem)]"
         style={{
           background: "var(--surface-0)",
           borderColor: "var(--border)",
@@ -80,7 +106,7 @@ export default function ProductTour() {
           className="absolute bottom-0 left-0 right-0 flex items-center justify-between px-6 py-4"
           style={{ pointerEvents: "none" }}
         >
-          <div className="flex gap-1.5" style={{ pointerEvents: "auto" }}>
+          <div className="flex gap-1.5" aria-hidden="true">
             {[0,1,2,3,4].map(i => (
               <div key={i}
                 className="rounded-full transition-all duration-300"
@@ -105,10 +131,10 @@ function Nav({ onBack, onNext, isLast }: { onBack?: () => void; onNext: () => vo
       <div className="w-24" /> {/* spacer for dots */}
       <div className="flex items-center gap-2 ml-auto">
         {onBack && (
-          <button onClick={onBack} className="btn-ghost text-sm">Back</button>
+          <button type="button" onClick={onBack} className="btn-ghost text-sm min-h-11 px-4">Back</button>
         )}
-        <button onClick={onNext}
-          className="btn-primary inline-flex items-center gap-1.5 text-sm">
+        <button type="button" onClick={onNext} data-tour-primary
+          className="btn-primary inline-flex items-center gap-1.5 text-sm min-h-11 px-5">
           {isLast ? "Get started" : "Next"}
           {!isLast && <ArrowRight className="w-3.5 h-3.5" />}
         </button>
@@ -121,7 +147,7 @@ function Nav({ onBack, onNext, isLast }: { onBack?: () => void; onNext: () => vo
 function Step0({ onNext, onDismiss }: { onNext: () => void; onDismiss: () => void }) {
   return (
     <div className="overflow-hidden" style={{ background: "var(--surface-0)" }}>
-      <button onClick={onDismiss} className="absolute top-4 right-4 btn-ghost z-10" aria-label="Close introduction">
+      <button onClick={onDismiss} className="absolute top-2 right-2 btn-ghost z-10 w-11 h-11 inline-flex items-center justify-center" aria-label="Close introduction">
         <X className="w-4 h-4" />
       </button>
 
@@ -131,9 +157,9 @@ function Step0({ onNext, onDismiss }: { onNext: () => void; onDismiss: () => voi
           <Sparkles className="w-6 h-6" style={{ color: "var(--accent)" }} />
         </div>
 
-        <h1 className="text-xl font-semibold mb-2 leading-tight" style={{ color: "var(--text-1)" }}>
+        <h2 id="product-tour-title" className="text-xl font-semibold mb-2 leading-tight" style={{ color: "var(--text-1)" }}>
           Explore SATAT
-        </h1>
+        </h2>
         <p className="text-sm leading-relaxed max-w-[300px] mx-auto" style={{ color: "var(--text-2)" }}>
           Plan tasks, record workouts, and keep track of meals in one place.
         </p>
@@ -141,9 +167,9 @@ function Step0({ onNext, onDismiss }: { onNext: () => void; onDismiss: () => voi
 
       <div className="flex gap-2 px-6 py-4 justify-center flex-wrap">
         {[
-          { icon: CheckSquare, label: "Tasks" },
-          { icon: Dumbbell, label: "Workout" },
-          { icon: Utensils, label: "Diet" },
+          { icon: CheckSquare, label: "Plan" },
+          { icon: Dumbbell, label: "Train" },
+          { icon: Utensils, label: "Fuel" },
         ].map(({ icon: Icon, label }) => (
           <div key={label} className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5" style={{ background: "var(--surface-2)" }}>
             <Icon className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} />
@@ -160,20 +186,20 @@ function Step0({ onNext, onDismiss }: { onNext: () => void; onDismiss: () => voi
 /* ── STEP 1: Tasks — visual LEFT, text RIGHT ───────────────────────── */
 function Step1({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () => void; onDismiss: () => void }) {
   const tasks = [
-    { text: "Review PRD document", done: true },
-    { text: "Team standup call", done: true },
-    { text: "Ship v2 feature", done: false },
-    { text: "Update docs", done: false },
+    { text: "Morning walk", done: true },
+    { text: "Buy vegetables", done: true },
+    { text: "Finish the report", done: false },
+    { text: "Call home", done: false },
   ];
   return (
     <div className="overflow-hidden" style={{ background: "var(--surface-0)" }}>
-      <button onClick={onDismiss} className="absolute top-4 right-4 btn-ghost z-10" aria-label="Close introduction">
+      <button onClick={onDismiss} className="absolute top-2 right-2 btn-ghost z-10 w-11 h-11 inline-flex items-center justify-center" aria-label="Close introduction">
         <X className="w-4 h-4" />
       </button>
 
       {/* Top violet strip */}
       <div className="px-6 pt-5 pb-4 border-b" style={{ background: "var(--surface-2)", borderColor: "var(--border)" }}>
-        <span className="text-xs font-semibold" style={{ color: "var(--accent)" }}>Tasks</span>
+        <span className="text-xs font-semibold" style={{ color: "var(--accent)" }}>Plan</span>
         <h2 className="text-lg font-semibold mt-2 leading-tight" style={{ color: "var(--text-1)" }}>Keep today&apos;s work visible</h2>
       </div>
 
@@ -216,7 +242,7 @@ function Step1({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
         </div>
 
         {/* Right: short description */}
-        <div className="w-[130px] flex-shrink-0 p-4 flex flex-col justify-center gap-3" style={{ background: "var(--surface-2)" }}>
+        <div className="hidden sm:flex w-[130px] flex-shrink-0 p-4 flex-col justify-center gap-3" style={{ background: "var(--surface-2)" }}>
           <div className="text-xs leading-relaxed font-medium" style={{ color: "var(--text-2)" }}>
             <p className="font-semibold mb-1" style={{ color: "var(--text-1)" }}>Projects</p>
             Group tasks by Work, Personal, or Health.
@@ -242,7 +268,7 @@ function Step2({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
   ];
   return (
     <div className="overflow-hidden" style={{ background: "var(--surface-0)" }}>
-      <button onClick={onDismiss} className="absolute top-4 right-4 btn-ghost z-10" aria-label="Close introduction">
+      <button onClick={onDismiss} className="absolute top-2 right-2 btn-ghost z-10 w-11 h-11 inline-flex items-center justify-center" aria-label="Close introduction">
         <X className="w-4 h-4" />
       </button>
 
@@ -253,7 +279,7 @@ function Step2({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
             <Dumbbell className="w-5 h-5" style={{ color: "var(--accent)" }} />
           </div>
           <div>
-            <span className="text-xs font-semibold" style={{ color: "var(--accent)" }}>Workout</span>
+            <span className="text-xs font-semibold" style={{ color: "var(--accent)" }}>Train</span>
             <h2 className="text-lg font-semibold leading-tight" style={{ color: "var(--text-1)" }}>Every session, recorded.</h2>
           </div>
         </div>
@@ -310,13 +336,13 @@ function Step3({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
 
   return (
     <div className="overflow-hidden" style={{ background: "var(--surface-0)" }}>
-      <button onClick={onDismiss} className="absolute top-4 right-4 btn-ghost z-10" aria-label="Close introduction">
+      <button onClick={onDismiss} className="absolute top-2 right-2 btn-ghost z-10 w-11 h-11 inline-flex items-center justify-center" aria-label="Close introduction">
         <X className="w-4 h-4" />
       </button>
 
       {/* Emerald top + big calorie ring */}
       <div className="pt-5 pb-6 px-6 text-center border-b" style={{ background: "var(--surface-2)", borderColor: "var(--border)" }}>
-        <span className="text-xs font-semibold inline-block mb-3" style={{ color: "var(--accent)" }}>Diet</span>
+        <span className="text-xs font-semibold inline-block mb-3" style={{ color: "var(--accent)" }}>Fuel</span>
 
         {/* Big center ring */}
         <div className="relative inline-flex items-center justify-center mb-2">
@@ -366,7 +392,7 @@ function Step4({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
 
   return (
     <div className="overflow-hidden" style={{ background: "var(--surface-0)" }}>
-      <button onClick={onDismiss} className="absolute top-4 right-4 btn-ghost z-10" aria-label="Close introduction">
+      <button onClick={onDismiss} className="absolute top-2 right-2 btn-ghost z-10 w-11 h-11 inline-flex items-center justify-center" aria-label="Close introduction">
         <X className="w-4 h-4" />
       </button>
 
