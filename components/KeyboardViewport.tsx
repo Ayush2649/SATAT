@@ -41,6 +41,9 @@ export default function KeyboardViewport() {
       root.style.setProperty("--app-vvtop", `${metrics.visibleTop}px`);
       root.style.setProperty("--app-kb", `${metrics.keyboardInset}px`);
 
+      if (textFocused && metrics.visibleHeight < lastVisibleHeight - 40) queueReveal(150);
+      lastVisibleHeight = metrics.visibleHeight;
+
       const next = isKeyboardOpen({
         isMobile: window.innerWidth < 768,
         textFocused,
@@ -65,19 +68,28 @@ export default function KeyboardViewport() {
       if (!isTextEntry(el) || window.innerWidth >= 768) return;
       const rect = el.getBoundingClientRect();
       const top = vv?.offsetTop ?? 0;
-      const bottom = top + (vv?.height ?? window.innerHeight);
-      // Leave room for a sticky sheet footer below the field.
-      if (rect.top < top + 64 || rect.bottom > bottom - 96) {
+      let bottom = top + (vv?.height ?? window.innerHeight);
+      // Inside a sheet, the pinned footer covers the bottom of the visible area.
+      const footer = el.closest('[role="dialog"]')?.querySelector("[data-sheet-footer]");
+      if (footer) bottom = Math.min(bottom, footer.getBoundingClientRect().top);
+      if (rect.top < top + 64 || rect.bottom > bottom - 16) {
         el.scrollIntoView({ block: "center", behavior: "smooth" });
       }
+    };
+
+    // The keyboard often finishes opening after focus lands, so reveal again
+    // whenever the visible area shrinks while a field is focused.
+    let lastVisibleHeight = vv?.height ?? window.innerHeight;
+    const queueReveal = (delay: number) => {
+      window.clearTimeout(revealTimer);
+      revealTimer = window.setTimeout(revealFocused, delay);
     };
 
     const onFocusIn = (event: FocusEvent) => {
       schedule();
       if (!isTextEntry(event.target as Element)) return;
-      window.clearTimeout(revealTimer);
       // Wait for the keyboard animation and viewport resize to finish.
-      revealTimer = window.setTimeout(revealFocused, 350);
+      queueReveal(350);
     };
     const onFocusOut = () => {
       window.clearTimeout(revealTimer);
