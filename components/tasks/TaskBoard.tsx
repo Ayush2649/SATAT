@@ -47,6 +47,7 @@ import Sheet from "@/components/ui/Sheet";
 import { useRituals } from "@/lib/useRituals";
 import { taskFocusMinutes, withFocusTarget } from "@/lib/tasks/focus";
 import { createTaskActions } from "@/lib/tasks/taskActions";
+import { flushUndoables } from "@/lib/undoableAction";
 import { useFocusTimer } from "@/lib/useFocusTimer";
 import { useToast } from "@/components/ui/Toast";
 import { setTaskContext, computeTaskContext } from "@/lib/orbitContext";
@@ -250,6 +251,14 @@ export default function TaskBoard() {
   const [showAddProject, setShowAddProject] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
 
+  // Tasks deleted in the last few seconds (Undo still possible). A refetch must
+  // not bring them back before the delete is written.
+  const pendingDeleteIds = useRef(new Set<string>());
+  const withoutPendingDeletes = (list: Task[]) =>
+    pendingDeleteIds.current.size ? list.filter((t) => !pendingDeleteIds.current.has(t.id)) : list;
+  // Leaving the page writes any pending deletes so other screens agree.
+  useEffect(() => () => flushUndoables(), []);
+
   useEffect(() => {
     const action = searchParams?.get("action");
     if (action === "new") setShowAddTask(true);
@@ -289,7 +298,7 @@ export default function TaskBoard() {
       .then(([ps, loadedTasks]) => {
         if (cancelled) return;
         setProjects(ps);
-        setAllTasks(loadedTasks);
+        setAllTasks(withoutPendingDeletes(loadedTasks));
         setTaskContext(computeTaskContext(loadedTasks, ps, todayString()), userId);
       })
       .catch((err) => {
@@ -313,7 +322,7 @@ export default function TaskBoard() {
       if (!domain || domain === "tasks") {
         getAllTasks(userId)
           .then((loadedTasks) => {
-            setAllTasks(loadedTasks);
+            setAllTasks(withoutPendingDeletes(loadedTasks));
             setTaskContext(computeTaskContext(loadedTasks, projects, todayString()));
           })
           .catch((err) => console.error("Error refreshing tasks:", err));
@@ -436,13 +445,20 @@ export default function TaskBoard() {
     };
     if (desc.trim()) newTask.description = desc.trim();
     if (priority !== "none") newTask.priority = priority;
-    const created = await createTask(newTask);
+    let created: Task;
+    try {
+      created = await createTask(newTask);
+    } catch (err) {
+      console.error("Failed to create task:", err);
+      toast("Couldn't add the task. Check your connection and try again.", "error");
+      return;
+    }
     setAllTasks((prev) => [created, ...prev]);
     setShowAddTask(false);
     toast("Task added!", "success");
     getAllTasks(userId)
       .then((all) => {
-        setAllTasks(all);
+        setAllTasks(withoutPendingDeletes(all));
         setTaskContext(computeTaskContext(all, projects, todayString()), userId);
       })
       .catch(console.error);
@@ -451,7 +467,7 @@ export default function TaskBoard() {
   const refreshTasks = () => {
     getAllTasks(userId)
       .then((all) => {
-        setAllTasks(all);
+        setAllTasks(withoutPendingDeletes(all));
         setTaskContext(computeTaskContext(all, projects, todayString()), userId);
       })
       .catch(console.error);
@@ -462,6 +478,7 @@ export default function TaskBoard() {
     persistDelete: deleteTask,
     setTasks: setAllTasks,
     toast,
+    undoMs: 5000,
     onPersisted: refreshTasks,
   });
 
@@ -472,7 +489,12 @@ export default function TaskBoard() {
   const handleDeleteTask = async (taskId: string) => {
     const task = allTasks.find((t) => t.id === taskId);
     if (!task) return;
-    await taskActions.remove(task);
+    pendingDeleteIds.current.add(taskId);
+    try {
+      await taskActions.remove(task);
+    } finally {
+      pendingDeleteIds.current.delete(taskId);
+    }
   };
 
   const handleUpdateTask = async (taskId: string, updates: Partial<Task>) => {
@@ -2062,25 +2084,27 @@ function TaskCardItem({
         />
       </div>
 
-      {/* Middle Info */}
-      <div
-        className="min-w-0 flex-1 cursor-pointer"
-        onClick={() => !done && onEdit(task)}
+      {/* Middle Info: tapping it opens the task for editing */}
+      <button
+        type="button"
+        onClick={() => onEdit(task)}
+        aria-label={`Edit task: ${task.title}`}
+        className="min-w-0 flex-1 text-left cursor-pointer rounded-xl -m-1 p-1 outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]/50"
       >
-        <p className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B] truncate">
+        <span className="block text-[9px] font-bold tracking-wider uppercase text-[#8C857B] truncate">
           {energyLabel} · {projectName ? projectName.toUpperCase() : "GENERAL"}
-        </p>
-        <h3
+        </span>
+        <span
           className={cn(
-            "font-sans font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA] leading-snug line-clamp-1 mt-0.5",
+            "block font-sans font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA] leading-snug line-clamp-2 mt-0.5 break-words",
             done && "line-through text-[#8C857B]"
           )}
         >
           {task.title}
-        </h3>
+        </span>
 
         {/* Meta Pills Row */}
-        <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+        <span className="flex items-center gap-1.5 mt-1.5 flex-wrap">
           {priority === "high" && (
             <span className="whitespace-nowrap rounded-lg px-2 py-0.5 text-[10px] font-bold bg-[#FADCD5]/80 text-[#C94A38] dark:bg-[#2A1816] dark:text-[#F87171] dark:border dark:border-[#E05A47]/25">
               High Impact
@@ -2099,8 +2123,8 @@ function TaskCardItem({
           <span className="text-[11px] font-mono text-[#8C857B] whitespace-nowrap">
             {task.dueDate ? formatShortDate(task.dueDate) : "Today"}
           </span>
-        </div>
-      </div>
+        </span>
+      </button>
 
       {/* Right Actions */}
       <div className="flex items-center gap-1.5 shrink-0">
@@ -2110,7 +2134,7 @@ function TaskCardItem({
             type="button"
             className="w-8 h-8 rounded-full bg-[#191D1A] hover:bg-[#2D6A4F] text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0"
             title="Focus on task"
-            aria-label="Focus on task"
+            aria-label={`Start focus: ${task.title}`}
           >
             <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
           </button>
@@ -2119,7 +2143,7 @@ function TaskCardItem({
         <button
           onClick={() => onToggle(task)}
           type="button"
-          aria-label={done ? "Mark incomplete" : "Complete task"}
+          aria-label={done ? `Mark incomplete: ${task.title}` : `Complete task: ${task.title}`}
           className={cn(
             "w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer shrink-0",
             done
@@ -2133,9 +2157,9 @@ function TaskCardItem({
         <button
           onClick={() => onDelete(task.id)}
           type="button"
-          aria-label="Delete task"
+          aria-label={`Delete task: ${task.title}`}
           title="Delete task"
-          className="w-7 h-7 rounded-full text-stone-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          className="ml-1 w-9 h-9 rounded-full text-stone-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer shrink-0"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
@@ -2164,10 +2188,13 @@ function TaskComposerModal({
     dueDate: string,
     priority: TaskPriority | "none",
     projectId?: string
-  ) => void;
-  onSave?: (updates: Partial<Task>) => void;
+  ) => void | Promise<void>;
+  onSave?: (updates: Partial<Task>) => void | Promise<void>;
   onClose: () => void;
 }) {
+  // A second tap while the first save is in flight must not create a duplicate.
+  const submittingRef = useRef(false);
+  const [submitting, setSubmitting] = useState(false);
   const [title, setTitle] = useState(initialTask?.title ?? "");
   const [desc, setDesc] = useState((initialTask?.description ?? "").replace(/(?:^|\n)Focus target: \d+ min\s*$/, "").trim());
   const [dueDate, setDueDate] = useState(initialTask?.dueDate ?? defaultDate);
@@ -2188,12 +2215,22 @@ function TaskComposerModal({
     [title, activeProjectName]
   );
 
-  const handleSubmit = (e?: React.FormEvent) => {
+  const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim() || submittingRef.current) return;
+    submittingRef.current = true;
+    setSubmitting(true);
+    try {
+      await submit();
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
+  };
 
+  const submit = async () => {
     if (initialTask && onSave) {
-      onSave({
+      await onSave({
         title: title.trim(),
         description: withFocusTarget(desc, focusBlocks),
         dueDate,
@@ -2201,7 +2238,7 @@ function TaskComposerModal({
         projectId: activeProjectId,
       });
     } else if (onAdd) {
-      onAdd(title.trim(), withFocusTarget(desc, focusBlocks), dueDate, priority, activeProjectId);
+      await onAdd(title.trim(), withFocusTarget(desc, focusBlocks), dueDate, priority, activeProjectId);
     }
   };
 
@@ -2218,10 +2255,11 @@ function TaskComposerModal({
           <button
             type="submit"
             form="task-composer-form"
-            disabled={!title.trim()}
+            disabled={!title.trim() || submitting}
+            aria-busy={submitting}
             className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3.5 text-sm font-semibold shadow-md transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
           >
-            {initialTask ? "Save Changes →" : "Schedule into Today's Rhythm →"}
+            {submitting ? "Saving…" : initialTask ? "Save Changes →" : "Schedule into Today's Rhythm →"}
           </button>
           <button
             type="button"

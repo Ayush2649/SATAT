@@ -1,4 +1,5 @@
 import type { Task } from "@/types";
+import { runUndoable } from "@/lib/undoableAction";
 
 /**
  * Optimistic task mutations with per-item rollback.
@@ -16,7 +17,13 @@ export interface TaskActionDeps {
   persistUpdate: (taskId: string, updates: Partial<Task>) => Promise<void>;
   persistDelete: (taskId: string) => Promise<void>;
   setTasks: (updater: (prev: Task[]) => Task[]) => void;
-  toast: (message: string, kind: "success" | "error" | "info") => void;
+  toast: (
+    message: string,
+    kind: "success" | "error" | "info",
+    options?: { action?: { label: string; onClick: () => void }; durationMs?: number }
+  ) => void;
+  /** Grace period before a delete is written, with an Undo button. 0 = immediate. */
+  undoMs?: number;
   /** Called after a successful write, e.g. to refetch and refresh Orbit context. */
   onPersisted?: () => void;
   now?: () => number;
@@ -86,22 +93,45 @@ export function createTaskActions(deps: TaskActionDeps) {
       index = prev.findIndex((t) => t.id === original.id);
       return prev.filter((t) => t.id !== original.id);
     });
-    try {
-      await deps.persistDelete(original.id);
-    } catch (err) {
-      logError("Failed to delete task:", err);
+    const restore = () =>
       deps.setTasks((prev) => {
         if (prev.some((t) => t.id === original.id)) return prev;
         const next = [...prev];
         next.splice(index < 0 ? 0 : Math.min(index, next.length), 0, original);
         return next;
       });
+    const failed = (err: unknown) => {
+      logError("Failed to delete task:", err);
       deps.toast("Couldn't delete task. Please try again.", "error");
-      return false;
+    };
+
+    const undoMs = deps.undoMs ?? 0;
+    if (undoMs <= 0) {
+      try {
+        await deps.persistDelete(original.id);
+      } catch (err) {
+        restore();
+        failed(err);
+        return false;
+      }
+      deps.toast("Task deleted", "info");
+      deps.onPersisted?.();
+      return true;
     }
-    deps.toast("Task deleted", "info");
-    deps.onPersisted?.();
-    return true;
+
+    const handle = runUndoable({
+      commit: () => deps.persistDelete(original.id),
+      restore,
+      onFailed: failed,
+      delayMs: undoMs,
+    });
+    deps.toast("Task deleted", "info", {
+      action: { label: "Undo", onClick: () => handle.undo() },
+      durationMs: undoMs,
+    });
+    const outcome = await handle.done;
+    if (outcome === "committed") deps.onPersisted?.();
+    return outcome === "committed";
   }
 
   return { toggle, update, remove };

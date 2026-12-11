@@ -5,13 +5,22 @@ import { cn } from "@/lib/utils";
 
 type ToastType = "success" | "error" | "info" | "warning";
 
-interface ToastItem {
+export interface ToastOptions {
+  /** One inline action, e.g. Undo. Tapping it runs onClick and closes the toast. */
+  action?: { label: string; onClick: () => void };
+  /** How long the toast stays up. Defaults to 3.5 s. */
+  durationMs?: number;
+}
+
+interface ToastItem extends ToastOptions {
   id: string;
   message: string;
   type: ToastType;
 }
 
-const ToastContext = createContext<{ toast: (msg: string, type?: ToastType) => void }>({
+export type ToastFn = (msg: string, type?: ToastType, options?: ToastOptions) => void;
+
+const ToastContext = createContext<{ toast: ToastFn }>({
   toast: () => {},
 });
 
@@ -43,9 +52,14 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
     const timer = setTimeout(() => {
       setVisible(false);
       setTimeout(() => onRemove(toast.id), 300);
-    }, 3500);
+    }, toast.durationMs ?? 3500);
     return () => clearTimeout(timer);
-  }, [toast.id, onRemove]);
+  }, [toast.id, toast.durationMs, onRemove]);
+
+  const close = () => {
+    setVisible(false);
+    setTimeout(() => onRemove(toast.id), 300);
+  };
 
   return (
     <div
@@ -63,8 +77,20 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
     >
       <Icon className="w-4 h-4 flex-shrink-0" style={{ color: statusColors[toast.type] }} />
       <span className="flex-1 leading-snug">{toast.message}</span>
+      {toast.action && (
+        <button
+          type="button"
+          onClick={() => {
+            toast.action?.onClick();
+            close();
+          }}
+          className="flex-shrink-0 -my-2 px-3 py-2 min-h-[40px] rounded-full text-sm font-bold text-[#2D6A4F] dark:text-[#34D399] hover:bg-black/5 dark:hover:bg-white/10"
+        >
+          {toast.action.label}
+        </button>
+      )}
       <button
-        onClick={() => { setVisible(false); setTimeout(() => onRemove(toast.id), 300); }}
+        onClick={close}
         type="button"
         className="flex-shrink-0 -m-2.5 p-2.5 opacity-50 hover:opacity-100 transition-opacity"
         aria-label="Dismiss notification"
@@ -78,9 +104,9 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
-  const toast = useCallback((message: string, type: ToastType = "success") => {
+  const toast = useCallback<ToastFn>((message, type = "success", options) => {
     const id = Math.random().toString(36).slice(2);
-    setToasts((prev) => [...prev, { id, message, type }]);
+    setToasts((prev) => [...prev, { id, message, type, ...options }]);
   }, []);
 
   const remove = useCallback((id: string) => {

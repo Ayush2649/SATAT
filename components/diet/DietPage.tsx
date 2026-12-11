@@ -54,6 +54,7 @@ import { setDietContext } from "@/lib/orbitContext";
 import type { MealEntry, MealMacros, MacroGoals, MealTemplate } from "@/types";
 import EmptyState from "@/components/ui/EmptyState";
 import Sheet from "@/components/ui/Sheet";
+import { flushUndoables, runUndoable } from "@/lib/undoableAction";
 import { FuelPageSkeleton } from "@/components/ui/PageSkeletons";
 
 const defaultGoals: MacroGoals = DEFAULT_MACRO_GOALS;
@@ -70,6 +71,14 @@ export default function DietPage() {
 
   const [date, setDate] = useState(todayString());
   const [meals, setMeals] = useState<MealEntry[]>([]);
+  // Meals deleted in the last few seconds (Undo still possible); refetches skip them.
+  const pendingDeleteIds = useRef(new Set<string>());
+  const dateRef = useRef(date);
+  dateRef.current = date;
+  const withoutPendingDeletes = (list: MealEntry[]) =>
+    pendingDeleteIds.current.size ? list.filter((m) => !pendingDeleteIds.current.has(m.id)) : list;
+  // Leaving the page writes any pending deletes so other screens agree.
+  useEffect(() => () => flushUndoables(), []);
   const [goals, setGoals] = useState<MacroGoals | null>(null);
   const [loading, setLoading] = useState(true);
   const mealSavePending = useRef(false);
@@ -119,7 +128,7 @@ export default function DietPage() {
         if (cancelled) return;
 
         const loadedMeals = Array.isArray(mealData) ? mealData : [];
-        setMeals(loadedMeals);
+        setMeals(withoutPendingDeletes(loadedMeals));
         setGoals(goalData ? { ...defaultGoals, ...goalData } : defaultGoals);
         setTemplates(Array.isArray(templateData) ? templateData : []);
 
@@ -157,7 +166,7 @@ export default function DietPage() {
         (getMeals as any)(userId, date)
           .then((loadedMeals: any[]) => {
             if (Array.isArray(loadedMeals)) {
-              setMeals(loadedMeals);
+              setMeals(withoutPendingDeletes(loadedMeals));
             }
           })
           .catch((err: any) => console.error("Error refreshing meals:", err));
@@ -236,6 +245,7 @@ export default function DietPage() {
       setShowAddMeal(false);
       setScanDraft(null);
       setShowScanner(false);
+      toast(`Logged ${created.name || "meal"}`, "success");
       return true;
     } catch (error) {
       console.error("Failed to add meal:", error);
@@ -258,21 +268,37 @@ export default function DietPage() {
   };
 
   const handleDeleteMeal = async (mealId: string) => {
-    const prevMeals = meals;
-    const prevExpanded = expandedMealId;
-    setMeals((prev) => prev.filter((meal) => meal.id !== mealId));
-    if (expandedMealId === mealId) {
-      setExpandedMealId(null);
-    }
-    try {
-      await (deleteMeal as any)(mealId, userId);
-      toast("Meal entry deleted", "info");
-    } catch (error) {
-      console.error("Failed to delete meal:", error);
-      setMeals(prevMeals); // ROLLBACK
-      setExpandedMealId(prevExpanded);
-      toast("Failed to delete meal", "error");
-    }
+    const meal = meals.find((m) => m.id === mealId);
+    if (!meal) return;
+    const index = meals.indexOf(meal);
+    setMeals((prev) => prev.filter((m) => m.id !== mealId));
+    if (expandedMealId === mealId) setExpandedMealId(null);
+
+    // Written after 5 s unless the user taps Undo.
+    pendingDeleteIds.current.add(mealId);
+    const handle = runUndoable({
+      delayMs: 5000,
+      commit: () => (deleteMeal as any)(mealId, userId),
+      restore: () =>
+        setMeals((prev) => {
+          // If the user has moved to another day, the meal reappears when they come back.
+          if (meal.date && meal.date !== dateRef.current) return prev;
+          if (prev.some((m) => m.id === mealId)) return prev;
+          const next = [...prev];
+          next.splice(Math.min(Math.max(index, 0), next.length), 0, meal);
+          return next;
+        }),
+      onFailed: (error) => {
+        console.error("Failed to delete meal:", error);
+        toast("Couldn't delete the meal. Please try again.", "error");
+      },
+    });
+    toast("Meal deleted", "info", {
+      action: { label: "Undo", onClick: () => handle.undo() },
+      durationMs: 5000,
+    });
+    await handle.done;
+    pendingDeleteIds.current.delete(mealId);
   };
 
   const handleUpdateMeal = async (mealId: string, updates: Partial<MealEntry>) => {

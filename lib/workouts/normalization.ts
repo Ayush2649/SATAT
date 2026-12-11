@@ -1,5 +1,6 @@
 import type { WorkoutTemplate, ExerciseLog, SetLog, TemplateExercise } from "@/types";
 import { generateId } from "@/lib/utils";
+import { exerciseKey, previousSetFor } from "@/lib/workouts/history";
 
 /**
  * Normalizes a WorkoutTemplate into canonical ExerciseLog[] for an active workout logger session.
@@ -8,13 +9,20 @@ import { generateId } from "@/lib/utils";
  */
 export function normalizeTemplateToExercises(
   template: WorkoutTemplate,
-  idGenerator: () => string = generateId
+  idGenerator: () => string = generateId,
+  lastSetsByExercise?: Map<string, SetLog[]>
 ): ExerciseLog[] {
+  // Built-in and onboarding templates carry generic weights that are not the
+  // user's. Only prefill weights the user chose (custom templates) or lifted.
+  const templateWeightsAreTheUsers =
+    !template.isPreset && !template.isOnboarding && template.source !== "system" && template.source !== "onboarding";
+
   return template.exercises.map((te) => {
+    const lastSets = lastSetsByExercise?.get(exerciseKey(te.name));
     const exercise: ExerciseLog = {
       id: idGenerator(),
       name: te.name,
-      sets: Array.from({ length: te.defaultSets }, () => {
+      sets: Array.from({ length: te.defaultSets }, (_, setIndex) => {
         const set: SetLog = {
           id: idGenerator(),
           reps: te.defaultReps,
@@ -23,9 +31,15 @@ export function normalizeTemplateToExercises(
         };
 
         // For bodyweight exercises, weight is not applicable and must NEVER be set to undefined.
-        // For weighted movements (kg/lbs), initialize to defaultWeight if provided, else 0.
+        // For weighted movements (kg/lbs): last logged weight, else the user's own
+        // template weight, else 0 (shown as an empty field).
         if (te.defaultUnit !== "bodyweight") {
-          set.weight = te.defaultWeight ?? 0;
+          const previous = previousSetFor(lastSets, setIndex);
+          if (previous && previous.unit !== "bodyweight" && (previous.weight ?? 0) > 0) {
+            set.weight = previous.weight;
+          } else {
+            set.weight = templateWeightsAreTheUsers ? te.defaultWeight ?? 0 : 0;
+          }
         }
 
         return set;

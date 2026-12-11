@@ -20,6 +20,7 @@ import ProgressTrendChart from "@/components/dashboard/ProgressTrendChart";
 import ConsistencyHeatmap from "@/components/dashboard/ConsistencyHeatmap";
 import { TodayPageSkeleton } from "@/components/ui/PageSkeletons";
 import { cn, todayString, localDateString } from "@/lib/utils";
+import { extractOrComputeWorkoutCalories } from "@/lib/workouts/workoutMeta";
 import type { Task, MealEntry, MacroGoals, WorkoutSession, BodyWeightEntry, UserProfileDocument } from "@/types";
 
 /* ── Date Helpers ── */
@@ -300,9 +301,12 @@ export default function HomeView() {
 
   const todayWorkoutSubtitle = useMemo(() => {
     if (isWorkoutCompleted && displayedSession) {
-      const minutes = displayedSession.durationMinutes || 45;
-      const count = displayedSession.exercises?.length || 4;
-      return `✓ Session complete · ~${Math.round(minutes * 7.5)} kcal burned · ${count} exercises`;
+      const count = displayedSession.exercises?.length || 0;
+      const kcal = extractOrComputeWorkoutCalories(displayedSession as any);
+      const parts = ["✓ Session complete"];
+      if (kcal > 0) parts.push(`≈ ${kcal} kcal`);
+      if (count > 0) parts.push(`${count} ${count === 1 ? "exercise" : "exercises"}`);
+      return parts.join(" · ");
     }
     return "Choose a saved routine or build your own in Train.";
   }, [isWorkoutCompleted, displayedSession]);
@@ -354,9 +358,12 @@ export default function HomeView() {
           type: "workout",
           id: displayedSession.id || `session_${displayedSession.date}`,
           title: displayedSession.summary || "Workout Session",
-          subtitle: `Completed · ${displayedSession.exercises?.length || 4} exercises logged`,
+          subtitle: (() => {
+            const n = displayedSession.exercises?.length || 0;
+            return n > 0 ? `Completed · ${n} ${n === 1 ? "exercise" : "exercises"} logged` : "Completed";
+          })(),
           duration: minutes,
-          caloriesBurned: Math.round(minutes * 7.5),
+          caloriesBurned: extractOrComputeWorkoutCalories(displayedSession as any),
         });
       }
     }
@@ -712,7 +719,7 @@ export default function HomeView() {
                               {item.duration} MIN · TRAINING
                             </div>
                             <h4 className="text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5">{item.title}</h4>
-                            <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] truncate mt-0.5">{item.subtitle} · ~{item.caloriesBurned} kcal</p>
+                            <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] truncate mt-0.5">{item.subtitle}{item.caloriesBurned > 0 ? ` · ≈ ${item.caloriesBurned} kcal` : ""}</p>
                           </div>
                           <Link href="/dashboard/workout" className="shrink-0 text-[#2D6A4F] dark:text-[#34D399]">
                             <CheckCircle2 className="w-5 h-5" />
@@ -1124,7 +1131,7 @@ export default function HomeView() {
                               {item.title}
                             </h4>
                             <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] mt-0.5">
-                              {item.subtitle} · ~{item.caloriesBurned} kcal
+                              {item.subtitle}{item.caloriesBurned > 0 ? ` · ≈ ${item.caloriesBurned} kcal` : ""}
                             </p>
                           </div>
                         </div>
