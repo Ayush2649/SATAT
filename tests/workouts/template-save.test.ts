@@ -119,7 +119,7 @@ describe("Workout Template Load → Save Persistence & Schema Integrity", () => 
       });
     }
 
-    it("ensures bodyweight exercises omit weight entirely, while weighted exercises retain weight", () => {
+    it("ensures bodyweight exercises omit weight entirely, while weighted preset exercises start blank (0)", () => {
       const pullDay = WORKOUT_PRESETS.find((p) => p.name === "Pull Day")!;
       const exercises = normalizeTemplateToExercises(pullDay);
 
@@ -131,11 +131,12 @@ describe("Workout Template Load → Save Persistence & Schema Integrity", () => 
         expect(set.weight).toBeUndefined();
       }
 
+      // Built-in presets carry generic weights that are not the user's, so they are not prefilled.
       const deadlift = exercises.find((e) => e.name === "Deadlift")!;
       expect(deadlift).toBeDefined();
       for (const set of deadlift.sets) {
         expect(set.unit).toBe("kg");
-        expect(set.weight).toBe(100);
+        expect(set.weight).toBe(0);
       }
     });
   });

@@ -244,14 +244,16 @@ export function inferWorkoutSplitMeta(
 }
 
 /**
- * Extracts or dynamically calculates physiological calorie burn.
- * Follows the non-negotiable rule: NEVER displays "— Kcal" or "0 kcal".
+ * The single source for a workout's calorie figure, used by every screen.
+ * Order: the value saved with the session, a figure from its AI summary,
+ * then an estimate from what was actually logged. Returns 0 when nothing was
+ * logged, so callers can hide the number instead of inventing one.
  */
 export function extractOrComputeWorkoutCalories(
   workout: (WorkoutSession & { caloriesBurned?: number; coachReport?: string }) | null | undefined,
   fallbackBodyWeightKg: number = 74.1
 ): number {
-  if (!workout) return 340;
+  if (!workout) return 0;
 
   // 1. Explicit property
   if (typeof (workout as any).caloriesBurned === "number" && (workout as any).caloriesBurned > 0) {
@@ -278,7 +280,12 @@ export function extractOrComputeWorkoutCalories(
   const strengthCals = (workout.exercises?.length ?? 0) > 0 ? Math.round(duration * 6.8 + totalSets * 4) : 0;
   const total = strengthCals + cardioCals;
 
-  return total > 0 ? total : Math.round(duration * 6.8);
+  return total;
+}
+
+/** "≈ 310 kcal" — calories are always an estimate, so say so. */
+export function formatEstimatedCalories(calories: number): string {
+  return calories > 0 ? `≈ ${Math.round(calories)} kcal` : "";
 }
 
 /**
@@ -289,26 +296,22 @@ export function parseCoachReport(
   reportText: string | undefined,
   session?: WorkoutSession | null
 ): {
+  /** Empty when there is nothing honest to say; the UI hides empty sections. */
   intensityBadge: string;
   volumeHighlight: string;
   loadProgression: string;
   nextSessionTip: string;
 } {
   const calories = extractOrComputeWorkoutCalories(session as any);
+  const caloriesText = formatEstimatedCalories(calories);
 
   if (!reportText || !reportText.trim()) {
-    const exerciseCount = session?.exercises?.length ?? 4;
-    const totalSets = session?.exercises?.reduce((acc, ex) => acc + ex.sets.length, 0) ?? 12;
-    const totalVolume = session?.exercises?.reduce(
-      (acc, ex) => acc + ex.sets.reduce((s, set) => s + (set.weight || 0) * (set.reps || 0), 0),
-      0
-    ) ?? 3240;
-
+    // No AI report: state only what was logged. No invented physiology.
     return {
-      intensityBadge: `High Intensity · 🔥 ${calories} kcal`,
-      volumeHighlight: `Completed ${totalSets} working sets across ${exerciseCount} movements with ${totalVolume > 0 ? `${totalVolume.toLocaleString()}kg workload.` : "disciplined execution."} Strong biomechanical consistency maintained.`,
-      loadProgression: `Progressive resistance sustained across compound lifts. Muscular fatigue threshold achieved; adaptive recovery window initiates over the next 24–48 hours.`,
-      nextSessionTip: `Target 30–40g high-bioavailability protein within 2 hours. Hydrate with 500ml electrolyte water to replenish glycogen and accelerate myofibrillar repair.`,
+      intensityBadge: caloriesText,
+      volumeHighlight: describeLoggedWork(session),
+      loadProgression: "",
+      nextSessionTip: "",
     };
   }
 
@@ -316,7 +319,7 @@ export function parseCoachReport(
   const clean = reportText.replace(/\*\*/g, "").replace(/\*/g, "");
 
   // Detect intensity
-  let intensityLevel = "High Intensity";
+  let intensityLevel = "";
   const lower = clean.toLowerCase();
   if (lower.includes("very high")) intensityLevel = "Peak Intensity";
   else if (lower.includes("moderate")) intensityLevel = "Moderate Cadence";
@@ -381,22 +384,33 @@ export function parseCoachReport(
   }
 
   // Fallbacks if sections were not cleanly identified
-  if (!volumeHighlight) {
-    volumeHighlight = lines[0] || "Exceptional set execution and consistent movement tempo throughout the session.";
-  }
-  if (!loadProgression) {
-    loadProgression = lines[1] || "Target an incremental 1–2kg load or +1 rep progression on primary compound movements next cycle.";
-  }
-  if (!nextSessionTip) {
-    nextSessionTip = lines[2] || lines[lines.length - 1] || "Prioritize restful recovery and replenish with adequate dietary protein.";
-  }
+  // Fall back to the report's own lines, never to made-up text.
+  if (!volumeHighlight) volumeHighlight = lines[0] || describeLoggedWork(session);
 
   return {
-    intensityBadge: `${intensityLevel} · 🔥 ${calories} kcal`,
+    intensityBadge: [intensityLevel, caloriesText].filter(Boolean).join(" · "),
     volumeHighlight,
     loadProgression,
     nextSessionTip,
   };
+}
+
+/** A factual one-liner about the logged work, e.g. "3 sets across 1 exercise · 1,440 kg lifted." */
+export function describeLoggedWork(session?: WorkoutSession | null): string {
+  const exercises = session?.exercises ?? [];
+  const sets = exercises.reduce((acc, ex) => acc + (ex.sets?.length || 0), 0);
+  const volume = exercises.reduce(
+    (acc, ex) => acc + (ex.sets ?? []).reduce((v, set) => v + (set.weight || 0) * (set.reps || 0), 0),
+    0
+  );
+  const cardio = session?.cardioLogs?.length ?? 0;
+  const parts: string[] = [];
+  if (sets > 0) {
+    parts.push(`${sets} ${sets === 1 ? "set" : "sets"} across ${exercises.length} ${exercises.length === 1 ? "exercise" : "exercises"}`);
+  }
+  if (volume > 0) parts.push(`${Math.round(volume).toLocaleString("en-IN")} kg lifted`);
+  if (cardio > 0) parts.push(`${cardio} cardio ${cardio === 1 ? "activity" : "activities"}`);
+  return parts.length ? `${parts.join(" · ")}.` : "";
 }
 
 /**

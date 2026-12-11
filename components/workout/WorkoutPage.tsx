@@ -54,6 +54,8 @@ import {
   normalizeTemplateToExercises,
   normalizeExercisesToTemplateExercises,
 } from "@/lib/workouts/normalization";
+import { parseWorkoutDraft, workoutDraftKey, hasDraftContent, type WorkoutDraft } from "@/lib/workouts/draft";
+import { buildLastSetsByExercise, exerciseKey, formatPreviousSet, previousSetFor } from "@/lib/workouts/history";
 import {
   inferWorkoutSplitMeta,
   extractOrComputeWorkoutCalories,
@@ -238,6 +240,39 @@ export default function WorkoutPage() {
   const [caloriesBurned, setCaloriesBurned] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
 
+  // ── Unsaved workout draft (kept on this device) ──
+  // Restored once the saved sessions have loaded, so a draft always wins over
+  // the server copy; only after that do we start writing, so the empty initial
+  // state can never wipe a draft.
+  const draftHydrated = useRef(false);
+  useEffect(() => {
+    if (loading || !userId || draftHydrated.current) return;
+    draftHydrated.current = true;
+    try {
+      const key = workoutDraftKey(userId);
+      const draft = parseWorkoutDraft(window.localStorage.getItem(key), {
+        userId,
+        today: todayString(),
+        now: Date.now(),
+      });
+      if (!draft) {
+        window.localStorage.removeItem(key);
+        return;
+      }
+      setExercises(draft.exercises);
+      setCardioLogs(draft.cardioLogs);
+      setDuration(draft.duration);
+      setActiveSessionTitle(draft.title);
+      setIsEditingSession(draft.isEditingSession);
+      setView("log");
+      toast("Restored your unsaved workout", "info");
+    } catch {
+      /* storage unavailable (private mode); nothing to restore */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, userId]);
+
+
   // Reset editing mode whenever switching tabs away from log
   useEffect(() => {
     if (view !== "log") {
@@ -386,8 +421,41 @@ export default function WorkoutPage() {
   const todaySession = pastSessions.find((s) => s.date === todayString()) ?? null;
 
   // Real athlete body weight
-  const latestBodyWeight = bodyWeightEntries[0]?.weightKg || (bodyWeight ? parseFloat(bodyWeight) : 74.1);
-  const bwKg = latestBodyWeight;
+  // Only show a body weight the user actually logged; estimates fall back to 70 kg quietly.
+  const latestBodyWeight: number | null =
+    bodyWeightEntries[0]?.weightKg || (bodyWeight && parseFloat(bodyWeight) > 0 ? parseFloat(bodyWeight) : null);
+  const bwKg = latestBodyWeight ?? 70;
+  // What the user really lifted last time, per exercise (today excluded).
+  const lastSetsByExercise = useMemo(() => buildLastSetsByExercise(pastSessions, todayString()), [pastSessions]);
+
+  // Keep the open logger on this device while it has unsaved work.
+  useEffect(() => {
+    if (!draftHydrated.current || !userId) return;
+    try {
+      const key = workoutDraftKey(userId);
+      // Only an open logger counts as unsaved work. A finished session shown as a
+      // summary (even with its exercises still loaded) is not a draft.
+      const showingSummary = !!todaySession && todaySession.status !== "in-progress" && !isEditingSession;
+      if (showingSummary || !hasDraftContent({ exercises, cardioLogs })) {
+        window.localStorage.removeItem(key);
+        return;
+      }
+      const draft: WorkoutDraft = {
+        v: 1,
+        userId,
+        day: todayString(),
+        savedAt: Date.now(),
+        exercises,
+        cardioLogs,
+        duration,
+        title: activeSessionTitle,
+        isEditingSession,
+      };
+      window.localStorage.setItem(key, JSON.stringify(draft));
+    } catch {
+      /* storage full or unavailable; the in-memory session still works */
+    }
+  }, [userId, exercises, cardioLogs, duration, activeSessionTitle, isEditingSession, todaySession]);
 
   // Active primary session in assigned routine
   const primarySession = useMemo(() => {
@@ -547,7 +615,7 @@ export default function WorkoutPage() {
 
   // ── Template Actions ──
   const handleLoadTemplate = (tpl: WorkoutTemplate) => {
-    const loaded = normalizeTemplateToExercises(tpl);
+    const loaded = normalizeTemplateToExercises(tpl, undefined, lastSetsByExercise);
     setExercises(loaded);
     setActiveSessionTitle(tpl.name);
     setIsEditingSession(true);
@@ -562,9 +630,9 @@ export default function WorkoutPage() {
       const defaultExercises = exercises.length > 0
         ? normalizeExercisesToTemplateExercises(exercises)
         : [
-            { id: generateId(), name: "Bench Press", defaultSets: 3, defaultReps: 10, defaultWeight: 60, defaultUnit: "kg" as const },
-            { id: generateId(), name: "Incline DB Press", defaultSets: 3, defaultReps: 10, defaultWeight: 26, defaultUnit: "kg" as const },
-            { id: generateId(), name: "Lateral Raises", defaultSets: 3, defaultReps: 15, defaultWeight: 10, defaultUnit: "kg" as const },
+            { id: generateId(), name: "Bench Press", defaultSets: 3, defaultReps: 10, defaultWeight: 0, defaultUnit: "kg" as const },
+            { id: generateId(), name: "Incline DB Press", defaultSets: 3, defaultReps: 10, defaultWeight: 0, defaultUnit: "kg" as const },
+            { id: generateId(), name: "Lateral Raises", defaultSets: 3, defaultReps: 15, defaultWeight: 0, defaultUnit: "kg" as const },
           ];
 
       const tpl: Omit<WorkoutTemplate, "id"> = {
@@ -634,8 +702,10 @@ export default function WorkoutPage() {
   };
 
   // ── Save Completed Workout ──
+  // State updates are async, so a fast second tap can still see saving === false.
+  const savingRef = useRef(false);
   const handleSave = async () => {
-    if (saving) return;
+    if (saving || savingRef.current) return;
     if (!hasAnything) {
       toast("Add at least one movement or cardio activity", "error");
       return;
@@ -657,6 +727,7 @@ export default function WorkoutPage() {
       return;
     }
 
+    savingRef.current = true;
     setSaving(true);
     try {
       // Guarantee clean Firestore document (no undefined fields) strictly from completed sets
@@ -752,6 +823,7 @@ export default function WorkoutPage() {
       console.error("Failed to save workout session:", err);
       toast("Failed to save workout", "error");
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -863,7 +935,7 @@ export default function WorkoutPage() {
           className="bg-[#EFECE4] hover:bg-[#E4E0D6] border border-[#1C1917]/[0.06] rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1917] transition-all cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
         >
           <span>⚖️</span>
-          <span>{latestBodyWeight} kg</span>
+          <span>{latestBodyWeight ? `${latestBodyWeight} kg` : "Add weight"}</span>
         </button>
       </div>
 
@@ -987,9 +1059,9 @@ export default function WorkoutPage() {
                             ENERGY
                           </div>
                           <div className="text-base font-bold text-[#E05A47] mt-0.5">
-                            🔥 {sessionCals}
+                            {sessionCals > 0 ? `≈ ${sessionCals}` : "—"}
                           </div>
-                          <div className="text-[9px] text-stone-400">kcal</div>
+                          <div className="text-[9px] text-stone-400">kcal (est.)</div>
                         </div>
                         <div>
                           <div className="text-[9px] font-bold tracking-wider uppercase text-stone-400">
@@ -1118,19 +1190,22 @@ export default function WorkoutPage() {
                       <div className="flex items-start justify-between gap-2 mb-4">
                         <div>
                           <div className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#2D6A4F] dark:text-[#34D399]">
-                            ORBIT BIOMECHANICAL SYNTHESIS
+                            {todaySession.summary ? "ORBIT SUMMARY" : "WHAT YOU LOGGED"}
                           </div>
                           <h3 className="font-serif text-2xl text-[#1C1917] dark:text-[#F4F1EA] mt-0.5 leading-tight">
-                            Session Intelligence
+                            Session summary
                           </h3>
                         </div>
+                        {coachIntel.intensityBadge && (
                         <span className="bg-[#FADCD5]/70 dark:bg-[#341B18] text-[#C94A38] dark:text-[#F87171] rounded-full px-3 py-1 text-[10px] font-bold whitespace-nowrap shrink-0 border border-transparent dark:border-[#E05A47]/30">
                           {coachIntel.intensityBadge}
                         </span>
+                        )}
                       </div>
 
                       <div className="space-y-3">
                         {/* Sub-Card 1: Mint Sage Highlight */}
+                        {coachIntel.volumeHighlight && (
                         <div className="bg-[#F2F9F5] dark:bg-[#13221B] border border-[#2D6A4F]/20 dark:border-[#34D399]/25 text-[#1C1917] dark:text-[#E6F4ED] rounded-[20px] p-4">
                           <div className="text-[10px] font-bold tracking-wider uppercase text-[#2D6A4F] dark:text-[#34D399] flex items-center gap-1.5">
                             <Check className="w-3.5 h-3.5 text-[#2D6A4F] dark:text-[#34D399]" />
@@ -1145,8 +1220,10 @@ export default function WorkoutPage() {
                             {coachIntel.volumeHighlight}
                           </p>
                         </div>
+                        )}
 
                         {/* Sub-Card 2: Warm Stone Progression */}
+                        {coachIntel.loadProgression && (
                         <div className="bg-[#F6F3EC] dark:bg-[#181E1A] border border-[#1C1917]/[0.06] dark:border-white/[0.08] rounded-[20px] p-4">
                           <div className="text-[10px] font-bold tracking-wider uppercase text-[#1C1917] dark:text-[#F4F1EA] flex items-center gap-1.5">
                             <TrendingUp className="w-3.5 h-3.5 text-[#1C1917] dark:text-[#34D399]" />
@@ -1161,20 +1238,24 @@ export default function WorkoutPage() {
                             {coachIntel.loadProgression}
                           </p>
                         </div>
+                        )}
 
                         {/* Sub-Card 3: Deep Botanical Espresso Next Session Tip */}
+                        {coachIntel.nextSessionTip && (
                         <div className="bg-[#191D1A] dark:bg-[#101412] text-[#FCFBF9] rounded-[20px] p-4 shadow-md border border-transparent dark:border-white/[0.08]">
                           <div className="text-[10px] font-bold tracking-wider uppercase text-[#E05A47] flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5 text-[#E05A47]" />
-                            NEXT SESSION ACTIVATION TIP
+                            NEXT SESSION TIP
                           </div>
                           <p className="text-xs text-stone-200 dark:text-stone-300 leading-relaxed mt-1.5">
                             {coachIntel.nextSessionTip}
                           </p>
                         </div>
+                        )}
                       </div>
 
                       {/* Interactive Scannable Toggle */}
+                      {(coachIntel.loadProgression || coachIntel.volumeHighlight.length > 160) && (
                       <button
                         type="button"
                         onClick={() => setShowFullAnalysis(!showFullAnalysis)}
@@ -1182,6 +1263,7 @@ export default function WorkoutPage() {
                       >
                         {showFullAnalysis ? "Show less ⌃" : "Show full analysis ⌄"}
                       </button>
+                      )}
                     </div>
                   </>
                 );
@@ -1489,8 +1571,7 @@ export default function WorkoutPage() {
                       {/* Set Rows */}
                       <div className="space-y-2">
                         {ex.sets.map((set, setIdx) => {
-                          const prevSet = ex.sets[setIdx - 1];
-                          const prevText = prevSet ? `${prevSet.weight || 0}kg × ${prevSet.reps}` : "—";
+                          const prevText = formatPreviousSet(previousSetFor(lastSetsByExercise.get(exerciseKey(ex.name)), setIdx));
 
                           return (
                             <div key={set.id} className="grid grid-cols-12 gap-2 items-center">
@@ -1979,8 +2060,7 @@ export default function WorkoutPage() {
                       </thead>
                       <tbody className="divide-y divide-[#1C1917]/[0.04]">
                         {ex.sets.map((set, setIdx) => {
-                          const prevSet = ex.sets[setIdx - 1];
-                          const prevText = prevSet ? `${prevSet.weight || 0}kg × ${prevSet.reps}` : "—";
+                          const prevText = formatPreviousSet(previousSetFor(lastSetsByExercise.get(exerciseKey(ex.name)), setIdx));
                           return (
                             <tr key={set.id} className="hover:bg-black/[0.01]">
                               <td className="py-2.5 px-2 text-center">
@@ -2566,7 +2646,7 @@ export default function WorkoutPage() {
                         {s.durationMinutes || 45} min
                       </span>
                       <span className="bg-[#FADCD5]/80 text-[#C94A38] rounded-full px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap shrink-0">
-                        🔥 {cals} kcal
+                        ≈ {cals} kcal
                       </span>
                     </div>
 
@@ -2667,7 +2747,7 @@ export default function WorkoutPage() {
               data-autofocus
               type="number"
               step="0.1"
-              placeholder="74.5"
+              placeholder="e.g. 70"
               value={newBodyWeight}
               onChange={(e) => setNewBodyWeight(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleLogBodyWeight()}

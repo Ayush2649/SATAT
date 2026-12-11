@@ -159,6 +159,7 @@ function SheetInner({
 
           {footer && (
             <div
+              data-sheet-footer
               className={cn(
                 "shrink-0 px-5 pt-3 border-t border-[#1C1917]/[0.06] dark:border-white/[0.06] bg-[#FCFBF9] dark:bg-[#141916]",
                 isSheet ? "sheet-safe-bottom pb-[max(0.75rem,env(safe-area-inset-bottom))]" : "pb-4",
