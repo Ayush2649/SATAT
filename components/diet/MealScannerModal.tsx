@@ -18,7 +18,8 @@ import {
   Maximize2,
   Minimize2,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, todayString } from "@/lib/utils";
+import { mealTimestampFor, shortDayLabel } from "@/lib/nutrition/fuel-ui";
 import MacroDonutBreakdown from "@/components/diet/MacroDonutBreakdown";
 import { resolveDishThumbnail } from "@/lib/diet/dishMatcher";
 import type { MealEntry } from "@/types";
@@ -265,7 +266,10 @@ export default function MealScannerModal({
   onSwitchToManual,
   onSwitchToVoice,
 }: MealScannerModalProps) {
+  // Two pickers: the camera one opens the camera on phones; the gallery one never forces it.
   const fileRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const logLabel = date === todayString() ? "Log meal" : `Log to ${shortDayLabel(date)}`;
   const abortControllerRef = useRef<AbortController | null>(null);
 
   // Plate Photo AI state (starts strictly empty - zero fake preloaded photos!)
@@ -415,6 +419,14 @@ export default function MealScannerModal({
     }
   };
 
+  const onPicked = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    // Reset so picking the same photo again still fires a change.
+    e.target.value = "";
+    if (file) void handleFile(file);
+  };
+  const canRetryScan = Boolean(lastUploadedFileRef.current) && error !== "Choose an image under 15 MB." && !error.startsWith("Your component corrections");
+
   const isNoFoodDetected = Boolean(result?.noFoodDetected);
   const [editingFood, setEditingFood] = useState(false);
 
@@ -432,7 +444,7 @@ export default function MealScannerModal({
     setSaving(true);
     try {
       const thumbnail = lastUploadedFileRef.current ? await resizeImageClient(lastUploadedFileRef.current, 500, 0.78) : null;
-      const saved = await onSave({ userId, date, name: detectedDishName, macros: { calories: currentCalories, proteinG: currentProtein, carbsG: currentCarbs, fatG: currentFat }, ...(thumbnail && thumbnail.base64.length < 150000 ? { photoUrl: `data:${thumbnail.mimeType};base64,${thumbnail.base64}` } : {}), createdAt: Date.now(), nutritionStatus: "estimated", hasIncompleteNutrition: false, scanReview: JSON.parse(JSON.stringify({ version: 1, components: componentsForSave(components), micronutrients: componentSummary.micronutrients })) });
+      const saved = await onSave({ userId, date, name: detectedDishName, macros: { calories: currentCalories, proteinG: currentProtein, carbsG: currentCarbs, fatG: currentFat }, ...(thumbnail && thumbnail.base64.length < 150000 ? { photoUrl: `data:${thumbnail.mimeType};base64,${thumbnail.base64}` } : {}), createdAt: mealTimestampFor(date), nutritionStatus: "estimated", hasIncompleteNutrition: false, scanReview: JSON.parse(JSON.stringify({ version: 1, components: componentsForSave(components), micronutrients: componentSummary.micronutrients })) });
       if (saved !== false) { try { localStorage.removeItem(draftKey); } catch { /* Storage restricted. */ } }
     } catch { setError("Could not save. Your reviewed components are kept; try again."); }
     finally { setSaving(false); }
@@ -444,9 +456,9 @@ export default function MealScannerModal({
 
   return (
     <Sheet
-      title="Fuel Scanner"
-      eyebrow="RITUAL SCAN"
+      title="Scan meal"
       onClose={handleClose}
+      closeOnBackdrop={!scanning && !saving}
       size="lg"
       closeLabel="Close Scanner"
       bodyClassName="px-4 sm:px-6 space-y-4"
@@ -463,25 +475,29 @@ export default function MealScannerModal({
 
           <div className="space-y-4 animate-fade-in">
             <input
-                ref={fileRef}
+                ref={cameraRef}
                 type="file"
-                aria-label="Meal photo"
+                aria-label="Take a meal photo"
                 accept="image/*"
                 capture="environment"
                 className="hidden"
                 disabled={scanning}
-                onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
+                onChange={onPicked}
+              />
+            <input
+                ref={fileRef}
+                type="file"
+                aria-label="Choose a meal photo from gallery"
+                accept="image/*"
+                className="hidden"
+                disabled={scanning}
+                onChange={onPicked}
               />
 
               {/* STATE 1: INITIAL EMPTY CAPTURE STATE */}
               {!preview && !result && (
                 <div
-                  onClick={() => fileRef.current?.click()}
-                  role="button"
-                tabIndex={0}
-                aria-label="Choose a meal photo"
-                onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); fileRef.current?.click(); } }}
-                className="rounded-[26px] border-2 border-dashed border-[#1C1917]/15 bg-[#F6F3EC] p-7 text-center relative overflow-hidden aspect-[4/3] flex flex-col items-center justify-center cursor-pointer hover:border-[#E05A47] transition-all group shadow-2xs"
+                className="rounded-[26px] border-2 border-dashed border-[#1C1917]/15 bg-[#F6F3EC] p-7 text-center relative overflow-hidden aspect-[4/3] flex flex-col items-center justify-center transition-all group shadow-2xs"
                 >
                   <div className="absolute top-3.5 left-3.5 w-6 h-6 border-t-2 border-l-2 border-[#2D6A4F]/50 rounded-tl-lg pointer-events-none group-hover:border-[#E05A47]" />
                   <div className="absolute top-3.5 right-3.5 w-6 h-6 border-t-2 border-r-2 border-[#2D6A4F]/50 rounded-tr-lg pointer-events-none group-hover:border-[#E05A47]" />
@@ -492,16 +508,27 @@ export default function MealScannerModal({
                     <Camera className="w-6 h-6 text-[#B8432F]" />
                   </div>
                   <h3 className="font-serif text-xl text-[#1C1917] leading-snug">
-                    Capture or Upload Your Plate
+                    Photograph your plate
                   </h3>
                   <p className="text-xs text-[#57534E] max-w-[240px] mt-1 leading-relaxed">
-                    Take a photo of your meal or pick from gallery for instant macro breakdown.
+                    Take a photo now or pick one from your gallery.
                   </p>
 
-                  <div className="mt-4">
-                    <span className="bg-[#C94A38] text-white rounded-full px-4 py-2 text-xs font-semibold shadow-xs inline-flex items-center gap-1.5">
-                      <Camera className="w-3.5 h-3.5" /> Take / Choose Photo
-                    </span>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => cameraRef.current?.click()}
+                      className="min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 text-xs font-semibold shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Camera className="w-3.5 h-3.5" /> Take photo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      className="min-h-11 bg-[#191D1A] hover:bg-black text-white rounded-full px-4 text-xs font-semibold shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      Choose from gallery
+                    </button>
                   </div>
                 </div>
               )}
@@ -542,7 +569,7 @@ export default function MealScannerModal({
                         onClose();
                         onSwitchToManual?.();
                       }}
-                      className="bg-[#EFECE4] text-[#1C1917] rounded-full px-3 py-1.5 font-semibold text-xs cursor-pointer"
+                      className="min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full px-4 font-semibold text-xs cursor-pointer"
                     >
                       Type meal
                     </button>
@@ -552,22 +579,42 @@ export default function MealScannerModal({
                         onClose();
                         onSwitchToVoice?.();
                       }}
-                      className="bg-[#2D6A4F] text-white rounded-full px-3 py-1.5 font-semibold text-xs cursor-pointer"
+                      className="min-h-11 bg-[#2D6A4F] text-white rounded-full px-4 font-semibold text-xs cursor-pointer"
                     >
                       Speak meal
                     </button>
                   </div>
                 </div>
-              ) : error ? (
-                <div className="rounded-2xl p-3 text-xs font-semibold bg-[#FADCD5] text-[#C94A38] border border-[#E05A47]/20">
-                  {error}
+              ) : error && !scanning ? (
+                <div role="alert" className="rounded-2xl p-3 text-xs font-semibold bg-[#FADCD5] text-[#C94A38] border border-[#E05A47]/20 space-y-2">
+                  <p>{error}</p>
+                  {!result && (
+                    <div className="flex flex-wrap gap-2">
+                      {canRetryScan && (
+                        <button
+                          type="button"
+                          onClick={handleReanalyzeWithHint}
+                          className="min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 text-xs font-semibold cursor-pointer"
+                        >
+                          Try again
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => fileRef.current?.click()}
+                        className="min-h-11 bg-[#FCFBF9] text-[#1C1917] border border-[#1C1917]/10 rounded-full px-4 text-xs font-semibold cursor-pointer"
+                      >
+                        Choose another photo
+                      </button>
+                    </div>
+                  )}
                 </div>
               ) : null}
 
               {!result && (
               <div className="bg-[#FCFBF9] dark:bg-[#1C221E] rounded-[24px] p-4 border border-[#1C1917]/[0.06] dark:border-white/10 shadow-2xs">
                 <label className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block mb-1.5">
-                  CONTEXT HINT (OPTIONAL — OIL, GHEE, PREPARATION)
+                  NOTE (OPTIONAL): OIL, GHEE, HOW IT WAS COOKED
                 </label>
                 <div className="relative flex items-center">
                   <input
@@ -610,29 +657,48 @@ export default function MealScannerModal({
                       <AlertCircle className="w-4 h-4 text-[#D97706] shrink-0" />
                       <span>Could not detect a clear meal on this plate</span>
                     </div>
-                    <p className="text-xs mt-1 leading-relaxed text-[#B45309]">
-                      Make sure your food is clearly visible in good lighting, or type what you&apos;re eating in the Context Hint box above and tap Re-Analyze.
+                    <p className="text-xs mt-1 leading-relaxed text-[#92400E]">
+                      Make sure the food is clearly visible in good light, or type what you ate below and analyze the same photo again.
                     </p>
+                  </div>
+
+                  <div>
+                    <label htmlFor="scan-nofood-hint" className="text-xs font-bold text-[#92400E] block mb-1">
+                      What&apos;s on the plate?
+                    </label>
+                    <input
+                      id="scan-nofood-hint"
+                      type="text"
+                      enterKeyHint="go"
+                      placeholder="e.g. 2 aloo parathas with curd"
+                      value={hint}
+                      onChange={(e) => setHint(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && hint.trim()) {
+                          e.preventDefault();
+                          handleReanalyzeWithHint();
+                        }
+                      }}
+                      className="w-full min-h-11 bg-white/80 rounded-xl px-3.5 py-2.5 text-xs text-[#1C1917] outline-none border border-[#F59E0B]/30"
+                    />
                   </div>
 
                   <div className="flex flex-wrap gap-2 pt-1">
                     <button
                       type="button"
-                      onClick={() => fileRef.current?.click()}
-                      className="bg-[#191D1A] hover:bg-black text-white rounded-full px-4 py-2 text-xs font-semibold cursor-pointer transition-all active:scale-95"
+                      onClick={handleReanalyzeWithHint}
+                      disabled={!hint.trim()}
+                      className="min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 text-xs font-semibold cursor-pointer transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#C94A38]"
                     >
-                      Retake / Choose Another Photo
+                      Analyze with hint
                     </button>
-
-                    {hint.trim() && (
-                      <button
-                        type="button"
-                        onClick={handleReanalyzeWithHint}
-                        className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-2 text-xs font-semibold cursor-pointer transition-all active:scale-95"
-                      >
-                        Analyze from Context Hint
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      className="min-h-11 bg-[#191D1A] hover:bg-black text-white rounded-full px-4 text-xs font-semibold cursor-pointer transition-all active:scale-95"
+                    >
+                      Choose another photo
+                    </button>
                   </div>
                 </div>
               )}
@@ -653,16 +719,16 @@ export default function MealScannerModal({
                       <ScanComponentEditor variant="dark" suggestions={suggestions} onSuggestionsChange={setSuggestions} rows={components} onChange={rows => { setComponents(rows); setError(""); }} onEditingChange={setEditingFood} />
                     </div>
                     <p className="text-xs text-white/60">{componentSummary.complete && !suggestions.length ? "Estimated nutrition · portions and cooking oil may vary." : "Partial total · some nutrition is missing."}</p>
-                    <button type="button" onClick={handleLogPlateMeal} disabled={saving || !componentSummary.complete || needsInventoryReview || editingFood || currentCalories <= 0} className="w-full rounded-full bg-[var(--satat-brand)] text-white py-3.5 text-sm font-semibold disabled:opacity-50">{saving ? "Saving meal…" : "Log to Today’s Fuel"}</button>
+                    <button type="button" onClick={handleLogPlateMeal} disabled={saving || !componentSummary.complete || needsInventoryReview || editingFood || currentCalories <= 0} className="w-full rounded-full bg-[var(--satat-brand)] text-white py-3.5 text-sm font-semibold disabled:opacity-50">{saving ? "Saving meal…" : logLabel}</button>
                   </section>
-                  <div className="flex justify-center gap-5 text-xs text-[var(--satat-text-secondary)]">
-                    <button type="button" onClick={resetPlateState}>Scan again</button>
-                    <button type="button" onClick={() => { handleClose(); onSwitchToManual?.({ name: detectedDishName, macros: { calories: currentCalories, proteinG: currentProtein, carbsG: currentCarbs, fatG: currentFat }, incomplete: !componentSummary.complete || needsInventoryReview }); }}>Enter manually</button>
+                  <div className="flex justify-center gap-2 text-xs text-[var(--satat-text-secondary)]">
+                    <button type="button" onClick={resetPlateState} className="min-h-11 px-4 rounded-full font-semibold underline underline-offset-2 cursor-pointer">Scan again</button>
+                    <button type="button" className="min-h-11 px-4 rounded-full font-semibold underline underline-offset-2 cursor-pointer" onClick={() => { handleClose(); onSwitchToManual?.({ name: detectedDishName, macros: { calories: currentCalories, proteinG: currentProtein, carbsG: currentCarbs, fatG: currentFat }, incomplete: !componentSummary.complete || needsInventoryReview }); }}>Enter manually</button>
                   </div>
-                  <details className="text-xs text-[var(--satat-text-muted)]"><summary className="cursor-pointer text-center">Add a note for the scan</summary>
+                  <details className="text-xs text-[var(--satat-text-muted)]"><summary className="cursor-pointer text-center min-h-11 flex items-center justify-center">Add a note for the scan</summary>
               <div className="bg-[#FCFBF9] dark:bg-[#1C221E] rounded-[24px] p-4 border border-[#1C1917]/[0.06] dark:border-white/10 shadow-2xs">
                 <label className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block mb-1.5">
-                  CONTEXT HINT (OPTIONAL — OIL, GHEE, PREPARATION)
+                  NOTE (OPTIONAL): OIL, GHEE, HOW IT WAS COOKED
                 </label>
                 <div className="relative flex items-center">
                   <input

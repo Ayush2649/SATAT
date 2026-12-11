@@ -1,7 +1,7 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "@/components/ui/Toast";
-import { DEFAULT_MACRO_GOALS, validMealMacros, parseMealMacroFields } from "@/lib/nutrition/goals";
+import { DEFAULT_MACRO_GOALS, validMealMacros } from "@/lib/nutrition/goals";
 
 import React, { useState, useEffect, useRef } from "react";
 import NextImage from "next/image";
@@ -56,6 +56,25 @@ import EmptyState from "@/components/ui/EmptyState";
 import Sheet from "@/components/ui/Sheet";
 import { flushUndoables, runUndoable } from "@/lib/undoableAction";
 import { FuelPageSkeleton } from "@/components/ui/PageSkeletons";
+import { plural } from "@/lib/plural";
+import {
+  MEAL_SLOTS,
+  type MealSlot,
+  batchSummary,
+  calorieBalance,
+  checkMealFields,
+  clampToToday,
+  goalsProblem,
+  GOAL_RANGES,
+  hasDishMatch,
+  mealTimestampFor,
+  mergeMealMacros,
+  plainCategoryLabel,
+  saveMealBatch,
+  shortDayLabel,
+  slotForHour,
+  slotOfMeal,
+} from "@/lib/nutrition/fuel-ui";
 
 const defaultGoals: MacroGoals = DEFAULT_MACRO_GOALS;
 
@@ -80,7 +99,11 @@ export default function DietPage() {
   // Leaving the page writes any pending deletes so other screens agree.
   useEffect(() => () => flushUndoables(), []);
   const [goals, setGoals] = useState<MacroGoals | null>(null);
+  // False until the user has saved their own goals; defaults are never shown as theirs.
+  const [goalsSet, setGoalsSet] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const mealSavePending = useRef(false);
   const [savingMeal, setSavingMeal] = useState(false);
 
@@ -115,38 +138,45 @@ export default function DietPage() {
     }
 
     let cancelled = false;
+    const requestedDate = date;
+    // A slow answer for a day the user has already left must not overwrite the new day.
+    const stale = () => cancelled || requestedDate !== dateRef.current;
 
     const loadDietData = async () => {
       setLoading(true);
-      try {
-        const [mealData, goalData, templateData] = await Promise.all([
-          (getMeals as any)(userId, date),
-          (getMacroGoals as any)(userId),
-          (getMealTemplates as any)(userId),
-        ]);
+      setLoadError(false);
+      setExpandedMealId(null);
+      const [mealResult, goalResult, templateResult] = await Promise.allSettled([
+        (getMeals as any)(userId, requestedDate),
+        (getMacroGoals as any)(userId),
+        (getMealTemplates as any)(userId),
+      ]);
+      if (stale()) return;
 
-        if (cancelled) return;
-
-        const loadedMeals = Array.isArray(mealData) ? mealData : [];
+      if (mealResult.status === "fulfilled") {
+        const loadedMeals = Array.isArray(mealResult.value) ? mealResult.value : [];
         setMeals(withoutPendingDeletes(loadedMeals));
-        setGoals(goalData ? { ...defaultGoals, ...goalData } : defaultGoals);
-        setTemplates(Array.isArray(templateData) ? templateData : []);
-
-        // Default the first meal to expanded if any exists
-        if (loadedMeals.length > 0) {
-          setExpandedMealId(loadedMeals[0].id);
-        } else {
-          setExpandedMealId(null);
-        }
-      } catch (error) {
-        console.error("Failed to load diet data:", error);
-        if (!cancelled) {
-          setMeals([]);
-          setTemplates([]);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
+      } else {
+        console.error("Failed to load meals:", mealResult.reason);
+        setMeals([]);
+        setLoadError(true);
       }
+
+      if (goalResult.status === "fulfilled") {
+        const goalData = goalResult.value;
+        setGoals(goalData ? { ...defaultGoals, ...goalData } : defaultGoals);
+        setGoalsSet(Boolean(goalData));
+      } else {
+        console.error("Failed to load macro goals:", goalResult.reason);
+      }
+
+      if (templateResult.status === "fulfilled") {
+        setTemplates(Array.isArray(templateResult.value) ? templateResult.value : []);
+      } else {
+        console.error("Failed to load saved meals:", templateResult.reason);
+      }
+
+      setLoading(false);
     };
 
     void loadDietData();
@@ -154,7 +184,7 @@ export default function DietPage() {
     return () => {
       cancelled = true;
     };
-  }, [userId, date, firebaseUser, isReady]);
+  }, [userId, date, firebaseUser, isReady, reloadKey]);
 
   // Listen for real-time Orbit / studio mutations across windows or copilot
   useEffect(() => {
@@ -163,9 +193,12 @@ export default function DietPage() {
       const customEvent = e as CustomEvent;
       const domain = customEvent.detail?.domain;
       if (!domain || domain === "meals" || domain === "diet") {
-        (getMeals as any)(userId, date)
+        const requestedDate = date;
+        (getMeals as any)(userId, requestedDate)
           .then((loadedMeals: any[]) => {
+            if (requestedDate !== dateRef.current) return;
             if (Array.isArray(loadedMeals)) {
+              setLoadError(false);
               setMeals(withoutPendingDeletes(loadedMeals));
             }
           })
@@ -190,9 +223,15 @@ export default function DietPage() {
     { calories: 0, proteinG: 0, carbsG: 0, fatG: 0 }
   );
 
-  const isToday = date === todayString();
-  const targetCalories = goals?.calories ?? 2000;
-  const remainingCalories = Math.max(0, targetCalories - Math.round(totals.calories));
+  const today = todayString();
+  const isToday = date === today;
+  const dayLabel = isToday ? "today" : shortDayLabel(date);
+  const targetCalories = goals?.calories ?? DEFAULT_MACRO_GOALS.calories;
+  const calorieState = calorieBalance(targetCalories, totals.calories);
+  const remainingCalories = calorieState.amount;
+  // Goals shown on screen only when the user has set them.
+  const shownGoals = goalsSet ? goals : null;
+  const proteinToGo = shownGoals ? Math.max(0, Math.round(shownGoals.proteinG - totals.proteinG)) : 0;
 
   // Keep Orbit's diet context in sync so it can answer meal-specific questions.
   useEffect(() => {
@@ -212,24 +251,30 @@ export default function DietPage() {
         carbsG: Math.round(totals.carbsG),
         fatG: Math.round(totals.fatG),
       },
-      goals: goals
+      goals: shownGoals
         ? {
-            calories: Math.round(goals.calories),
-            proteinG: Math.round(goals.proteinG),
-            carbsG: Math.round(goals.carbsG),
-            fatG: Math.round(goals.fatG),
+            calories: Math.round(shownGoals.calories),
+            proteinG: Math.round(shownGoals.proteinG),
+            carbsG: Math.round(shownGoals.carbsG),
+            fatG: Math.round(shownGoals.fatG),
           }
         : null,
       date,
     } as any, userId);
-  }, [userId, date, meals, goals, totals.calories, totals.proteinG, totals.carbsG, totals.fatG]);
+  }, [userId, date, meals, shownGoals, totals.calories, totals.proteinG, totals.carbsG, totals.fatG]);
 
   const changeDate = (days: number) => {
     setDate((current) => {
       const next = new Date(`${current}T12:00:00`);
       next.setDate(next.getDate() + days);
-      return localDateString(next);
+      return clampToToday(localDateString(next), todayString());
     });
+  };
+
+  // Adds a saved meal to the list only if it belongs to the day on screen.
+  const appendIfShown = (created: MealEntry) => {
+    if (created.date && created.date !== dateRef.current) return;
+    setMeals((prev) => (prev.some((m) => m.id === created.id) ? prev : [...prev, created]));
   };
 
   const handleAddMeal = async (meal: Omit<MealEntry, "id">) => {
@@ -238,7 +283,7 @@ export default function DietPage() {
     setSavingMeal(true);
     try {
       const created = await (addMeal as any)(meal);
-      setMeals((prev) => [...prev, created]);
+      appendIfShown(created);
       if (!expandedMealId) {
         setExpandedMealId(created.id);
       }
@@ -257,14 +302,10 @@ export default function DietPage() {
     }
   };
 
-  const handleAddManualMeal = (name: string, macros: MealMacros) => {
-    handleAddMeal({
-      userId,
-      date,
-      name,
-      macros,
-      createdAt: Date.now(),
-    });
+  // Meal ideas open the add form prefilled so the user checks the numbers before logging.
+  const openMealIdea = (name: string, macros: MealMacros) => {
+    setScanDraft({ name, macros });
+    setShowAddMeal(true);
   };
 
   const handleDeleteMeal = async (mealId: string) => {
@@ -301,34 +342,44 @@ export default function DietPage() {
     pendingDeleteIds.current.delete(mealId);
   };
 
-  const handleUpdateMeal = async (mealId: string, updates: Partial<MealEntry>) => {
-    const prevMeals = meals;
-    setMeals((prev) =>
-      prev.map((m) => (m.id === mealId ? { ...m, ...updates } : m))
-    );
+  /** Resolves true when saved; false keeps the edit sheet open with the user's changes. */
+  const handleUpdateMeal = async (mealId: string, updates: Partial<MealEntry>): Promise<boolean> => {
     try {
       await updateMeal(mealId, updates);
-      toast("Meal updated! 🥗", "success");
+      setMeals((prev) => prev.map((m) => (m.id === mealId ? { ...m, ...updates } : m)));
+      toast("Meal updated", "success");
+      return true;
     } catch (error) {
       console.error("Failed to update meal:", error);
-      setMeals(prevMeals);
-      toast("Could not update meal. Try again.", "error");
+      toast("Couldn't save your changes. Check your connection and try again.", "error");
+      return false;
     }
   };
 
-  const handleSaveGoals = async (nextGoals: MacroGoals) => {
+  const goalsSavePending = useRef(false);
+  const handleSaveGoals = async (nextGoals: MacroGoals): Promise<boolean> => {
+    if (goalsSavePending.current) return false;
+    goalsSavePending.current = true;
     try {
       await (saveMacroGoals as any)(userId, nextGoals);
       setGoals(nextGoals);
+      setGoalsSet(true);
       setShowGoals(false);
-      toast("Macro goals updated! 🎯", "success");
+      toast("Goals saved", "success");
+      return true;
     } catch (error) {
       console.error("Failed to save macro goals:", error);
-      toast("Could not save goals. Please try again.", "error");
+      toast("Couldn't save your goals. Please try again.", "error");
+      return false;
+    } finally {
+      goalsSavePending.current = false;
     }
   };
 
-  const handleSaveTemplate = async (template: Omit<MealTemplate, "id">) => {
+  const templateSavePending = useRef(false);
+  const handleSaveTemplate = async (template: Omit<MealTemplate, "id">): Promise<boolean> => {
+    if (templateSavePending.current) return false;
+    templateSavePending.current = true;
     try {
       const saved = await (saveMealTemplate as any)(template);
       setTemplates((prev) => {
@@ -336,26 +387,50 @@ export default function DietPage() {
         return [...prev, next];
       });
       setSavingTemplate(null);
-      toast(`Saved "${template.name}" to meal library!`, "success");
+      toast(`Saved "${template.name}" to your saved meals`, "success");
+      return true;
     } catch (error) {
       console.error("Failed to save meal template:", error);
-      toast("Could not save template. Please try again.", "error");
+      toast("Couldn't save this meal for later. Please try again.", "error");
+      return false;
+    } finally {
+      templateSavePending.current = false;
     }
   };
 
-  const handleDeleteTemplate = async (templateId: string) => {
-    try {
-      await (deleteMealTemplate as any)(templateId, userId);
-      setTemplates((prev) => prev.filter((template) => template.id !== templateId));
-    } catch (error) {
-      console.error("Failed to delete meal template:", error);
-    }
+  const handleDeleteTemplate = (templateId: string) => {
+    const template = templates.find((t) => t.id === templateId);
+    if (!template) return;
+    const index = templates.indexOf(template);
+    setTemplates((prev) => prev.filter((t) => t.id !== templateId));
+
+    // Written after 5 s unless the user taps Undo.
+    const handle = runUndoable({
+      delayMs: 5000,
+      commit: () => (deleteMealTemplate as any)(templateId, userId),
+      restore: () =>
+        setTemplates((prev) => {
+          if (prev.some((t) => t.id === templateId)) return prev;
+          const next = [...prev];
+          next.splice(Math.min(Math.max(index, 0), next.length), 0, template);
+          return next;
+        }),
+      onFailed: (error) => {
+        console.error("Failed to delete meal template:", error);
+        toast("Couldn't delete the saved meal. Please try again.", "error");
+      },
+    });
+    toast(`Deleted "${template.name}"`, "info", {
+      action: { label: "Undo", onClick: () => handle.undo() },
+      durationMs: 5000,
+    });
   };
 
   const handleLogFromTemplate = async (meal: Omit<MealEntry, "id">, templateId: string) => {
     try {
       const created = await (addMeal as any)(meal);
-      setMeals((prev) => [...prev, created]);
+      appendIfShown(created);
+      toast(`Logged ${created?.name || meal.name}`, "success");
 
       const template = templates.find((item) => item.id === templateId);
       if (template) {
@@ -381,37 +456,43 @@ export default function DietPage() {
     }
   };
 
-  const handleLogVoiceMeals = async (payload: any) => {
-    const candidates = Array.isArray(payload)
-      ? payload
-      : Array.isArray(payload?.meals)
-      ? payload.meals
-      : [payload];
-
-    const validMeals = candidates.filter(Boolean);
-
-    for (const item of validMeals) {
-      const meal = item?.meal ?? item;
-      if (!meal?.name || !meal?.macros) continue;
-
-      const normalized: Omit<MealEntry, "id"> = {
-        userId,
-        date,
-        name: meal.name,
-        macros: {
-          calories: Number(meal.macros.calories) || 0,
-          proteinG: Number(meal.macros.proteinG) || 0,
-          carbsG: Number(meal.macros.carbsG) || 0,
-          fatG: Number(meal.macros.fatG) || 0,
-          ...(meal.macros.fiberG != null ? { fiberG: Number(meal.macros.fiberG) || 0 } : {}),
-        },
-        createdAt: meal.createdAt || Date.now(),
-      };
-
-      await handleAddMeal(normalized);
+  /**
+   * Saves every voice item, then shows one summary toast. Returns the items that failed so
+   * the voice sheet can stay open and list them; it closes only when everything saved.
+   */
+  const voiceSavePending = useRef(false);
+  const handleLogVoiceMeals = async (items: { name: string; macros: MealMacros }[]) => {
+    if (voiceSavePending.current) return items;
+    voiceSavePending.current = true;
+    const logDate = date;
+    const createdAt = mealTimestampFor(logDate);
+    try {
+      const valid = items.filter((m) => m?.name && m?.macros);
+      const { saved, failed } = await saveMealBatch(valid, async (meal) => {
+        const normalized: Omit<MealEntry, "id"> = {
+          userId,
+          date: logDate,
+          name: meal.name,
+          macros: {
+            calories: Number(meal.macros.calories) || 0,
+            proteinG: Number(meal.macros.proteinG) || 0,
+            carbsG: Number(meal.macros.carbsG) || 0,
+            fatG: Number(meal.macros.fatG) || 0,
+            ...(meal.macros.fiberG != null ? { fiberG: Number(meal.macros.fiberG) || 0 } : {}),
+          },
+          createdAt,
+        };
+        const created = (await (addMeal as any)(normalized)) as MealEntry;
+        appendIfShown(created);
+        return created;
+      });
+      const summary = batchSummary(saved.length, valid.length);
+      toast(summary.message, summary.kind);
+      if (failed.length === 0) setShowVoiceMeal(false);
+      return failed;
+    } finally {
+      voiceSavePending.current = false;
     }
-
-    setShowVoiceMeal(false);
   };
 
   if (loading && meals.length === 0) {
@@ -436,7 +517,7 @@ export default function DietPage() {
           <button
             onClick={() => setShowVoiceMeal(true)}
             type="button"
-            className="w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+            className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
             title="Log meal by voice"
             aria-label="Log meal by voice"
           >
@@ -446,7 +527,7 @@ export default function DietPage() {
           <button
             onClick={() => setShowSaved(true)}
             type="button"
-            className="w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+            className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
             title="Saved meals"
             aria-label="Saved meals"
           >
@@ -456,7 +537,7 @@ export default function DietPage() {
           <button
             onClick={() => setShowGoals(true)}
             type="button"
-            className="w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+            className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
             title="Nutrition goals"
             aria-label="Daily macro goals"
           >
@@ -466,25 +547,26 @@ export default function DietPage() {
       </div>
 
       {/* ── 2. DATE NAVIGATOR CAPSULE ── */}
-      <div className="bg-[#FCFBF9] rounded-full px-3 py-1.5 border border-[#1C1917]/[0.06] shadow-2xs flex items-center justify-between mb-4">
-        <div className="flex items-center gap-1.5">
+      <div className="bg-[#FCFBF9] rounded-[28px] px-2 py-1 border border-[#1C1917]/[0.06] shadow-2xs flex flex-wrap items-center justify-between gap-x-1 mb-4">
+        <div className="flex items-center gap-1">
           <button
             onClick={() => changeDate(-1)}
             type="button"
-            className="w-8 h-8 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] flex items-center justify-center text-[#1C1917] transition-all cursor-pointer"
+            className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] flex items-center justify-center text-[#1C1917] transition-all cursor-pointer"
             aria-label="Previous day"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             type="button"
+            aria-pressed={date === localDateString(new Date(Date.now() - 86400000))}
             onClick={() => {
               const y = new Date();
               y.setDate(y.getDate() - 1);
               setDate(localDateString(y));
             }}
             className={cn(
-              "px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer",
+              "min-h-11 px-3 rounded-full text-xs font-bold transition-all cursor-pointer",
               date === localDateString(new Date(Date.now() - 86400000))
                 ? "bg-[#191D1A] text-white"
                 : "bg-[#EFECE4] text-[#57534E] hover:text-[#191D1A]"
@@ -494,9 +576,10 @@ export default function DietPage() {
           </button>
           <button
             type="button"
+            aria-pressed={isToday}
             onClick={() => setDate(todayString())}
             className={cn(
-              "px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer",
+              "min-h-11 px-3 rounded-full text-xs font-bold transition-all cursor-pointer",
               isToday
                 ? "bg-[#2D6A4F] text-white"
                 : "bg-[#EFECE4] text-[#57534E] hover:text-[#191D1A]"
@@ -507,7 +590,8 @@ export default function DietPage() {
           <button
             onClick={() => changeDate(1)}
             type="button"
-            className="w-8 h-8 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] flex items-center justify-center text-[#1C1917] transition-all cursor-pointer"
+            disabled={date >= today}
+            className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] flex items-center justify-center text-[#1C1917] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#EFECE4]"
             aria-label="Next day"
           >
             <ChevronRight className="w-4 h-4" />
@@ -515,13 +599,15 @@ export default function DietPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="flex items-center gap-1.5 bg-[#F6F3EC] hover:bg-[#EFECE4] text-[#1C1917] rounded-full px-3 py-1 text-xs font-bold cursor-pointer transition-all">
+          <label className="min-h-11 flex items-center gap-1.5 bg-[#F6F3EC] hover:bg-[#EFECE4] text-[#1C1917] rounded-full px-3 text-xs font-bold cursor-pointer transition-all">
             <Calendar className="w-3.5 h-3.5 text-[#2D6A4F]" />
             <span>{formatDate(date)}</span>
             <input
               type="date"
               value={date}
-              onChange={(e) => e.target.value && setDate(e.target.value)}
+              max={today}
+              aria-label="Pick a day"
+              onChange={(e) => e.target.value && setDate(clampToToday(e.target.value, todayString()))}
               className="sr-only"
             />
           </label>
@@ -541,6 +627,21 @@ export default function DietPage() {
           <span className="text-xs text-stone-300 font-medium break-words min-w-0">
             {loading && meals.length === 0 ? (
               <span className="text-stone-400 animate-pulse">Calculating nutrition...</span>
+            ) : loadError ? (
+              <span className="text-stone-300">Couldn&apos;t load</span>
+            ) : !goalsSet ? (
+              <button
+                type="button"
+                onClick={() => setShowGoals(true)}
+                className="min-h-11 px-1 text-white font-bold underline underline-offset-2 cursor-pointer"
+              >
+                Set goals
+              </button>
+            ) : calorieState.over ? (
+              <>
+                <strong className="text-white font-bold">{remainingCalories.toLocaleString()} kcal</strong>{" "}
+                over
+              </>
             ) : (
               <>
                 <strong className="text-white font-bold">{remainingCalories.toLocaleString()} kcal</strong>{" "}
@@ -551,16 +652,22 @@ export default function DietPage() {
         </div>
 
         {/* 3-Segment Macro Donut Breakdown (Dark Variant) */}
-        <MacroDonutBreakdown
-          variant="dark"
-          calories={totals.calories}
-          carbs={totals.carbsG}
-          fat={totals.fatG}
-          protein={totals.proteinG}
-          targetCarbs={goals?.carbsG}
-          targetFat={goals?.fatG}
-          targetProtein={goals?.proteinG}
-        />
+        {loadError ? (
+          <p className="text-xs text-stone-300 leading-relaxed">
+            Your totals will show here once your meals load.
+          </p>
+        ) : (
+          <MacroDonutBreakdown
+            variant="dark"
+            calories={totals.calories}
+            carbs={totals.carbsG}
+            fat={totals.fatG}
+            protein={totals.proteinG}
+            targetCarbs={shownGoals?.carbsG}
+            targetFat={shownGoals?.fatG}
+            targetProtein={shownGoals?.proteinG}
+          />
+        )}
       </div>
 
       {/* ── 4. FLAGSHIP USP LAUNCHER CARD: "SCAN PLATE OR BARCODE" ── */}
@@ -602,245 +709,67 @@ export default function DietPage() {
               setScannerMode("plate");
               setShowScanner(true);
             }}
-            className="w-full sm:w-auto bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-5 py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer whitespace-nowrap active:scale-95"
+            className="w-full sm:w-auto min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-5 py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer whitespace-nowrap active:scale-95"
           >
             <Camera className="w-4 h-4" />
-            <span>Scan Plate</span>
+            <span>Scan meal</span>
           </button>
         </div>
       </div>
 
-      {/* ── 5. "TODAY'S NOURISHMENT LOG" SECTION ── */}
+      {/* ── 5. MEALS FOR THE SELECTED DAY ── */}
       <div className="mb-4">
         {/* Section Header */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center">
-            <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
-              TODAY&apos;S NOURISHMENT LOG
-            </span>
-            <span className="bg-[#EFECE4] text-[#1C1917] text-xs font-bold px-2 py-0.5 rounded-full ml-1.5">
-              {meals.length}
-            </span>
+            <h2 className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+              {isToday ? "Today’s meals" : `Meals on ${dayLabel}`}
+            </h2>
+            {!loadError && !loading && (
+              <span className="bg-[#EFECE4] text-[#1C1917] text-xs font-bold px-2 py-0.5 rounded-full ml-1.5">
+                {meals.length}
+              </span>
+            )}
           </div>
 
           <button
             onClick={() => setShowAddMeal(true)}
             type="button"
-            className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer"
+            className="min-h-11 bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 text-xs font-semibold transition-all cursor-pointer"
           >
-            + Manual Log
+            + Add meal
           </button>
         </div>
 
         {/* Logged Meal Cards */}
-        {loading ? (
-          <div className="space-y-3">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-20 bg-[#FCFBF9] rounded-[26px] animate-pulse" />
-            ))}
-          </div>
-        ) : meals.length === 0 ? (
-          <div className="bg-[#FCFBF9] rounded-[28px] p-8 text-center border border-[#1C1917]/[0.06] shadow-xs">
-            <Utensils className="w-8 h-8 text-[#6B645A] mx-auto mb-2 opacity-60" />
-            <p className="font-serif text-lg text-[#1C1917]">No Meals Logged Today</p>
-            <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
-              Snap a plate with instant AI vision, speak your meal, or log manual dishes.
-            </p>
-            <div className="flex justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setScannerMode("plate");
-                  setShowScanner(true);
-                }}
-                className="bg-[#C94A38] text-white rounded-full px-4 py-2 text-xs font-semibold cursor-pointer"
-              >
-                Scan Plate Now
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowAddMeal(true)}
-                className="bg-[#EFECE4] text-[#1C1917] rounded-full px-4 py-2 text-xs font-semibold cursor-pointer"
-              >
-                + Custom Dish
-              </button>
-            </div>
-          </div>
+        {loading || loadError || meals.length === 0 ? (
+          <MealListStatus
+            variant="mobile"
+            loading={loading}
+            loadError={loadError}
+            isToday={isToday}
+            dayLabel={dayLabel}
+            onRetry={() => setReloadKey((k) => k + 1)}
+            onScan={() => {
+              setScannerMode("plate");
+              setShowScanner(true);
+            }}
+            onAdd={() => setShowAddMeal(true)}
+          />
         ) : (
           <div className="space-y-3">
-            {meals.map((meal) => {
-              const isExpanded = expandedMealId === meal.id;
-              const photoUrl = resolveDishThumbnail(meal.name, meal.photoUrl);
-              const { timeLabel, categoryLabel } = formatMealTimeAndCategory(meal.createdAt, (meal as any).mealType, meal.name);
-              const cleanTitle = meal.name.replace(/^(breakfast|lunch|dinner|snack):\s*/i, "");
-              const itemsList: string[] = (meal as any).items?.length
-                ? (meal as any).items.map((it: any) => typeof it === "string" ? it : it.name)
-                : cleanTitle.split(/,|\band\b|\bwith\b/i).map((s: string) => s.trim()).filter((s: string) => s.length > 1);
-
-              return (
-                <div
-                  key={meal.id}
-                  className="bg-[#FCFBF9] rounded-[26px] p-4 border border-[#1C1917]/[0.06] shadow-xs transition-all"
-                >
-                  {/* Top Row: Clickable to toggle expanded drawer */}
-                  <div
-                    onClick={() => setExpandedMealId(isExpanded ? null : meal.id)}
-                    className="flex items-start gap-3.5 cursor-pointer select-none"
-                  >
-                    {/* Dish Photo */}
-                    <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 shadow-2xs bg-[#EFECE4] mt-0.5">
-                      <img
-                        src={photoUrl}
-                        alt={meal.name}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=75";
-                        }}
-                      />
-                    </div>
-
-                    {/* Meal Info */}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <span className="text-xs font-mono uppercase text-[#6B645A] block">
-                            {timeLabel} · {categoryLabel}
-                          </span>
-                          <h3 className={cn("text-[15px] font-bold text-[#1C1917] leading-snug", !isExpanded && "line-clamp-1")}>
-                            {cleanTitle}
-                          </h3>
-                        </div>
-
-                        {/* Top-Right Action Icons */}
-                        <div className="flex items-center gap-1 shrink-0 -mt-0.5">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSavingTemplate({ name: meal.name, macros: meal.macros });
-                            }}
-                            title="Save as a reusable meal"
-                            type="button"
-                            aria-label={`Save ${meal.name} as a reusable meal`}
-                            className="w-8 h-8 rounded-full hover:bg-[#EFECE4] text-[#6B645A] hover:text-[#1C1917] flex items-center justify-center transition-colors cursor-pointer"
-                          >
-                            <BookmarkPlus className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEditingMeal(meal);
-                            }}
-                            title="Edit meal details"
-                            type="button"
-                            aria-label={`Edit ${meal.name}`}
-                            className="w-8 h-8 rounded-full hover:bg-[#EFECE4] text-[#6B645A] hover:text-[#2D6A4F] flex items-center justify-center transition-colors cursor-pointer"
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
-                          </button>
-
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              void handleDeleteMeal(meal.id);
-                            }}
-                            type="button"
-                            aria-label={`Delete ${meal.name}`}
-                            className="w-8 h-8 rounded-full hover:bg-[#FADCD5] text-[#6B645A] hover:text-[#B8432F] flex items-center justify-center transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-
-                          <div className="w-6 h-8 flex items-center justify-center text-[#6B645A]">
-                            <ChevronDown className={cn("w-4 h-4 transition-transform duration-200", isExpanded && "rotate-180")} />
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Collapsed Macro Pills */}
-                      <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                        <span className="bg-[#FADCD5]/70 text-[#C94A38] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
-                          {Math.round(meal.macros.calories)} kcal
-                        </span>
-                        <span className="bg-[#D1FAE5] text-[#1B4332] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
-                          {Math.round(meal.macros.proteinG)}g P
-                        </span>
-                        <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
-                          {Math.round(meal.macros.carbsG)}g C
-                        </span>
-                        <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
-                          {Math.round(meal.macros.fatG)}g F
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Expanded Macro Donut Drawer */}
-                  {isExpanded && (
-                    <div className="bg-[#F6F3EC] rounded-[20px] p-3.5 mt-3.5 border border-[#1C1917]/[0.04] space-y-3 animate-slide-down">
-                      {/* Full Untruncated Meal Name & Items Breakdown */}
-                      <div>
-                        <span className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1">
-                          NOURISHMENT BREAKDOWN
-                        </span>
-                        <p className="text-xs font-semibold text-[#1C1917] leading-relaxed">
-                          {cleanTitle}
-                        </p>
-                        {itemsList.length > 1 && (
-                          <div className="flex flex-wrap gap-1.5 mt-2">
-                            {itemsList.map((it, idx) => (
-                              <span
-                                key={idx}
-                                className="bg-[#FCFBF9] text-[#191D1A] border border-[#1C1917]/[0.06] rounded-full px-2.5 py-1 text-xs font-medium"
-                              >
-                                {it}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Macro Donut & Micronutrients */}
-                      <div className="pt-2 border-t border-[#1C1917]/[0.06]">
-                        <div className="flex items-center justify-between text-xs font-bold text-[#6B645A] tracking-wider uppercase mb-2">
-                          <span>MACRO DONUT BREAKDOWN</span>
-                          <span>1 Serving</span>
-                        </div>
-                        <MacroDonutBreakdown
-                          variant="light"
-                          calories={meal.macros.calories}
-                          carbs={meal.macros.carbsG}
-                          fat={meal.macros.fatG}
-                          protein={meal.macros.proteinG}
-                        />
-                        <AvailableMicronutrients meal={meal} />
-                      </div>
-
-                      {/* Quick Action Buttons (Touch targets >= 44px) */}
-                      <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#1C1917]/[0.06]">
-                        <button
-                          type="button"
-                          onClick={() => setEditingMeal(meal)}
-                          className="h-11 px-4 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-95"
-                        >
-                          <Pencil className="w-3.5 h-3.5 text-[#2D6A4F]" />
-                          <span>Edit Details</span>
-                        </button>
-                        <button
-  type="button"
-  onClick={() => void handleDeleteMeal(meal.id)}
-  className="h-11 px-4 rounded-full bg-[#FADCD5] hover:bg-[#F4C4B8] text-[#B53928] border border-[#E05A47]/25 text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-95"
->
-  <Trash2 className="w-3.5 h-3.5" />
-  <span>Delete Meal</span>
-</button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+            {meals.map((meal) => (
+              <MealCard
+                key={meal.id}
+                variant="mobile"
+                meal={meal}
+                expanded={expandedMealId === meal.id}
+                onToggle={() => setExpandedMealId(expandedMealId === meal.id ? null : meal.id)}
+                onSaveForLater={() => setSavingTemplate({ name: meal.name, macros: meal.macros })}
+                onEdit={() => setEditingMeal(meal)}
+                onDelete={() => void handleDeleteMeal(meal.id)}
+              />
+            ))}
           </div>
         )}
       </div>
@@ -859,80 +788,87 @@ export default function DietPage() {
                   DAILY NUTRITION
                 </span>
                 <span className="text-xs text-stone-300 font-medium break-words min-w-0">
-                  <strong className="text-white font-bold">{remainingCalories.toLocaleString()} kcal</strong>{" "}
-                  remaining · Target {targetCalories.toLocaleString()}
+                  {loadError ? (
+                    "Couldn’t load"
+                  ) : !goalsSet ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowGoals(true)}
+                      className="min-h-11 px-1 text-white font-bold underline underline-offset-2 cursor-pointer"
+                    >
+                      Set goals
+                    </button>
+                  ) : (
+                    <>
+                      <strong className="text-white font-bold">{remainingCalories.toLocaleString()} kcal</strong>{" "}
+                      {calorieState.over ? "over" : "remaining"} · Target {Math.round(targetCalories).toLocaleString()}
+                    </>
+                  )}
                 </span>
               </div>
 
-              {/* 3-Segment SVG Macro Doughnut Ring & 3-Column Macro Percentage/Gram Breakdown Box (Exact match with image_51b401.png) */}
-              <MacroDonutBreakdown
-                variant="dark"
-                calories={totals.calories}
-                carbs={totals.carbsG}
-                fat={totals.fatG}
-                protein={totals.proteinG}
-                targetCarbs={goals?.carbsG}
-                targetFat={goals?.fatG}
-                targetProtein={goals?.proteinG}
-                className="my-2"
-              />
+              {loadError ? (
+                <p className="text-xs text-stone-300 leading-relaxed">
+                  Your totals will show here once your meals load.
+                </p>
+              ) : (
+                <>
+                  <MacroDonutBreakdown
+                    variant="dark"
+                    calories={totals.calories}
+                    carbs={totals.carbsG}
+                    fat={totals.fatG}
+                    protein={totals.proteinG}
+                    targetCarbs={shownGoals?.carbsG}
+                    targetFat={shownGoals?.fatG}
+                    targetProtein={shownGoals?.proteinG}
+                    className="my-2"
+                  />
 
-              {/* 3 Horizontal Macro Progress Bars Below Ring */}
-              <div className="space-y-2.5 mt-5 pt-4 border-t border-white/[0.08]">
-                {/* Protein Bar */}
-                <div>
-                  <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-stone-300 font-semibold">Protein</span>
-                    <span className="font-mono text-[#B8432F] font-bold">
-                      {totals.proteinG}g / {goals?.proteinG || 150}g
-                    </span>
+                  {/* Macro progress bars (only against goals the user has set) */}
+                  <div className="space-y-2.5 mt-5 pt-4 border-t border-white/[0.08]">
+                    {([
+                      { label: "Protein", value: totals.proteinG, goal: shownGoals?.proteinG, text: "text-[#B8432F]", bar: "bg-[#C94A38]" },
+                      { label: "Carbs", value: totals.carbsG, goal: shownGoals?.carbsG, text: "text-[#6EE7B7]", bar: "bg-[#6EE7B7]" },
+                      { label: "Fat", value: totals.fatG, goal: shownGoals?.fatG, text: "text-[#D6CFC2]", bar: "bg-[#D6CFC2]" },
+                    ] as const).map((row) => (
+                      <div key={row.label}>
+                        <div className="flex items-center justify-between text-xs mb-1">
+                          <span className="text-stone-300 font-semibold">{row.label}</span>
+                          <span className={cn("font-mono font-bold", row.text)}>
+                            {Math.round(row.value)}g{row.goal ? ` / ${Math.round(row.goal)}g` : ""}
+                          </span>
+                        </div>
+                        {row.goal ? (
+                          <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
+                            <div
+                              className={cn("h-full rounded-full transition-all duration-500", row.bar)}
+                              style={{ width: `${Math.min(100, (row.value / row.goal) * 100)}%` }}
+                            />
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
                   </div>
-                  <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
-                    <div
-                      className="h-full bg-[#C94A38] rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(100, (totals.proteinG / (goals?.proteinG || 150)) * 100)}%` }}
-                    />
-                  </div>
-                </div>
 
-                {/* Carbs Bar */}
-                <div>
-                  <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-stone-300 font-semibold">Carbs</span>
-                    <span className="font-mono text-[#6EE7B7] font-bold">
-                      {totals.carbsG}g / {goals?.carbsG || 200}g
-                    </span>
+                  <div className="bg-white/[0.06] border border-white/[0.06] rounded-2xl p-3 text-xs text-stone-300 mt-4 flex items-center justify-between">
+                    <span>Daily calorie target</span>
+                    {goalsSet ? (
+                      <span className="text-[#6EE7B7] font-bold">
+                        {remainingCalories.toLocaleString()} kcal {calorieState.over ? "over" : "remaining"}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setShowGoals(true)}
+                        className="min-h-11 text-[#6EE7B7] font-bold underline underline-offset-2 cursor-pointer"
+                      >
+                        Set goals
+                      </button>
+                    )}
                   </div>
-                  <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
-                    <div
-                      className="h-full bg-[#6EE7B7] rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(100, (totals.carbsG / (goals?.carbsG || 200)) * 100)}%` }}
-                    />
-                  </div>
-                </div>
-
-                {/* Fats Bar */}
-                <div>
-                  <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-stone-300 font-semibold">Fats</span>
-                    <span className="font-mono text-[#D6CFC2] font-bold">
-                      {totals.fatG}g / {goals?.fatG || 65}g
-                    </span>
-                  </div>
-                  <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
-                    <div
-                      className="h-full bg-[#D6CFC2] rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(100, (totals.fatG / (goals?.fatG || 65)) * 100)}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Restorative Biological Ceiling Callout */}
-              <div className="bg-white/[0.06] border border-white/[0.06] rounded-2xl p-3 text-xs text-stone-300 mt-4 flex items-center justify-between">
-                <span>Daily calorie target</span>
-                <span className="text-[#6EE7B7] font-bold">{remainingCalories} kcal deficit</span>
-              </div>
+                </>
+              )}
             </div>
 
             {/* 2. Orbit Vision · Instant Meal Scanner Card */}
@@ -970,7 +906,7 @@ export default function DietPage() {
                   setScannerMode("plate");
                   setShowScanner(true);
                 }}
-                className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer active:scale-95"
+                className="w-full min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer active:scale-95"
               >
                 <Camera className="w-4 h-4" />
                 <span>Scan Plate with AI Vision →</span>
@@ -1002,276 +938,101 @@ export default function DietPage() {
 
           {/* ── RIGHT 7 COLUMNS: Chronological Meal Log & Orbit Adaptive Recommendation ── */}
           <div className="col-span-7 min-w-0 space-y-4">
-            {/* 1. Chronological Meal Log Header */}
+            {/* 1. Meal log header */}
             <div className="bg-[#FCFBF9] rounded-[24px] p-4 border border-[#1C1917]/[0.06] shadow-xs flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
-                  TODAY&apos;S NOURISHMENT LOG
-                </span>
-                <span className="bg-[#EFECE4] text-[#1C1917] text-xs font-bold px-2.5 py-0.5 rounded-full">
-                  {meals.length} Meals Logged
-                </span>
+                <h2 className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+                  {isToday ? "Today’s meals" : `Meals on ${dayLabel}`}
+                </h2>
+                {!loadError && !loading && (
+                  <span className="bg-[#EFECE4] text-[#1C1917] text-xs font-bold px-2.5 py-0.5 rounded-full">
+                    {plural(meals.length, "meal")} logged
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setShowAddMeal(true)}
                   type="button"
-                  className="bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1"
+                  className="min-h-11 bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3.5 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Custom Food
+                  <Plus className="w-3.5 h-3.5" /> Add meal
                 </button>
               </div>
             </div>
 
             {/* 2. Photo-Backed Meal Cards */}
-            {loading ? (
-              <div className="space-y-3 animate-pulse">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-24 bg-[#FCFBF9] rounded-[24px] border border-[#1C1917]/[0.06] p-4 flex items-center gap-3.5">
-                    <div className="w-16 h-16 rounded-xl bg-[#EFECE4] shrink-0" />
-                    <div className="flex-1 space-y-2">
-                      <div className="w-1/3 h-4 bg-[#EFECE4] rounded" />
-                      <div className="w-1/4 h-3 bg-[#EFECE4] rounded" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : meals.length === 0 ? (
-              <div className="bg-[#FCFBF9] rounded-[28px] p-8 text-center border border-[#1C1917]/[0.06] shadow-xs">
-                <Utensils className="w-10 h-10 text-[#6B645A] mx-auto mb-2 opacity-60" />
-                <p className="font-serif text-xl text-[#1C1917]">No Meals Logged Today</p>
-                <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
-                  Snap a plate with instant AI vision or log a custom dish to track macros.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setScannerMode("plate");
-                    setShowScanner(true);
-                  }}
-                  className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-5 py-2.5 text-xs font-semibold cursor-pointer shadow-xs active:scale-95"
-                >
-                  Scan Plate Now
-                </button>
-              </div>
+            {loading || loadError || meals.length === 0 ? (
+              <MealListStatus
+                variant="desktop"
+                loading={loading}
+                loadError={loadError}
+                isToday={isToday}
+                dayLabel={dayLabel}
+                onRetry={() => setReloadKey((k) => k + 1)}
+                onScan={() => {
+                  setScannerMode("plate");
+                  setShowScanner(true);
+                }}
+                onAdd={() => setShowAddMeal(true)}
+              />
             ) : (
               <div className="space-y-3">
-                {meals.map((meal) => {
-                  const isExpanded = expandedMealId === meal.id;
-                  const photoUrl = resolveDishThumbnail(meal.name, meal.photoUrl);
-                  const { timeLabel, categoryLabel } = formatMealTimeAndCategory(meal.createdAt, (meal as any).mealType, meal.name);
-                  const cleanTitle = meal.name.replace(/^(breakfast|lunch|dinner|snack):\s*/i, "");
-                  const itemsList: string[] = (meal as any).items?.length
-                    ? (meal as any).items.map((it: any) => typeof it === "string" ? it : it.name)
-                    : cleanTitle.split(/,|\band\b|\bwith\b/i).map((s: string) => s.trim()).filter((s: string) => s.length > 1);
-
-                  return (
-                    <div
-                      key={meal.id}
-                      className="bg-[#FCFBF9] rounded-[24px] p-4 border border-[#1C1917]/[0.06] shadow-xs transition-all"
-                    >
-                      <div
-                        onClick={() => setExpandedMealId(isExpanded ? null : meal.id)}
-                        className="flex items-center justify-between gap-4 cursor-pointer select-none"
-                      >
-                        <div className="flex items-center gap-4 min-w-0 flex-1">
-                          <div className="w-16 h-16 rounded-2xl overflow-hidden shrink-0 bg-[#EFECE4] border border-[#1C1917]/[0.06]">
-                            <img
-                              src={photoUrl}
-                              alt={meal.name}
-                              className="w-full h-full object-cover"
-                              loading="lazy"
-                              onError={(e) => {
-                                (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=75";
-                              }}
-                            />
-                          </div>
-
-                          <div className="min-w-0 flex-1">
-                            <span className="text-xs font-mono uppercase text-[#6B645A] block">
-                              {timeLabel} · {categoryLabel}
-                            </span>
-                            <h4 className={cn("font-bold text-base text-[#1C1917] mt-0.5", !isExpanded && "truncate")}>
-                              {cleanTitle}
-                            </h4>
-                            <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                              <span className="bg-[#E0F2E9] text-[#2D6A4F] text-xs font-bold px-2 py-0.5 rounded-md">
-                                {meal.macros?.calories || 0} kcal
-                              </span>
-                              <span className="text-xs text-[#57534E] font-medium">
-                                P: {meal.macros?.proteinG || 0}g
-                              </span>
-                              <span className="text-xs text-[#6B645A]">
-                                C: {meal.macros?.carbsG || 0}g
-                              </span>
-                              <span className="text-xs text-[#6B645A]">
-                                F: {meal.macros?.fatG || 0}g
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSavingTemplate({ name: meal.name, macros: meal.macros });
-                            }}
-                            type="button"
-                            title="Save as reusable template"
-                            className="w-8 h-8 rounded-full hover:bg-[#EFECE4] text-[#6B645A] hover:text-[#1C1917] flex items-center justify-center transition-colors cursor-pointer"
-                          >
-                            <BookmarkPlus className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEditingMeal(meal);
-                            }}
-                            type="button"
-                            title="Edit meal details"
-                            className="w-8 h-8 rounded-full hover:bg-[#EFECE4] text-[#6B645A] hover:text-[#2D6A4F] flex items-center justify-center transition-colors cursor-pointer"
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              void handleDeleteMeal(meal.id);
-                            }}
-                            type="button"
-                            title="Delete meal"
-                            className="w-8 h-8 rounded-full hover:bg-rose-50 text-[#6B645A] hover:text-[#B8432F] flex items-center justify-center transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                          <div className="w-7 h-8 flex items-center justify-center text-[#6B645A]">
-                            <ChevronDown className={cn("w-4 h-4 transition-transform duration-200", isExpanded && "rotate-180")} />
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Desktop Expanded Drawer */}
-                      {isExpanded && (
-                        <div className="bg-[#F6F3EC] rounded-[20px] p-4 mt-3.5 border border-[#1C1917]/[0.04] space-y-3 animate-slide-down">
-                          <div>
-                            <span className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1">
-                              FULL NOURISHMENT DETAILS
-                            </span>
-                            <p className="text-sm font-semibold text-[#1C1917] leading-relaxed">
-                              {cleanTitle}
-                            </p>
-                            {itemsList.length > 1 && (
-                              <div className="flex flex-wrap gap-1.5 mt-2">
-                                {itemsList.map((it, idx) => (
-                                  <span
-                                    key={idx}
-                                    className="bg-[#FCFBF9] text-[#191D1A] border border-[#1C1917]/[0.06] rounded-full px-2.5 py-1 text-xs font-medium"
-                                  >
-                                    {it}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="pt-2 border-t border-[#1C1917]/[0.06]">
-                            <div className="flex items-center justify-between text-xs font-bold text-[#6B645A] tracking-wider uppercase mb-2">
-                              <span>MACRO DONUT BREAKDOWN</span>
-                              <span>1 Serving</span>
-                            </div>
-                            <MacroDonutBreakdown
-                              variant="light"
-                              calories={meal.macros.calories}
-                              carbs={meal.macros.carbsG}
-                              fat={meal.macros.fatG}
-                              protein={meal.macros.proteinG}
-                            />
-                            <AvailableMicronutrients meal={meal} />
-                          </div>
-
-                          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[#1C1917]/[0.06]">
-                            <button
-                              type="button"
-                              onClick={() => setEditingMeal(meal)}
-                              className="h-11 px-5 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-95"
-                            >
-                              <Pencil className="w-3.5 h-3.5 text-[#2D6A4F]" />
-                              <span>Edit Details</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void handleDeleteMeal(meal.id)}
-                              className="h-11 px-5 rounded-full bg-[#FADCD5]/60 hover:bg-[#FADCD5] text-[#C94A38] text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-95"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              <span>Delete Meal</span>
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                {meals.map((meal) => (
+                  <MealCard
+                    key={meal.id}
+                    variant="desktop"
+                    meal={meal}
+                    expanded={expandedMealId === meal.id}
+                    onToggle={() => setExpandedMealId(expandedMealId === meal.id ? null : meal.id)}
+                    onSaveForLater={() => setSavingTemplate({ name: meal.name, macros: meal.macros })}
+                    onEdit={() => setEditingMeal(meal)}
+                    onDelete={() => void handleDeleteMeal(meal.id)}
+                  />
+                ))}
               </div>
             )}
 
-            {/* 3. Orbit Autonomous Recommendation ("Adaptive Protein-Gap Dinner") Card */}
+            {/* 3. Meal ideas: suggestions only; tapping one opens the add form to check first */}
             <div className="bg-[#F2F9F5] dark:bg-[#131D18] border border-[#2D6A4F]/20 dark:border-[#34D399]/25 rounded-[26px] p-5 shadow-xs space-y-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F] dark:text-[#6EE7B7]">
-                  MEAL IDEAS
+                  MEAL IDEAS · SUGGESTIONS
                 </span>
-                <span className="bg-[#2D6A4F] text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
-                  {Math.max(0, (goals?.proteinG || 150) - totals.proteinG)}g Gap Detected
-                </span>
+                {shownGoals && !loadError && proteinToGo > 0 && (
+                  <span className="bg-[#2D6A4F] text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
+                    {proteinToGo}g protein to go
+                  </span>
+                )}
               </div>
 
               <p className="text-xs text-[#57534E] dark:text-[#9CA39E] leading-relaxed">
-                Here are two general high-protein meal ideas. Check that they suit your preferences and adjust the portion before logging.
+                Two general high-protein ideas with rough numbers. Tap one to check the portion and nutrition before you log it.
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="bg-white dark:bg-[#1A221D] rounded-2xl p-3.5 border border-[#2D6A4F]/15 dark:border-white/[0.08] flex flex-col justify-between">
-                  <div>
-                    <span className="text-xs font-bold text-[#2D6A4F] dark:text-[#34D399] uppercase">Option A</span>
-                    <h5 className="font-bold text-xs text-[#1C1917] dark:text-[#F4F1EA] mt-0.5">Paneer Bhurji & 2 Rotis</h5>
-                    <p className="text-xs text-[#57534E] dark:text-[#9CA39E] mt-0.5">38g Protein · 480 kcal · Low GI</p>
+                {([
+                  { tag: "Idea A", title: "Paneer Bhurji & 2 Rotis", name: "Paneer Bhurji with 2 Rotis", macros: { calories: 480, proteinG: 38, carbsG: 45, fatG: 18 } },
+                  { tag: "Idea B", title: "Grilled Tofu & Quinoa Bowl", name: "Grilled Tofu & Quinoa Bowl", macros: { calories: 420, proteinG: 34, carbsG: 40, fatG: 14 } },
+                ] as const).map((idea) => (
+                  <div key={idea.tag} className="bg-white dark:bg-[#1A221D] rounded-2xl p-3.5 border border-[#2D6A4F]/15 dark:border-white/[0.08] flex flex-col justify-between">
+                    <div>
+                      <span className="text-xs font-bold text-[#2D6A4F] dark:text-[#34D399] uppercase">{idea.tag}</span>
+                      <h3 className="font-bold text-xs text-[#1C1917] dark:text-[#F4F1EA] mt-0.5">{idea.title}</h3>
+                      <p className="text-xs text-[#57534E] dark:text-[#9CA39E] mt-0.5">
+                        ≈ {idea.macros.proteinG}g protein · ≈ {idea.macros.calories} kcal (estimate)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openMealIdea(idea.name, { ...idea.macros })}
+                      className="w-full min-h-11 mt-3 bg-[#EFECE4] hover:bg-[#E2DDD2] dark:bg-[#253028] text-[#1C1917] dark:text-white rounded-full text-xs font-semibold text-center transition-all cursor-pointer"
+                    >
+                      Review &amp; log
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleAddManualMeal(
-                        "Paneer Bhurji with 2 Rotis",
-                        { calories: 480, proteinG: 38, carbsG: 45, fatG: 18 }
-                      )
-                    }
-                    className="w-full mt-3 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-1.5 text-xs font-semibold text-center transition-all cursor-pointer shadow-2xs"
-                  >
-                    + Log This Recommended Dinner →
-                  </button>
-                </div>
-
-                <div className="bg-white dark:bg-[#1A221D] rounded-2xl p-3.5 border border-[#2D6A4F]/15 dark:border-white/[0.08] flex flex-col justify-between">
-                  <div>
-                    <span className="text-xs font-bold text-[#2D6A4F] dark:text-[#34D399] uppercase">Option B</span>
-                    <h5 className="font-bold text-xs text-[#1C1917] dark:text-[#F4F1EA] mt-0.5">Grilled Tofu & Quinoa Bowl</h5>
-                    <p className="text-xs text-[#57534E] dark:text-[#9CA39E] mt-0.5">34g Protein · 420 kcal · High Fiber</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleAddManualMeal(
-                        "Grilled Tofu & Quinoa Bowl",
-                        { calories: 420, proteinG: 34, carbsG: 40, fatG: 14 }
-                      )
-                    }
-                    className="w-full mt-3 bg-[#191D1A] dark:bg-[#253028] hover:bg-[#2D6A4F] text-white rounded-full py-1.5 text-xs font-semibold text-center transition-all cursor-pointer shadow-2xs"
-                  >
-                    + Log Option B →
-                  </button>
-                </div>
+                ))}
               </div>
             </div>
           </div>
@@ -1305,17 +1066,17 @@ export default function DietPage() {
           onSave={handleAddMeal}
           onSaveTemplate={handleSaveTemplate}
           initialDraft={scanDraft}
-            saving={savingMeal}
+          saving={savingMeal}
           onClose={() => { setShowAddMeal(false); setScanDraft(null); }}
         />
       )}
 
       {/* ── MACRO GOALS MODAL ── */}
       {showGoals && (
-        <GoalsModal goals={goals} onSave={handleSaveGoals} onClose={() => setShowGoals(false)} />
+        <GoalsModal goals={goals} goalsSet={goalsSet} onSave={handleSaveGoals} onClose={() => setShowGoals(false)} />
       )}
 
-      {/* ── SAVED MEALS REPERTOIRE MODAL ── */}
+      {/* ── SAVED MEALS MODAL ── */}
       {showSaved && (
         <SavedMealsModal
           templates={templates}
@@ -1327,7 +1088,7 @@ export default function DietPage() {
         />
       )}
 
-      {/* ── SAVE REPERTOIRE TEMPLATE MODAL ── */}
+      {/* ── SAVE MEAL FOR LATER MODAL ── */}
       {savingTemplate && (
         <SaveTemplateModal
           userId={userId}
@@ -1337,7 +1098,7 @@ export default function DietPage() {
         />
       )}
 
-      {/* ── VOICE NOURISHMENT MODAL ── */}
+      {/* ── VOICE MEAL MODAL ── */}
       {showVoiceMeal && (
         <VoiceMealModal onAdd={handleLogVoiceMeals} onClose={() => setShowVoiceMeal(false)} />
       )}
@@ -1374,6 +1135,339 @@ function Modal({
   );
 }
 
+// ── MEAL LIST STATES (loading / failed load / empty) ─────────────────────────
+function MealListStatus({
+  variant,
+  loading,
+  loadError,
+  isToday,
+  dayLabel,
+  onRetry,
+  onScan,
+  onAdd,
+}: {
+  variant: "mobile" | "desktop";
+  loading: boolean;
+  loadError: boolean;
+  isToday: boolean;
+  dayLabel: string;
+  onRetry: () => void;
+  onScan: () => void;
+  onAdd: () => void;
+}) {
+  if (loading) {
+    return (
+      <div className="space-y-3" aria-busy="true">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className={cn("bg-[#FCFBF9] animate-pulse", variant === "mobile" ? "h-20 rounded-[26px]" : "h-24 rounded-[24px] border border-[#1C1917]/[0.06]")} />
+        ))}
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div role="alert" className="bg-[#FCFBF9] rounded-[28px] p-6 text-center border border-[#1C1917]/[0.06] shadow-xs">
+        <AlertCircle className="w-7 h-7 text-[#B8432F] mx-auto mb-2" />
+        <p className="font-serif text-lg text-[#1C1917]">Couldn&apos;t load your meals</p>
+        <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
+          Check your connection and try again.
+        </p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="min-h-11 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full px-5 text-xs font-semibold cursor-pointer"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-[#FCFBF9] rounded-[28px] p-8 text-center border border-[#1C1917]/[0.06] shadow-xs">
+      <Utensils className={cn("text-[#6B645A] mx-auto mb-2 opacity-60", variant === "mobile" ? "w-8 h-8" : "w-10 h-10")} />
+      <p className={cn("font-serif text-[#1C1917]", variant === "mobile" ? "text-lg" : "text-xl")}>
+        {isToday ? "No meals logged today" : `No meals logged on ${dayLabel}`}
+      </p>
+      <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
+        Scan a photo of your plate, say what you ate, or type it in.
+      </p>
+      <div className="flex justify-center flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={onScan}
+          className="min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 text-xs font-semibold cursor-pointer"
+        >
+          Scan meal
+        </button>
+        <button
+          type="button"
+          onClick={onAdd}
+          className="min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full px-4 text-xs font-semibold cursor-pointer"
+        >
+          + Add meal
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── MEAL CARD (shared by mobile and desktop lists) ───────────────────────────
+const FALLBACK_MEAL_PHOTO = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=75";
+
+function MealCard({
+  variant,
+  meal,
+  expanded,
+  onToggle,
+  onSaveForLater,
+  onEdit,
+  onDelete,
+}: {
+  variant: "mobile" | "desktop";
+  meal: MealEntry;
+  expanded: boolean;
+  onToggle: () => void;
+  onSaveForLater: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const desktop = variant === "desktop";
+  const photoUrl = resolveDishThumbnail(meal.name, meal.photoUrl);
+  const { timeLabel, categoryLabel } = formatMealTimeAndCategory(meal.createdAt, (meal as any).mealType, meal.name);
+  const cleanTitle = meal.name.replace(/^(breakfast|lunch|dinner|snack):\s*/i, "");
+  const itemsList: string[] = (meal as any).items?.length
+    ? (meal as any).items.map((it: any) => (typeof it === "string" ? it : it.name))
+    : cleanTitle.split(/,|\band\b|\bwith\b/i).map((s: string) => s.trim()).filter((s: string) => s.length > 1);
+  const kcal = Math.round(Number(meal.macros?.calories) || 0);
+  const p = Math.round(Number(meal.macros?.proteinG) || 0);
+  const c = Math.round(Number(meal.macros?.carbsG) || 0);
+  const f = Math.round(Number(meal.macros?.fatG) || 0);
+  const iconBtn = "w-11 h-11 rounded-full hover:bg-[#EFECE4] text-[#6B645A] flex items-center justify-center transition-colors cursor-pointer";
+
+  return (
+    <div className={cn("bg-[#FCFBF9] p-4 border border-[#1C1917]/[0.06] shadow-xs transition-all", desktop ? "rounded-[24px]" : "rounded-[26px]")}>
+      <div className={cn("flex gap-1", desktop ? "items-center" : "items-start")}>
+        {/* Tapping the photo/name opens or closes the details */}
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={expanded}
+          className={cn("flex min-w-0 flex-1 text-left cursor-pointer select-none", desktop ? "items-center gap-4" : "items-start gap-3.5")}
+        >
+          <span className={cn("block overflow-hidden shrink-0 bg-[#EFECE4]", desktop ? "w-16 h-16 rounded-2xl border border-[#1C1917]/[0.06]" : "w-14 h-14 rounded-2xl shadow-2xs mt-0.5")}>
+            <img
+              src={photoUrl}
+              alt=""
+              className="w-full h-full object-cover"
+              loading="lazy"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = FALLBACK_MEAL_PHOTO;
+              }}
+            />
+          </span>
+          <span className="block min-w-0 flex-1">
+            <span className="text-xs font-mono uppercase text-[#6B645A] block">
+              {timeLabel} · {plainCategoryLabel(categoryLabel)}
+            </span>
+            <span className="flex items-start gap-1">
+              <span className={cn("block font-bold text-[#1C1917] leading-snug min-w-0 flex-1", desktop ? "text-base mt-0.5" : "text-[15px]", !expanded && (desktop ? "truncate" : "line-clamp-1"))}>
+                {cleanTitle}
+              </span>
+              <ChevronDown aria-hidden className={cn("w-4 h-4 mt-1 shrink-0 text-[#6B645A] transition-transform duration-200", expanded && "rotate-180")} />
+            </span>
+            <span className="flex flex-wrap items-center gap-1.5 mt-1.5">
+              <span className="bg-[#FADCD5]/70 text-[#C94A38] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
+                {kcal} kcal
+              </span>
+              <span className="bg-[#D1FAE5] text-[#1B4332] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
+                {p}g P
+              </span>
+              <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
+                {c}g C
+              </span>
+              <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
+                {f}g F
+              </span>
+            </span>
+          </span>
+        </button>
+
+        <div className={cn("flex items-center shrink-0", !desktop && "-mt-1.5 -mr-1.5")}>
+          {desktop && (
+            <button
+              onClick={onSaveForLater}
+              title="Save for later"
+              type="button"
+              aria-label={`Save ${cleanTitle} to saved meals`}
+              className={cn(iconBtn, "hover:text-[#1C1917]")}
+            >
+              <BookmarkPlus className="w-4 h-4" />
+            </button>
+          )}
+          <button
+            onClick={onEdit}
+            title="Edit meal"
+            type="button"
+            aria-label={`Edit ${cleanTitle}`}
+            className={cn(iconBtn, "hover:text-[#2D6A4F]")}
+          >
+            <Pencil className="w-4 h-4" />
+          </button>
+          <button
+            onClick={onDelete}
+            title="Delete meal"
+            type="button"
+            aria-label={`Delete ${cleanTitle}`}
+            className={cn(iconBtn, "hover:bg-[#FADCD5] hover:text-[#B8432F]")}
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {expanded && (
+        <div className="bg-[#F6F3EC] rounded-[20px] p-3.5 mt-3.5 border border-[#1C1917]/[0.04] space-y-3 animate-slide-down">
+          <div>
+            <span className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1">
+              What&apos;s in it
+            </span>
+            <p className={cn("font-semibold text-[#1C1917] leading-relaxed", desktop ? "text-sm" : "text-xs")}>
+              {cleanTitle}
+            </p>
+            {itemsList.length > 1 && (
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {itemsList.map((it, idx) => (
+                  <span
+                    key={idx}
+                    className="bg-[#FCFBF9] text-[#191D1A] border border-[#1C1917]/[0.06] rounded-full px-2.5 py-1 text-xs font-medium"
+                  >
+                    {it}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="pt-2 border-t border-[#1C1917]/[0.06]">
+            <div className="text-xs font-bold text-[#6B645A] tracking-wider uppercase mb-2">
+              Macro breakdown
+            </div>
+            <MacroDonutBreakdown
+              variant="light"
+              calories={meal.macros.calories}
+              carbs={meal.macros.carbsG}
+              fat={meal.macros.fatG}
+              protein={meal.macros.proteinG}
+            />
+            <AvailableMicronutrients meal={meal} />
+          </div>
+
+          <div className="pt-2 flex flex-wrap items-center justify-end gap-2 border-t border-[#1C1917]/[0.06]">
+            {!desktop && (
+              <button
+                type="button"
+                onClick={onSaveForLater}
+                className="h-11 px-4 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+              >
+                <BookmarkPlus className="w-3.5 h-3.5 text-[#2D6A4F]" />
+                <span>Save for later</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onEdit}
+              className="h-11 px-4 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+            >
+              <Pencil className="w-3.5 h-3.5 text-[#2D6A4F]" />
+              <span>Edit</span>
+            </button>
+            <button
+              type="button"
+              onClick={onDelete}
+              className="h-11 px-4 rounded-full bg-[#FADCD5] hover:bg-[#F4C4B8] text-[#B53928] border border-[#E05A47]/25 text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete</span>
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── SHARED FORM PIECES ───────────────────────────────────────────────────────
+const STEPPER_CLASS =
+  "w-11 h-11 shrink-0 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/10 dark:border-white/15 hover:bg-[#2D6A4F] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0A0D0B] text-sm font-bold flex items-center justify-center cursor-pointer shadow-2xs transition-colors";
+
+function MacroStepperField({
+  label,
+  name,
+  colorClass,
+  value,
+  onChange,
+  step,
+  last,
+}: {
+  label: string;
+  /** Spoken name, e.g. "calories" or "protein in grams". */
+  name: string;
+  colorClass: string;
+  value: string;
+  onChange: (next: string) => void;
+  step: number;
+  last?: boolean;
+}) {
+  const bump = (delta: number) => onChange(String(Math.max(0, Math.round(((Number(value) || 0) + delta) * 10) / 10)));
+  return (
+    <div className="bg-[#F6F3EC] dark:bg-[#181E1A] rounded-2xl p-3 border border-[#1C1917]/[0.05] dark:border-white/[0.08]">
+      <span className={cn("text-xs font-bold uppercase tracking-wider block mb-1", colorClass)}>{label}</span>
+      <div className="flex items-center justify-between gap-0.5">
+        <button type="button" aria-label={`Decrease ${name}`} onClick={() => bump(-step)} className={STEPPER_CLASS}>
+          -
+        </button>
+        <input
+          type="number"
+          inputMode="decimal"
+          enterKeyHint={last ? "done" : "next"}
+          min="0"
+          aria-label={name.charAt(0).toUpperCase() + name.slice(1)}
+          placeholder="0"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-12 min-w-0 text-center bg-transparent text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] outline-none"
+        />
+        <button type="button" aria-label={`Increase ${name}`} onClick={() => bump(step)} className={STEPPER_CLASS}>
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SlotPicker({ value, onChange }: { value: MealSlot; onChange: (slot: MealSlot) => void }) {
+  return (
+    <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Meal">
+      {MEAL_SLOTS.map((s) => (
+        <button
+          key={s.id}
+          type="button"
+          aria-pressed={value === s.id}
+          onClick={() => onChange(s.id)}
+          className={cn(
+            "min-h-11 rounded-xl text-xs font-bold transition-all text-center cursor-pointer",
+            value === s.id ? "bg-[#191D1A] text-white shadow-2xs" : "bg-[#EFECE4] text-[#57534E] hover:text-[#191D1A]"
+          )}
+        >
+          {s.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // ── ADD MEAL MODAL (Smart Custom Dish Logger) ────────────────────────────────
 function AddMealModal({
   userId,
@@ -1388,27 +1482,40 @@ function AddMealModal({
   saving: boolean;
   userId: string;
   date: string;
-  onSave: (m: Omit<MealEntry, "id">) => void;
-  onSaveTemplate: (t: Omit<MealTemplate, "id">) => void;
+  onSave: (m: Omit<MealEntry, "id">) => boolean | Promise<boolean>;
+  onSaveTemplate: (t: Omit<MealTemplate, "id">) => boolean | Promise<boolean>;
   onClose: () => void;
 }) {
+  const isToday = date === todayString();
+  const [slot, setSlot] = useState<MealSlot>(() => slotForHour(new Date().getHours()));
   const [name, setName] = useState(initialDraft?.name || "");
-  const [calories, setCalories] = useState(initialDraft ? String(initialDraft.macros.calories) : "");
-  const [protein, setProtein] = useState(initialDraft ? String(initialDraft.macros.proteinG) : "");
-  const [carbs, setCarbs] = useState(initialDraft ? String(initialDraft.macros.carbsG) : "");
-  const [fat, setFat] = useState(initialDraft ? String(initialDraft.macros.fatG) : "");
+  const [calories, setCalories] = useState(initialDraft ? String(Math.round(initialDraft.macros.calories)) : "");
+  const [protein, setProtein] = useState(initialDraft ? String(Math.round(initialDraft.macros.proteinG)) : "");
+  const [carbs, setCarbs] = useState(initialDraft ? String(Math.round(initialDraft.macros.carbsG)) : "");
+  const [fat, setFat] = useState(initialDraft ? String(Math.round(initialDraft.macros.fatG)) : "");
   const [missingConfirmed, setMissingConfirmed] = useState(false);
   const [saveAsTemplate, setSaveAsTemplate] = useState(false);
   const [estimating, setEstimating] = useState(false);
   const [estimated, setEstimated] = useState(false);
   const [estimateError, setEstimateError] = useState("");
+  const [confirmReplace, setConfirmReplace] = useState(false);
   const estimateVersion = useRef(0);
 
   const matchedPhoto = resolveDishThumbnail(name);
+  const isMatched = hasDishMatch(name);
+  const check = checkMealFields({ calories, proteinG: protein, carbsG: carbs, fatG: fat });
+  const blockReason = !name.trim()
+    ? "Add a dish name."
+    : check.problem ??
+      (initialDraft?.incomplete && !missingConfirmed ? "Tick the box above to confirm the missing foods are included." : null);
+  const hasTypedNumbers = [calories, protein, carbs, fat].some((v) => v.trim() !== "");
 
   const estimateMacros = async (dishName: string) => {
-    if (!dishName.trim() || dishName.trim().length < 3) return;
-
+    setConfirmReplace(false);
+    if (!dishName.trim() || dishName.trim().length < 3) {
+      setEstimateError("Type a little more of the dish name first.");
+      return;
+    }
 
     const version = ++estimateVersion.current;
     setEstimateError("");
@@ -1423,10 +1530,10 @@ function AddMealModal({
       const data = await res.json();
       if (version !== estimateVersion.current) return;
       if (!data.error) {
-        setCalories(String(data.calories));
-        setProtein(String(data.proteinG));
-        setCarbs(String(data.carbsG));
-        setFat(String(data.fatG));
+        setCalories(String(Math.round(Number(data.calories))));
+        setProtein(String(Math.round(Number(data.proteinG))));
+        setCarbs(String(Math.round(Number(data.carbsG))));
+        setFat(String(Math.round(Number(data.fatG))));
 
         setEstimated(true);
       } else { setEstimateError("Could not estimate this dish. Enter the nutrition manually or try again."); }
@@ -1437,12 +1544,30 @@ function AddMealModal({
     }
   };
 
-  const handleSave = () => {
-    if (!name.trim()) return;
-    const macros = parseMealMacroFields({ calories, proteinG: protein, carbsG: carbs, fatG: fat });
-    if (!macros || (initialDraft?.incomplete && !missingConfirmed)) return;
-    if (saveAsTemplate) {
-      onSaveTemplate({
+  // Ask before replacing numbers the user typed (or brought from a scan).
+  const requestEstimate = () => {
+    if (hasTypedNumbers && !estimated) {
+      setConfirmReplace(true);
+      return;
+    }
+    void estimateMacros(name);
+  };
+
+  const handleSave = async () => {
+    if (saving || blockReason || !check.macros) return;
+    const macros = check.macros;
+    const saved = await onSave({
+      userId,
+      date,
+      name: name.trim(),
+      mealType: slot,
+      macros,
+      photoUrl: matchedPhoto,
+      createdAt: mealTimestampFor(date, slot),
+    });
+    // The saved-meal copy is written only after the meal itself saved.
+    if (saved && saveAsTemplate) {
+      await onSaveTemplate({
         userId,
         name: name.trim(),
         baseQuantity: 1,
@@ -1452,46 +1577,38 @@ function AddMealModal({
         useCount: 0,
       });
     }
-    onSave({
-      userId,
-      date,
-      name: name.trim(),
-      macros,
-      photoUrl: matchedPhoto,
-      createdAt: Date.now(),
-    });
   };
 
-  const stepMacro = (
-    setter: React.Dispatch<React.SetStateAction<string>>,
-    current: string,
-    delta: number
-  ) => {
-    const val = Math.max(0, (Number(current) || 0) + delta);
-    setter(String(val));
+  const edit = (setter: React.Dispatch<React.SetStateAction<string>>) => (next: string) => {
+    setter(next);
     setEstimated(false);
   };
 
   return (
-    <Modal title="Log a Custom Dish" onClose={onClose} footer={(
-<div className="flex gap-2">
+    <Modal title={isToday ? "Add a meal" : `Add a meal to ${shortDayLabel(date)}`} onClose={onClose} footer={(
+      <div className="space-y-2">
+        {blockReason && (
+          <p className="text-xs text-[#57534E] text-center" aria-live="polite">{blockReason}</p>
+        )}
+        <div className="flex gap-2">
           <button
             onClick={onClose}
             type="button"
-            className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-3.5 text-xs font-semibold cursor-pointer"
+            className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-3.5 text-xs font-semibold cursor-pointer"
           >
             Cancel
           </button>
           <button
-            onClick={handleSave}
-            disabled={saving || !name.trim() || Boolean(initialDraft?.incomplete && !missingConfirmed) || !parseMealMacroFields({ calories, proteinG: protein, carbsG: carbs, fatG: fat })}
+            onClick={() => void handleSave()}
+            disabled={saving || Boolean(blockReason)}
             type="button"
-            className="flex-1 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer disabled:opacity-50"
+            className="flex-1 min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#C94A38]"
           >
-            {saving ? "Saving meal…" : "Add to Today's Fuel →"}
+            {saving ? "Saving meal…" : isToday ? "Log meal" : `Log to ${shortDayLabel(date)}`}
           </button>
         </div>
-)}>
+      </div>
+    )}>
       <div className="space-y-4">
         {/* Header badges */}
         <div className="flex items-center justify-between -mt-2">
@@ -1504,14 +1621,18 @@ function AddMealModal({
           </span>
         </div>
 
+        <SlotPicker value={slot} onChange={setSlot} />
+
         {/* Dish Name & Live Matched Thumbnail */}
         <div className="bg-[#F6F3EC] dark:bg-[#181E1A] rounded-2xl p-3.5 flex items-center justify-between gap-3 border border-[#1C1917]/[0.05] dark:border-white/[0.08]">
           <div className="flex-1 min-w-0">
-            <label className="text-xs font-bold uppercase tracking-wider text-[#6B645A] block mb-1">
-              DISH NAME / RECIPE *
+            <label htmlFor="add-meal-name" className="text-xs font-bold uppercase tracking-wider text-[#6B645A] block mb-1">
+              DISH NAME *
             </label>
             <input
+              id="add-meal-name"
               data-autofocus
+              enterKeyHint="next"
               className="w-full bg-transparent text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] outline-none"
               placeholder="e.g. 2 besan cheela with curd"
               value={name}
@@ -1519,190 +1640,73 @@ function AddMealModal({
                 setName(e.target.value);
                 setEstimated(false);
               }}
-              onKeyDown={(e) => e.key === "Enter" && handleSave()}
+              onKeyDown={(e) => e.key === "Enter" && void handleSave()}
             />
           </div>
 
           <div className="w-14 h-14 rounded-2xl overflow-hidden relative shrink-0 shadow-2xs bg-[#EFECE4]">
-            <img src={matchedPhoto} alt="Dish match preview" className="w-full h-full object-cover" />
-            <span className="absolute inset-x-0 bottom-0 bg-[#2D6A4F]/95 text-white px-2 py-0.5 text-xs font-bold truncate max-w-full tracking-wider uppercase flex items-center justify-center gap-0.5 leading-none">
-              <Check className="w-2.5 h-2.5 shrink-0" /> <span className="truncate">Matched</span>
-            </span>
+            <img src={matchedPhoto} alt="" className="w-full h-full object-cover" />
+            {isMatched && (
+              <span className="absolute inset-x-0 bottom-0 bg-[#2D6A4F]/95 text-white px-2 py-0.5 text-xs font-bold truncate max-w-full tracking-wider uppercase flex items-center justify-center gap-0.5 leading-none">
+                <Check className="w-2.5 h-2.5 shrink-0" /> <span className="truncate">Matched</span>
+              </span>
+            )}
           </div>
         </div>
 
-        {/* AI Recalculate Trigger */}
-        <button
-          type="button"
-          onClick={() => estimateMacros(name)}
-          disabled={estimating || !name.trim()}
-          className="w-full bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#E2DDD2] dark:hover:bg-[#26322B] text-[#1C1917] dark:text-[#F4F1EA] rounded-full py-2.5 px-4 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 border border-transparent dark:border-white/[0.08]"
-        >
-          {estimating ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2D6A4F]" />
-          ) : (
-            <Sparkles className="w-3.5 h-3.5 text-[#2D6A4F]" />
-          )}
-          <span>{estimating ? "Calculating Macros..." : "Recalculate Macros from Dish Name"}</span>
-        </button>
+        {/* AI estimate from the dish name */}
+        {confirmReplace ? (
+          <div role="alertdialog" aria-label="Replace your numbers?" className="rounded-2xl bg-[#FAF5E6] border border-[#E0AB57]/30 p-3 space-y-2">
+            <p className="text-xs font-semibold text-[#1C1917]">Replace the numbers you entered with an estimate?</p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmReplace(false)}
+                className="flex-1 min-h-11 rounded-full bg-[#EFECE4] text-[#1C1917] text-xs font-semibold cursor-pointer"
+              >
+                Keep mine
+              </button>
+              <button
+                type="button"
+                onClick={() => void estimateMacros(name)}
+                className="flex-1 min-h-11 rounded-full bg-[#191D1A] text-white text-xs font-semibold cursor-pointer"
+              >
+                Replace
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={requestEstimate}
+            disabled={estimating || !name.trim()}
+            className="w-full min-h-11 bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#E2DDD2] dark:hover:bg-[#26322B] text-[#1C1917] dark:text-[#F4F1EA] rounded-full py-2.5 px-4 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed border border-transparent dark:border-white/[0.08]"
+          >
+            {estimating ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2D6A4F]" />
+            ) : (
+              <Sparkles className="w-3.5 h-3.5 text-[#2D6A4F]" />
+            )}
+            <span>{estimating ? "Estimating…" : "Estimate nutrition from the dish name"}</span>
+          </button>
+        )}
 
         {estimateError && <p role="alert" className="text-xs text-[#C94A38]">{estimateError}</p>}
-        {/* 2x2 Tactile Macro Grid with Steppers */}
+        {/* 2x2 macro grid with steppers */}
         <div className="grid grid-cols-2 gap-3">
-          {/* Calories */}
-          <div className="bg-[#F6F3EC] dark:bg-[#181E1A] rounded-2xl p-3 border border-[#1C1917]/[0.05] dark:border-white/[0.08]">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#C94A38] block mb-1">
-              ENERGY (KCAL)
-            </span>
-            <div className="flex items-center justify-between gap-1">
-              <button
-                type="button"
-                aria-label="Decrease calories"
-                onClick={() => stepMacro(setCalories, calories, -25)}
-                className="w-6 h-6 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/10 dark:border-white/15 hover:bg-[#2D6A4F] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0A0D0B] text-xs font-bold flex items-center justify-center cursor-pointer shadow-2xs transition-colors"
-              >
-                -
-              </button>
-              <input
-                type="number"
-                min="0"
-                aria-label="Calories"
-                placeholder="0"
-                value={calories}
-                onChange={(e) => {
-                  setCalories(e.target.value);
-                  setEstimated(false);
-                }}
-                className="w-14 text-center bg-transparent text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] outline-none"
-              />
-              <button
-                type="button"
-                aria-label="Increase calories"
-                onClick={() => stepMacro(setCalories, calories, 25)}
-                className="w-6 h-6 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/10 dark:border-white/15 hover:bg-[#2D6A4F] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0A0D0B] text-xs font-bold flex items-center justify-center cursor-pointer shadow-2xs transition-colors"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          {/* Protein */}
-          <div className="bg-[#F6F3EC] dark:bg-[#181E1A] rounded-2xl p-3 border border-[#1C1917]/[0.05] dark:border-white/[0.08]">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] block mb-1">
-              PROTEIN (G)
-            </span>
-            <div className="flex items-center justify-between gap-1">
-              <button
-                type="button"
-                aria-label="Decrease protein in grams"
-                onClick={() => stepMacro(setProtein, protein, -5)}
-                className="w-6 h-6 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/10 dark:border-white/15 hover:bg-[#2D6A4F] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0A0D0B] text-xs font-bold flex items-center justify-center cursor-pointer shadow-2xs transition-colors"
-              >
-                -
-              </button>
-              <input
-                type="number"
-                min="0"
-                aria-label="Protein in grams"
-                placeholder="0"
-                value={protein}
-                onChange={(e) => {
-                  setProtein(e.target.value);
-                  setEstimated(false);
-                }}
-                className="w-14 text-center bg-transparent text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] outline-none"
-              />
-              <button
-                type="button"
-                aria-label="Increase protein"
-                onClick={() => stepMacro(setProtein, protein, 5)}
-                className="w-6 h-6 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/10 dark:border-white/15 hover:bg-[#2D6A4F] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0A0D0B] text-xs font-bold flex items-center justify-center cursor-pointer shadow-2xs transition-colors"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          {/* Carbs */}
-          <div className="bg-[#F6F3EC] dark:bg-[#181E1A] rounded-2xl p-3 border border-[#1C1917]/[0.05] dark:border-white/[0.08]">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B] block mb-1">
-              CARBS (G)
-            </span>
-            <div className="flex items-center justify-between gap-1">
-              <button
-                type="button"
-                aria-label="Decrease carbs in grams"
-                onClick={() => stepMacro(setCarbs, carbs, -5)}
-                className="w-6 h-6 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/10 dark:border-white/15 hover:bg-[#2D6A4F] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0A0D0B] text-xs font-bold flex items-center justify-center cursor-pointer shadow-2xs transition-colors"
-              >
-                -
-              </button>
-              <input
-                type="number"
-                min="0"
-                aria-label="Carbs in grams"
-                placeholder="0"
-                value={carbs}
-                onChange={(e) => {
-                  setCarbs(e.target.value);
-                  setEstimated(false);
-                }}
-                className="w-14 text-center bg-transparent text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] outline-none"
-              />
-              <button
-                type="button"
-                aria-label="Increase carbs"
-                onClick={() => stepMacro(setCarbs, carbs, 5)}
-                className="w-6 h-6 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/10 dark:border-white/15 hover:bg-[#2D6A4F] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0A0D0B] text-xs font-bold flex items-center justify-center cursor-pointer shadow-2xs transition-colors"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          {/* Fat */}
-          <div className="bg-[#F6F3EC] dark:bg-[#181E1A] rounded-2xl p-3 border border-[#1C1917]/[0.05] dark:border-white/[0.08]">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#B8432F] block mb-1">
-              FAT (G)
-            </span>
-            <div className="flex items-center justify-between gap-1">
-              <button
-                type="button"
-                aria-label="Decrease fat in grams"
-                onClick={() => stepMacro(setFat, fat, -2)}
-                className="w-6 h-6 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/10 dark:border-white/15 hover:bg-[#2D6A4F] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0A0D0B] text-xs font-bold flex items-center justify-center cursor-pointer shadow-2xs transition-colors"
-              >
-                -
-              </button>
-              <input
-                type="number"
-                min="0"
-                aria-label="Fat in grams"
-                placeholder="0"
-                value={fat}
-                onChange={(e) => {
-                  setFat(e.target.value);
-                  setEstimated(false);
-                }}
-                className="w-14 text-center bg-transparent text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] outline-none"
-              />
-              <button
-                type="button"
-                aria-label="Increase fat"
-                onClick={() => stepMacro(setFat, fat, 2)}
-                className="w-6 h-6 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/10 dark:border-white/15 hover:bg-[#2D6A4F] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0A0D0B] text-xs font-bold flex items-center justify-center cursor-pointer shadow-2xs transition-colors"
-              >
-                +
-              </button>
-            </div>
-          </div>
+          <MacroStepperField label="ENERGY (KCAL)" name="calories" colorClass="text-[#C94A38]" value={calories} onChange={edit(setCalories)} step={25} />
+          <MacroStepperField label="PROTEIN (G)" name="protein in grams" colorClass="text-[#2D6A4F]" value={protein} onChange={edit(setProtein)} step={5} />
+          <MacroStepperField label="CARBS (G)" name="carbs in grams" colorClass="text-[#B45309]" value={carbs} onChange={edit(setCarbs)} step={5} />
+          <MacroStepperField label="FAT (G)" name="fat in grams" colorClass="text-[#B8432F]" value={fat} onChange={edit(setFat)} step={2} last />
         </div>
 
-        {/* Save as Repertoire checkbox */}
+        {/* Also keep it in saved meals */}
         <button
           type="button"
+          role="checkbox"
+          aria-checked={saveAsTemplate}
           onClick={() => setSaveAsTemplate((v) => !v)}
-          className="w-full flex items-center gap-2.5 py-1 px-1 cursor-pointer"
+          className="w-full min-h-11 flex items-center gap-2.5 py-1 px-1 cursor-pointer"
         >
           <span
             className={cn(
@@ -1714,18 +1718,18 @@ function AddMealModal({
           </span>
           <span className="text-xs font-semibold text-[#57534E] flex items-center gap-1.5">
             <Bookmark className="w-3.5 h-3.5 text-[#2D6A4F]" />
-            Save to my Repertoire for 1-tap logging
+            Also add to my saved meals
           </span>
         </button>
 
-        {initialDraft?.incomplete && <label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={missingConfirmed} onChange={event => setMissingConfirmed(event.target.checked)} />The scan contained missing foods. I have included them in these nutrition totals.</label>}
-        <p className="text-xs text-[#57534E]">Fill every nutrition field. Calories must be positive; enter 0 explicitly for a nutrient that is absent.</p>
+        {initialDraft?.incomplete && <label className="flex items-start gap-2 text-xs min-h-11"><input type="checkbox" checked={missingConfirmed} onChange={event => setMissingConfirmed(event.target.checked)} className="mt-0.5" />The scan contained missing foods. I have included them in these nutrition totals.</label>}
+        <p className="text-xs text-[#57534E]">Fill every nutrition field; enter 0 for a nutrient that isn&apos;t there. Calories must be more than 0.</p>
       </div>
     </Modal>
   );
 }
 
-// ── SAVED MEALS MODAL (Repertoire) ───────────────────────────────────────────
+// ── SAVED MEALS MODAL ────────────────────────────────────────────────────────
 function SavedMealsModal({
   templates,
   userId,
@@ -1757,53 +1761,57 @@ function SavedMealsModal({
     );
   }
 
-  const filtered = templates.filter((t) =>
-    t.name.toLowerCase().includes(search.trim().toLowerCase())
-  );
+  const query = search.trim().toLowerCase();
+  const filtered = templates.filter((t) => t.name.toLowerCase().includes(query));
 
   return (
-    <Modal title="Frequent & Saved Staples" onClose={onClose}>
+    <Modal title="Saved meals" onClose={onClose}>
       <div className="space-y-3.5">
-        <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F] block -mt-2">
-          SAVED REPERTOIRE
-        </span>
-
         {/* Search bar */}
-        <div className="relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B645A]" />
-          <input
-            className="w-full bg-[#F6F3EC] rounded-full pl-10 pr-4 py-2 text-xs text-[#1C1917] outline-none border border-[#1C1917]/[0.06]"
-            placeholder="Search staples (e.g., Oats, Dosa, Chicken)..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+        {templates.length > 0 && (
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B645A]" />
+            <input
+              type="search"
+              enterKeyHint="search"
+              aria-label="Search saved meals"
+              className="w-full min-h-11 bg-[#F6F3EC] rounded-full pl-10 pr-4 py-2 text-xs text-[#1C1917] outline-none border border-[#1C1917]/[0.06]"
+              placeholder="Search saved meals (e.g. oats, dosa)"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        )}
 
         {templates.length === 0 ? (
           <div className="text-center py-8">
             <Bookmark className="w-10 h-10 text-[#6B645A] mx-auto mb-2 opacity-50" />
-            <p className="font-serif text-base text-[#1C1917]">No Saved Meals Yet</p>
+            <p className="font-serif text-base text-[#1C1917]">No saved meals yet</p>
             <p className="text-xs text-[#57534E] mt-1 px-4 leading-relaxed">
-              Tap the bookmark icon on any logged meal to save it here for one-tap logging.
+              Open a logged meal and tap &ldquo;Save for later&rdquo; to keep it here.
             </p>
           </div>
+        ) : filtered.length === 0 ? (
+          <p className="text-center text-xs text-[#57534E] py-6" role="status">
+            No saved meals match &ldquo;{search.trim()}&rdquo;.
+          </p>
         ) : (
-          <div className="space-y-2.5 max-h-[50dvh] overflow-y-auto no-scrollbar pr-0.5">
+          <div className="space-y-2.5">
             {filtered.map((t) => {
               const thumb = resolveDishThumbnail(t.name);
               return (
                 <div
                   key={t.id}
-                  className="bg-[#F6F3EC] rounded-[22px] p-3 flex items-center justify-between gap-3 border border-[#1C1917]/[0.05]"
+                  className="bg-[#F6F3EC] rounded-[22px] p-3 flex items-center justify-between gap-2 border border-[#1C1917]/[0.05]"
                 >
                   <button
                     type="button"
-                    aria-label={`View portions for ${t.name}`}
+                    aria-label={`Choose portion for ${t.name}`}
                     onClick={() => setSelected(t)}
                     className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer text-left"
                   >
                     <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-[#EFECE4]">
-                      <img src={thumb} alt={t.name} loading="lazy" className="w-full h-full object-cover" />
+                      <img src={thumb} alt="" loading="lazy" className="w-full h-full object-cover" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <h4 className="font-bold text-xs text-[#1C1917] leading-snug truncate">
@@ -1826,11 +1834,12 @@ function SavedMealsModal({
                     </div>
                   </button>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center shrink-0">
                     <button
                       type="button"
+                      aria-label={`Log ${t.name}`}
                       onClick={() => setSelected(t)}
-                      className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shadow-xs transition-all cursor-pointer"
+                      className="min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-3.5 text-xs font-semibold whitespace-nowrap shadow-xs transition-all cursor-pointer"
                     >
                       + Log
                     </button>
@@ -1838,7 +1847,7 @@ function SavedMealsModal({
                       type="button"
                       aria-label={`Delete saved meal ${t.name}`}
                       onClick={() => onDelete(t.id)}
-                      className="text-[#6B645A] hover:text-[#B8432F] p-1.5 transition-colors cursor-pointer"
+                      className="w-11 h-11 rounded-full flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] hover:bg-[#FADCD5] transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1853,7 +1862,7 @@ function SavedMealsModal({
   );
 }
 
-// ── LOG TEMPLATE VIEW (Scale & Log Saved Staple) ──────────────────────────────
+// ── LOG TEMPLATE VIEW (scale and log a saved meal) ──────────────────────────────
 function LogTemplateView({
   template,
   userId,
@@ -1869,6 +1878,7 @@ function LogTemplateView({
   onLog: (meal: Omit<MealEntry, "id">, templateId: string) => unknown | Promise<unknown>;
   onClose: () => void;
 }) {
+  const isToday = date === todayString();
   const scaledFor = (q: number) => {
     const f = (q || 0) / (template.baseQuantity || 1);
     return {
@@ -1915,7 +1925,7 @@ function LogTemplateView({
           fatG: Number(macros.fat) || 0,
           ...(macros.fiber ? { fiberG: Number(macros.fiber) } : {}),
         },
-        createdAt: Date.now(),
+        createdAt: mealTimestampFor(date),
       },
       template.id
     ); } finally { savePending.current = false; setSaving(false); }
@@ -1927,7 +1937,7 @@ function LogTemplateView({
           <button
             onClick={onBack}
             type="button"
-            className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-3.5 text-xs font-semibold cursor-pointer"
+            className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-3.5 text-xs font-semibold cursor-pointer"
           >
             Cancel
           </button>
@@ -1935,10 +1945,10 @@ function LogTemplateView({
             onClick={handleLog}
             disabled={!canLog || saving}
             type="button"
-            className="flex-1 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer inline-flex items-center justify-center gap-1.5"
+            className="flex-1 min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#C94A38]"
           >
             <Check className="w-3.5 h-3.5" />
-            <span>{saving ? "Saving meal…" : "Log Meal"}</span>
+            <span>{saving ? "Saving meal…" : isToday ? "Log meal" : `Log to ${shortDayLabel(date)}`}</span>
           </button>
         </div>
 )}>
@@ -1946,27 +1956,30 @@ function LogTemplateView({
         <button
           onClick={onBack}
           type="button"
-          className="text-xs font-semibold text-[#2D6A4F] flex items-center gap-1 -mt-2 cursor-pointer"
+          className="min-h-11 text-xs font-semibold text-[#2D6A4F] flex items-center gap-1 -mt-2 cursor-pointer"
         >
-          <ChevronLeft className="w-3.5 h-3.5" /> Back to Repertoire
+          <ChevronLeft className="w-3.5 h-3.5" /> Back to saved meals
         </button>
 
         {/* Quantity Stepper */}
         <div className="bg-[#F6F3EC] rounded-2xl p-3.5 border border-[#1C1917]/[0.05]">
-          <label className="text-xs font-bold uppercase tracking-wider text-[#6B645A] block mb-1">
-            PORTION QUANTITY
+          <label htmlFor="saved-meal-qty" className="text-xs font-bold uppercase tracking-wider text-[#6B645A] block mb-1">
+            PORTION
           </label>
           <div className="flex items-center gap-3">
             <button
               aria-label="Decrease saved meal portion"
               onClick={() => step(-stepSize)}
               type="button"
-              className="w-8 h-8 rounded-full bg-white text-base font-bold flex items-center justify-center cursor-pointer shadow-2xs"
+              className="w-11 h-11 rounded-full bg-white text-base font-bold flex items-center justify-center cursor-pointer shadow-2xs"
             >
               -
             </button>
             <input
+              id="saved-meal-qty"
               type="number"
+              inputMode="decimal"
+              enterKeyHint="done"
               aria-label="Saved meal portion quantity"
               min="0.01"
               step="any"
@@ -1979,7 +1992,7 @@ function LogTemplateView({
               aria-label="Increase saved meal portion"
               onClick={() => step(stepSize)}
               type="button"
-              className="w-8 h-8 rounded-full bg-white text-base font-bold flex items-center justify-center cursor-pointer shadow-2xs"
+              className="w-11 h-11 rounded-full bg-white text-base font-bold flex items-center justify-center cursor-pointer shadow-2xs"
             >
               +
             </button>
@@ -1997,13 +2010,13 @@ function LogTemplateView({
           />
         </div>
 
-        {!canLog && <p className="text-xs text-[var(--satat-brand)]">Enter a positive portion with valid nutrition before logging.</p>}
+        {!canLog && <p className="text-xs text-[var(--satat-brand)]">Enter a portion above 0 to log this meal.</p>}
       </div>
     </Modal>
   );
 }
 
-// ── SAVE TEMPLATE MODAL ───────────────────────────────────────────────────────
+// ── SAVE MEAL FOR LATER MODAL ─────────────────────────────────────────────────
 function SaveTemplateModal({
   userId,
   initial,
@@ -2012,67 +2025,80 @@ function SaveTemplateModal({
 }: {
   userId: string;
   initial: { name: string; macros: MealMacros };
-  onSave: (t: Omit<MealTemplate, "id">) => void;
+  onSave: (t: Omit<MealTemplate, "id">) => boolean | Promise<boolean>;
   onClose: () => void;
 }) {
-  const [name, setName] = useState(initial.name);
-  const [baseQuantity, setBaseQuantity] = useState("1");
+  const [name, setName] = useState(initial.name.replace(/^(breakfast|lunch|dinner|snack):\s*/i, ""));
+  const [baseQuantity] = useState("1");
   const [unit, setUnit] = useState("serving");
-  const [macros, setMacros] = useState({
+  const [saving, setSaving] = useState(false);
+  const savePending = useRef(false);
+  const macros = {
     calories: String(Math.round(initial.macros.calories)),
     protein: String(Math.round(initial.macros.proteinG)),
     carbs: String(Math.round(initial.macros.carbsG)),
     fat: String(Math.round(initial.macros.fatG)),
-  });
+  };
 
   const units = ["serving", "bowl", "plate", "piece", "cup", "g"];
+  const canSave = Boolean(name.trim()) && validMealMacros(initial.macros);
 
-  const handleSave = () => {
-    if (!name.trim() || !validMealMacros(initial.macros)) return;
-    onSave({
-      userId,
-      name: name.trim(),
-      baseQuantity: Number(baseQuantity) || 1,
-      unit: unit.trim() || "serving",
-      macros: {
-        calories: Number(macros.calories) || 0,
-        proteinG: Number(macros.protein) || 0,
-        carbsG: Number(macros.carbs) || 0,
-        fatG: Number(macros.fat) || 0,
-      },
-      createdAt: Date.now(),
-      useCount: 0,
-    });
+  const handleSave = async () => {
+    if (!canSave || savePending.current) return;
+    savePending.current = true;
+    setSaving(true);
+    try {
+      await onSave({
+        userId,
+        name: name.trim(),
+        baseQuantity: Number(baseQuantity) || 1,
+        unit: unit.trim() || "serving",
+        macros: {
+          calories: Number(macros.calories) || 0,
+          proteinG: Number(macros.protein) || 0,
+          carbsG: Number(macros.carbs) || 0,
+          fatG: Number(macros.fat) || 0,
+          ...(initial.macros.fiberG != null ? { fiberG: Math.round(initial.macros.fiberG) } : {}),
+        },
+        createdAt: Date.now(),
+        useCount: 0,
+      });
+    } finally {
+      savePending.current = false;
+      setSaving(false);
+    }
   };
 
   return (
-    <Modal title="Save to Repertoire" onClose={onClose} footer={(
+    <Modal title="Save meal for later" onClose={onClose} footer={(
 <div className="flex gap-2">
           <button
             onClick={onClose}
             type="button"
-            className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-3 text-xs font-semibold cursor-pointer"
+            className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-3 text-xs font-semibold cursor-pointer"
           >
             Cancel
           </button>
           <button
-            onClick={handleSave}
-            disabled={!name.trim() || !validMealMacros(initial.macros)}
+            onClick={() => void handleSave()}
+            disabled={!canSave || saving}
             type="button"
-            className="flex-1 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full py-3 text-xs font-semibold shadow-md cursor-pointer disabled:opacity-50"
+            className="flex-1 min-h-11 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full py-3 text-xs font-semibold shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#191D1A]"
           >
-            Save Staple
+            {saving ? "Saving…" : "Save meal"}
           </button>
         </div>
 )}>
       <div className="space-y-4">
         <div>
-          <label className="text-xs font-bold uppercase tracking-wider text-[#6B645A] block mb-1">
-            STAPLE NAME *
+          <label htmlFor="save-meal-name" className="text-xs font-bold uppercase tracking-wider text-[#6B645A] block mb-1">
+            NAME *
           </label>
           <input
-            className="w-full bg-[#F6F3EC] rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#1C1917] outline-none"
+            id="save-meal-name"
+            className="w-full min-h-11 bg-[#F6F3EC] rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#1C1917] outline-none"
             aria-label="Saved meal name"
+            enterKeyHint="done"
             value={name}
             onChange={(e) => setName(e.target.value)}
             data-autofocus
@@ -2080,17 +2106,18 @@ function SaveTemplateModal({
         </div>
 
         <div>
-          <label className="text-xs font-bold uppercase tracking-wider text-[#6B645A] block mb-1.5">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#6B645A] block mb-1.5">
             SERVING UNIT
-          </label>
-          <div className="flex flex-wrap gap-1.5">
+          </span>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Serving unit">
             {units.map((u) => (
               <button
                 key={u}
                 type="button"
+                aria-pressed={unit === u}
                 onClick={() => setUnit(u)}
                 className={cn(
-                  "px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer",
+                  "min-h-11 px-3.5 rounded-full text-xs font-bold transition-all cursor-pointer",
                   unit === u ? "bg-[#2D6A4F] text-white" : "bg-[#EFECE4] text-[#57534E]"
                 )}
               >
@@ -2108,87 +2135,106 @@ function SaveTemplateModal({
 // ── GOALS MODAL ───────────────────────────────────────────────────────────────
 function GoalsModal({
   goals,
+  goalsSet,
   onSave,
   onClose,
 }: {
   goals: MacroGoals | null;
-  onSave: (g: MacroGoals) => void;
+  goalsSet: boolean;
+  onSave: (g: MacroGoals) => boolean | Promise<boolean>;
   onClose: () => void;
 }) {
+  const start = goals ?? DEFAULT_MACRO_GOALS;
   const [form, setForm] = useState({
-    calories: goals ? String(goals.calories) : "2000",
-    proteinG: goals ? String(goals.proteinG) : "150",
-    carbsG: goals ? String(goals.carbsG) : "200",
-    fatG: goals ? String(goals.fatG) : "65",
+    calories: String(start.calories),
+    proteinG: String(start.proteinG),
+    carbsG: String(start.carbsG),
+    fatG: String(start.fatG),
   });
+  const [saving, setSaving] = useState(false);
+  const savePending = useRef(false);
+  const problem = goalsProblem(form);
 
-  const handleSave = () => {
-    const cal = Number(form.calories);
-    const p = Number(form.proteinG);
-    const c = Number(form.carbsG);
-    const f = Number(form.fatG);
-    if (!validMealMacros({ calories: cal, proteinG: p, carbsG: c, fatG: f })) return;
-    onSave({
-      calories: Math.round(cal),
-      proteinG: Math.round(p),
-      carbsG: Math.round(c),
-      fatG: Math.round(f),
-    });
+  const handleSave = async () => {
+    if (problem || savePending.current) return;
+    savePending.current = true;
+    setSaving(true);
+    try {
+      await onSave({
+        calories: Math.round(Number(form.calories)),
+        proteinG: Math.round(Number(form.proteinG)),
+        carbsG: Math.round(Number(form.carbsG)),
+        fatG: Math.round(Number(form.fatG)),
+      });
+    } finally {
+      savePending.current = false;
+      setSaving(false);
+    }
   };
 
   const fields = [
-    { key: "calories" as const, label: "Calories", unit: "kcal", color: "text-[#B8432F]" },
-    { key: "proteinG" as const, label: "Protein", unit: "g", color: "text-[#2D6A4F]" },
-    { key: "carbsG" as const, label: "Carbs", unit: "g", color: "text-[#F59E0B]" },
-    { key: "fatG" as const, label: "Fat", unit: "g", color: "text-[#B8432F]" },
+    { key: "calories" as const, color: "text-[#B8432F]" },
+    { key: "proteinG" as const, color: "text-[#2D6A4F]" },
+    { key: "carbsG" as const, color: "text-[#B45309]" },
+    { key: "fatG" as const, color: "text-[#B8432F]" },
   ];
 
   return (
-    <Modal title="Daily Macro Goals" onClose={onClose} footer={(
-<div className="flex gap-2">
-        <button
-          onClick={onClose}
-          type="button"
-          className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-3 text-xs font-semibold cursor-pointer"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={handleSave}
-          type="button"
-          disabled={!validMealMacros({ calories: Number(form.calories), proteinG: Number(form.proteinG), carbsG: Number(form.carbsG), fatG: Number(form.fatG) })}
-          className="flex-1 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full py-3 text-xs font-semibold shadow-md transition-all cursor-pointer"
-        >
-          Save Goals
-        </button>
+    <Modal title="Daily goals" onClose={onClose} footer={(
+      <div className="space-y-2">
+        {problem && <p className="text-xs text-[#B8432F] text-center" aria-live="polite">{problem}</p>}
+        <div className="flex gap-2">
+          <button
+            onClick={onClose}
+            type="button"
+            className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-3 text-xs font-semibold cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => void handleSave()}
+            type="button"
+            disabled={Boolean(problem) || saving}
+            className="flex-1 min-h-11 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full py-3 text-xs font-semibold shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#191D1A]"
+          >
+            {saving ? "Saving…" : "Save goals"}
+          </button>
+        </div>
       </div>
-)}>
+    )}>
       <p className="text-xs text-[#57534E] -mt-2 mb-4 font-medium">
-        Calibrate your daily nutritional anchors
+        {goalsSet
+          ? "Your daily targets for calories and macros."
+          : "You haven’t set goals yet. These are starting suggestions; change them to suit you."}
       </p>
       <div className="space-y-3 mb-5">
-        {fields.map(({ key, label, unit, color }) => (
-          <div
-            key={key}
-            className="grid grid-cols-12 items-center gap-3 bg-[#F6F3EC] rounded-2xl p-3 border border-[#1C1917]/[0.05]"
-          >
-            <label className={cn("col-span-3 text-xs font-bold", color)}>{label}</label>
-            <input
-              type="number"
-              min="0"
-              aria-label={label}
-              className="col-span-7 text-right text-sm font-bold bg-transparent text-[#1C1917] outline-none"
-              value={form[key]}
-              onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-            />
-            <span className="col-span-2 text-xs font-semibold text-[#6B645A] whitespace-nowrap text-left">{unit}</span>
-          </div>
-        ))}
+        {fields.map(({ key, color }) => {
+          const range = GOAL_RANGES[key];
+          return (
+            <div
+              key={key}
+              className="grid grid-cols-12 items-center gap-3 bg-[#F6F3EC] rounded-2xl p-3 border border-[#1C1917]/[0.05]"
+            >
+              <label htmlFor={`goal-${key}`} className={cn("col-span-3 text-xs font-bold", color)}>{range.label}</label>
+              <input
+                id={`goal-${key}`}
+                type="number"
+                inputMode="numeric"
+                enterKeyHint={key === "fatG" ? "done" : "next"}
+                min={range.min}
+                max={range.max}
+                className="col-span-7 min-h-11 text-right text-sm font-bold bg-transparent text-[#1C1917] outline-none"
+                value={form[key]}
+                onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+              />
+              <span className="col-span-2 text-xs font-semibold text-[#6B645A] whitespace-nowrap text-left">{range.unit}</span>
+            </div>
+          );
+        })}
       </div>
     </Modal>
   );
 }
-
 
 // ── MEAL PHOTO PREVIEW CONTAINER (Compliant Next.js Image) ────────────────────
 export function MealPhotoPreview({
@@ -2231,177 +2277,137 @@ export function MealPhotoPreview({
 
 interface EditMealModalProps {
   meal: MealEntry;
-  onSave: (mealId: string, updates: Partial<MealEntry>) => Promise<void>;
+  /** Resolves true when saved; on false the sheet stays open with the user's edits. */
+  onSave: (mealId: string, updates: Partial<MealEntry>) => Promise<boolean>;
   onClose: () => void;
 }
 
 function EditMealModal({ meal, onSave, onClose }: EditMealModalProps) {
+  // The stored name is kept as typed; an old "lunch: " prefix is dropped because the slot is saved separately.
   const [name, setName] = useState(meal.name.replace(/^(breakfast|lunch|dinner|snack):\s*/i, ""));
-  const [mealType, setMealType] = useState<string>((meal as any).mealType || "lunch");
-  const [calories, setCalories] = useState<number>(Math.round(meal.macros?.calories || 0));
-  const [protein, setProtein] = useState<number>(Math.round(meal.macros?.proteinG || 0));
-  const [carbs, setCarbs] = useState<number>(Math.round(meal.macros?.carbsG || 0));
-  const [fat, setFat] = useState<number>(Math.round(meal.macros?.fatG || 0));
+  const [mealType, setMealType] = useState<MealSlot>(() => slotOfMeal(meal));
+  // Strings, so clearing a field leaves it empty instead of snapping to "0".
+  const [calories, setCalories] = useState(String(Math.round(Number(meal.macros?.calories) || 0)));
+  const [protein, setProtein] = useState(String(Math.round(Number(meal.macros?.proteinG) || 0)));
+  const [carbs, setCarbs] = useState(String(Math.round(Number(meal.macros?.carbsG) || 0)));
+  const [fat, setFat] = useState(String(Math.round(Number(meal.macros?.fatG) || 0)));
   const [saving, setSaving] = useState(false);
+  const savePending = useRef(false);
+
+  const check = checkMealFields({ calories, proteinG: protein, carbsG: carbs, fatG: fat });
+  const problem = !name.trim() ? "Add a meal name." : check.problem;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (problem || !check.macros || savePending.current) return;
+    savePending.current = true;
     setSaving(true);
     try {
-      await onSave(meal.id, {
-        name: `${mealType}: ${name.trim()}`,
-        mealType: mealType as any,
-        macros: {
-          calories: Math.max(1, Number(calories) || 0),
-          proteinG: Math.max(0, Number(protein) || 0),
-          carbsG: Math.max(0, Number(carbs) || 0),
-          fatG: Math.max(0, Number(fat) || 0),
-        },
+      const ok = await onSave(meal.id, {
+        name: name.trim(),
+        mealType,
+        macros: mergeMealMacros(meal.macros, check.macros),
       });
-      onClose();
-    } catch {
+      if (ok) onClose();
+    } finally {
+      savePending.current = false;
       setSaving(false);
     }
   };
 
-  const slots = [
-    { id: "breakfast", label: "Breakfast" },
-    { id: "lunch", label: "Lunch" },
-    { id: "dinner", label: "Dinner" },
-    { id: "snack", label: "Snack" },
-  ];
+  const numberField = (
+    id: string,
+    label: string,
+    labelClass: string,
+    unit: string,
+    value: string,
+    setValue: (v: string) => void,
+    last?: boolean
+  ) => (
+    <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
+      <label htmlFor={id} className={cn("text-xs font-bold uppercase block", labelClass)}>{label}</label>
+      <div className="flex items-center gap-1 mt-0.5">
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          enterKeyHint={last ? "done" : "next"}
+          min="0"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          className="min-h-11 bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
+        />
+        <span className="text-xs text-[#6B645A] font-mono">{unit}</span>
+      </div>
+    </div>
+  );
 
   return (
     <Sheet
       title="Edit meal"
       onClose={onClose}
       footer={(
-        <div className="flex items-center justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            className="h-11 px-5 rounded-full bg-[#EFECE4] hover:bg-[#E5E1D8] text-[#191D1A] text-xs font-bold cursor-pointer transition-all active:scale-95"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            form="edit-meal-form"
-            disabled={saving || !name.trim()}
-            className="h-11 px-6 rounded-full bg-[#2D6A4F] hover:bg-[#245740] text-white text-xs font-bold cursor-pointer transition-all shadow-sm active:scale-95 disabled:opacity-50"
-          >
-            {saving ? "Saving..." : "Save Changes"}
-          </button>
+        <div className="space-y-2">
+          {problem && (
+            <p className="text-xs text-[#B8432F] text-right" aria-live="polite">{problem}</p>
+          )}
+          <div className="flex items-center justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={saving}
+              className="h-11 px-5 rounded-full bg-[#EFECE4] hover:bg-[#E5E1D8] text-[#191D1A] text-xs font-bold cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="edit-meal-form"
+              disabled={saving || Boolean(problem)}
+              className="h-11 px-6 rounded-full bg-[#2D6A4F] hover:bg-[#245740] text-white text-xs font-bold cursor-pointer transition-all shadow-sm active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#2D6A4F]"
+            >
+              {saving ? "Saving..." : "Save changes"}
+            </button>
+          </div>
         </div>
       )}
     >
       <form id="edit-meal-form" onSubmit={handleSubmit} className="space-y-4">
         {/* Meal Slot Selector */}
         <div>
-          <label className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1.5">
-            Meal Slot
-          </label>
-          <div className="grid grid-cols-4 gap-1.5">
-            {slots.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setMealType(s.id)}
-                className={cn(
-                  "py-2 rounded-xl text-xs font-bold transition-all text-center cursor-pointer",
-                  mealType.toLowerCase() === s.id
-                    ? "bg-[#191D1A] text-white shadow-2xs"
-                    : "bg-[#EFECE4] text-[#57534E] hover:text-[#191D1A]"
-                )}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
+          <span className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1.5">
+            Meal
+          </span>
+          <SlotPicker value={mealType} onChange={setMealType} />
         </div>
 
         {/* Meal Name Input */}
         <div>
-          <label className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1">
-            Meal Name &amp; Description
+          <label htmlFor="edit-meal-name" className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1">
+            Meal name
           </label>
           <input
+            id="edit-meal-name"
             type="text"
+            enterKeyHint="next"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. 2 Chapatis, Dal, and Curd"
             required
-            className="w-full bg-[#F6F3EC] rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-[#191D1A] outline-none border border-[#1C1917]/[0.06] focus:border-[#2D6A4F]"
+            className="w-full min-h-11 bg-[#F6F3EC] rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-[#191D1A] outline-none border border-[#1C1917]/[0.06] focus:border-[#2D6A4F]"
           />
         </div>
 
         {/* Macros Grid */}
         <div>
-          <label className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1.5">
-            Nutrition Values
-          </label>
+          <span className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1.5">
+            Nutrition
+          </span>
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
-              <span className="text-xs font-bold text-[#C94A38] uppercase block">Calories</span>
-              <div className="flex items-center gap-1 mt-0.5">
-                <input
-                  type="number"
-                  min="1"
-                  max="5000"
-                  value={calories}
-                  onChange={(e) => setCalories(Number(e.target.value))}
-                  className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
-                />
-                <span className="text-xs text-[#6B645A] font-mono">kcal</span>
-              </div>
-            </div>
-
-            <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
-              <span className="text-xs font-bold text-[#2D6A4F] uppercase block">Protein</span>
-              <div className="flex items-center gap-1 mt-0.5">
-                <input
-                  type="number"
-                  min="0"
-                  max="500"
-                  value={protein}
-                  onChange={(e) => setProtein(Number(e.target.value))}
-                  className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
-                />
-                <span className="text-xs text-[#6B645A] font-mono">g</span>
-              </div>
-            </div>
-
-            <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
-              <span className="text-xs font-bold text-[#57534E] uppercase block">Carbs</span>
-              <div className="flex items-center gap-1 mt-0.5">
-                <input
-                  type="number"
-                  min="0"
-                  max="800"
-                  value={carbs}
-                  onChange={(e) => setCarbs(Number(e.target.value))}
-                  className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
-                />
-                <span className="text-xs text-[#6B645A] font-mono">g</span>
-              </div>
-            </div>
-
-            <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
-              <span className="text-xs font-bold text-[#57534E] uppercase block">Fat</span>
-              <div className="flex items-center gap-1 mt-0.5">
-                <input
-                  type="number"
-                  min="0"
-                  max="500"
-                  value={fat}
-                  onChange={(e) => setFat(Number(e.target.value))}
-                  className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
-                />
-                <span className="text-xs text-[#6B645A] font-mono">g</span>
-              </div>
-            </div>
+            {numberField("edit-meal-calories", "Calories", "text-[#C94A38]", "kcal", calories, setCalories)}
+            {numberField("edit-meal-protein", "Protein", "text-[#2D6A4F]", "g", protein, setProtein)}
+            {numberField("edit-meal-carbs", "Carbs", "text-[#57534E]", "g", carbs, setCarbs)}
+            {numberField("edit-meal-fat", "Fat", "text-[#57534E]", "g", fat, setFat, true)}
           </div>
         </div>
       </form>
