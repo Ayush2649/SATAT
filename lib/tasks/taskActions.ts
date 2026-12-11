@@ -67,7 +67,13 @@ export function createTaskActions(deps: TaskActionDeps) {
       deps.toast("Couldn't update task. Please try again.", "error");
       return false;
     }
-    if (updates.status === "completed") deps.toast("Task completed! 🎉", "success");
+    if (updates.status === "completed") {
+      // A mis-tap is easy on a phone: offer Undo, which reopens the task.
+      const completed = { ...task, ...updates } as Task;
+      deps.toast("Task completed! 🎉", "success", {
+        action: { label: "Undo", onClick: () => void toggle(completed) },
+      });
+    }
     deps.onPersisted?.();
     return true;
   }

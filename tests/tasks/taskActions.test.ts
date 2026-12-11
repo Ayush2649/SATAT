@@ -56,7 +56,7 @@ describe("createTaskActions: writes are persisted", () => {
     await expect(h.actions.toggle(task())).resolves.toBe(true);
     expect(h.persistUpdate).toHaveBeenCalledWith("t1", { status: "completed", completedAt: 1000 });
     expect(h.get()[0]).toMatchObject({ status: "completed", completedAt: 1000 });
-    expect(h.toast).toHaveBeenCalledWith("Task completed! 🎉", "success");
+    expect(h.toast).toHaveBeenCalledWith("Task completed! 🎉", "success", expect.objectContaining({ action: expect.objectContaining({ label: "Undo" }) }));
     expect(h.onPersisted).toHaveBeenCalledOnce();
   });
 
