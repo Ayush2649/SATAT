@@ -328,7 +328,10 @@ export default function WorkoutPage() {
       setDurationSet(Boolean(draft.durationSet));
       setDateRaw(draft.date || todayString());
       setActiveSessionTitle(draft.title);
-      setIsEditingSession(draft.isEditingSession);
+      // A restored draft is always an open logger: if a session for that day
+      // arrived meanwhile (watch sync, another device), the summary must not
+      // hide the draft and the persist effect must not delete it.
+      setIsEditingSession(true);
       setEditingSessionId(draft.editingSessionId ?? null);
       setView("log");
       toast("Restored your unsaved workout", "info", {

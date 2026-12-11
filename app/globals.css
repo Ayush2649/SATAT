@@ -144,7 +144,8 @@ select:focus-visible {
 /* Phones: 16px form text stops iOS from zooming in on focus, which is what
    maximumScale: 1 used to hide (pinch-zoom is allowed again). */
 @media (max-width: 767px) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  /* Large display inputs (text-xl and up) are already above 16px; leave them. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]):not([class*="text-4xl"]):not([class*="text-5xl"]),
   textarea,
   select {
     font-size: 16px !important;

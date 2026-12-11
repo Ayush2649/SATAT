@@ -142,6 +142,23 @@ describe("ARGON-03: Health Sync API Routes Security & Verification", () => {
       );
       expect(res.headers.get("Cache-Control")).toContain("no-store");
     });
+
+    it("5. Keeps the old token when creating the new one fails (regenerate)", async () => {
+      (nextAuth.getServerSession as any).mockResolvedValue({
+        user: { id: mockUserId, email: "user@example.com" },
+      });
+
+      const existingDocRef = { delete: mockDelete };
+      mockGet.mockResolvedValueOnce({
+        empty: false,
+        docs: [{ id: "old_token_xyz", ref: existingDocRef }],
+      });
+      mockSet.mockRejectedValueOnce(new Error("write failed"));
+
+      const req = new NextRequest("http://localhost:3000/api/health/token", { method: "POST" });
+      await expect(regenerateToken(req)).rejects.toThrow("write failed");
+      expect(existingDocRef.delete).not.toHaveBeenCalled();
+    });
   });
 
   describe("POST /api/health/ingest", () => {

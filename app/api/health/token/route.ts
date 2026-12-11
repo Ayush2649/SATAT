@@ -32,28 +32,22 @@ async function issueToken(regenerate: boolean) {
 
   const tokensCol = adminDb.collection("healthTokens");
 
-  // If regenerating, delete the existing token first
-  if (regenerate) {
-    const existing = await tokensCol.where("userId", "==", userId).limit(1).get();
-    if (!existing.empty) {
-      await existing.docs[0].ref.delete();
-    }
+  const existing = await tokensCol.where("userId", "==", userId).limit(1).get();
+  if (!regenerate && !existing.empty) {
+    return NextResponse.json({ token: existing.docs[0].id }, { headers: NO_CACHE_HEADERS });
   }
 
-  // Check for an existing token
-  if (!regenerate) {
-    const existing = await tokensCol.where("userId", "==", userId).limit(1).get();
-    if (!existing.empty) {
-      return NextResponse.json({ token: existing.docs[0].id }, { headers: NO_CACHE_HEADERS });
-    }
-  }
-
-  // Create a new token
+  // Create the new token first, so a failure leaves the old link working.
   const token = crypto.randomBytes(32).toString("hex");
   await tokensCol.doc(token).set({
     userId,
     createdAt: Date.now(),
   });
+
+  // Then revoke the old one(s).
+  if (regenerate) {
+    await Promise.all(existing.docs.map((d) => d.ref.delete()));
+  }
 
   return NextResponse.json({ token }, { headers: NO_CACHE_HEADERS });
 }
