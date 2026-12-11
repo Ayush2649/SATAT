@@ -67,7 +67,7 @@ export function StepWorkoutEnv({
         {/* Eyebrow */}
         <div className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
           <span className="w-2 h-2 rounded-full bg-[#2D6A4F]" />
-          <span>STEP 06 · TRAINING SPACE</span>
+          <span>EQUIPMENT</span>
         </div>
 
         {/* Headline */}

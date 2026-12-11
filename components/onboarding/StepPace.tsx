@@ -5,6 +5,7 @@ import { useState, useMemo } from "react";
 import { Target, ArrowRight, Check } from "lucide-react";
 import type { PaceTier } from "@/lib/onboarding/validation";
 import type { OnboardingFormValues } from "./types";
+import { WEIGHT_RANGE_KG, stepValue, weightRangeError } from "./fieldRules";
 
 interface StepPaceProps {
   formValues: OnboardingFormValues;
@@ -100,11 +101,22 @@ export function StepPace({
   const handleTargetWeightChange = (val: string) => {
     setTargetWeightInput(val);
     const num = parseFloat(val);
-    if (!isNaN(num) && num > 0) {
+    // Out-of-range values are not stored, so Skip can never send them to the server.
+    if (!isNaN(num) && num >= WEIGHT_RANGE_KG.min && num <= WEIGHT_RANGE_KG.max) {
       updateFormField("targetWeightKg", Math.round(num * 10) / 10);
     } else {
       updateFormField("targetWeightKg", null);
     }
+  };
+
+  const targetPlaceholder = formValues.weightKg ? Math.round(formValues.weightKg) : 70;
+  const parsedTarget = targetWeightInput.trim() ? parseFloat(targetWeightInput) : null;
+  const targetError = weightRangeError(parsedTarget, "metric");
+
+  // First tap on an empty field fills in the placeholder value; later taps step by 1.
+  const stepTarget = (delta: number) => {
+    const next = stepValue(parsedTarget, targetPlaceholder, delta, WEIGHT_RANGE_KG.min, WEIGHT_RANGE_KG.max);
+    handleTargetWeightChange(String(Math.round(next)));
   };
 
   const handleSelectPace = (tier: PaceTier) => {
@@ -128,7 +140,7 @@ export function StepPace({
         {/* Eyebrow */}
         <div className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
           <span className="w-2 h-2 rounded-full bg-[#2D6A4F]" />
-          <span>STEP 03 · YOUR CADENCE</span>
+          <span>YOUR PACE</span>
         </div>
 
         {/* Headline */}
@@ -153,14 +165,10 @@ export function StepPace({
                 <div className="flex items-center gap-1.5 mt-1">
                   <button
                     type="button"
-                    onClick={() => {
-                      const currentVal = parseFloat(targetWeightInput) || formValues.weightKg || 70;
-                      const nextVal = Math.max(30, Math.round(currentVal - 1));
-                      handleTargetWeightChange(String(nextVal));
-                    }}
+                    onClick={() => stepTarget(-1)}
                     disabled={isSaving}
                     aria-label="Decrease target weight"
-                    className="w-8 h-8 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer disabled:opacity-40"
+                    className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer disabled:opacity-40"
                   >
                     -
                   </button>
@@ -168,26 +176,29 @@ export function StepPace({
                     type="number"
                     value={targetWeightInput}
                     onChange={(e) => handleTargetWeightChange(e.target.value)}
-                    placeholder={String(formValues.weightKg || 70)}
+                    placeholder={String(targetPlaceholder)}
                     disabled={isSaving}
-                    className="relative z-10 bg-transparent focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/30 rounded-lg px-1 w-20 font-serif text-3xl text-[#1C1917] text-center"
+                    className={`relative z-10 bg-white/70 border rounded-lg px-1 w-20 font-serif text-3xl text-[#1C1917] text-center placeholder:text-[#1C1917]/30 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/40 focus:border-[#2D6A4F] ${targetError ? "border-red-500" : "border-[#1C1917]/20"}`}
                     aria-label="Target weight in kilograms"
+                    aria-invalid={targetError ? true : undefined}
+                    aria-describedby={targetError ? "target-weight-error" : undefined}
                   />
                   <button
                     type="button"
-                    onClick={() => {
-                      const currentVal = parseFloat(targetWeightInput) || formValues.weightKg || 70;
-                      const nextVal = Math.min(250, Math.round(currentVal + 1));
-                      handleTargetWeightChange(String(nextVal));
-                    }}
+                    onClick={() => stepTarget(1)}
                     disabled={isSaving}
                     aria-label="Increase target weight"
-                    className="w-8 h-8 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer disabled:opacity-40"
+                    className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer disabled:opacity-40"
                   >
                     +
                   </button>
                   <span className="font-serif text-base italic text-[#6B645A] ml-0.5">kg</span>
                 </div>
+                {targetError && (
+                  <span id="target-weight-error" role="alert" className="text-xs text-red-600 block mt-1">
+                    {targetError}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -307,14 +318,19 @@ export function StepPace({
         <button
           type="button"
           onClick={() => onNext()}
-          disabled={isSaving}
-          aria-label="Continue"
-          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer shrink-0"
+          disabled={isSaving || Boolean(targetError)}
+          aria-describedby={targetError ? "pace-continue-reason" : undefined}
+          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 disabled:opacity-40 flex items-center gap-2 cursor-pointer shrink-0"
         >
           <span>Continue</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>
+      {targetError && (
+        <p id="pace-continue-reason" className="text-xs text-[#6B645A] text-center mt-2">
+          Fix the target weight to continue.
+        </p>
+      )}
     </div>
   );
 }

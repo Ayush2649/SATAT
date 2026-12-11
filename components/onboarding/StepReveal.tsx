@@ -47,19 +47,14 @@ export function StepReveal({
   isSaving = false,
 }: StepRevealProps) {
   const { data: session } = useSession();
-  const firstName = session?.user?.name ? session.user.name.split(" ")[0] : "Ayush";
+  // No made-up fallback name: without a session name the headline simply has none.
+  const firstName = session?.user?.name?.trim().split(" ")[0] || null;
   const [isActivating, setIsActivating] = useState(false);
 
+  // Does NOT mark the product tour as seen: a first-time user should get the tour.
   const handleActivate = () => {
+    if (isActivating) return;
     setIsActivating(true);
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("satat_tour_v1", "1");
-        localStorage.setItem("dailyos_tour_v1", "1");
-      } catch {
-        /* storage restricted */
-      }
-    }
     window.location.href = "/dashboard";
   };
 
@@ -75,7 +70,7 @@ export function StepReveal({
       <div className="flex items-center justify-between">
         <div className="bg-[#B7F0D0] text-[#1B4332] px-3 py-1 rounded-full text-xs font-bold tracking-[0.14em] uppercase inline-flex items-center gap-1.5 shadow-xs">
           <span className="w-1.5 h-1.5 rounded-full bg-[#1B4332]" />
-          <span>BLUEPRINT ASSEMBLED</span>
+          <span>YOUR PLAN IS READY</span>
         </div>
       </div>
 
@@ -85,9 +80,15 @@ export function StepReveal({
           {isUpdateMode ? (
             "Update your SATAT setup?"
           ) : (
-            <>
-              Built for your real life, <span className="italic text-[#2D6A4F]">{firstName}.</span>
-            </>
+            firstName ? (
+              <>
+                Built for your real life, <span className="italic text-[#2D6A4F]">{firstName}.</span>
+              </>
+            ) : (
+              <>
+                Built for your <span className="italic text-[#2D6A4F]">real life.</span>
+              </>
+            )
           )}
         </h1>
         {/* Hidden accessible marker for test queries */}
@@ -148,7 +149,7 @@ export function StepReveal({
                   </div>
                   <div className="text-right">
                     <span className="font-mono font-bold text-sm text-white">
-                      {rhythm?.proteinGrams || 135}g
+                      {rhythm?.proteinGrams ? `${rhythm.proteinGrams}g` : "—"}
                     </span>
                     <span className="text-xs text-[#6EE7B7] block font-mono">25% target</span>
                   </div>
@@ -165,7 +166,7 @@ export function StepReveal({
                   </div>
                   <div className="text-right">
                     <span className="font-mono font-bold text-sm text-white">
-                      {rhythm?.carbGrams || 247}g
+                      {rhythm?.carbGrams ? `${rhythm.carbGrams}g` : "—"}
                     </span>
                     <span className="text-xs text-[#D97706] block font-mono">45% target</span>
                   </div>
@@ -182,7 +183,7 @@ export function StepReveal({
                   </div>
                   <div className="text-right">
                     <span className="font-mono font-bold text-sm text-white">
-                      {rhythm?.fatGrams || 60}g
+                      {rhythm?.fatGrams ? `${rhythm.fatGrams}g` : "—"}
                     </span>
                     <span className="text-xs text-[#B8432F] block font-mono">30% target</span>
                   </div>
@@ -323,7 +324,7 @@ export function StepReveal({
             className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white py-4 px-6 rounded-full font-semibold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
           >
             <span>
-              {isActivating ? "Entering Dashboard..." : "Activate My System & Enter Dashboard"}
+              {isActivating ? "Opening dashboard…" : "Go to dashboard"}
             </span>
             <ArrowRight className="w-4 h-4" />
           </button>

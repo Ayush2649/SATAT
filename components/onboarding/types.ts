@@ -57,6 +57,8 @@ export interface OnboardingWizardState {
   // Health screening is IN-MEMORY ONLY
   healthConditions: HealthCondition[];
   isLoading: boolean;
+  /** Set when /api/onboarding/status could not be loaded; the wizard must not continue. */
+  loadError: string | null;
   isSaving: boolean;
   error: string | null;
   completedResult: {

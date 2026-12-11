@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { CANONICAL_STEPS, CanonicalStep, CONSENT_VERSION } from "@/lib/onboarding/constants";
 import { calculateNutritionTargets } from "@/lib/nutrition/calculations";
@@ -82,22 +82,72 @@ export function getPrevStep(
   return null;
 }
 
-export function useOnboardingWizard({ isUpdateMode = false }: { isUpdateMode?: boolean } = {}) {
+/** Where to send someone who enters an age under 18 (keeps update mode for the way back). */
+export function under18Url(isUpdateMode: boolean): string {
+  return isUpdateMode ? "/onboarding/under-18?mode=update" : "/onboarding/under-18";
+}
+
+/** Result of one "go back" request. */
+export type BackResult = "moved" | "blocked" | "exit" | "navigated";
+
+/**
+ * Decide what Back does from a step (pure, so it can be tested).
+ * On the reveal screen outside update mode Back is blocked: completion has already
+ * been posted, and going back then forward again would post it twice.
+ */
+export function resolveBack(
+  currentStep: CanonicalStep,
+  values: OnboardingFormValues,
+  isUpdateMode: boolean
+): { result: BackResult; step?: CanonicalStep } {
+  if (isUpdateMode && currentStep === "step_1_focus") return { result: "navigated" };
+  if (currentStep === "step_0_consent") return { result: "exit" };
+  if (currentStep === "step_9_reveal") {
+    return isUpdateMode ? { result: "moved", step: "step_8_health" } : { result: "blocked" };
+  }
+  const prev = getPrevStep(currentStep, values);
+  return prev ? { result: "moved", step: prev } : { result: "exit" };
+}
+
+function historyState(): Record<string, unknown> {
+  const s = typeof window !== "undefined" ? window.history.state : null;
+  return s && typeof s === "object" ? s : {};
+}
+
+export function useOnboardingWizard({
+  isUpdateMode = false,
+  resumeAtAgeStep = false,
+}: { isUpdateMode?: boolean; resumeAtAgeStep?: boolean } = {}) {
   const router = useRouter();
 
   const [state, setState] = useState<OnboardingWizardState>({
     currentStep: "step_0_consent",
     formValues: initialFormValues,
-    healthConditions: ["none"],
+    // No answer until the user picks one: "None" is never pre-ticked. Health answers
+    // are not stored by the server, so update mode cannot restore them either.
+    healthConditions: [],
     isLoading: true,
+    loadError: null,
     isSaving: false,
     error: null,
     completedResult: null,
   });
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  // Read once: only the first load after "I entered the wrong age" jumps to the age step.
+  const resumeAtAgeStepRef = useRef(resumeAtAgeStep);
+  // Stops a second tap from firing a second save before React re-renders.
+  const busyRef = useRef(false);
+
+  const retryLoad = useCallback(() => {
+    setState((prev) => ({ ...prev, isLoading: true, loadError: null, error: null }));
+    setLoadAttempt((n) => n + 1);
+  }, []);
 
   // Fetch initial status and draft from API
   useEffect(() => {
     let isMounted = true;
+    const ageStep: CanonicalStep = "step_2_physical";
+    const resumeAtAge = resumeAtAgeStepRef.current;
 
     async function loadStatus() {
       try {
@@ -105,10 +155,9 @@ export function useOnboardingWizard({ isUpdateMode = false }: { isUpdateMode?: b
         if (!res.ok) {
           if (res.status === 401) {
             const callbackUrl = isUpdateMode ? "/onboarding?mode=update" : "/onboarding";
+            // Stay in the loading state while we leave (no wizard flash, and no
+            // Back-button history entry pushed for a page we're redirecting away from).
             router.replace(`/signin?callbackUrl=${encodeURIComponent(callbackUrl)}`);
-            if (isMounted) {
-              setState((prev) => ({ ...prev, isLoading: false }));
-            }
             return;
           }
           throw new Error("Failed to load onboarding status");
@@ -133,8 +182,9 @@ export function useOnboardingWizard({ isUpdateMode = false }: { isUpdateMode?: b
             consentVersion: data.consentVersion || CONSENT_VERSION,
           };
 
-          const effectiveStep: CanonicalStep =
-            restoredDraft && data.lastStep && data.lastStep !== "step_0_consent"
+          const effectiveStep: CanonicalStep = resumeAtAge
+            ? ageStep
+            : restoredDraft && data.lastStep && data.lastStep !== "step_0_consent"
               ? data.lastStep
               : "step_1_focus";
 
@@ -163,11 +213,14 @@ export function useOnboardingWizard({ isUpdateMode = false }: { isUpdateMode?: b
             typeof restoredDraft.consentGivenAt === "number" && restoredDraft.consentGivenAt > 0;
           const hasConsent = hasConfirmedAge && hasConsentTimestamp;
 
-          // If consent is missing in draft, return user to step_0_consent
+          // If consent is missing in draft, return user to step_0_consent.
+          // "I entered the wrong age" (under-18 page) resumes at the age step.
           const effectiveStep =
-            hasConsent && restoredStep !== "step_0_consent"
-              ? restoredStep
-              : "step_0_consent";
+            hasConsent && resumeAtAge
+              ? ageStep
+              : hasConsent && restoredStep !== "step_0_consent"
+                ? restoredStep
+                : "step_0_consent";
 
           setState((prev) => ({
             ...prev,
@@ -188,12 +241,14 @@ export function useOnboardingWizard({ isUpdateMode = false }: { isUpdateMode?: b
             isLoading: false,
           }));
         }
-      } catch (err: any) {
+      } catch {
+        // Never fall through to an empty wizard: Continue would overwrite the saved
+        // draft with blanks. The page shows a full-screen error with Retry instead.
         if (isMounted) {
           setState((prev) => ({
             ...prev,
             isLoading: false,
-            error: err.message || "Failed to initialize onboarding",
+            loadError: "Couldn't load your setup. Check your connection and try again.",
           }));
         }
       }
@@ -204,7 +259,7 @@ export function useOnboardingWizard({ isUpdateMode = false }: { isUpdateMode?: b
     return () => {
       isMounted = false;
     };
-  }, [router, isUpdateMode]);
+  }, [router, isUpdateMode, loadAttempt]);
 
   // Update a single form field
   const updateFormField = useCallback(
@@ -230,9 +285,9 @@ export function useOnboardingWizard({ isUpdateMode = false }: { isUpdateMode?: b
     }));
   }, []);
 
-  // Save intermediate draft to /api/onboarding/progress
+  // Save intermediate draft to /api/onboarding/progress. Resolves true on success.
   const saveDraftProgress = useCallback(
-    async (nextStep: CanonicalStep, updatedValues: OnboardingFormValues) => {
+    async (nextStep: CanonicalStep, updatedValues: OnboardingFormValues): Promise<boolean> => {
       try {
         setState((prev) => ({ ...prev, isSaving: true, error: null }));
 
@@ -278,12 +333,14 @@ export function useOnboardingWizard({ isUpdateMode = false }: { isUpdateMode?: b
           currentStep: nextStep,
           isSaving: false,
         }));
+        return true;
       } catch (err: any) {
         setState((prev) => ({
           ...prev,
           isSaving: false,
           error: err.message || "Failed to save draft progress",
         }));
+        return false;
       }
     },
     []
@@ -292,184 +349,194 @@ export function useOnboardingWizard({ isUpdateMode = false }: { isUpdateMode?: b
   // Go to next step
   const handleNext = useCallback(
     async (overrides?: Partial<OnboardingFormValues>) => {
-      const currentStep = state.currentStep;
-      const formValues = overrides ? { ...state.formValues, ...overrides } : state.formValues;
-      const healthConditions = state.healthConditions;
+      if (busyRef.current) return;
+      busyRef.current = true;
+      try {
+        const currentStep = state.currentStep;
+        const formValues = overrides ? { ...state.formValues, ...overrides } : state.formValues;
+        const healthConditions = state.healthConditions;
 
-      if (overrides) {
-        setState((prev) => ({
-          ...prev,
-          formValues: { ...prev.formValues, ...overrides },
-        }));
-      }
-
-      // Check age bounds for under-18 exit
-      if (formValues.age !== null && formValues.age < 18) {
-        router.replace("/onboarding/under-18");
-        return;
-      }
-
-      // Step 8 -> Step 9 requires completion submission
-      if (currentStep === "step_8_health") {
-        if (healthConditions.length === 0) {
+        if (overrides) {
           setState((prev) => ({
             ...prev,
-            error: "Please select an applicable condition or 'None of the above'.",
+            formValues: { ...prev.formValues, ...overrides },
           }));
+        }
+
+        // Check age bounds for under-18 exit
+        if (formValues.age !== null && formValues.age < 18) {
+          router.replace(under18Url(isUpdateMode));
           return;
         }
 
-        // Production Update Mode Preview (§6, §7, §16)
-        if (isUpdateMode) {
-          const isNone = healthConditions.includes("none");
-          const healthSensitivityMode = !isNone;
-          const hasPhysicalInjury = healthConditions.includes("physical_injury");
-          const withholdNutritionDueToHealth = healthConditions.some((c) =>
-            ["pregnant_breastfeeding", "diabetes", "cardiovascular", "disordered_eating"].includes(c)
-          );
-
-          const targets = calculateNutritionTargets({
-            focusGoal: formValues.focusGoal || "habit_routine",
-            heightCm: formValues.heightCm ?? null,
-            weightKg: formValues.weightKg ?? null,
-            age: formValues.age ?? null,
-            biologicalSex: formValues.biologicalSex ?? null,
-            activityLevel: formValues.activityLevel ?? null,
-            paceTier: formValues.paceTier ?? null,
-            healthSensitivityMode,
-            withholdNutritionDueToHealth,
-          });
-
-          const workoutPlan = composeStarterWorkout({
-            userId: "preview",
-            includeWorkouts: formValues.includeWorkouts ?? false,
-            workoutDaysPerWeek: formValues.workoutDaysPerWeek ?? null,
-            availableTrainingTimeMinutes: formValues.availableTrainingTimeMinutes ?? null,
-            trainingExperience: formValues.trainingExperience ?? null,
-            equipmentAccess: formValues.equipmentAccess ?? null,
-            healthSensitivityMode,
-            hasPhysicalInjury,
-          });
-
-          const previewResult = {
-            systemRhythm: {
-              focusGoal: formValues.focusGoal || "habit_routine",
-              nutritionStatus: targets.nutritionStatus,
-              targetCalories: targets.targetCalories,
-              proteinGrams: targets.proteinGrams,
-              carbGrams: targets.carbGrams,
-              fatGrams: targets.fatGrams,
-              healthSensitivityMode,
-            },
-            starterRoutine: workoutPlan
-              ? {
-                  name: workoutPlan.planName,
-                  templateIds: workoutPlan.templateIds,
-                }
-              : null,
-          };
-
-          await saveDraftProgress("step_9_reveal", formValues);
-
-          setState((prev) => ({
-            ...prev,
-            currentStep: "step_9_reveal",
-            completedResult: previewResult,
-            isSaving: false,
-          }));
-          return;
-        }
-
-        // Legal consent verification: user MUST have explicitly confirmed on Step 0
-        // Never manufacture consent! If not confirmed, route back to Step 0 consent.
-        if (!formValues.confirmedAge18Plus) {
-          setState((prev) => ({
-            ...prev,
-            currentStep: "step_0_consent",
-            isSaving: false,
-            error: "You must confirm that you are 18 years of age or older before proceeding.",
-          }));
-          return;
-        }
-
-        try {
-          setState((prev) => ({ ...prev, isSaving: true, error: null }));
-
-          const consentTimestamp =
-            typeof formValues.consentGivenAt === "number" && formValues.consentGivenAt > 0
-              ? formValues.consentGivenAt
-              : Date.now();
-
-          const completePayload = {
-            consentGivenAt: consentTimestamp,
-            consentVersion: formValues.consentVersion || CONSENT_VERSION,
-            confirmedAge18Plus: formValues.confirmedAge18Plus,
-            baseline: {
-              focusGoal: formValues.focusGoal,
-              heightCm: formValues.heightCm,
-              weightKg: formValues.weightKg,
-              age: formValues.age,
-              biologicalSex: formValues.biologicalSex,
-              targetWeightKg: formValues.targetWeightKg,
-              paceTier: formValues.paceTier,
-              activityLevel: formValues.activityLevel,
-              dietaryPattern: formValues.dietaryPattern,
-              foodAvoidances: formValues.foodAvoidances,
-              includeWorkouts: formValues.includeWorkouts ?? false,
-              workoutDaysPerWeek: formValues.workoutDaysPerWeek,
-              availableTrainingTimeMinutes: formValues.availableTrainingTimeMinutes,
-              preferredTrainingWindow: formValues.preferredTrainingWindow,
-              trainingExperience: formValues.trainingExperience,
-              equipmentAccess: formValues.equipmentAccess,
-            },
-            healthScreening: {
-              selectedConditions: healthConditions,
-            },
-          };
-
-          const res = await fetch("/api/onboarding/complete", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(completePayload),
-          });
-
-          if (!res.ok) {
-            const errData = await res.json().catch(() => ({}));
-            if (res.status === 422) {
-              router.replace("/onboarding/under-18");
-              return;
-            }
-            throw new Error(errData.error || "Failed to complete onboarding");
+        // Step 8 -> Step 9 requires completion submission
+        if (currentStep === "step_8_health") {
+          if (healthConditions.length === 0) {
+            setState((prev) => ({
+              ...prev,
+              error: "Please select an applicable condition or 'None of the above'.",
+            }));
+            return;
           }
 
-          const result = await res.json();
+          // Production Update Mode Preview (§6, §7, §16)
+          if (isUpdateMode) {
+            const isNone = healthConditions.includes("none");
+            const healthSensitivityMode = !isNone;
+            const hasPhysicalInjury = healthConditions.includes("physical_injury");
+            const withholdNutritionDueToHealth = healthConditions.some((c) =>
+              ["pregnant_breastfeeding", "diabetes", "cardiovascular", "disordered_eating"].includes(c)
+            );
 
-          setState((prev) => ({
-            ...prev,
-            currentStep: "step_9_reveal",
-            completedResult: result,
-            isSaving: false,
-          }));
-        } catch (err: any) {
-          setState((prev) => ({
-            ...prev,
-            isSaving: false,
-            error: err.message || "Failed to complete onboarding",
-          }));
+            const targets = calculateNutritionTargets({
+              focusGoal: formValues.focusGoal || "habit_routine",
+              heightCm: formValues.heightCm ?? null,
+              weightKg: formValues.weightKg ?? null,
+              age: formValues.age ?? null,
+              biologicalSex: formValues.biologicalSex ?? null,
+              activityLevel: formValues.activityLevel ?? null,
+              paceTier: formValues.paceTier ?? null,
+              healthSensitivityMode,
+              withholdNutritionDueToHealth,
+            });
+
+            const workoutPlan = composeStarterWorkout({
+              userId: "preview",
+              includeWorkouts: formValues.includeWorkouts ?? false,
+              workoutDaysPerWeek: formValues.workoutDaysPerWeek ?? null,
+              availableTrainingTimeMinutes: formValues.availableTrainingTimeMinutes ?? null,
+              trainingExperience: formValues.trainingExperience ?? null,
+              equipmentAccess: formValues.equipmentAccess ?? null,
+              healthSensitivityMode,
+              hasPhysicalInjury,
+            });
+
+            const previewResult = {
+              systemRhythm: {
+                focusGoal: formValues.focusGoal || "habit_routine",
+                nutritionStatus: targets.nutritionStatus,
+                targetCalories: targets.targetCalories,
+                proteinGrams: targets.proteinGrams,
+                carbGrams: targets.carbGrams,
+                fatGrams: targets.fatGrams,
+                healthSensitivityMode,
+              },
+              starterRoutine: workoutPlan
+                ? {
+                    name: workoutPlan.planName,
+                    templateIds: workoutPlan.templateIds,
+                  }
+                : null,
+            };
+
+            // Only show the preview if the draft actually saved.
+            const saved = await saveDraftProgress("step_9_reveal", formValues);
+            if (!saved) return;
+
+            setState((prev) => ({
+              ...prev,
+              currentStep: "step_9_reveal",
+              completedResult: previewResult,
+              isSaving: false,
+            }));
+            return;
+          }
+
+          // Legal consent verification: user MUST have explicitly confirmed on Step 0
+          // Never manufacture consent! If not confirmed, route back to Step 0 consent.
+          if (!formValues.confirmedAge18Plus) {
+            setState((prev) => ({
+              ...prev,
+              currentStep: "step_0_consent",
+              isSaving: false,
+              error: "You must confirm that you are 18 years of age or older before proceeding.",
+            }));
+            return;
+          }
+
+          try {
+            setState((prev) => ({ ...prev, isSaving: true, error: null }));
+
+            const consentTimestamp =
+              typeof formValues.consentGivenAt === "number" && formValues.consentGivenAt > 0
+                ? formValues.consentGivenAt
+                : Date.now();
+
+            const completePayload = {
+              consentGivenAt: consentTimestamp,
+              consentVersion: formValues.consentVersion || CONSENT_VERSION,
+              confirmedAge18Plus: formValues.confirmedAge18Plus,
+              baseline: {
+                focusGoal: formValues.focusGoal,
+                heightCm: formValues.heightCm,
+                weightKg: formValues.weightKg,
+                age: formValues.age,
+                biologicalSex: formValues.biologicalSex,
+                targetWeightKg: formValues.targetWeightKg,
+                paceTier: formValues.paceTier,
+                activityLevel: formValues.activityLevel,
+                dietaryPattern: formValues.dietaryPattern,
+                foodAvoidances: formValues.foodAvoidances,
+                includeWorkouts: formValues.includeWorkouts ?? false,
+                workoutDaysPerWeek: formValues.workoutDaysPerWeek,
+                availableTrainingTimeMinutes: formValues.availableTrainingTimeMinutes,
+                preferredTrainingWindow: formValues.preferredTrainingWindow,
+                trainingExperience: formValues.trainingExperience,
+                equipmentAccess: formValues.equipmentAccess,
+              },
+              healthScreening: {
+                selectedConditions: healthConditions,
+              },
+            };
+
+            const res = await fetch("/api/onboarding/complete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(completePayload),
+            });
+
+            if (!res.ok) {
+              const errData = await res.json().catch(() => ({}));
+              if (res.status === 422) {
+                router.replace(under18Url(isUpdateMode));
+                return;
+              }
+              throw new Error(errData.error || "Failed to complete onboarding");
+            }
+
+            const result = await res.json();
+
+            setState((prev) => ({
+              ...prev,
+              currentStep: "step_9_reveal",
+              completedResult: result,
+              isSaving: false,
+            }));
+          } catch (err: any) {
+            setState((prev) => ({
+              ...prev,
+              isSaving: false,
+              error: err.message || "Failed to complete onboarding",
+            }));
+          }
+          return;
         }
-        return;
+
+        const nextStep = getNextStep(currentStep, formValues);
+        if (!nextStep) return;
+
+        await saveDraftProgress(nextStep, formValues);
+      } finally {
+        busyRef.current = false;
       }
-
-      const nextStep = getNextStep(currentStep, formValues);
-      if (!nextStep) return;
-
-      await saveDraftProgress(nextStep, formValues);
     },
     [state, router, isUpdateMode, saveDraftProgress]
   );
 
   // Confirm final update atomically (§6, §7, §16)
   const handleConfirmUpdate = useCallback(async () => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     try {
       setState((prev) => ({ ...prev, isSaving: true, error: null }));
       const consentTimestamp =
@@ -515,6 +582,8 @@ export function useOnboardingWizard({ isUpdateMode = false }: { isUpdateMode?: b
         throw new Error(errData.error || "Failed to update onboarding setup");
       }
 
+      // Update mode only: a returning user has already had the product tour.
+      // A first-time finish must NOT set these, so new users get the tour.
       if (typeof window !== "undefined") {
         try {
           localStorage.setItem("satat_tour_v1", "1");
@@ -524,6 +593,7 @@ export function useOnboardingWizard({ isUpdateMode = false }: { isUpdateMode?: b
 
       window.location.href = "/dashboard";
     } catch (err: any) {
+      busyRef.current = false;
       setState((prev) => ({
         ...prev,
         isSaving: false,
@@ -532,43 +602,75 @@ export function useOnboardingWizard({ isUpdateMode = false }: { isUpdateMode?: b
     }
   }, [state.formValues, state.healthConditions]);
 
-  // Go to previous step
-  const handleBack = useCallback(() => {
+  // Go to previous step. Returns what happened so the phone Back handler can act on it.
+  const performBack = useCallback((): BackResult => {
+    if (busyRef.current) return "blocked";
     const { currentStep, formValues } = state;
-    if (isUpdateMode && currentStep === "step_1_focus") {
+    const decision = resolveBack(currentStep, formValues, isUpdateMode);
+    if (decision.result === "navigated") {
       router.push("/dashboard/settings");
-      return;
+    } else if (decision.result === "moved" && decision.step) {
+      const step = decision.step;
+      setState((prev) => ({ ...prev, currentStep: step, error: null }));
     }
-    if (currentStep === "step_0_consent") {
-      return;
-    }
-    if (currentStep === "step_9_reveal") {
-      setState((prev) => ({
-        ...prev,
-        currentStep: "step_8_health",
-        error: null,
-      }));
-      return;
-    }
-
-    const prevStep = getPrevStep(currentStep, formValues);
-    if (prevStep) {
-      setState((prev) => ({
-        ...prev,
-        currentStep: prevStep,
-        error: null,
-      }));
-    }
+    return decision.result;
   }, [state, isUpdateMode, router]);
 
-  // Skip step (sets optional fields to null and moves to next)
+  const handleBack = useCallback(() => {
+    performBack();
+  }, [performBack]);
+
+  // Phone Back / browser Back: while the wizard is open keep one extra history entry
+  // above the page, so Back pops that entry (handled here as "previous step") instead
+  // of leaving the funnel. Same idea as lib/useSheet.ts.
+  const performBackRef = useRef(performBack);
+  performBackRef.current = performBack;
+  const guardRef = useRef(false);
+
+  useEffect(() => {
+    if (state.isLoading || state.loadError || typeof window === "undefined") return;
+    if (guardRef.current) return;
+    window.history.pushState({ ...historyState(), satatOnboardingStep: true }, "");
+    guardRef.current = true;
+  }, [state.isLoading, state.loadError, state.currentStep]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onPopState = () => {
+      if (!guardRef.current) return;
+      if (historyState().satatOnboardingStep === true) return; // still on our entry
+      guardRef.current = false;
+      const result = performBackRef.current();
+      if (result === "moved" || result === "blocked") {
+        window.history.pushState({ ...historyState(), satatOnboardingStep: true }, "");
+        guardRef.current = true;
+      } else if (result === "exit") {
+        // First step: Back leaves the page, as the user expects.
+        window.history.back();
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // Skip step (keeps entered values and moves to next)
   const handleSkip = useCallback(async () => {
+    if (busyRef.current) return;
     const { currentStep, formValues } = state;
+    if (formValues.age !== null && formValues.age < 18) {
+      router.replace(under18Url(isUpdateMode));
+      return;
+    }
     const nextStep = getNextStep(currentStep, formValues);
     if (!nextStep) return;
 
-    await saveDraftProgress(nextStep, formValues);
-  }, [state, saveDraftProgress]);
+    busyRef.current = true;
+    try {
+      await saveDraftProgress(nextStep, formValues);
+    } finally {
+      busyRef.current = false;
+    }
+  }, [state, saveDraftProgress, router, isUpdateMode]);
 
   return {
     state,
@@ -579,5 +681,6 @@ export function useOnboardingWizard({ isUpdateMode = false }: { isUpdateMode?: b
     handleBack,
     handleSkip,
     handleConfirmUpdate,
+    retryLoad,
   };
 }

@@ -66,7 +66,7 @@ export function StepFocus({
         {/* Eyebrow */}
         <div className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
           <span className="w-2 h-2 rounded-full bg-[#2D6A4F]" />
-          <span>STEP 01 · YOUR INTENTION</span>
+          <span>YOUR GOAL</span>
         </div>
 
         {/* Headline */}
@@ -87,6 +87,7 @@ export function StepFocus({
                 type="button"
                 onClick={() => handleSelect(opt.id)}
                 aria-label={opt.ariaLabel}
+                aria-pressed={isSelected}
                 className={`rounded-[26px] p-3.5 text-left border-2 transition-all flex flex-col justify-between relative cursor-pointer active:scale-[0.98] ${
                   isSelected
                     ? "bg-[#191D1A] text-[#FCFBF9] border-[#E05A47] shadow-[0_16px_36px_rgba(25,29,26,0.22)] ring-2 ring-[#E05A47]/25"
@@ -165,12 +166,18 @@ export function StepFocus({
           onClick={() => onNext()}
           disabled={!selected || isSaving}
           aria-label="Continue"
+          aria-describedby={!selected ? "focus-continue-reason" : undefined}
           className="w-12 h-12 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center disabled:opacity-40 shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
         >
           <ArrowRight className="w-5 h-5" />
           <span className="sr-only">Continue</span>
         </button>
       </div>
+      {!selected && (
+        <p id="focus-continue-reason" className="text-xs text-[#6B645A] text-center mt-2">
+          Choose a goal to continue.
+        </p>
+      )}
     </div>
   );
 }

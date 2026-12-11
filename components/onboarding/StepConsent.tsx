@@ -61,7 +61,7 @@ export function StepConsent({
         {/* Eyebrow */}
         <div className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
           <span className="w-2 h-2 rounded-full bg-[#2D6A4F]" />
-          <span>STEP 00 · WELCOME</span>
+          <span>WELCOME</span>
         </div>
 
         {/* Headline */}
@@ -89,7 +89,7 @@ export function StepConsent({
         <div className="space-y-3 mt-4">
           {/* Checkbox 1: Age 18+ */}
           <label
-            className={`flex items-start gap-3.5 p-4 rounded-[22px] border-2 transition-all cursor-pointer active:scale-[0.99] ${
+            className={`flex items-start gap-3.5 p-4 rounded-[22px] border-2 transition-all cursor-pointer active:scale-[0.99] focus-within:ring-2 focus-within:ring-[#2D6A4F] focus-within:ring-offset-2 ${
               ageConfirmed
                 ? "bg-[#FCFBF9] border-[#2D6A4F] shadow-xs"
                 : "bg-[#FCFBF9] border-stone-200/70 hover:border-stone-300"
@@ -122,7 +122,7 @@ export function StepConsent({
 
           {/* Checkbox 2: Scope & Terms */}
           <label
-            className={`flex items-start gap-3.5 p-4 rounded-[22px] border-2 transition-all cursor-pointer active:scale-[0.99] ${
+            className={`flex items-start gap-3.5 p-4 rounded-[22px] border-2 transition-all cursor-pointer active:scale-[0.99] focus-within:ring-2 focus-within:ring-[#2D6A4F] focus-within:ring-offset-2 ${
               termsAgreed
                 ? "bg-[#FCFBF9] border-[#2D6A4F] shadow-xs"
                 : "bg-[#FCFBF9] border-stone-200/70 hover:border-stone-300"
@@ -170,13 +170,18 @@ export function StepConsent({
           type="button"
           onClick={handleBegin}
           disabled={!canProceed || isSaving}
-          aria-label="Begin Onboarding"
+          aria-describedby={!canProceed ? "consent-continue-reason" : undefined}
           className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 disabled:opacity-40 flex items-center gap-2 cursor-pointer shrink-0"
         >
           <span>Begin Onboarding</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>
+      {!canProceed && (
+        <p id="consent-continue-reason" className="text-xs text-[#6B645A] text-center mt-2">
+          Tick both boxes to continue.
+        </p>
+      )}
     </div>
   );
 }
