@@ -2,6 +2,12 @@
 
 import { useState, useMemo } from "react";
 import { cn, localDateString, todayString } from "@/lib/utils";
+import { plural } from "@/lib/plural";
+import { DEFAULT_MACRO_GOALS } from "@/lib/nutrition/goals";
+import {
+  bucketTrendDays, describeBucket, RANGE_DAYS, RANGE_TITLE, UNKNOWN,
+  type TrendBucket, type TrendDay, type TrendRange,
+} from "@/components/dashboard/todayData";
 import type { Task, WorkoutSession, MealEntry, MacroGoals } from "@/types";
 
 interface ProgressTrendChartProps {
@@ -9,19 +15,13 @@ interface ProgressTrendChartProps {
   tasks?: Task[];
   allMeals?: MealEntry[];
   goals?: MacroGoals | null;
+  /** History failed to load: show "–" instead of zeros. */
+  unavailable?: boolean;
 }
 
-interface DayPoint {
-  dateStr: string;
-  dayLabel: string;
-  score: number; // 0 to 100
+interface ChartPoint extends TrendBucket {
   x: number;
   y: number;
-  mealsCount: number;
-  calories: number;
-  workoutName?: string;
-  tasksCount: number;
-  isToday: boolean;
 }
 
 export default function ProgressTrendChart({
@@ -29,28 +29,19 @@ export default function ProgressTrendChart({
   tasks = [],
   allMeals = [],
   goals,
+  unavailable = false,
 }: ProgressTrendChartProps) {
-  const [range, setRange] = useState<"7D" | "30D" | "90D">("7D");
+  const [range, setRange] = useState<TrendRange>("7D");
   const [selectedNodeIndex, setSelectedNodeIndex] = useState<number | null>(null);
 
   // Compute 100% dynamic points and KPIs based on real database records
   const chartData = useMemo(() => {
     const today = todayString();
-    const numDays = range === "7D" ? 7 : range === "30D" ? 30 : 90;
-    const targetKcal = goals?.calories || 2200;
+    const numDays = RANGE_DAYS[range];
+    const goalIsDefault = !goals?.calories;
+    const targetKcal = goals?.calories || DEFAULT_MACRO_GOALS.calories;
 
-    const rawDays: {
-      dateStr: string;
-      dayLabel: string;
-      score: number;
-      mealsCount: number;
-      calories: number;
-      workoutName?: string;
-      tasksCount: number;
-      isToday: boolean;
-    }[] = [];
-
-    const dowLabels = ["S", "M", "T", "W", "T", "F", "S"];
+    const rawDays: TrendDay[] = [];
 
     for (let i = numDays - 1; i >= 0; i--) {
       const dt = new Date();
@@ -76,7 +67,6 @@ export default function ProgressTrendChart({
 
       rawDays.push({
         dateStr: ds,
-        dayLabel: dowLabels[dt.getDay()],
         score,
         mealsCount: dayMeals.length,
         calories,
@@ -97,66 +87,43 @@ export default function ProgressTrendChart({
       ? daysWithMeals.reduce((acc, d) => acc + d.calories, 0) / daysWithMeals.length
       : 0;
 
-    let fuel = "Logging";
+    let fuel = "No meals yet";
     if (avgCalories > 0) {
-      if (avgCalories < targetKcal * 0.85) fuel = "Under Target";
-      else if (avgCalories > targetKcal * 1.15) fuel = "Surplus";
-      else fuel = "Balanced";
+      if (avgCalories < targetKcal * 0.85) fuel = "Under goal";
+      else if (avgCalories > targetKcal * 1.15) fuel = "Over goal";
+      else fuel = "On goal";
     }
 
-    // Sample exactly 7 points across the range for the full-width responsive SVG
-    const sampledDays: DayPoint[] = [];
+    // 7D: one point per day. 30D/90D: one point per 7-day block (see bucketTrendDays).
+    const buckets = bucketTrendDays(rawDays, range);
     const xCoords = [40, 148, 256, 364, 472, 580, 660];
+    const xFor = (j: number, n: number) =>
+      n === 7 ? xCoords[j] : n <= 1 ? 350 : Math.round(40 + (j * 620) / (n - 1));
 
-    for (let j = 0; j < 7; j++) {
-      const idx = Math.min(rawDays.length - 1, Math.round((j / 6) * (rawDays.length - 1)));
-      const src = rawDays[idx];
+    const points: ChartPoint[] = buckets.map((src, j) => {
       // Map score 0..100 smoothly into [34, 98]
       const y = Math.round(98 - (src.score / 100) * 64);
-      sampledDays.push({
-        ...src,
-        x: xCoords[j],
-        y,
-      });
-    }
-
-    // Find peak index (or default to today)
-    let peakIdx = 0;
-    let maxSc = -1;
-    sampledDays.forEach((p, idx) => {
-      if (p.score >= maxSc) {
-        maxSc = p.score;
-        peakIdx = idx;
-      }
+      return { ...src, x: xFor(j, buckets.length), y };
     });
-
-    const peakDay = sampledDays[peakIdx];
-    const defaultTip = peakDay
-      ? `${peakDay.dayLabel}: ${peakDay.score}% · ${peakDay.workoutName || (peakDay.calories > 0 ? `${peakDay.calories} kcal` : (peakDay.score === 0 ? "Rest day" : "Active Flow"))}`
-      : "Active Rhythm";
 
     return {
       adherence: `${avgAdherence}%`,
-      strength: totalWorkouts > 0 ? `↑ +${Math.min(100, Math.round(totalWorkouts * 4.2))}%` : "0 sessions",
+      workouts: plural(totalWorkouts, "session"),
       fuel,
-      points: sampledDays,
-      peakIndex: peakIdx,
-      defaultTooltip: defaultTip,
+      fuelVsDefault: goalIsDefault && avgCalories > 0,
+      targetKcal,
+      points,
+      // Default selection: the latest point (today / this week)
+      defaultIndex: points.length - 1,
     };
   }, [range, sessions, allMeals, tasks, goals]);
 
-  const activeIdx = selectedNodeIndex !== null ? selectedNodeIndex : chartData.peakIndex;
+  const activeIdx = selectedNodeIndex !== null ? selectedNodeIndex : chartData.defaultIndex;
   const activePoint = chartData.points[activeIdx] || chartData.points[0];
+  const tooltipText = activePoint ? describeBucket(activePoint) : "";
 
-  const tooltipText = useMemo(() => {
-    if (selectedNodeIndex === null) return chartData.defaultTooltip;
-    const p = chartData.points[selectedNodeIndex];
-    if (!p) return chartData.defaultTooltip;
-    const desc = p.workoutName
-      ? p.workoutName
-      : (p.calories > 0 ? `${p.calories} kcal` : (p.tasksCount > 0 ? `${p.tasksCount} tasks` : "Rest day"));
-    return `${p.dayLabel}: ${p.score}% · ${desc}`;
-  }, [selectedNodeIndex, chartData]);
+  // With many weekly points, print every other date so labels don't collide.
+  const labelEvery = chartData.points.length > 7 ? 2 : 1;
 
   // Construct smooth monotone cubic Bezier path for SVG
   const pathD = useMemo(() => {
@@ -187,24 +154,26 @@ export default function ProgressTrendChart({
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="shrink-0">
           <div className="text-xs font-bold tracking-[0.15em] uppercase text-[#6B645A] dark:text-[#6E7872]">
-            PROGRESS TRAJECTORY
+            PROGRESS
           </div>
           <h2 className="font-serif text-[1.15rem] sm:text-xl text-[#1C1917] dark:text-[#F4F1EA] leading-tight whitespace-nowrap">
-            Weekly Momentum
+            {RANGE_TITLE[range]}
           </h2>
         </div>
 
         {/* 3-Pill Range Switcher */}
-        <div className="bg-[#EFECE4] dark:bg-[#1C221E] p-1 rounded-full inline-flex items-center gap-0.5 shrink-0">
+        <div role="group" aria-label="Chart range" className="bg-[#EFECE4] dark:bg-[#1C221E] p-1 rounded-full inline-flex items-center gap-0.5 shrink-0">
           {(["7D", "30D", "90D"] as const).map((r) => (
             <button
               key={r}
               type="button"
+              aria-pressed={range === r}
+              aria-label={RANGE_TITLE[r]}
               onClick={() => {
                 setRange(r);
                 setSelectedNodeIndex(null);
               }}
-              className={`rounded-full py-1 text-xs font-semibold transition-all ${
+              className={`rounded-full min-h-11 min-w-11 text-xs font-semibold transition-all ${
                 range === r
                   ? "bg-[#191D1A] dark:bg-[#1E4D38] text-white dark:text-[#E6F4ED] px-3 font-bold shadow-xs"
                   : "text-[#6B645A] dark:text-[#6E7872] hover:text-[#1C1917] dark:hover:text-[#F4F1EA] px-2.5"
@@ -224,18 +193,18 @@ export default function ProgressTrendChart({
             ADHERENCE
           </div>
           <div className="flex items-center justify-center gap-1.5 mt-0.5 text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]" />
-            <span>{chartData.adherence}</span>
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]" />
+            <span>{unavailable ? UNKNOWN : chartData.adherence}</span>
           </div>
         </div>
 
-        {/* Column 2: Strength */}
+        {/* Column 2: Workouts (real session count) */}
         <div className="px-2">
           <div className="text-xs font-bold tracking-wider uppercase text-[#6B645A]">
-            STRENGTH
+            WORKOUTS
           </div>
           <div className="flex items-center justify-center gap-1 mt-0.5 text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA]">
-            <span className="text-[#2D6A4F] dark:text-[#34D399]">{chartData.strength}</span>
+            <span className="text-[#2D6A4F] dark:text-[#34D399]">{unavailable ? UNKNOWN : chartData.workouts}</span>
           </div>
         </div>
 
@@ -245,139 +214,161 @@ export default function ProgressTrendChart({
             FUEL
           </div>
           <div className="mt-0.5 text-xs font-bold text-[#2D6A4F] dark:text-[#34D399]">
-            {chartData.fuel}
+            {unavailable ? UNKNOWN : chartData.fuel}
           </div>
         </div>
       </div>
 
-      {/* 3. Smooth Bezier Area Curve SVG + Floating Tooltip */}
-      <div className="mt-7 relative pt-4">
-        {/* Floating Dark Tooltip Positioned Cleanly Above Curve */}
-        <div
-          className="absolute top-0 right-2 sm:right-4 bg-[#191D1A] dark:bg-[#1E2822] text-white dark:text-[#F4F1EA] border border-transparent dark:border-white/10 rounded-full px-3 py-1 text-xs font-semibold shadow-md whitespace-nowrap z-20 pointer-events-none transition-all duration-200 flex items-center gap-1.5"
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#34D399]" />
-          <span>{tooltipText}</span>
-        </div>
+      {unavailable ? (
+        <p role="status" className="mt-4 text-xs text-[#6B645A] dark:text-[#9CA39E]">
+          Couldn&apos;t load your history, so this chart is empty for now.
+        </p>
+      ) : (
+        <>
+          {chartData.fuelVsDefault && (
+            <p className="mt-2 text-xs text-[#6B645A] dark:text-[#9CA39E]">
+              Fuel is compared with the default {chartData.targetKcal.toLocaleString()} kcal goal. Set your own in Fuel.
+            </p>
+          )}
+          {range !== "7D" && (
+            <p className="mt-2 text-xs text-[#6B645A] dark:text-[#9CA39E]">Each point is a 7-day average.</p>
+          )}
 
-        {/* Full-Width Responsive Bezier Area SVG */}
-        <svg
-          viewBox="0 0 700 140"
-          className="w-full h-auto overflow-visible block"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="momentumGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#2D6A4F" stopOpacity="0.32" />
-              <stop offset="70%" stopColor="#2D6A4F" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="#2D6A4F" stopOpacity="0.0" />
-            </linearGradient>
-          </defs>
-
-          {/* Subtle Horizontal Reference Grid Lines */}
-          <line x1="20" y1="34" x2="680" y2="34" stroke="currentColor" strokeDasharray="4 4" className="text-stone-200 dark:text-white/[0.06]" />
-          <line x1="20" y1="66" x2="680" y2="66" stroke="currentColor" strokeDasharray="4 4" className="text-stone-200 dark:text-white/[0.06]" />
-          <line x1="20" y1="98" x2="680" y2="98" stroke="currentColor" strokeDasharray="4 4" className="text-stone-200 dark:text-white/[0.06]" />
-
-          {/* Area Fill */}
-          <path d={areaD} fill="url(#momentumGradient)" />
-
-          {/* Vertical dashed guide line from Active Node down to baseline */}
-          <line
-            x1={activePoint.x}
-            y1={activePoint.y}
-            x2={activePoint.x}
-            y2="120"
-            stroke="#2D6A4F"
-            strokeWidth="1.5"
-            strokeDasharray="4 4"
-            opacity="0.5"
-            className="transition-all duration-300 dark:stroke-[#34D399]"
-          />
-
-          {/* Smooth Bezier Line Stroke */}
-          <path
-            d={pathD}
-            stroke="#2D6A4F"
-            strokeWidth="2.5"
-            vectorEffect="non-scaling-stroke"
-            fill="none"
-            strokeLinecap="round"
-            className="dark:stroke-[#34D399]"
-          />
-
-          {/* 7 SVG Circular Markers — Rendered inside SVG on exact same coordinate system */}
-          {chartData.points.map((pt, idx) => {
-            const isSelected = idx === activeIdx;
-            const isToday = pt.isToday;
-
-            return (
-              <g
-                key={idx}
-                className="cursor-pointer group"
-                onClick={() => setSelectedNodeIndex(idx)}
-                tabIndex={0}
-                role="button"
-                aria-label={`${pt.dayLabel}: ${pt.score}%`}
-              >
-                {/* Hit target */}
-                <circle cx={pt.x} cy={pt.y} r="16" fill="transparent" />
-
-                {/* Outer halo when selected */}
-                {isSelected && (
-                  <circle
-                    cx={pt.x}
-                    cy={pt.y}
-                    r="10"
-                    fill="none"
-                    stroke={isToday ? "#E05A47" : "#2D6A4F"}
-                    strokeWidth="2"
-                    opacity="0.35"
-                    className="dark:stroke-[#34D399]"
-                  />
-                )}
-
-                {/* Solid Dot sitting dead-center on the curve */}
-                <circle
-                  cx={pt.x}
-                  cy={pt.y}
-                  r={isSelected ? 6.5 : 5.5}
-                  fill={isSelected ? (isToday ? "#E05A47" : "#2D6A4F") : (isToday ? "#E05A47" : "#FCFBF9")}
-                  stroke={isToday ? "#E05A47" : (isSelected ? "#FCFBF9" : "#2D6A4F")}
-                  strokeWidth={isSelected ? 2.5 : 2}
-                  className={cn(
-                    "transition-all duration-200",
-                    !isSelected && !isToday && "dark:fill-[#141916] dark:stroke-[#34D399]",
-                    isSelected && !isToday && "dark:fill-[#34D399] dark:stroke-[#141916]"
-                  )}
-                />
-              </g>
-            );
-          })}
-        </svg>
-
-        {/* Bottom X-Axis Day Labels aligned with xCoords */}
-        <div className="relative h-6 mt-1.5 select-none">
-          {chartData.points.map((pt, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => setSelectedNodeIndex(idx)}
-              style={{ left: `${(pt.x / 700) * 100}%` }}
-              className={cn(
-                "absolute -translate-x-1/2 text-xs font-semibold transition-colors cursor-pointer",
-                idx === activeIdx
-                  ? "text-[#2D6A4F] dark:text-[#34D399] font-bold"
-                  : pt.isToday
-                  ? "text-[#B8432F] dark:text-[#F87171] font-bold"
-                  : "text-[#6B645A] dark:text-[#6E7872] hover:text-[#1C1917] dark:hover:text-[#F4F1EA]"
-              )}
+          {/* 3. Smooth Bezier Area Curve SVG + Floating Tooltip */}
+          <div className="mt-7 relative pt-4">
+            {/* Floating Dark Tooltip Positioned Cleanly Above Curve */}
+            <div
+              aria-live="polite"
+              className="absolute top-0 right-2 sm:right-4 bg-[#191D1A] dark:bg-[#1E2822] text-white dark:text-[#F4F1EA] border border-transparent dark:border-white/10 rounded-full px-3 py-1 text-xs font-semibold shadow-md whitespace-nowrap z-20 pointer-events-none transition-all duration-200 flex items-center gap-1.5"
             >
-              {pt.dayLabel}
-            </button>
-          ))}
-        </div>
-      </div>
+              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#34D399]" />
+              <span>{tooltipText}</span>
+            </div>
+
+            {/* Full-Width Responsive Bezier Area SVG (decorative; the date buttons below are the accessible controls) */}
+            <svg
+              viewBox="0 0 700 140"
+              className="w-full h-auto overflow-visible block"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="momentumGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#2D6A4F" stopOpacity="0.32" />
+                  <stop offset="70%" stopColor="#2D6A4F" stopOpacity="0.08" />
+                  <stop offset="100%" stopColor="#2D6A4F" stopOpacity="0.0" />
+                </linearGradient>
+              </defs>
+
+              {/* Subtle Horizontal Reference Grid Lines */}
+              <line x1="20" y1="34" x2="680" y2="34" stroke="currentColor" strokeDasharray="4 4" className="text-stone-200 dark:text-white/[0.06]" />
+              <line x1="20" y1="66" x2="680" y2="66" stroke="currentColor" strokeDasharray="4 4" className="text-stone-200 dark:text-white/[0.06]" />
+              <line x1="20" y1="98" x2="680" y2="98" stroke="currentColor" strokeDasharray="4 4" className="text-stone-200 dark:text-white/[0.06]" />
+
+              {/* Area Fill */}
+              <path d={areaD} fill="url(#momentumGradient)" />
+
+              {/* Vertical dashed guide line from Active Node down to baseline */}
+              {activePoint && (
+                <line
+                  x1={activePoint.x}
+                  y1={activePoint.y}
+                  x2={activePoint.x}
+                  y2="120"
+                  stroke="#2D6A4F"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 4"
+                  opacity="0.5"
+                  className="transition-all duration-300 dark:stroke-[#34D399]"
+                />
+              )}
+
+              {/* Smooth Bezier Line Stroke */}
+              <path
+                d={pathD}
+                stroke="#2D6A4F"
+                strokeWidth="2.5"
+                vectorEffect="non-scaling-stroke"
+                fill="none"
+                strokeLinecap="round"
+                className="dark:stroke-[#34D399]"
+              />
+
+              {/* Circular Markers — mouse/touch only; not focusable inside the hidden SVG */}
+              {chartData.points.map((pt, idx) => {
+                const isSelected = idx === activeIdx;
+                const isToday = pt.isToday;
+
+                return (
+                  <g
+                    key={idx}
+                    className="cursor-pointer group"
+                    onClick={() => setSelectedNodeIndex(idx)}
+                  >
+                    {/* Hit target */}
+                    <circle cx={pt.x} cy={pt.y} r="16" fill="transparent" />
+
+                    {/* Outer halo when selected */}
+                    {isSelected && (
+                      <circle
+                        cx={pt.x}
+                        cy={pt.y}
+                        r="10"
+                        fill="none"
+                        stroke={isToday ? "#E05A47" : "#2D6A4F"}
+                        strokeWidth="2"
+                        opacity="0.35"
+                        className="dark:stroke-[#34D399]"
+                      />
+                    )}
+
+                    {/* Solid Dot sitting dead-center on the curve */}
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isSelected ? 6.5 : 5.5}
+                      fill={isSelected ? (isToday ? "#E05A47" : "#2D6A4F") : (isToday ? "#E05A47" : "#FCFBF9")}
+                      stroke={isToday ? "#E05A47" : (isSelected ? "#FCFBF9" : "#2D6A4F")}
+                      strokeWidth={isSelected ? 2.5 : 2}
+                      className={cn(
+                        "transition-all duration-200",
+                        !isSelected && !isToday && "dark:fill-[#141916] dark:stroke-[#34D399]",
+                        isSelected && !isToday && "dark:fill-[#34D399] dark:stroke-[#141916]"
+                      )}
+                    />
+                  </g>
+                );
+              })}
+            </svg>
+
+            {/* Bottom X-Axis Labels aligned with the point coordinates */}
+            <div className="relative h-11 mt-0.5">
+              {chartData.points.map((pt, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setSelectedNodeIndex(idx)}
+                  aria-label={describeBucket(pt)}
+                  aria-pressed={idx === activeIdx}
+                  style={{ left: `${(pt.x / 700) * 100}%` }}
+                  className={cn(
+                    "absolute top-0 -translate-x-1/2 h-11 flex items-center justify-center whitespace-nowrap text-xs font-semibold transition-colors cursor-pointer",
+                    chartData.points.length > 7 ? "min-w-6" : "min-w-11",
+                    idx === activeIdx
+                      ? "text-[#2D6A4F] dark:text-[#34D399] font-bold"
+                      : pt.isToday
+                      ? "text-[#B8432F] dark:text-[#F87171] font-bold"
+                      : "text-[#6B645A] dark:text-[#6E7872] hover:text-[#1C1917] dark:hover:text-[#F4F1EA]"
+                  )}
+                >
+                  <span aria-hidden="true">
+                    {idx % labelEvery === 0 ? pt.label : "·"}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

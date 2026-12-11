@@ -43,8 +43,8 @@ describe("Sprint 7.3, 7.4 & 7.5: Navigation, Profile Menu, Streak Positioning, &
   });
 
   it("4. Desktop streak badge is cleanly positioned in dedicated top-right slot above 7-day strip", () => {
-    expect(homeSource).toContain("CIRCADIAN ALIGNMENT · {formatDateEyebrow()}");
-    expect(homeSource).toContain("🔥 {activeStreakDays}d streak");
+    expect(homeSource).toContain("{formatDateEyebrow()}");
+    expect(homeSource).toContain("{streakLabel} streak");
     expect(homeSource).toContain("Dedicated Top Eyebrow Row: Streak Pill Cleanly Positioned in Top-Right");
   });
 

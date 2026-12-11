@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { localDateString, todayString } from "@/lib/utils";
+import { plural } from "@/lib/plural";
 import type { Task, WorkoutSession, MealEntry } from "@/types";
 
 interface ConsistencyHeatmapProps {
@@ -9,6 +10,8 @@ interface ConsistencyHeatmapProps {
   tasks?: Task[];
   allMeals?: MealEntry[];
   streakDays?: number;
+  /** History failed to load: show "–" instead of zeros. */
+  unavailable?: boolean;
 }
 
 interface DayHabitData {
@@ -40,6 +43,7 @@ export default function ConsistencyHeatmap({
   tasks = [],
   allMeals = [],
   streakDays = 0,
+  unavailable = false,
 }: ConsistencyHeatmapProps) {
   const [viewMode, setViewMode] = useState<"month" | "year">("month");
   const today = todayString();
@@ -69,7 +73,9 @@ export default function ConsistencyHeatmap({
       if (!map[s.date].workoutSummary) {
         map[s.date].workoutSummary = s.summary && !s.summary.startsWith("**") && s.summary.length < 35
           ? s.summary
-          : (s.exercises?.[0]?.name ? `${s.exercises[0].name} · ${s.durationMinutes || 45}m` : "Session completed");
+          : (s.exercises?.[0]?.name
+            ? (s.durationMinutes ? `${s.exercises[0].name} · ${s.durationMinutes}m` : s.exercises[0].name)
+            : "Session completed");
       }
     });
 
@@ -312,6 +318,9 @@ export default function ConsistencyHeatmap({
 
   // Active summary pill metrics based on Month vs Year view
   const currentSummary = useMemo(() => {
+    if (unavailable) {
+      return { streak: "–", adherence: "–", best: "–", active: "–" };
+    }
     if (viewMode === "year") {
       return {
         streak: `${streakDays}d`,
@@ -326,7 +335,7 @@ export default function ConsistencyHeatmap({
       best: `${bestStreak}d`,
       active: `${monthData.activeDaysInMonth}`,
     };
-  }, [viewMode, streakDays, monthData, yearData, bestStreak]);
+  }, [viewMode, streakDays, monthData, yearData, bestStreak, unavailable]);
 
   const getPebbleStyle = (tier: string) => {
     switch (tier) {
@@ -359,14 +368,15 @@ export default function ConsistencyHeatmap({
         </div>
 
         {/* 2-Pill View Toggle */}
-        <div className="bg-[#EFECE4] dark:bg-[#1C221E] p-1 rounded-full inline-flex items-center gap-0.5 shrink-0">
+        <div role="group" aria-label="Calendar view" className="bg-[#EFECE4] dark:bg-[#1C221E] p-1 rounded-full inline-flex items-center gap-0.5 shrink-0">
           <button
             type="button"
+            aria-pressed={viewMode === "month"}
             onClick={() => {
               setViewMode("month");
               setSelectedCell(null);
             }}
-            className={`rounded-full py-1 text-xs transition-all ${
+            className={`rounded-full min-h-11 text-xs transition-all ${
               viewMode === "month"
                 ? "bg-[#191D1A] dark:bg-[#1E4D38] text-white dark:text-[#E6F4ED] px-3.5 font-bold shadow-xs"
                 : "text-[#6B645A] dark:text-[#6E7872] hover:text-[#1C1917] dark:hover:text-[#F4F1EA] px-3 font-semibold"
@@ -376,11 +386,12 @@ export default function ConsistencyHeatmap({
           </button>
           <button
             type="button"
+            aria-pressed={viewMode === "year"}
             onClick={() => {
               setViewMode("year");
               setSelectedCell(null);
             }}
-            className={`rounded-full py-1 text-xs transition-all ${
+            className={`rounded-full min-h-11 text-xs transition-all ${
               viewMode === "year"
                 ? "bg-[#191D1A] dark:bg-[#1E4D38] text-white dark:text-[#E6F4ED] px-3.5 font-bold shadow-xs"
                 : "text-[#6B645A] dark:text-[#6E7872] hover:text-[#1C1917] dark:hover:text-[#F4F1EA] px-3 font-semibold"
@@ -395,34 +406,38 @@ export default function ConsistencyHeatmap({
       <div className="grid grid-cols-2 gap-2.5 mt-4">
         {/* Pill 1: Streak */}
         <div className="bg-[#FDF2F0] text-[#C84331] dark:bg-[#2A1816] dark:text-[#F87171] dark:border dark:border-[#E05A47]/25 border border-[#E05A47]/15 rounded-full py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <span>🔥</span>
+          <span aria-hidden="true">🔥</span>
           <span>{currentSummary.streak} Streak</span>
         </div>
 
         {/* Pill 2: Adherence */}
         <div className="bg-[#D8F3DC] text-[#1B4332] dark:bg-[#142E22] dark:text-[#6EE7B7] dark:border dark:border-[#34D399]/25 border border-[#2D6A4F]/15 rounded-full py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <span>🌿</span>
+          <span aria-hidden="true">🌿</span>
           <span>{currentSummary.adherence} Adherence</span>
         </div>
 
         {/* Pill 3: Best */}
         <div className="bg-[#F6F3EC] text-[#1C1917] dark:bg-[#1C221E] dark:text-[#F4F1EA] dark:border dark:border-white/[0.07] border border-[#1C1917]/[0.06] rounded-full py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <span>🏆</span>
+          <span aria-hidden="true">🏆</span>
           <span>{currentSummary.best} Best</span>
         </div>
 
         {/* Pill 4: Active */}
         <div className="bg-[#F6F3EC] text-[#1C1917] dark:bg-[#1C221E] dark:text-[#F4F1EA] dark:border dark:border-white/[0.07] border border-[#1C1917]/[0.06] rounded-full py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <span>✓</span>
+          <span aria-hidden="true">✓</span>
           <span>{currentSummary.active} Active</span>
         </div>
       </div>
 
       {/* Month vs Year View Rendering */}
-      {viewMode === "month" ? (
+      {unavailable ? (
+        <p role="status" className="mt-4 text-xs text-[#6B645A] dark:text-[#9CA39E]">
+          Couldn&apos;t load your history, so the calendar is empty for now.
+        </p>
+      ) : viewMode === "month" ? (
         <>
           {/* 3. Weekday Header Row */}
-          <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs font-semibold text-[#6B645A] dark:text-[#6E7872] mt-4 mb-2 select-none">
+          <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs font-semibold text-[#6B645A] dark:text-[#6E7872] mt-4 mb-2" aria-hidden="true">
             <span>M</span>
             <span>T</span>
             <span>W</span>
@@ -450,7 +465,10 @@ export default function ConsistencyHeatmap({
                   }
                 }}
                 disabled={cell.isOverflow}
-                className={`h-10 sm:h-11 md:h-12 w-full rounded-xl flex items-center justify-center text-xs font-semibold transition-transform active:scale-95 ${
+                aria-hidden={cell.isOverflow || undefined}
+                tabIndex={cell.isOverflow ? -1 : undefined}
+                aria-label={cell.isOverflow ? undefined : `${monthData.monthName} ${cell.dayNum}${cell.isToday ? " (today)" : ""}: ${cell.habitsCount} of 3 habits`}
+                className={`h-11 md:h-12 w-full rounded-xl flex items-center justify-center text-xs font-semibold transition-transform active:scale-95 ${
                   cell.isOverflow ? "cursor-default opacity-30" : "cursor-pointer"
                 } ${getPebbleStyle(cell.tier)}`}
               >
@@ -462,7 +480,7 @@ export default function ConsistencyHeatmap({
       ) : (
         /* Year View: 100% Dynamic 52-Week Botanical Matrix */
         <div className="mt-5 space-y-2">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6B645A]">
+          <div aria-hidden="true" className="flex items-center justify-between text-xs font-semibold text-[#6B645A]">
             <span>JAN</span>
             <span>APR</span>
             <span>JUL</span>
@@ -475,7 +493,8 @@ export default function ConsistencyHeatmap({
                 <button
                   key={`${c.dateStr}-${i}`}
                   type="button"
-                  title={`${c.dayLabel}: ${c.habitsCount} habits`}
+                  title={`${c.dayLabel}: ${c.habitsCount} of 3 habits`}
+                  aria-label={`${c.dayLabel}${c.isToday ? " (today)" : ""}: ${c.habitsCount} of 3 habits`}
                   onClick={() => {
                     setSelectedCell({
                       label: c.dayLabel,
@@ -522,7 +541,7 @@ export default function ConsistencyHeatmap({
       </div>
 
       {/* Compact Interactive Detail Pill (When user taps any day) */}
-      {activeSelectedCell && (
+      {!unavailable && activeSelectedCell && (
         <div className="mt-3.5 bg-[#F6F3EC] dark:bg-[#1C221E] rounded-2xl p-2.5 px-3.5 border border-[#1C1917]/[0.05] dark:border-white/[0.07] flex items-center justify-between text-xs animate-fade-in gap-2 min-w-0">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <span className="font-semibold text-[#1C1917] dark:text-[#F4F1EA] shrink-0">
@@ -533,7 +552,7 @@ export default function ConsistencyHeatmap({
                 ? "No logs recorded on this date"
                 : [activeSelectedCell.mealSummary, activeSelectedCell.workoutSummary, activeSelectedCell.taskSummary]
                     .filter(Boolean)
-                    .join(" · ") || `${activeSelectedCell.habitsCount} habits logged`}
+                    .join(" · ") || `${plural(activeSelectedCell.habitsCount, "habit")} logged`}
             </span>
           </div>
           {activeSelectedCell.habitsCount > 0 && (

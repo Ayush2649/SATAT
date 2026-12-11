@@ -37,7 +37,7 @@ describe("Sprint 8.3: Honest Telemetry, Zero-States & Cognitive Declutter Verifi
 
   it("4. Implements honest zero-states for Calorie Ring and Protein Synthesis cards", () => {
     // Calorie zero state
-    expect(homeSource).toContain("+ Log first meal →");
+    expect(homeSource).toContain("No meals yet");
     expect(homeSource).toContain("remainingCalories.toLocaleString()} kcal left");
     expect(homeSource).toContain('href="/dashboard/diet"');
 
@@ -48,10 +48,9 @@ describe("Sprint 8.3: Honest Telemetry, Zero-States & Cognitive Declutter Verifi
   });
 
   it("5. Implements dynamic Mindful Whisper covering fresh slate, partial intake, target hit, and workout first", () => {
-    expect(homeSource).toContain("Fresh slate today. Fuel your body with high-protein nutrition");
-    expect(homeSource).toContain("Great session in the books! Prioritize a high-protein post-workout meal");
-    expect(homeSource).toContain("Target reached — excellent fueling today with");
-    expect(homeSource).toContain("proteinRemaining}g to reach your");
+    // UI/UX sweep H10: canned lines removed; the note is computed from the log only.
+    expect(homeSource).toContain("dailyNote(");
+    expect(homeSource).not.toContain("Fresh slate today");
   });
 
   it("6. Implements Empty Day Kickoff Card with 3 actionable quick links when zero activities exist", () => {
@@ -61,7 +60,7 @@ describe("Sprint 8.3: Honest Telemetry, Zero-States & Cognitive Declutter Verifi
     );
     expect(homeSource).toContain("+ Log First Meal");
     expect(homeSource).toContain("+ Start Workout");
-    expect(homeSource).toContain("+ Add Focus Task");
+    expect(homeSource).toContain("+ Add Task");
     expect(homeSource).toContain('href="/dashboard/diet"');
     expect(homeSource).toContain('href="/dashboard/workout"');
     expect(homeSource).toContain('href="/dashboard/tasks"');
@@ -74,8 +73,8 @@ describe("Sprint 8.3: Honest Telemetry, Zero-States & Cognitive Declutter Verifi
   });
 
   it("8. Preserves all critical test contracts from previous sprints", () => {
-    expect(homeSource).toContain("CIRCADIAN ALIGNMENT · {formatDateEyebrow()}");
-    expect(homeSource).toContain("🔥 {activeStreakDays}d streak");
+    expect(homeSource).toContain("{formatDateEyebrow()}");
+    expect(homeSource).toContain("{streakLabel} streak");
     expect(homeSource).toContain(
       "Dedicated Top Eyebrow Row: Streak Pill Cleanly Positioned in Top-Right"
     );
