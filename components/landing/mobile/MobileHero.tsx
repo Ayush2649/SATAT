@@ -16,7 +16,7 @@ export default function MobileHero() {
           {/* Eyebrow badge */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EFECE4] dark:bg-[#1C221E] border border-stone-300/60 dark:border-white/10 mb-5 whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F] dark:bg-[#34D399]" />
-            <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-[#2D6A4F] dark:text-[#6EE7B7]">
+            <span className="text-xs sm:text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F] dark:text-[#6EE7B7]">
               A GENTLER WAY TO STAY CONTINUOUS
             </span>
           </div>
@@ -25,7 +25,7 @@ export default function MobileHero() {
           <h1 className="font-serif font-normal text-[38px] sm:text-5xl lg:text-[62px] leading-[1.1] tracking-tight text-[#1C1917] dark:text-[#F4F1EA]">
             <span className="block sm:inline md:whitespace-nowrap">Your body </span>
             <span className="block sm:inline md:whitespace-nowrap">doesn&apos;t live in</span>{" "}
-            <span className="block italic text-[#E05A47]">five separate apps.</span>
+            <span className="block italic text-[#B8432F]">five separate apps.</span>
           </h1>
 
           {/* Subtitle */}
@@ -41,7 +41,7 @@ export default function MobileHero() {
                 e.preventDefault();
                 handleStartOrSignIn("/dashboard");
               }}
-              className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-7 py-3.5 text-sm font-semibold shadow-md active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-7 py-3.5 text-sm font-semibold shadow-md active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Start free</span>
               <span>&rarr;</span>
@@ -77,7 +77,7 @@ export default function MobileHero() {
           </div>
 
           {/* Trust points */}
-          <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] mt-5 font-medium">
+          <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] mt-5 font-medium">
             &bull; Free core rhythm &bull; Private &amp; secure &bull; Zero credit card required
           </p>
         </div>

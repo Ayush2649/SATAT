@@ -70,7 +70,7 @@ const QUICK_CHIPS = [
   },
   {
     icon: Utensils,
-    iconColor: "text-[#E05A47]",
+    iconColor: "text-[#B8432F]",
     label: "Today's protein gap",
     query: "Review my protein intake today and calculate remaining protein gap.",
   },

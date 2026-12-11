@@ -300,7 +300,7 @@ export default function ActivityHeatmap({ sessions, tasks, allMeals, loading }: 
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 mb-1">
             <Flame className="w-3.5 h-3.5" style={{ color: "var(--warning)" }} />
-            <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+            <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
               Streak
             </span>
           </div>
@@ -313,7 +313,7 @@ export default function ActivityHeatmap({ sessions, tasks, allMeals, loading }: 
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 mb-1">
             <Trophy className="w-3.5 h-3.5" style={{ color: "var(--warning)" }} />
-            <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+            <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
               Best
             </span>
           </div>
@@ -326,7 +326,7 @@ export default function ActivityHeatmap({ sessions, tasks, allMeals, loading }: 
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 mb-1">
             <Calendar className="w-3.5 h-3.5" style={{ color: "var(--brand)" }} />
-            <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+            <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
               Month
             </span>
           </div>
@@ -339,7 +339,7 @@ export default function ActivityHeatmap({ sessions, tasks, allMeals, loading }: 
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 mb-1">
             <Clock className="w-3.5 h-3.5" style={{ color: activeDatesSet.has(todayStr) ? "var(--success)" : "var(--text-muted)" }} />
-            <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+            <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
               Today
             </span>
           </div>
@@ -372,7 +372,7 @@ export default function ActivityHeatmap({ sessions, tasks, allMeals, loading }: 
                 <button
                   type="button"
                   onClick={handleJumpToToday}
-                  className="text-[11px] font-semibold px-2 py-0.5 rounded-full hover:underline"
+                  className="text-xs font-semibold px-2 py-0.5 rounded-full hover:underline"
                   style={{
                     background: "var(--brand-subtle)",
                     color: "var(--brand)",
@@ -408,7 +408,7 @@ export default function ActivityHeatmap({ sessions, tasks, allMeals, loading }: 
           {/* Weekday columns */}
           <div className="grid grid-cols-7 gap-1 text-center">
             {DAY_LABELS.map((day) => (
-              <span key={day} className="text-[10px] font-semibold uppercase" style={{ color: "var(--text-muted)" }}>
+              <span key={day} className="text-xs font-semibold uppercase" style={{ color: "var(--text-muted)" }}>
                 {day}
               </span>
             ))}
@@ -492,14 +492,14 @@ export default function ActivityHeatmap({ sessions, tasks, allMeals, loading }: 
                 </span>
                 {selectedDetails.isToday && (
                   <span
-                    className="text-[10px] font-semibold px-1.5 py-0.2 rounded"
+                    className="text-xs font-semibold px-1.5 py-0.2 rounded"
                     style={{ background: "var(--brand-subtle)", color: "var(--brand)" }}
                   >
                     Today
                   </span>
                 )}
                 {selectedDetails.isFuture && (
-                  <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+                  <span className="text-xs" style={{ color: "var(--text-muted)" }}>
                     (Upcoming)
                   </span>
                 )}

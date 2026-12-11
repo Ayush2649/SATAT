@@ -613,7 +613,7 @@ export default function TaskBoard() {
                 onClick={() => setShowAddTask(true)}
                 type="button"
                 aria-label="New task"
-                className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer active:scale-95"
+                className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer active:scale-95"
               >
                 <Plus className="w-4 h-4" /> New Task
               </button>
@@ -623,7 +623,7 @@ export default function TaskBoard() {
           {/* 1. TO DO IN THIS PROJECT */}
           <div className="mb-6">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+              <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                 TO DO IN THIS PROJECT ({projectTasksPending.length})
               </span>
             </div>
@@ -635,7 +635,7 @@ export default function TaskBoard() {
                 <button
                   onClick={() => setShowAddTask(true)}
                   type="button"
-                  className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                  className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Task to {activeProject?.name}
                 </button>
@@ -665,7 +665,7 @@ export default function TaskBoard() {
             <div className="mt-6">
               <div className="flex items-center gap-3 mb-3">
                 <div className="h-px flex-1 bg-[#1C1917]/[0.08]" />
-                <p className="text-xs font-bold uppercase tracking-wider text-[#8C857B]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#6B645A]">
                   COMPLETED IN THIS PROJECT ({projectTasksCompleted.length})
                 </p>
                 <div className="h-px flex-1 bg-[#1C1917]/[0.08]" />
@@ -698,7 +698,7 @@ export default function TaskBoard() {
           {/* ── 1. Uncongested Top Editorial Header (image_4e69be.png) ── */}
           <div className="pt-1 pb-4">
             {/* Row 1 (Full-Width Eyebrow Row) */}
-            <div className="flex items-center gap-2 text-[10px] font-bold tracking-[0.16em] uppercase text-[#57534E] whitespace-nowrap">
+            <div className="flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase text-[#57534E] whitespace-nowrap">
               <span>DAILY PRACTICE</span>
               <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]" />
               <span>PLAN · TODAY</span>
@@ -713,7 +713,7 @@ export default function TaskBoard() {
                 onClick={openAddTask}
                 type="button"
                 aria-label="New task"
-                className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
+                className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
               >
                 <Plus className="w-4 h-4" /> New Task
               </button>
@@ -736,12 +736,12 @@ export default function TaskBoard() {
 
             {/* Top Row: Circadian Deep Work Pill & Duration Selector */}
             <div className="relative z-10 flex items-center justify-between gap-2 mb-4">
-              <div className="bg-[#2D6A4F]/40 border border-[#6EE7B7]/25 text-[#6EE7B7] rounded-full px-3 py-1 text-[9px] font-bold tracking-wider uppercase inline-flex items-center gap-1.5">
+              <div className="bg-[#2D6A4F]/40 border border-[#6EE7B7]/25 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7]" />
                 <span>FOCUS TIMER</span>
               </div>
 
-              <div className="bg-white/[0.08] p-0.5 rounded-full inline-flex items-center text-[11px]">
+              <div className="bg-white/[0.08] p-0.5 rounded-full inline-flex items-center text-xs">
                 {([25, 50, 90] as const).map((mins) => (
                   <button
                     key={mins}
@@ -768,7 +768,7 @@ export default function TaskBoard() {
                   <h2 className="font-serif text-xl sm:text-2xl text-white leading-snug line-clamp-2">
                     {activeFocusTask?.title || nextPendingTask?.title || "Select a Task to Enter Flow"}
                   </h2>
-                  <p className="text-[11px] text-stone-300 mt-1.5 flex items-center gap-1.5">
+                  <p className="text-xs text-stone-300 mt-1.5 flex items-center gap-1.5">
                     <span>
                       {activeFocusTask?.project ||
                         (nextPendingTask?.projectId &&
@@ -784,7 +784,7 @@ export default function TaskBoard() {
                   <button
                     onClick={toggleFlowTimer}
                     type="button"
-                    className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
+                    className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
                   >
                     {isTimerRunning ? (
                       <>
@@ -840,7 +840,7 @@ export default function TaskBoard() {
                     <span className="font-mono text-lg font-bold text-white leading-none">
                       {formatFocusTime(secondsRemaining)}
                     </span>
-                    <span className="text-[9px] font-bold tracking-[0.18em] uppercase text-stone-400 mt-1">
+                    <span className="text-xs font-bold tracking-[0.18em] uppercase text-stone-400 mt-1">
                       FLOW
                     </span>
                   </div>
@@ -901,7 +901,7 @@ export default function TaskBoard() {
                     setSelectedDate(localDateString(y));
                   }}
                   className={cn(
-                    "text-[10px] font-bold px-2 py-0.5 rounded-full transition-all cursor-pointer",
+                    "text-xs font-bold px-2 py-0.5 rounded-full transition-all cursor-pointer",
                     selectedDate === localDateString(new Date(Date.now() - 86400000))
                       ? "bg-[#191D1A] text-white"
                       : "bg-[#EFECE4] text-[#57534E]"
@@ -913,7 +913,7 @@ export default function TaskBoard() {
                   type="button"
                   onClick={() => setSelectedDate(today)}
                   className={cn(
-                    "text-[10px] font-bold px-2 py-0.5 rounded-full transition-all cursor-pointer",
+                    "text-xs font-bold px-2 py-0.5 rounded-full transition-all cursor-pointer",
                     selectedDate === today
                       ? "bg-[#2D6A4F] text-white"
                       : "bg-[#EFECE4] text-[#57534E]"
@@ -921,7 +921,7 @@ export default function TaskBoard() {
                 >
                   Today
                 </button>
-                <label className="text-[11px] text-[#1C1917] font-bold px-1 tabular-nums cursor-pointer flex items-center gap-1">
+                <label className="text-xs text-[#1C1917] font-bold px-1 tabular-nums cursor-pointer flex items-center gap-1">
                   <span>{formatShortDate(selectedDate)}</span>
                   <input
                     type="date"
@@ -967,7 +967,7 @@ export default function TaskBoard() {
                             : "text-[#57534E] hover:bg-[#F6F3EC]"
                         )}
                       >
-                        <span className="text-[10px] font-bold uppercase leading-none opacity-80">
+                        <span className="text-xs font-bold uppercase leading-none opacity-80">
                           {DAY_LABELS[i]}
                         </span>
                         <span className="text-sm font-bold leading-none tabular-nums mt-1.5">
@@ -975,10 +975,10 @@ export default function TaskBoard() {
                         </span>
                         <div className="flex gap-1 h-1 mt-1.5">
                           {isSelected && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#E05A47]" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#C94A38]" />
                           )}
                           {!isSelected && pending > 0 && (
-                            <span className="w-1 h-1 rounded-full bg-[#E05A47]" />
+                            <span className="w-1 h-1 rounded-full bg-[#C94A38]" />
                           )}
                           {!isSelected && done > 0 && (
                             <span className="w-1 h-1 rounded-full bg-[#2D6A4F]" />
@@ -1029,7 +1029,7 @@ export default function TaskBoard() {
                       <button
                         onClick={openAddTask}
                         type="button"
-                        className="bg-[#E05A47] hover:bg-[#C94A38] text-white px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-all inline-flex items-center gap-1.5 active:scale-95 shadow-xs"
+                        className="bg-[#C94A38] hover:bg-[#B23D2D] text-white px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-all inline-flex items-center gap-1.5 active:scale-95 shadow-xs"
                       >
                         <Plus className="w-3.5 h-3.5" /> + New Task
                       </button>
@@ -1084,7 +1084,7 @@ export default function TaskBoard() {
                   <div className="mt-6">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="h-px flex-1 bg-[#1C1917]/[0.08]" />
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#8C857B]">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#6B645A]">
                         Completed · {completedForDate.length}
                       </p>
                       <div className="h-px flex-1 bg-[#1C1917]/[0.08]" />
@@ -1110,10 +1110,10 @@ export default function TaskBoard() {
               <div className="space-y-5">
                 <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[28px] p-5 shadow-xl border border-white/[0.06]">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-stone-300">
+                    <span className="text-xs font-bold tracking-[0.14em] uppercase text-stone-300">
                       {new Date().toLocaleString("en-US", { month: "long" }).toUpperCase()} EXECUTION ARCHIVE
                     </span>
-                    <span className="bg-[#2D6A4F]/60 text-[#6EE7B7] rounded-full px-2.5 py-0.5 text-[10px] font-bold">
+                    <span className="bg-[#2D6A4F]/60 text-[#6EE7B7] rounded-full px-2.5 py-0.5 text-xs font-bold">
                       ✓ {completionRatePct}% COMPLETION
                     </span>
                   </div>
@@ -1124,7 +1124,7 @@ export default function TaskBoard() {
                       <div className="font-serif italic text-sm text-stone-300">items done</div>
                     </div>
                     <div className="bg-white/[0.06] rounded-2xl py-2.5 px-2 border border-white/[0.06]">
-                      <div className="text-xl font-bold text-[#E05A47] mt-1">{estimatedFocusHours}</div>
+                      <div className="text-xl font-bold text-[#B8432F] mt-1">{estimatedFocusHours}</div>
                       <div className="font-serif italic text-sm text-stone-300">focus hrs</div>
                     </div>
                     <div className="bg-white/[0.04] rounded-2xl py-2.5 px-2">
@@ -1140,7 +1140,7 @@ export default function TaskBoard() {
 
                 {historyGroups.length === 0 ? (
                   <div className="bg-[#FCFBF9] rounded-[28px] p-8 border border-[#1C1917]/[0.06] text-center shadow-xs">
-                    <History className="w-6 h-6 text-[#8C857B] mx-auto mb-2" />
+                    <History className="w-6 h-6 text-[#6B645A] mx-auto mb-2" />
                     <p className="font-serif text-lg text-[#1C1917]">No completed tasks yet</p>
                     <p className="text-xs text-[#57534E] mt-1">
                       Complete daily focus blocks to build compounding momentum.
@@ -1154,7 +1154,7 @@ export default function TaskBoard() {
                           <h3 className="font-serif text-xl text-[#1C1917]">
                             {formatGroupDate(date)}
                           </h3>
-                          <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-3 py-1 text-[10px] font-semibold">
+                          <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-3 py-1 text-xs font-semibold">
                             {taskList.length} tasks · {taskList.length * 25}m deep focus
                           </span>
                         </div>
@@ -1189,22 +1189,22 @@ export default function TaskBoard() {
                                       {task.title}
                                     </p>
                                     {task.completedAt && (
-                                      <span className="text-[11px] font-mono text-[#8C857B] shrink-0">
+                                      <span className="text-xs font-mono text-[#6B645A] shrink-0">
                                         {formatTime(task.completedAt)}
                                       </span>
                                     )}
                                   </div>
 
                                   <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                                    <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-0.5 text-[10px] font-semibold">
+                                    <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-0.5 text-xs font-semibold">
                                       {pName || "General"}
                                     </span>
                                     {task.priority && (
-                                      <span className="bg-[#FADCD5]/80 text-[#C94A38] rounded-full px-2 py-0.5 text-[10px] font-bold">
+                                      <span className="bg-[#FADCD5]/80 text-[#C94A38] rounded-full px-2 py-0.5 text-xs font-bold">
                                         {task.priority === "high" ? "High Impact" : "Execution"}
                                       </span>
                                     )}
-                                    <span className="bg-[#D1FAE5] text-[#1B4332] rounded-full px-2.5 py-0.5 text-[10px] font-bold">
+                                    <span className="bg-[#D1FAE5] text-[#1B4332] rounded-full px-2.5 py-0.5 text-xs font-bold">
                                       ⏱ 25m Logged
                                     </span>
                                   </div>
@@ -1231,7 +1231,7 @@ export default function TaskBoard() {
                   <p className="font-serif italic text-base text-[#57534E]">
                     &ldquo;Consistency compounds quietly.&rdquo;
                   </p>
-                  <p className="text-[9px] font-bold tracking-[0.18em] uppercase text-[#8C857B] mt-1">
+                  <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#6B645A] mt-1">
                     DAILY RITUAL ARCHIVE
                   </p>
                 </div>
@@ -1242,7 +1242,7 @@ export default function TaskBoard() {
           {/* ── 4. Project Workspaces Section (image_4e69b9.jpg) ── */}
           <div className="mt-8 mb-6">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+              <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                 PROJECT WORKSPACES
               </span>
               <button
@@ -1262,7 +1262,7 @@ export default function TaskBoard() {
                 <button
                   onClick={() => setShowAddProject(true)}
                   type="button"
-                  className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-4 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                  className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
                 >
                   <Plus className="w-3.5 h-3.5" /> + Create First Project
                 </button>
@@ -1287,7 +1287,7 @@ export default function TaskBoard() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <h4 className="font-bold text-sm text-[#1C1917] truncate">{p.name}</h4>
-                          <p className="text-[11px] text-[#57534E] mt-0.5">
+                          <p className="text-xs text-[#57534E] mt-0.5">
                             {pendingCount} to do · {completedCount} completed
                           </p>
                         </div>
@@ -1306,7 +1306,7 @@ export default function TaskBoard() {
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
-                        <div className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-1 text-[11px] font-semibold inline-flex items-center gap-1 group-hover:bg-[#2D6A4F] group-hover:text-white transition-all">
+                        <div className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1 group-hover:bg-[#2D6A4F] group-hover:text-white transition-all">
                           <span>Open</span>
                           <ChevronRight className="w-3.5 h-3.5" />
                         </div>
@@ -1321,10 +1321,10 @@ export default function TaskBoard() {
           {/* ── 5. Non-Negotiable Daily Rituals (2×2 Bento Grid) ── */}
           <div className="mb-4">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+              <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                 NON-NEGOTIABLE RITUALS
               </span>
-              <span className="bg-[#D1FAE5] text-[#1B4332] rounded-full px-3 py-0.5 text-[10px] font-bold">
+              <span className="bg-[#D1FAE5] text-[#1B4332] rounded-full px-3 py-0.5 text-xs font-bold">
                 {completedRitualsCount} of {RITUAL_DEFS.length} completed · Saved on this device
               </span>
             </div>
@@ -1367,7 +1367,7 @@ export default function TaskBoard() {
                     <div className="mt-3">
                       <span
                         className={cn(
-                          "text-[9px] font-bold tracking-wider uppercase block",
+                          "text-xs font-bold tracking-wider uppercase block",
                           ritual.categoryColor
                         )}
                       >
@@ -1376,7 +1376,7 @@ export default function TaskBoard() {
                       <h4 className="font-bold text-sm text-[#1C1917] leading-snug mt-0.5">
                         {ritual.title}
                       </h4>
-                      <p className="text-[11px] text-[#8C857B] mt-1 truncate">
+                      <p className="text-xs text-[#6B645A] mt-1 truncate">
                         {isDone ? ritual.doneSubtitle : ritual.pendingSubtitle}
                       </p>
                     </div>
@@ -1395,11 +1395,11 @@ export default function TaskBoard() {
             {/* 1. Header & Switcher Row */}
             <div className="flex items-start justify-between gap-4 bg-[#FCFBF9] rounded-[28px] p-6 border border-[#1C1917]/[0.06] shadow-xs">
               <div>
-                <div className="flex items-center gap-2 text-[10px] font-bold tracking-[0.16em] uppercase text-[#57534E]">
+                <div className="flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase text-[#57534E]">
                   <span>DAILY PRACTICE</span>
                   <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]" />
                   <span>PLAN · TODAY</span>
-                  <span className="bg-[#E0F2E9] text-[#2D6A4F] text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 ml-2">
+                  <span className="bg-[#E0F2E9] text-[#2D6A4F] text-xs font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 ml-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]" />
                     <span>Ready when you are</span>
                   </span>
@@ -1443,7 +1443,7 @@ export default function TaskBoard() {
                   onClick={openAddTask}
                   type="button"
                   aria-label="New task"
-                  className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
+                  className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
                 >
                   <Plus className="w-4 h-4" /> New Task
                 </button>
@@ -1490,7 +1490,7 @@ export default function TaskBoard() {
                           setSelectedDate(localDateString(y));
                         }}
                         className={cn(
-                          "text-[10px] font-bold px-2.5 py-1 rounded-full transition-all cursor-pointer",
+                          "text-xs font-bold px-2.5 py-1 rounded-full transition-all cursor-pointer",
                           selectedDate === localDateString(new Date(Date.now() - 86400000))
                             ? "bg-[#191D1A] text-white"
                             : "bg-[#EFECE4] text-[#57534E] hover:text-[#191D1A]"
@@ -1502,7 +1502,7 @@ export default function TaskBoard() {
                         type="button"
                         onClick={() => setSelectedDate(today)}
                         className={cn(
-                          "text-[10px] font-bold px-2.5 py-1 rounded-full transition-all cursor-pointer",
+                          "text-xs font-bold px-2.5 py-1 rounded-full transition-all cursor-pointer",
                           selectedDate === today
                             ? "bg-[#2D6A4F] text-white"
                             : "bg-[#EFECE4] text-[#57534E] hover:text-[#191D1A]"
@@ -1545,15 +1545,15 @@ export default function TaskBoard() {
                               : "text-[#57534E] hover:bg-[#F6F3EC]"
                           )}
                         >
-                          <span className="text-[10px] font-bold uppercase leading-none opacity-80">
+                          <span className="text-xs font-bold uppercase leading-none opacity-80">
                             {DAY_LABELS[i]}
                           </span>
                           <span className="text-sm font-bold leading-none tabular-nums mt-1.5">
                             {shortDay(date)}
                           </span>
                           <div className="flex gap-1 h-1 mt-1.5">
-                            {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-[#E05A47]" />}
-                            {!isSelected && pending > 0 && <span className="w-1 h-1 rounded-full bg-[#E05A47]" />}
+                            {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-[#C94A38]" />}
+                            {!isSelected && pending > 0 && <span className="w-1 h-1 rounded-full bg-[#C94A38]" />}
                             {!isSelected && done > 0 && <span className="w-1 h-1 rounded-full bg-[#2D6A4F]" />}
                           </div>
                         </button>
@@ -1634,7 +1634,7 @@ export default function TaskBoard() {
                       <button
                         onClick={openAddTask}
                         type="button"
-                        className="bg-[#E05A47] hover:bg-[#C94A38] text-white px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-all inline-flex items-center gap-1.5 active:scale-95 shadow-xs"
+                        className="bg-[#C94A38] hover:bg-[#B23D2D] text-white px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-all inline-flex items-center gap-1.5 active:scale-95 shadow-xs"
                       >
                         <Plus className="w-3.5 h-3.5" /> + New Task
                       </button>
@@ -1673,7 +1673,7 @@ export default function TaskBoard() {
                 {/* 4. Project Workspace Folder Cards Grid (3 Columns) */}
                 <div className="mt-8">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+                    <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                       PROJECT WORKSPACES
                     </span>
                     <button
@@ -1693,7 +1693,7 @@ export default function TaskBoard() {
                       <button
                         onClick={() => setShowAddProject(true)}
                         type="button"
-                        className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-4 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                        className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
                       >
                         <Plus className="w-3.5 h-3.5" /> + Create First Project
                       </button>
@@ -1723,7 +1723,7 @@ export default function TaskBoard() {
                                 <h3 className="font-bold text-sm text-[#1C1917] truncate group-hover:text-[#2D6A4F] transition-colors">
                                   {p.name}
                                 </h3>
-                                <p className="text-[11px] text-[#8C857B] truncate">
+                                <p className="text-xs text-[#6B645A] truncate">
                                   {pendingCount} active · {completedCount} completed
                                 </p>
                               </div>
@@ -1761,7 +1761,7 @@ export default function TaskBoard() {
                           <h3 className="font-serif text-xl text-[#1C1917]">
                             {formatGroupDate(date)}
                           </h3>
-                          <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-3 py-1 text-[10px] font-semibold">
+                          <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-3 py-1 text-xs font-semibold">
                             {taskList.length} tasks · {taskList.length * 25}m deep focus
                           </span>
                         </div>
@@ -1794,12 +1794,12 @@ export default function TaskBoard() {
                                       {task.title}
                                     </p>
                                     {task.completedAt && (
-                                      <span className="text-[11px] font-mono text-[#8C857B] shrink-0">
+                                      <span className="text-xs font-mono text-[#6B645A] shrink-0">
                                         {formatTime(task.completedAt)}
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-xs text-[#8C857B] mt-0.5">
+                                  <p className="text-xs text-[#6B645A] mt-0.5">
                                     {pName ? pName.toUpperCase() : "GENERAL"} · Completed
                                   </p>
                                 </div>
@@ -1820,11 +1820,11 @@ export default function TaskBoard() {
             {/* 1. Vertical Dark Espresso "Circadian Focus Engine" Timer Card */}
             <div className="bg-[#191D1A] rounded-[28px] p-5 text-white shadow-xl relative overflow-hidden">
               <div className="flex items-center justify-between gap-2 mb-3">
-                <div className="bg-[#2D6A4F]/40 border border-[#6EE7B7]/25 text-[#6EE7B7] rounded-full px-3 py-1 text-[9px] font-bold tracking-wider uppercase inline-flex items-center gap-1.5">
+                <div className="bg-[#2D6A4F]/40 border border-[#6EE7B7]/25 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7]" />
                   <span>FOCUS TIMER</span>
                 </div>
-                <span className="text-[10px] text-stone-300 font-semibold bg-white/10 px-2 py-0.5 rounded-full">
+                <span className="text-xs text-stone-300 font-semibold bg-white/10 px-2 py-0.5 rounded-full">
                   Focus at your own pace
                 </span>
               </div>
@@ -1839,7 +1839,7 @@ export default function TaskBoard() {
                     className={cn(
                       "flex-1 py-1.5 rounded-full text-center transition-all cursor-pointer",
                       targetMinutes === mins
-                        ? "bg-[#E05A47] text-white shadow-xs"
+                        ? "bg-[#C94A38] text-white shadow-xs"
                         : "text-stone-300 hover:text-white"
                     )}
                   >
@@ -1853,7 +1853,7 @@ export default function TaskBoard() {
                 <h3 className="font-serif italic text-xl text-white line-clamp-2">
                   {activeFocusTask?.title || nextPendingTask?.title || "Select a Task to Enter Flow"}
                 </h3>
-                <p className="text-[11px] text-stone-400 mt-1">
+                <p className="text-xs text-stone-400 mt-1">
                   {activeFocusTask?.project || "Daily Cadence"} · Deep focus
                 </p>
               </div>
@@ -1880,10 +1880,10 @@ export default function TaskBoard() {
                     {formatFocusTime(secondsRemaining)}
                   </span>
                   <div className="mt-1.5 flex flex-col items-center justify-center text-center leading-tight">
-                    <span className="text-[10px] font-bold tracking-[0.16em] uppercase text-[#9CA39E]">
+                    <span className="text-xs font-bold tracking-[0.16em] uppercase text-[#9CA39E]">
                       FLOW STATE
                     </span>
-                    <span className="text-[9px] font-semibold tracking-[0.14em] uppercase text-[#6EE7B7] mt-0.5">
+                    <span className="text-xs font-semibold tracking-[0.14em] uppercase text-[#6EE7B7] mt-0.5">
                       CURRENT BLOCK
                     </span>
                   </div>
@@ -1894,7 +1894,7 @@ export default function TaskBoard() {
               <button
                 type="button"
                 onClick={toggleFlowTimer}
-                className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer"
+                className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer"
               >
                 {isTimerRunning ? (
                   <>
@@ -1913,7 +1913,7 @@ export default function TaskBoard() {
             {/* 2. Daily Rituals 2×2 Photo-Backed Overlay Grid */}
             <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
               <div className="flex items-center justify-between mb-3.5">
-                <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
+                <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
                   DAILY NON-NEGOTIABLES
                 </span>
                 <span className="text-xs font-semibold text-[#2D6A4F] dark:text-[#34D399]">
@@ -1960,7 +1960,7 @@ export default function TaskBoard() {
                       </div>
 
                       <div className="mt-2">
-                        <span className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B] dark:text-[#6E7872] block truncate">
+                        <span className="text-xs font-bold tracking-wider uppercase text-[#6B645A] dark:text-[#6E7872] block truncate">
                           {ritual.category}
                         </span>
                         <h5 className="font-bold text-xs text-[#1C1917] dark:text-[#F4F1EA] mt-0.5 leading-snug line-clamp-2">
@@ -1976,20 +1976,20 @@ export default function TaskBoard() {
             {/* 3. 3-Column Execution Metrics Mini-Card */}
             <div className="bg-[#FCFBF9] rounded-[24px] p-4 border border-[#1C1917]/[0.06] shadow-xs grid grid-cols-3 gap-2 text-center">
               <div className="bg-[#F6F3EC] rounded-2xl p-2.5">
-                <div className="text-[9px] font-bold uppercase text-[#8C857B]">TASKS DONE</div>
+                <div className="text-xs font-bold uppercase text-[#6B645A]">TASKS DONE</div>
                 <div className="text-lg font-bold text-[#1C1917] mt-0.5">
                   {allTasks.filter((t) => t.status === "completed").length}
                 </div>
               </div>
               <div className="bg-[#F6F3EC] rounded-2xl p-2.5">
-                <div className="text-[9px] font-bold uppercase text-[#8C857B]">CURRENT BLOCK</div>
+                <div className="text-xs font-bold uppercase text-[#6B645A]">CURRENT BLOCK</div>
                 <div className="text-lg font-bold text-[#2D6A4F] mt-0.5">
                   {Math.floor((targetMinutes * 60 - secondsRemaining) / 60)}m
                 </div>
               </div>
               <div className="bg-[#F6F3EC] rounded-2xl p-2.5">
-                <div className="text-[9px] font-bold uppercase text-[#8C857B]">RITUALS</div>
-                <div className="text-lg font-bold text-[#E05A47] mt-0.5">
+                <div className="text-xs font-bold uppercase text-[#6B645A]">RITUALS</div>
+                <div className="text-lg font-bold text-[#B8432F] mt-0.5">
                   {completedRitualsCount} / {RITUAL_DEFS.length}
                 </div>
               </div>
@@ -2091,13 +2091,13 @@ function TaskCardItem({
         aria-label={`Edit task: ${task.title}`}
         className="min-w-0 flex-1 text-left cursor-pointer rounded-xl -m-1 p-1 outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]/50"
       >
-        <span className="block text-[9px] font-bold tracking-wider uppercase text-[#8C857B] truncate">
+        <span className="block text-xs font-bold tracking-wider uppercase text-[#6B645A] truncate">
           {energyLabel} · {projectName ? projectName.toUpperCase() : "GENERAL"}
         </span>
         <span
           className={cn(
             "block font-sans font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA] leading-snug line-clamp-2 mt-0.5 break-words",
-            done && "line-through text-[#8C857B]"
+            done && "line-through text-[#6B645A]"
           )}
         >
           {task.title}
@@ -2106,21 +2106,21 @@ function TaskCardItem({
         {/* Meta Pills Row */}
         <span className="flex items-center gap-1.5 mt-1.5 flex-wrap">
           {priority === "high" && (
-            <span className="whitespace-nowrap rounded-lg px-2 py-0.5 text-[10px] font-bold bg-[#FADCD5]/80 text-[#C94A38] dark:bg-[#2A1816] dark:text-[#F87171] dark:border dark:border-[#E05A47]/25">
+            <span className="whitespace-nowrap rounded-lg px-2 py-0.5 text-xs font-bold bg-[#FADCD5]/80 text-[#C94A38] dark:bg-[#2A1816] dark:text-[#F87171] dark:border dark:border-[#E05A47]/25">
               High Impact
             </span>
           )}
           {priority === "medium" && (
-            <span className="whitespace-nowrap rounded-lg px-2 py-0.5 text-[10px] font-medium bg-[#EFECE4] dark:bg-[#1C221E] text-[#57534E] dark:text-[#9CA39E]">
+            <span className="whitespace-nowrap rounded-lg px-2 py-0.5 text-xs font-medium bg-[#EFECE4] dark:bg-[#1C221E] text-[#57534E] dark:text-[#9CA39E]">
               Medium
             </span>
           )}
           {priority === "low" && (
-            <span className="whitespace-nowrap rounded-lg px-2 py-0.5 text-[10px] font-medium bg-[#EFECE4] dark:bg-[#1C221E] text-[#57534E] dark:text-[#9CA39E]">
+            <span className="whitespace-nowrap rounded-lg px-2 py-0.5 text-xs font-medium bg-[#EFECE4] dark:bg-[#1C221E] text-[#57534E] dark:text-[#9CA39E]">
               Light
             </span>
           )}
-          <span className="text-[11px] font-mono text-[#8C857B] whitespace-nowrap">
+          <span className="text-xs font-mono text-[#6B645A] whitespace-nowrap">
             {task.dueDate ? formatShortDate(task.dueDate) : "Today"}
           </span>
         </span>
@@ -2257,14 +2257,14 @@ function TaskComposerModal({
             form="task-composer-form"
             disabled={!title.trim() || submitting}
             aria-busy={submitting}
-            className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3.5 text-sm font-semibold shadow-md transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
+            className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3.5 text-sm font-semibold shadow-md transition-all active:scale-98 disabled:opacity-50 cursor-pointer"
           >
             {submitting ? "Saving…" : initialTask ? "Save Changes →" : "Schedule into Today's Rhythm →"}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2.5 text-xs font-semibold text-[#8C857B] hover:text-[#1C1917] transition-colors cursor-pointer"
+            className="w-full py-2.5 text-xs font-semibold text-[#6B645A] hover:text-[#1C1917] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -2275,7 +2275,7 @@ function TaskComposerModal({
           {/* 1. Task Objective Input Box with Live Matched Thumbnail */}
         <div className="bg-[#F6F3EC] rounded-[22px] p-3.5 flex items-center justify-between gap-3 border border-[#1C1917]/[0.06]">
           <div className="min-w-0 flex-1">
-            <label className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block">
+            <label className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block">
               TASK OBJECTIVE
             </label>
             <input
@@ -2287,8 +2287,8 @@ function TaskComposerModal({
               aria-label="Task title"
               className="w-full bg-transparent text-sm font-bold text-[#1C1917] focus:outline-none mt-1 placeholder:text-stone-400 placeholder:font-normal"
             />
-            <div className="text-[11px] text-[#57534E] flex items-center gap-1.5 mt-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E05A47]" />
+            <div className="text-xs text-[#57534E] flex items-center gap-1.5 mt-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C94A38]" />
               <span>
                 Task effort:{" "}
                 {priority === "high"
@@ -2307,7 +2307,7 @@ function TaskComposerModal({
               alt="Matched"
               className="w-full h-full object-cover"
             />
-            <div className="absolute bottom-0 inset-x-0 bg-[#2D6A4F]/90 text-white text-[8px] font-bold text-center py-0.5">
+            <div className="absolute bottom-0 inset-x-0 bg-[#2D6A4F]/90 text-white text-xs font-bold text-center py-0.5">
               ✓ Matched
             </div>
           </div>
@@ -2315,7 +2315,7 @@ function TaskComposerModal({
 
         {/* Optional Notes Input (Preserves Test & Integration Contracts) */}
         <div>
-          <label className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block mb-1">
+          <label className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block mb-1">
             NOTES (OPTIONAL)
           </label>
           <textarea
@@ -2329,11 +2329,11 @@ function TaskComposerModal({
 
         {/* 2. Domain Workspace Selector Pills */}
         <div>
-          <label className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block mb-1.5">
+          <label className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block mb-1.5">
             DOMAIN WORKSPACE
           </label>
           {projects.length === 0 ? (
-            <p className="text-xs text-[#8C857B] italic">No workspaces created yet (task will be logged under General)</p>
+            <p className="text-xs text-[#6B645A] italic">No workspaces created yet (task will be logged under General)</p>
           ) : (
             <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1">
               {projects.map((p) => {
@@ -2365,10 +2365,10 @@ function TaskComposerModal({
         {/* 3. Circadian Energy Window / Priority (3 Columns) */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B]">
+            <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
               TASK PRIORITY
             </span>
-            <span className="text-[10px] text-[#2D6A4F] font-bold">
+            <span className="text-xs text-[#2D6A4F] font-bold">
               Choose importance
             </span>
           </div>
@@ -2385,9 +2385,9 @@ function TaskComposerModal({
                   : "bg-[#F6F3EC] border-[#1C1917]/[0.06] text-[#57534E] hover:text-[#1C1917]"
               )}
             >
-              <Sunrise className="w-4 h-4 mx-auto mb-1 text-[#E05A47]" />
+              <Sunrise className="w-4 h-4 mx-auto mb-1 text-[#B8432F]" />
               <p className="text-xs font-bold leading-tight">High priority</p>
-              <p className="text-[10px] opacity-75 mt-0.5">High Load</p>
+              <p className="text-xs opacity-75 mt-0.5">High Load</p>
             </button>
 
             {/* Afternoon Execution */}
@@ -2403,7 +2403,7 @@ function TaskComposerModal({
             >
               <Sun className="w-4 h-4 mx-auto mb-1 text-amber-600" />
               <p className="text-xs font-bold leading-tight">Medium priority</p>
-              <p className="text-[10px] opacity-75 mt-0.5">Med Load</p>
+              <p className="text-xs opacity-75 mt-0.5">Med Load</p>
             </button>
 
             {/* Evening Restoration / Admin */}
@@ -2419,7 +2419,7 @@ function TaskComposerModal({
             >
               <Moon className="w-4 h-4 mx-auto mb-1 text-[#2D6A4F]" />
               <p className="text-xs font-bold leading-tight">Low priority</p>
-              <p className="text-[10px] opacity-75 mt-0.5">Low Load</p>
+              <p className="text-xs opacity-75 mt-0.5">Low Load</p>
             </button>
           </div>
         </div>
@@ -2428,7 +2428,7 @@ function TaskComposerModal({
         <div className="grid grid-cols-2 gap-3">
           {/* Assigned Slot */}
           <div className="bg-[#F6F3EC] rounded-2xl p-3 border border-[#1C1917]/[0.06]">
-            <span className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B] flex items-center gap-1">
+            <span className="text-xs font-bold tracking-wider uppercase text-[#6B645A] flex items-center gap-1">
               <Calendar className="w-3 h-3" /> ASSIGNED SLOT
             </span>
             <input
@@ -2443,7 +2443,7 @@ function TaskComposerModal({
           {/* Focus Target Stepper */}
           <div className="bg-[#F6F3EC] rounded-2xl p-3 border border-[#1C1917]/[0.06] flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B] flex items-center gap-1">
+              <span className="text-xs font-bold tracking-wider uppercase text-[#6B645A] flex items-center gap-1">
                 <Clock className="w-3 h-3" /> FOCUS TARGET
               </span>
               <p className="text-xs font-bold text-[#1C1917] mt-1">
@@ -2509,7 +2509,7 @@ function AddProjectModal({
             type="button"
             onClick={() => name.trim() && onAdd(name, color)}
             disabled={!name.trim()}
-            className="bg-[#E05A47] hover:bg-[#C94A38] text-white flex-1 py-3 rounded-full text-xs font-semibold shadow-md active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
+            className="bg-[#C94A38] hover:bg-[#B23D2D] text-white flex-1 py-3 rounded-full text-xs font-semibold shadow-md active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
           >
             Create Workspace
           </button>

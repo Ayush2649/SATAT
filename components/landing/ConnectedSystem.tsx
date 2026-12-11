@@ -102,7 +102,7 @@ export default function ConnectedSystem() {
           <h2 className="text-3xl sm:text-5xl font-display font-bold text-[#1C1917] tracking-tight leading-tight">
             Everything works better
             <br />
-            <span className="font-serif italic font-normal text-[#E05A47]">
+            <span className="font-serif italic font-normal text-[#B8432F]">
               when it works together.
             </span>
           </h2>
@@ -172,8 +172,8 @@ export default function ConnectedSystem() {
                       {phase.number}
                     </span>
                     <span
-                      className={`text-[11px] font-mono tracking-wide ${
-                        isActive ? "text-[#8C857B]" : "text-[#8C857B]"
+                      className={`text-xs font-mono tracking-wide ${
+                        isActive ? "text-[#6B645A]" : "text-[#6B645A]"
                       }`}
                     >
                       {phase.action}
@@ -190,7 +190,7 @@ export default function ConnectedSystem() {
                     </h3>
                     <span
                       className={`text-xs font-mono ${
-                        isActive ? "text-[#8C857B]" : "text-[#8C857B]"
+                        isActive ? "text-[#6B645A]" : "text-[#6B645A]"
                       }`}
                     >
                       ({phase.sub})
@@ -210,13 +210,13 @@ export default function ConnectedSystem() {
                   className={`mt-6 pt-4 border-t flex items-center justify-between text-xs ${
                     isActive
                       ? "border-white/10 text-[#EFECE4]/70"
-                      : "border-[rgba(28,25,23,0.05)] text-[#8C857B]"
+                      : "border-[rgba(28,25,23,0.05)] text-[#6B645A]"
                   }`}
                 >
-                  <span className="font-mono text-[11px]">→ {phase.connection}</span>
+                  <span className="font-mono text-xs">→ {phase.connection}</span>
                   <span
                     className={`w-2 h-2 rounded-full ${
-                      isActive ? "bg-[#E05A47] animate-pulse" : "bg-[#2D6A4F]"
+                      isActive ? "bg-[#C94A38] animate-pulse" : "bg-[#2D6A4F]"
                     }`}
                   />
                 </div>
@@ -241,7 +241,7 @@ export default function ConnectedSystem() {
                 {p.title}
               </button>
               {idx < PHASES.length - 1 && (
-                <span className="text-[#E05A47] select-none font-semibold">→</span>
+                <span className="text-[#B8432F] select-none font-semibold">→</span>
               )}
             </React.Fragment>
           ))}

@@ -27,7 +27,7 @@
   /* Content — Warm Charcoal ink & Olive-Stone */
   --satat-text-primary: #1C1917;
   --satat-text-secondary: #57534E;
-  --satat-text-muted: #8C857B;
+  --satat-text-muted: #6B645A;
 
   --text-primary: var(--satat-text-primary);
   --text-secondary: var(--satat-text-secondary);
@@ -43,9 +43,9 @@
   --border-strong: var(--satat-border-strong);
 
   /* Brand — Terracotta Clay primary action */
-  --satat-brand: #E05A47;
-  --satat-brand-hover: #C94A38;
-  --satat-brand-active: #B23D2D;
+  --satat-brand: #C94A38;
+  --satat-brand-hover: #B23D2D;
+  --satat-brand-active: #9E3426;
   --satat-brand-subtle: rgba(224, 90, 71, 0.10);
   --satat-brand-text: #FFFFFF;
 
@@ -223,7 +223,7 @@ html.dark,
   /* Content — Warm Alabaster & Muted Sage-Stone */
   --satat-text-primary: #F4F1EA;
   --satat-text-secondary: #9CA39E;
-  --satat-text-muted: #6E7872;
+  --satat-text-muted: #8A948E;
 
   --text-primary: var(--satat-text-primary);
   --text-secondary: var(--satat-text-secondary);
@@ -239,7 +239,7 @@ html.dark,
   --border-strong: var(--satat-border-strong);
 
   /* Brand — Terracotta Clay */
-  --satat-brand: #E05A47;
+  --satat-brand: #C84331;
   --satat-brand-hover: #EF7E6E;
   --satat-brand-active: #C94A38;
   --satat-brand-subtle: rgba(224, 90, 71, 0.18);

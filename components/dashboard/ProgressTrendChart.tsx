@@ -186,7 +186,7 @@ export default function ProgressTrendChart({
       {/* 1. Header Row — Fixed Single-Line Title without truncation */}
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="shrink-0">
-          <div className="text-[9px] font-bold tracking-[0.15em] uppercase text-[#8C857B] dark:text-[#6E7872]">
+          <div className="text-xs font-bold tracking-[0.15em] uppercase text-[#6B645A] dark:text-[#6E7872]">
             PROGRESS TRAJECTORY
           </div>
           <h2 className="font-serif text-[1.15rem] sm:text-xl text-[#1C1917] dark:text-[#F4F1EA] leading-tight whitespace-nowrap">
@@ -204,10 +204,10 @@ export default function ProgressTrendChart({
                 setRange(r);
                 setSelectedNodeIndex(null);
               }}
-              className={`rounded-full py-1 text-[10px] font-semibold transition-all ${
+              className={`rounded-full py-1 text-xs font-semibold transition-all ${
                 range === r
                   ? "bg-[#191D1A] dark:bg-[#1E4D38] text-white dark:text-[#E6F4ED] px-3 font-bold shadow-xs"
-                  : "text-[#8C857B] dark:text-[#6E7872] hover:text-[#1C1917] dark:hover:text-[#F4F1EA] px-2.5"
+                  : "text-[#6B645A] dark:text-[#6E7872] hover:text-[#1C1917] dark:hover:text-[#F4F1EA] px-2.5"
               }`}
             >
               {r}
@@ -220,7 +220,7 @@ export default function ProgressTrendChart({
       <div className="bg-[#F6F3EC] dark:bg-[#181E1A] rounded-2xl p-3 grid grid-cols-3 divide-x divide-[#1C1917]/[0.07] dark:divide-white/[0.08] mt-4 text-center">
         {/* Column 1: Adherence */}
         <div className="px-2">
-          <div className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B]">
+          <div className="text-xs font-bold tracking-wider uppercase text-[#6B645A]">
             ADHERENCE
           </div>
           <div className="flex items-center justify-center gap-1.5 mt-0.5 text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA]">
@@ -231,7 +231,7 @@ export default function ProgressTrendChart({
 
         {/* Column 2: Strength */}
         <div className="px-2">
-          <div className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B]">
+          <div className="text-xs font-bold tracking-wider uppercase text-[#6B645A]">
             STRENGTH
           </div>
           <div className="flex items-center justify-center gap-1 mt-0.5 text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA]">
@@ -241,7 +241,7 @@ export default function ProgressTrendChart({
 
         {/* Column 3: Fuel */}
         <div className="px-2">
-          <div className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B]">
+          <div className="text-xs font-bold tracking-wider uppercase text-[#6B645A]">
             FUEL
           </div>
           <div className="mt-0.5 text-xs font-bold text-[#2D6A4F] dark:text-[#34D399]">
@@ -254,7 +254,7 @@ export default function ProgressTrendChart({
       <div className="mt-7 relative pt-4">
         {/* Floating Dark Tooltip Positioned Cleanly Above Curve */}
         <div
-          className="absolute top-0 right-2 sm:right-4 bg-[#191D1A] dark:bg-[#1E2822] text-white dark:text-[#F4F1EA] border border-transparent dark:border-white/10 rounded-full px-3 py-1 text-[10px] font-semibold shadow-md whitespace-nowrap z-20 pointer-events-none transition-all duration-200 flex items-center gap-1.5"
+          className="absolute top-0 right-2 sm:right-4 bg-[#191D1A] dark:bg-[#1E2822] text-white dark:text-[#F4F1EA] border border-transparent dark:border-white/10 rounded-full px-3 py-1 text-xs font-semibold shadow-md whitespace-nowrap z-20 pointer-events-none transition-all duration-200 flex items-center gap-1.5"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[#34D399]" />
           <span>{tooltipText}</span>
@@ -365,12 +365,12 @@ export default function ProgressTrendChart({
               onClick={() => setSelectedNodeIndex(idx)}
               style={{ left: `${(pt.x / 700) * 100}%` }}
               className={cn(
-                "absolute -translate-x-1/2 text-[11px] font-semibold transition-colors cursor-pointer",
+                "absolute -translate-x-1/2 text-xs font-semibold transition-colors cursor-pointer",
                 idx === activeIdx
                   ? "text-[#2D6A4F] dark:text-[#34D399] font-bold"
                   : pt.isToday
-                  ? "text-[#E05A47] dark:text-[#F87171] font-bold"
-                  : "text-[#8C857B] dark:text-[#6E7872] hover:text-[#1C1917] dark:hover:text-[#F4F1EA]"
+                  ? "text-[#B8432F] dark:text-[#F87171] font-bold"
+                  : "text-[#6B645A] dark:text-[#6E7872] hover:text-[#1C1917] dark:hover:text-[#F4F1EA]"
               )}
             >
               {pt.dayLabel}

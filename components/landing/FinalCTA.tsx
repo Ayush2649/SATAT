@@ -128,7 +128,7 @@ export default function FinalCTA() {
 
         <div className="relative z-10 max-w-2xl mx-auto">
           {/* Eyebrow (Centered) */}
-          <span className="text-[10px] sm:text-xs font-bold tracking-[0.18em] uppercase text-[#6EE7B7] block mb-3.5 cta-eyebrow">
+          <span className="text-xs sm:text-xs font-bold tracking-[0.18em] uppercase text-[#6EE7B7] block mb-3.5 cta-eyebrow">
             ● START YOUR PRACTICE
           </span>
 
@@ -151,7 +151,7 @@ export default function FinalCTA() {
               onClick={() => handleStartOrSignIn("/dashboard")}
               onPointerMove={handlePointerMove}
               onPointerLeave={handlePointerLeave}
-              className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-8 py-4 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 cursor-pointer min-h-[44px] hover:scale-105"
+              className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-8 py-4 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 cursor-pointer min-h-[44px] hover:scale-105"
             >
               <span>Begin in 60 seconds</span>
               <span>→</span>

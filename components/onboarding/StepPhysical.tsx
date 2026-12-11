@@ -192,14 +192,14 @@ export function StepPhysical({
     <div className="flex flex-col justify-between flex-1 py-1 animate-fade-in">
       <div>
         {/* Eyebrow */}
-        <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
+        <div className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
           <span className="w-2 h-2 rounded-full bg-[#2D6A4F]" />
           <span>STEP 02 · YOUR BASELINE</span>
         </div>
 
         {/* Headline */}
         <h1 className="font-serif font-normal text-[2.15rem] leading-[1.12] tracking-tight text-[#1C1917] mt-2">
-          Where is your body <span className="italic text-[#E05A47]">starting from</span> today?
+          Where is your body <span className="italic text-[#B8432F]">starting from</span> today?
         </h1>
         <p className="text-xs sm:text-sm text-[#57534E] mt-2 leading-relaxed">
           Add the measurements you know. You can update them later.
@@ -238,10 +238,10 @@ export function StepPhysical({
           {/* Card 1: Stature / Height */}
           <div className="bg-[#FCFBF9] rounded-[24px] p-4 shadow-xs border border-[#1C1917]/[0.05] flex flex-col justify-between min-h-[148px]">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold tracking-wider uppercase text-[#57534E]">
+              <span className="text-xs font-bold tracking-wider uppercase text-[#57534E]">
                 STATURE / HEIGHT
               </span>
-              <Ruler className="w-4 h-4 text-[#8C857B]" />
+              <Ruler className="w-4 h-4 text-[#6B645A]" />
             </div>
 
             <div className="my-2">
@@ -255,7 +255,7 @@ export function StepPhysical({
                     className="w-24 bg-transparent font-serif text-3xl font-normal text-[#1C1917] focus:outline-none"
                     aria-label="Height in centimeters"
                   />
-                  <span className="font-serif text-lg italic text-[#8C857B]">cm</span>
+                  <span className="font-serif text-lg italic text-[#6B645A]">cm</span>
                 </div>
               ) : (
                 <div className="flex items-baseline gap-1.5">
@@ -267,7 +267,7 @@ export function StepPhysical({
                     className="w-10 bg-transparent font-serif text-3xl font-normal text-[#1C1917] focus:outline-none"
                     aria-label="Height in feet"
                   />
-                  <span className="font-serif text-base italic text-[#8C857B]">ft</span>
+                  <span className="font-serif text-base italic text-[#6B645A]">ft</span>
                   <input
                     type="number"
                     value={heightInchesInput}
@@ -276,7 +276,7 @@ export function StepPhysical({
                     className="w-12 bg-transparent font-serif text-3xl font-normal text-[#1C1917] focus:outline-none"
                     aria-label="Height in inches"
                   />
-                  <span className="font-serif text-base italic text-[#8C857B]">in</span>
+                  <span className="font-serif text-base italic text-[#6B645A]">in</span>
                 </div>
               )}
             </div>
@@ -304,10 +304,10 @@ export function StepPhysical({
           {/* Card 2: Body Mass */}
           <div className="bg-[#FCFBF9] rounded-[24px] p-4 shadow-xs border border-[#1C1917]/[0.05] flex flex-col justify-between min-h-[148px]">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold tracking-wider uppercase text-[#57534E]">
+              <span className="text-xs font-bold tracking-wider uppercase text-[#57534E]">
                 BODY MASS
               </span>
-              <Scale className="w-4 h-4 text-[#8C857B]" />
+              <Scale className="w-4 h-4 text-[#6B645A]" />
             </div>
 
             <div className="my-2">
@@ -321,7 +321,7 @@ export function StepPhysical({
                     className="w-24 bg-transparent font-serif text-3xl font-normal text-[#1C1917] focus:outline-none"
                     aria-label="Weight in kilograms"
                   />
-                  <span className="font-serif text-lg italic text-[#8C857B]">kg</span>
+                  <span className="font-serif text-lg italic text-[#6B645A]">kg</span>
                 </div>
               ) : (
                 <div className="flex items-baseline gap-1">
@@ -333,12 +333,12 @@ export function StepPhysical({
                     className="w-24 bg-transparent font-serif text-3xl font-normal text-[#1C1917] focus:outline-none"
                     aria-label="Weight in pounds"
                   />
-                  <span className="font-serif text-lg italic text-[#8C857B]">lbs</span>
+                  <span className="font-serif text-lg italic text-[#6B645A]">lbs</span>
                 </div>
               )}
             </div>
 
-            <div className="bg-[#B7F0D0] text-[#1B4332] text-[10px] font-semibold px-3 py-1 rounded-full w-fit flex items-center gap-1.5 shadow-xs">
+            <div className="bg-[#B7F0D0] text-[#1B4332] text-xs font-semibold px-3 py-1 rounded-full w-fit flex items-center gap-1.5 shadow-xs">
               <span className="w-1.5 h-1.5 rounded-full bg-[#1B4332]" />
               <span>Optional</span>
             </div>
@@ -347,10 +347,10 @@ export function StepPhysical({
           {/* Card 3: Age */}
           <div className="bg-[#FCFBF9] rounded-[24px] p-4 shadow-xs border border-[#1C1917]/[0.05] flex flex-col justify-between min-h-[148px]">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold tracking-wider uppercase text-[#57534E]">
+              <span className="text-xs font-bold tracking-wider uppercase text-[#57534E]">
                 AGE
               </span>
-              <Calendar className="w-4 h-4 text-[#8C857B]" />
+              <Calendar className="w-4 h-4 text-[#6B645A]" />
             </div>
 
             <div className="my-2">
@@ -363,10 +363,10 @@ export function StepPhysical({
                   className="w-20 bg-transparent font-serif text-3xl font-normal text-[#1C1917] focus:outline-none"
                   aria-label="Age in years"
                 />
-                <span className="font-serif text-lg italic text-[#8C857B]">yrs</span>
+                <span className="font-serif text-lg italic text-[#6B645A]">yrs</span>
               </div>
               {ageError && (
-                <span className="text-[10px] text-red-600 block mt-0.5 leading-tight">
+                <span className="text-xs text-red-600 block mt-0.5 leading-tight">
                   {ageError}
                 </span>
               )}
@@ -395,10 +395,10 @@ export function StepPhysical({
           {/* Card 4: Metabolism / Biological Sex */}
           <div className="bg-[#FCFBF9] rounded-[24px] p-4 shadow-xs border border-[#1C1917]/[0.05] flex flex-col justify-between min-h-[148px]">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold tracking-wider uppercase text-[#57534E]">
+              <span className="text-xs font-bold tracking-wider uppercase text-[#57534E]">
                 METABOLISM
               </span>
-              <Activity className="w-4 h-4 text-[#8C857B]" />
+              <Activity className="w-4 h-4 text-[#6B645A]" />
             </div>
 
             <div className="my-1">
@@ -411,7 +411,7 @@ export function StepPhysical({
               <button
                 type="button"
                 onClick={() => handleSelectSex("female")}
-                className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-all cursor-pointer ${
+                className={`px-2 py-0.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   sexSelected === "female"
                     ? "bg-[#191D1A] text-white"
                     : "bg-[#EFECE4] text-[#57534E] hover:text-[#1C1917]"
@@ -422,7 +422,7 @@ export function StepPhysical({
               <button
                 type="button"
                 onClick={() => handleSelectSex("male")}
-                className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-all cursor-pointer ${
+                className={`px-2 py-0.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   sexSelected === "male"
                     ? "bg-[#191D1A] text-white"
                     : "bg-[#EFECE4] text-[#57534E] hover:text-[#1C1917]"
@@ -433,7 +433,7 @@ export function StepPhysical({
               <button
                 type="button"
                 onClick={() => handleSelectSex("prefer_not_to_say")}
-                className={`px-2 py-0.5 rounded-full text-[9px] font-medium transition-all cursor-pointer ${
+                className={`px-2 py-0.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   sexSelected === "prefer_not_to_say"
                     ? "bg-[#191D1A] text-white"
                     : "bg-[#EFECE4] text-[#57534E] hover:text-[#1C1917]"
@@ -454,7 +454,7 @@ export function StepPhysical({
             <h4 className="font-sans font-bold text-xs text-[#1B4332]">
               {liveBiometrics.bmr !== null ? `Estimated resting energy: ~${liveBiometrics.bmr.toLocaleString()} kcal / day` : "Add measurements, age and biological sex to estimate resting energy."}
             </h4>
-            <p className="text-[11px] text-[#2D6A4F] mt-0.5 leading-relaxed">
+            <p className="text-xs text-[#2D6A4F] mt-0.5 leading-relaxed">
               Estimated from your measurements using Mifflin-St Jeor.
             </p>
           </div>
@@ -464,9 +464,9 @@ export function StepPhysical({
       {/* Bottom Floating Capsule Bar */}
       <div className="bg-[#FCFBF9] rounded-full p-2.5 pl-5 shadow-[0_14px_34px_rgba(28,25,23,0.08)] border border-[#1C1917]/[0.05] flex items-center justify-between mt-5">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#E05A47] shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-[#C94A38] shrink-0" />
           <div>
-            <span className="text-[9px] font-mono font-bold tracking-wider uppercase text-[#8C857B] block">
+            <span className="text-xs font-mono font-bold tracking-wider uppercase text-[#6B645A] block">
               ESTIMATED RESTING ENERGY
             </span>
             <span className="text-xs font-bold text-[#1C1917]">
@@ -480,7 +480,7 @@ export function StepPhysical({
           onClick={handleContinue}
           disabled={isSaving}
           aria-label="Continue"
-          className="w-12 h-12 rounded-full bg-[#E05A47] hover:bg-[#C94A38] text-white flex items-center justify-center disabled:opacity-40 shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
+          className="w-12 h-12 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center disabled:opacity-40 shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
         >
           <ArrowRight className="w-5 h-5" />
           <span className="sr-only">Continue</span>

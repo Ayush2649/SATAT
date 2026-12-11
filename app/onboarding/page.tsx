@@ -87,7 +87,7 @@ function OnboardingContent() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#F6F3EC] text-[#1C1917] flex flex-col justify-between px-5 py-5 sm:py-8 relative overflow-x-hidden selection:bg-[#E05A47]/15 selection:text-[#E05A47]">
+    <div className="min-h-[100dvh] bg-[#F6F3EC] text-[#1C1917] flex flex-col justify-between px-5 py-5 sm:py-8 relative overflow-x-hidden selection:bg-[#C94A38]/15 selection:text-[#B8432F]">
       {/* Top Soft Botanical Sage Radial Wash */}
       <div
         className="absolute top-0 inset-x-0 h-48 pointer-events-none z-0"
@@ -152,11 +152,11 @@ function OnboardingContent() {
 
         {/* Segmented Calibration Progress Bar */}
         <div className="w-full mt-2 mb-6">
-          <div className="flex items-center justify-between text-[10px] font-bold tracking-[0.14em] uppercase mb-1.5">
+          <div className="flex items-center justify-between text-xs font-bold tracking-[0.14em] uppercase mb-1.5">
             <span className={progressLabel.isSuccess ? "text-[#2D6A4F]" : "text-[#57534E]"}>
               {progressLabel.text}
             </span>
-            <span className="font-mono text-[11px] font-semibold text-[#57534E]">
+            <span className="font-mono text-xs font-semibold text-[#57534E]">
               {currentStepIndex + 1 < 10 ? `0${currentStepIndex + 1}` : currentStepIndex + 1} / {totalSteps}
             </span>
           </div>
@@ -169,7 +169,7 @@ function OnboardingContent() {
 
               let segmentBg = "bg-[#1C1917]/10";
               if (idx === 0 && (isCurrent || isCompleted)) {
-                segmentBg = isCurrent ? "bg-[#191D1A]" : "bg-[#E05A47]";
+                segmentBg = isCurrent ? "bg-[#191D1A]" : "bg-[#C94A38]";
               } else if (isCurrent) {
                 segmentBg = "bg-[#191D1A]";
               } else if (isCompleted) {
@@ -303,7 +303,7 @@ function OnboardingContent() {
       </div>
 
       {/* Subtle Grounded Footer */}
-      <footer className="w-full max-w-md mx-auto text-center pt-6 pb-2 text-[11px] font-mono text-[#8C857B] relative z-10">
+      <footer className="w-full max-w-md mx-auto text-center pt-6 pb-2 text-xs font-mono text-[#6B645A] relative z-10">
         SATAT System · Continuity is the Catalyst
       </footer>
     </div>

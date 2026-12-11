@@ -174,7 +174,7 @@ export default function VoiceLogModal({
       closeLabel="Close voice logger"
       bodyClassName="space-y-4"
       headerActions={phase === "recording" ? (
-        <span className="bg-[#E05A47]/10 text-[#E05A47] rounded-full px-2.5 py-1 text-[10px] font-bold whitespace-nowrap animate-pulse">
+        <span className="bg-[#C94A38]/10 text-[#B8432F] rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap animate-pulse">
           Listening...
         </span>
       ) : undefined}
@@ -185,7 +185,7 @@ export default function VoiceLogModal({
               <button
                 onClick={startRecording}
                 type="button"
-                className="w-20 h-20 rounded-full bg-[#E05A47] hover:bg-[#C94A38] text-white flex items-center justify-center mx-auto shadow-lg transition-transform active:scale-95 cursor-pointer"
+                className="w-20 h-20 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center mx-auto shadow-lg transition-transform active:scale-95 cursor-pointer"
               >
                 <Mic className="w-8 h-8" />
               </button>
@@ -209,8 +209,8 @@ export default function VoiceLogModal({
                 <span className="text-4xl sm:text-5xl font-mono font-bold tracking-tight text-[#1C1917] tabular-nums block">
                   {mmss}
                 </span>
-                <span className="text-xs font-semibold text-[#E05A47] mt-1 inline-flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#E05A47] animate-pulse" />
+                <span className="text-xs font-semibold text-[#B8432F] mt-1 inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#C94A38] animate-pulse" />
                   Recording…
                 </span>
               </div>
@@ -225,12 +225,12 @@ export default function VoiceLogModal({
                 <button
                   onClick={stopRecording}
                   type="button"
-                  className="w-16 h-16 rounded-full bg-[#E05A47] hover:bg-[#C94A38] text-white flex items-center justify-center shadow-lg transition-transform active:scale-95 cursor-pointer"
+                  className="w-16 h-16 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center shadow-lg transition-transform active:scale-95 cursor-pointer"
                   aria-label="Stop recording"
                 >
                   <Square className="w-6 h-6 fill-current" />
                 </button>
-                <p className="text-xs text-[#8C857B] font-medium mt-2">
+                <p className="text-xs text-[#6B645A] font-medium mt-2">
                   Tap to finish
                 </p>
               </div>
@@ -271,7 +271,7 @@ export default function VoiceLogModal({
             <div className="space-y-4">
               {transcript && (
                 <div className="bg-[#F6F3EC] rounded-2xl p-4 border border-[#1C1917]/[0.05]">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-[#8C857B] mb-1">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#6B645A] mb-1">
                     TRANSCRIPT HEARD
                   </p>
                   <p className="font-serif italic text-sm text-[#1C1917] leading-relaxed">
@@ -303,12 +303,12 @@ export default function VoiceLogModal({
                       >
                         <div className="min-w-0 flex-1">
                           <p className="font-bold text-xs text-[#1C1917] truncate">{ex.name}</p>
-                          <p className="text-[11px] text-[#57534E] mt-0.5">{setSummary(ex.sets)}</p>
+                          <p className="text-xs text-[#57534E] mt-0.5">{setSummary(ex.sets)}</p>
                         </div>
                         <button
                           onClick={() => removeExercise(i)}
                           type="button"
-                          className="text-[#8C857B] hover:text-[#E05A47] p-1.5 transition-colors cursor-pointer shrink-0"
+                          className="text-[#6B645A] hover:text-[#B8432F] p-1.5 transition-colors cursor-pointer shrink-0"
                           title="Remove item"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -327,7 +327,7 @@ export default function VoiceLogModal({
                             <p className="font-bold text-xs text-[#1C1917]">
                               {CARDIO_LABEL[c.activity] || c.activity}
                             </p>
-                            <p className="text-[11px] text-[#57534E] mt-0.5">
+                            <p className="text-xs text-[#57534E] mt-0.5">
                               {c.durationMinutes} min{c.distanceKm ? ` · ${c.distanceKm} km` : ""}
                             </p>
                           </div>
@@ -335,7 +335,7 @@ export default function VoiceLogModal({
                         <button
                           onClick={() => removeCardio(i)}
                           type="button"
-                          className="text-[#8C857B] hover:text-[#E05A47] p-1.5 transition-colors cursor-pointer shrink-0"
+                          className="text-[#6B645A] hover:text-[#B8432F] p-1.5 transition-colors cursor-pointer shrink-0"
                           title="Remove item"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -355,7 +355,7 @@ export default function VoiceLogModal({
                     <button
                       onClick={handleAdd}
                       type="button"
-                      className="bg-[#E05A47] hover:bg-[#C94A38] text-white flex-1 py-3 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-md active:scale-98 transition-all cursor-pointer"
+                      className="bg-[#C94A38] hover:bg-[#B23D2D] text-white flex-1 py-3 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-md active:scale-98 transition-all cursor-pointer"
                     >
                       <Check className="w-4 h-4" /> Add to workout
                     </button>

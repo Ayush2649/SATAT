@@ -63,7 +63,7 @@ export default function LandingNav() {
                   e.preventDefault();
                   handleStartOrSignIn("/dashboard");
                 }}
-                className="bg-[#E05A47] hover:bg-[#C94A38] text-white px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-md hover:shadow-lg transition-all active:scale-95 whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer"
+                className="bg-[#C94A38] hover:bg-[#B23D2D] text-white px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-md hover:shadow-lg transition-all active:scale-95 whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Start free</span>
                 <span className="text-xs sm:text-sm">→</span>

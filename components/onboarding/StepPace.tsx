@@ -126,14 +126,14 @@ export function StepPace({
     <div className="flex flex-col justify-between flex-1 py-1 animate-fade-in">
       <div>
         {/* Eyebrow */}
-        <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
+        <div className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
           <span className="w-2 h-2 rounded-full bg-[#2D6A4F]" />
           <span>STEP 03 · YOUR CADENCE</span>
         </div>
 
         {/* Headline */}
         <h1 className="font-serif font-normal text-[2.15rem] leading-[1.12] tracking-tight text-[#1C1917] mt-2">
-          What pace feels <span className="italic text-[#E05A47]">sustainable</span> for your life?
+          What pace feels <span className="italic text-[#B8432F]">sustainable</span> for your life?
         </h1>
         <p className="text-xs sm:text-sm text-[#57534E] mt-2 leading-relaxed">
           Consistency outperforms aggressive restriction. Choose a cadence your future self can keep with grace.
@@ -147,7 +147,7 @@ export function StepPace({
                 <Target className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-[10px] font-bold tracking-wider uppercase text-[#57534E] block">
+                <span className="text-xs font-bold tracking-wider uppercase text-[#57534E] block">
                   TARGET WEIGHT
                 </span>
                 <div className="flex items-center gap-1.5 mt-1">
@@ -186,16 +186,16 @@ export function StepPace({
                   >
                     +
                   </button>
-                  <span className="font-serif text-base italic text-[#8C857B] ml-0.5">kg</span>
+                  <span className="font-serif text-base italic text-[#6B645A] ml-0.5">kg</span>
                 </div>
               </div>
             </div>
 
             <div className="text-left sm:text-right pl-12 sm:pl-0">
-              <span className="bg-[#B7F0D0] text-[#1B4332] px-3 py-1 rounded-full text-[11px] font-semibold inline-block">
+              <span className="bg-[#B7F0D0] text-[#1B4332] px-3 py-1 rounded-full text-xs font-semibold inline-block">
                 {weightDelta.weeks ? `${weightDelta.isLoss ? "↘" : "↗"} ${weightDelta.diff} kg over ~${weightDelta.weeks} wks` : "Set a target to see an estimate"}
               </span>
-              <span className="text-[10px] text-[#8C857B] block mt-1">
+              <span className="text-xs text-[#6B645A] block mt-1">
                 Gentle metabolic arc
               </span>
             </div>
@@ -243,7 +243,7 @@ export function StepPace({
                         {tier.title}
                       </h3>
                       <span
-                        className={`text-[10px] font-mono font-medium px-2 py-0.5 rounded-full ${
+                        className={`text-xs font-mono font-medium px-2 py-0.5 rounded-full ${
                           isSelected ? "bg-white/10 text-stone-300" : "bg-[#EFECE4] text-[#57534E]"
                         }`}
                       >
@@ -261,7 +261,7 @@ export function StepPace({
 
                   <div className="text-right shrink-0 flex flex-col items-end">
                     {isSelected && (
-                      <div className="w-6 h-6 rounded-full bg-[#E05A47] text-white flex items-center justify-center mb-1.5 shadow-xs">
+                      <div className="w-6 h-6 rounded-full bg-[#C94A38] text-white flex items-center justify-center mb-1.5 shadow-xs">
                         <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                       </div>
                     )}
@@ -274,7 +274,7 @@ export function StepPace({
                     </span>
                     <span
                       className={`font-serif text-xs italic ${
-                        isSelected ? "text-stone-400" : "text-[#8C857B]"
+                        isSelected ? "text-stone-400" : "text-[#6B645A]"
                       }`}
                     >
                       kg / wk
@@ -283,7 +283,7 @@ export function StepPace({
                 </div>
 
                 {isSelected && tier.id === "steady" && (
-                  <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-1.5 text-[10px] text-[#6EE7B7] font-medium">
+                  <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-1.5 text-xs text-[#6EE7B7] font-medium">
                     <span>✨ Recommended for your metabolic baseline</span>
                   </div>
                 )}
@@ -296,7 +296,7 @@ export function StepPace({
       {/* Bottom Floating Capsule Bar */}
       <div className="bg-[#FCFBF9] rounded-full p-2.5 pl-5 shadow-[0_14px_34px_rgba(28,25,23,0.08)] border border-[#1C1917]/[0.05] flex items-center justify-between mt-5">
         <div>
-          <span className="text-[9px] font-mono font-bold tracking-wider uppercase text-[#8C857B] block">
+          <span className="text-xs font-mono font-bold tracking-wider uppercase text-[#6B645A] block">
             ESTIMATED HORIZON
           </span>
           <span className="text-xs font-bold text-[#1C1917]">
@@ -309,7 +309,7 @@ export function StepPace({
           onClick={() => onNext()}
           disabled={isSaving}
           aria-label="Continue"
-          className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer shrink-0"
+          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer shrink-0"
         >
           <span>Continue</span>
           <ArrowRight className="w-4 h-4" />

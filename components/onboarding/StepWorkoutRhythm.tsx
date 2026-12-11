@@ -121,14 +121,14 @@ export function StepWorkoutRhythm({
     <div className="flex flex-col justify-between flex-1 py-1 animate-fade-in">
       <div>
         {/* Eyebrow */}
-        <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
+        <div className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
           <span className="w-2 h-2 rounded-full bg-[#2D6A4F]" />
           <span>STEP 05 · TRAINING CADENCE</span>
         </div>
 
         {/* Headline */}
         <h1 className="font-serif font-normal text-[2.15rem] leading-[1.12] tracking-tight text-[#1C1917] mt-2">
-          What training rhythm can you <span className="italic text-[#E05A47]">sustain?</span>
+          What training rhythm can you <span className="italic text-[#B8432F]">sustain?</span>
         </h1>
         <p className="text-xs sm:text-sm text-[#57534E] mt-2 leading-relaxed">
           Consistency beats heroics. Choose days and times that integrate seamlessly with your schedule.
@@ -156,7 +156,7 @@ export function StepWorkoutRhythm({
               <span className="font-sans font-bold text-xs block leading-tight">
                 Include Workouts
               </span>
-              <span className={`text-[10px] block mt-0.5 ${includeWorkouts ? "text-stone-300" : "text-[#57534E]"}`}>
+              <span className={`text-xs block mt-0.5 ${includeWorkouts ? "text-stone-300" : "text-[#57534E]"}`}>
                 Structured routines
               </span>
             </div>
@@ -182,7 +182,7 @@ export function StepWorkoutRhythm({
               <span className="font-sans font-bold text-xs block leading-tight">
                 Nutrition &amp; Habits
               </span>
-              <span className={`text-[10px] block mt-0.5 ${!includeWorkouts ? "text-stone-300" : "text-[#57534E]"}`}>
+              <span className={`text-xs block mt-0.5 ${!includeWorkouts ? "text-stone-300" : "text-[#57534E]"}`}>
                 Exclusively daily habits
               </span>
             </div>
@@ -193,7 +193,7 @@ export function StepWorkoutRhythm({
           <div className="space-y-4 mt-5">
             {/* 4-Column Day Selector (Stitch image_4de89d.jpg) */}
             <div>
-              <span className="text-[10px] font-bold tracking-wider uppercase text-[#57534E] block mb-2">
+              <span className="text-xs font-bold tracking-wider uppercase text-[#57534E] block mb-2">
                 WORKOUT DAYS PER WEEK
               </span>
               <div className="grid grid-cols-4 gap-2">
@@ -206,14 +206,14 @@ export function StepWorkoutRhythm({
                       onClick={() => updateFormField("workoutDaysPerWeek", opt.days)}
                       className={`rounded-[18px] p-3 text-center transition-all cursor-pointer ${
                         isSelected
-                          ? "bg-[#E05A47] text-white shadow-md font-bold scale-[1.02]"
+                          ? "bg-[#C94A38] text-white shadow-md font-bold scale-[1.02]"
                           : "bg-[#FCFBF9] text-[#1C1917] border border-[#1C1917]/[0.06] hover:border-stone-300 font-medium"
                       }`}
                     >
                       <span className="font-serif text-2xl block leading-tight">{opt.days}</span>
                       <span
-                        className={`text-[10px] uppercase font-mono block mt-0.5 ${
-                          isSelected ? "text-white/90" : "text-[#8C857B]"
+                        className={`text-xs uppercase font-mono block mt-0.5 ${
+                          isSelected ? "text-white/90" : "text-[#6B645A]"
                         }`}
                       >
                         {opt.sublabel}
@@ -232,7 +232,7 @@ export function StepWorkoutRhythm({
 
             {/* Session Duration */}
             <div>
-              <span className="text-[10px] font-bold tracking-wider uppercase text-[#57534E] block mb-2">
+              <span className="text-xs font-bold tracking-wider uppercase text-[#57534E] block mb-2">
                 SESSION DURATION
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -258,7 +258,7 @@ export function StepWorkoutRhythm({
 
             {/* Preferred Training Window */}
             <div>
-              <span className="text-[10px] font-bold tracking-wider uppercase text-[#57534E] block mb-2">
+              <span className="text-xs font-bold tracking-wider uppercase text-[#57534E] block mb-2">
                 PREFERRED REMINDER WINDOW
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -289,7 +289,7 @@ export function StepWorkoutRhythm({
                         </div>
                       </div>
                       <span className="text-xs font-bold block">{opt.label}</span>
-                      <span className={`text-[10px] font-mono ${isSelected ? "text-stone-300" : "text-[#8C857B]"}`}>
+                      <span className={`text-xs font-mono ${isSelected ? "text-stone-300" : "text-[#6B645A]"}`}>
                         {opt.time}
                       </span>
                     </button>
@@ -300,7 +300,7 @@ export function StepWorkoutRhythm({
 
             {/* Experience Level */}
             <div>
-              <span className="text-[10px] font-bold tracking-wider uppercase text-[#57534E] block mb-2">
+              <span className="text-xs font-bold tracking-wider uppercase text-[#57534E] block mb-2">
                 TRAINING EXPERIENCE
               </span>
               <div className="grid grid-cols-3 gap-2">
@@ -328,7 +328,7 @@ export function StepWorkoutRhythm({
                       </div>
                       <div>
                         <span className="text-xs font-bold block">{opt.title}</span>
-                        <p className={`text-[10px] mt-1 leading-snug ${isSelected ? "text-stone-300" : "text-[#8C857B]"}`}>
+                        <p className={`text-xs mt-1 leading-snug ${isSelected ? "text-stone-300" : "text-[#6B645A]"}`}>
                           {opt.desc}
                         </p>
                       </div>
@@ -352,7 +352,7 @@ export function StepWorkoutRhythm({
                 className="w-full h-full object-cover object-center"
                 loading="lazy"
               />
-              <span className="bg-[#191D1A]/90 backdrop-blur-md text-[#FCFBF9] text-[10px] font-medium px-2.5 py-1 rounded-full absolute bottom-2.5 left-2.5 shadow-sm flex items-center gap-1.5">
+              <span className="bg-[#191D1A]/90 backdrop-blur-md text-[#FCFBF9] text-xs font-medium px-2.5 py-1 rounded-full absolute bottom-2.5 left-2.5 shadow-sm flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7]" />
                 Active Non-Exercise Rhythm
               </span>
@@ -373,7 +373,7 @@ export function StepWorkoutRhythm({
                   <span className="text-base">🍽️</span>
                   <span className="font-medium text-[#1C1917]">Smart Meal &amp; Protein Pacing</span>
                 </div>
-                <span className="text-[11px] font-semibold text-[#2D6A4F]">Auto-calibrated</span>
+                <span className="text-xs font-semibold text-[#2D6A4F]">Auto-calibrated</span>
               </div>
 
               <div className="bg-[#EFECE4]/70 rounded-2xl p-3 flex items-center justify-between text-xs">
@@ -381,7 +381,7 @@ export function StepWorkoutRhythm({
                   <span className="text-base">🚶</span>
                   <span className="font-medium text-[#1C1917]">Gentle Daily Step &amp; NEAT Flow</span>
                 </div>
-                <span className="text-[11px] font-semibold text-[#2D6A4F]">Low-friction</span>
+                <span className="text-xs font-semibold text-[#2D6A4F]">Low-friction</span>
               </div>
 
               <div className="bg-[#EFECE4]/70 rounded-2xl p-3 flex items-center justify-between text-xs">
@@ -389,11 +389,11 @@ export function StepWorkoutRhythm({
                   <span className="text-base">🌙</span>
                   <span className="font-medium text-[#1C1917]">Evening Wind-Down &amp; Recovery</span>
                 </div>
-                <span className="text-[11px] font-semibold text-[#2D6A4F]">Circadian sync</span>
+                <span className="text-xs font-semibold text-[#2D6A4F]">Circadian sync</span>
               </div>
             </div>
 
-            <p className="text-[11px] text-[#8C857B] italic">
+            <p className="text-xs text-[#6B645A] italic">
               You can activate structured gym or home workouts anytime from your Train tab.
             </p>
           </div>
@@ -403,7 +403,7 @@ export function StepWorkoutRhythm({
       {/* Bottom Floating Capsule Bar */}
       <div className="bg-[#FCFBF9] rounded-full p-2.5 pl-5 shadow-[0_14px_34px_rgba(28,25,23,0.08)] border border-[#1C1917]/[0.05] flex items-center justify-between mt-6">
         <div>
-          <span className="text-[9px] font-mono font-bold tracking-wider uppercase text-[#8C857B] block">
+          <span className="text-xs font-mono font-bold tracking-wider uppercase text-[#6B645A] block">
             WEEKLY COMMITMENT
           </span>
           <span className="text-xs font-bold text-[#1C1917]">
@@ -418,7 +418,7 @@ export function StepWorkoutRhythm({
           onClick={() => onNext()}
           disabled={isSaving}
           aria-label="Continue"
-          className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer shrink-0"
+          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer shrink-0"
         >
           <span>Continue</span>
           <ArrowRight className="w-4 h-4" />

@@ -24,7 +24,7 @@ const darkCardSurface =
    ────────────────────────────────────────────────────────────────────────── */
 export function TodayPageSkeleton() {
   return (
-    <div className="w-full max-w-none space-y-6 pb-24 select-none" aria-label="Loading Today">
+    <div className="w-full max-w-none space-y-6 pb-24 select-none" role="status" aria-busy="true" aria-label="Loading Today">
       {/* ── MOBILE FLOW (< 1024px) ── */}
       <div className="lg:hidden space-y-5 max-w-md mx-auto">
         {/* Greeting Bar & Dynamic Streak */}
@@ -57,7 +57,7 @@ export function TodayPageSkeleton() {
             <div className={`h-6 w-44 rounded-xl ${shimmerHeroBar}`} />
             <div className={`h-3 w-56 rounded-full ${shimmerHeroBar}`} />
           </div>
-          <div className={`h-10 w-36 rounded-full bg-[#E05A47]/30 border border-[#E05A47]/30 ${shimmerWave}`} />
+          <div className={`h-10 w-36 rounded-full bg-[#C94A38]/30 border border-[#E05A47]/30 ${shimmerWave}`} />
         </div>
 
         {/* Calorie & Protein Cards */}
@@ -174,7 +174,7 @@ export function TodayPageSkeleton() {
                   <div className={`h-4 w-18 rounded-full ${shimmerHeroBar}`} />
                 </div>
               </div>
-              <div className={`h-11 w-44 rounded-full bg-[#E05A47]/30 border border-[#E05A47]/30 ${shimmerWave}`} />
+              <div className={`h-11 w-44 rounded-full bg-[#C94A38]/30 border border-[#E05A47]/30 ${shimmerWave}`} />
             </div>
 
             {/* Right Col: TWO stacked Alabaster card skeletons */}
@@ -338,7 +338,7 @@ export function TodayPageSkeleton() {
    ────────────────────────────────────────────────────────────────────────── */
 export function PlanPageSkeleton() {
   return (
-    <div className="w-full max-w-none space-y-6 pb-24 select-none" aria-label="Loading Plan">
+    <div className="w-full max-w-none space-y-6 pb-24 select-none" role="status" aria-busy="true" aria-label="Loading Plan">
       {/* ── MOBILE FLOW (< 1024px) ── */}
       <div className="lg:hidden space-y-5 max-w-md mx-auto">
         <div className="flex items-center justify-between gap-4 pt-2">
@@ -425,7 +425,7 @@ export function PlanPageSkeleton() {
    ────────────────────────────────────────────────────────────────────────── */
 export function TrainPageSkeleton() {
   return (
-    <div className="w-full max-w-none space-y-6 pb-24 select-none" aria-label="Loading Train">
+    <div className="w-full max-w-none space-y-6 pb-24 select-none" role="status" aria-busy="true" aria-label="Loading Train">
       {/* ── MOBILE FLOW (< 1024px) ── */}
       <div className="lg:hidden space-y-5 max-w-md mx-auto">
         <div className="flex items-center justify-between gap-4 pt-2">
@@ -487,7 +487,7 @@ export function TrainPageSkeleton() {
    ────────────────────────────────────────────────────────────────────────── */
 export function FuelPageSkeleton() {
   return (
-    <div className="w-full max-w-none space-y-6 pb-24 select-none" aria-label="Loading Fuel">
+    <div className="w-full max-w-none space-y-6 pb-24 select-none" role="status" aria-busy="true" aria-label="Loading Fuel">
       {/* ── MOBILE FLOW (< 1024px) ── */}
       <div className="lg:hidden space-y-5 max-w-md mx-auto">
         <div className="flex items-center justify-between gap-4 pt-2">

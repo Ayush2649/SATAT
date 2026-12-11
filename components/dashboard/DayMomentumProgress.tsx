@@ -117,7 +117,7 @@ export function DayMomentumProgress({
       {/* Header Info Row */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)] shrink-0">
+          <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-muted)] shrink-0">
             Day Momentum
           </span>
           <span className="w-1 h-1 rounded-full bg-[var(--border)] shrink-0" />

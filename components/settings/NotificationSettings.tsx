@@ -85,7 +85,7 @@ function TimeRow({
       )}
     >
       <div className="flex items-center gap-2">
-        <Clock className="w-3.5 h-3.5 shrink-0 text-[#8C857B] dark:text-[#9CA39E]" />
+        <Clock className="w-3.5 h-3.5 shrink-0 text-[#6B645A] dark:text-[#9CA39E]" />
         <span className="text-xs font-semibold text-[#1C1917] dark:text-[#F4F1EA]">{label}</span>
       </div>
       <input
@@ -130,7 +130,7 @@ function SectionCard({
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA]">{title}</p>
-          <p className="text-xs mt-0.5 truncate text-[#8C857B] dark:text-[#9CA39E]">{subtitle}</p>
+          <p className="text-xs mt-0.5 truncate text-[#6B645A] dark:text-[#9CA39E]">{subtitle}</p>
         </div>
         <Toggle checked={enabled} onChange={onToggle} label={title} />
       </div>
@@ -175,7 +175,7 @@ function IOSInstallGuide() {
         ].map(({ icon: Icon, label }, i) => (
           <div key={i} className="flex items-center gap-3">
             <div
-              className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[10px] font-black"
+              className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-black"
               style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
             >
               {i + 1}

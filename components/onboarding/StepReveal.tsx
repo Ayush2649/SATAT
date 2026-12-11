@@ -73,7 +73,7 @@ export function StepReveal({
     <div className="space-y-4 animate-fade-in py-1">
       {/* Eyebrow Pill */}
       <div className="flex items-center justify-between">
-        <div className="bg-[#B7F0D0] text-[#1B4332] px-3 py-1 rounded-full text-[10px] font-bold tracking-[0.14em] uppercase inline-flex items-center gap-1.5 shadow-xs">
+        <div className="bg-[#B7F0D0] text-[#1B4332] px-3 py-1 rounded-full text-xs font-bold tracking-[0.14em] uppercase inline-flex items-center gap-1.5 shadow-xs">
           <span className="w-1.5 h-1.5 rounded-full bg-[#1B4332]" />
           <span>BLUEPRINT ASSEMBLED</span>
         </div>
@@ -112,11 +112,11 @@ export function StepReveal({
         <div className="relative z-10">
           {/* Card 1 Header */}
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[10px] font-mono tracking-wider uppercase text-stone-300">
+            <div className="flex items-center gap-1.5 text-xs font-mono tracking-wider uppercase text-stone-300">
               <Sparkles className="w-3.5 h-3.5 text-[#6EE7B7]" />
               <span>DAILY NOURISHMENT PROTOCOL</span>
             </div>
-            <span className="bg-[#2D6A4F]/30 text-[#6EE7B7] text-[10px] font-mono px-3 py-1 rounded-full">
+            <span className="bg-[#2D6A4F]/30 text-[#6EE7B7] text-xs font-mono px-3 py-1 rounded-full">
               Adaptive Ceiling
             </span>
           </div>
@@ -143,14 +143,14 @@ export function StepReveal({
                     <span className="w-2 h-2 rounded-full bg-[#6EE7B7] shrink-0" />
                     <div>
                       <span className="font-bold text-xs text-white block">Protein</span>
-                      <span className="text-[10px] text-stone-400 block">Muscle synthesis &amp; tone</span>
+                      <span className="text-xs text-stone-400 block">Muscle synthesis &amp; tone</span>
                     </div>
                   </div>
                   <div className="text-right">
                     <span className="font-mono font-bold text-sm text-white">
                       {rhythm?.proteinGrams || 135}g
                     </span>
-                    <span className="text-[10px] text-[#6EE7B7] block font-mono">25% target</span>
+                    <span className="text-xs text-[#6EE7B7] block font-mono">25% target</span>
                   </div>
                 </div>
 
@@ -160,31 +160,31 @@ export function StepReveal({
                     <span className="w-2 h-2 rounded-full bg-[#D97706] shrink-0" />
                     <div>
                       <span className="font-bold text-xs text-white block">Carbohydrates</span>
-                      <span className="text-[10px] text-stone-400 block">Training fuel &amp; brain clarity</span>
+                      <span className="text-xs text-stone-400 block">Training fuel &amp; brain clarity</span>
                     </div>
                   </div>
                   <div className="text-right">
                     <span className="font-mono font-bold text-sm text-white">
                       {rhythm?.carbGrams || 247}g
                     </span>
-                    <span className="text-[10px] text-[#D97706] block font-mono">45% target</span>
+                    <span className="text-xs text-[#D97706] block font-mono">45% target</span>
                   </div>
                 </div>
 
                 {/* Fats */}
                 <div className="bg-white/[0.06] rounded-2xl p-3 flex items-center justify-between border border-white/[0.06]">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-2 h-2 rounded-full bg-[#E05A47] shrink-0" />
+                    <span className="w-2 h-2 rounded-full bg-[#C94A38] shrink-0" />
                     <div>
                       <span className="font-bold text-xs text-white block">Fats</span>
-                      <span className="text-[10px] text-stone-400 block">Hormonal health &amp; satiety</span>
+                      <span className="text-xs text-stone-400 block">Hormonal health &amp; satiety</span>
                     </div>
                   </div>
                   <div className="text-right">
                     <span className="font-mono font-bold text-sm text-white">
                       {rhythm?.fatGrams || 60}g
                     </span>
-                    <span className="text-[10px] text-[#E05A47] block font-mono">30% target</span>
+                    <span className="text-xs text-[#B8432F] block font-mono">30% target</span>
                   </div>
                 </div>
               </div>
@@ -223,10 +223,10 @@ export function StepReveal({
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold tracking-wider uppercase text-[#2D6A4F]">
+              <span className="text-xs font-bold tracking-wider uppercase text-[#2D6A4F]">
                 MOVEMENT PRESCRIPTION
               </span>
-              <span className="bg-[#EFECE4] text-[#1C1917] text-[10px] font-mono px-2.5 py-0.5 rounded-full font-semibold">
+              <span className="bg-[#EFECE4] text-[#1C1917] text-xs font-mono px-2.5 py-0.5 rounded-full font-semibold">
                 {formValues.availableTrainingTimeMinutes || "45m"}
               </span>
             </div>
@@ -239,19 +239,19 @@ export function StepReveal({
 
             {/* Day Pills Row */}
             <div className="flex items-center gap-1.5 mt-3 pt-2 border-t border-[#1C1917]/[0.04]">
-              <span className="px-2 py-0.5 rounded-md bg-[#E0F2E9] text-[#2D6A4F] text-[10px] font-bold font-mono">
+              <span className="px-2 py-0.5 rounded-md bg-[#E0F2E9] text-[#2D6A4F] text-xs font-bold font-mono">
                 Mon
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#E0F2E9] text-[#2D6A4F] text-[10px] font-bold font-mono">
+              <span className="px-2 py-0.5 rounded-md bg-[#E0F2E9] text-[#2D6A4F] text-xs font-bold font-mono">
                 Tue
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#EFECE4] text-[#8C857B] text-[10px] font-medium font-mono">
+              <span className="px-2 py-0.5 rounded-md bg-[#EFECE4] text-[#6B645A] text-xs font-medium font-mono">
                 Wed Rest
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#E0F2E9] text-[#2D6A4F] text-[10px] font-bold font-mono">
+              <span className="px-2 py-0.5 rounded-md bg-[#E0F2E9] text-[#2D6A4F] text-xs font-bold font-mono">
                 Thu
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#E0F2E9] text-[#2D6A4F] text-[10px] font-bold font-mono">
+              <span className="px-2 py-0.5 rounded-md bg-[#E0F2E9] text-[#2D6A4F] text-xs font-bold font-mono">
                 Fri
               </span>
             </div>
@@ -262,11 +262,11 @@ export function StepReveal({
       {/* Card 3: Your Day 1 Ritual Card */}
       <div className="bg-[#FCFBF9] rounded-[28px] p-5 shadow-xs border border-[#1C1917]/[0.05]">
         <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-full bg-[#FADCD5] text-[#E05A47] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-full bg-[#FADCD5] text-[#B8432F] flex items-center justify-center shrink-0">
             <Camera className="w-5 h-5" />
           </div>
           <div className="flex-1 min-w-0">
-            <span className="text-[10px] font-bold tracking-wider uppercase text-[#E05A47]">
+            <span className="text-xs font-bold tracking-wider uppercase text-[#B8432F]">
               YOUR DAY 1 RITUAL
             </span>
             <h3 className="font-sans font-bold text-sm sm:text-base text-[#1C1917] mt-0.5 leading-tight">
@@ -309,7 +309,7 @@ export function StepReveal({
               type="button"
               onClick={onConfirmUpdate}
               disabled={isSaving}
-              className="w-full sm:flex-1 bg-[#E05A47] hover:bg-[#C94A38] text-white py-4 px-6 rounded-full font-semibold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+              className="w-full sm:flex-1 bg-[#C94A38] hover:bg-[#B23D2D] text-white py-4 px-6 rounded-full font-semibold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
             >
               <span>{isSaving ? "Updating setup..." : "Update my setup"}</span>
               <ArrowRight className="w-4 h-4" />
@@ -320,7 +320,7 @@ export function StepReveal({
             type="button"
             onClick={handleActivate}
             disabled={isActivating}
-            className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white py-4 px-6 rounded-full font-semibold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+            className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white py-4 px-6 rounded-full font-semibold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
           >
             <span>
               {isActivating ? "Entering Dashboard..." : "Activate My System & Enter Dashboard"}

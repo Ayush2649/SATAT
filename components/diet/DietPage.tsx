@@ -426,7 +426,7 @@ export default function DietPage() {
           <h1 className="font-serif text-xl min-[360px]:text-2xl sm:text-4xl text-[#1C1917] tracking-tight leading-tight">
             Meals &amp; nutrition
           </h1>
-          <p className="text-[11px] sm:text-xs text-[#57534E] mt-1 font-medium leading-relaxed">
+          <p className="text-xs sm:text-xs text-[#57534E] mt-1 font-medium leading-relaxed">
             Mindful fueling, zero calorie anxiety.
           </p>
         </div>
@@ -450,7 +450,7 @@ export default function DietPage() {
             title="Saved meals"
             aria-label="Saved meals"
           >
-            <Bookmark className="w-4 h-4 text-[#E05A47]" />
+            <Bookmark className="w-4 h-4 text-[#B8432F]" />
           </button>
 
           <button
@@ -534,7 +534,7 @@ export default function DietPage() {
       <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[28px] p-5 shadow-xl mb-4">
         {/* Top Row */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-[10px] font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
             <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7]" />
             DAILY NUTRITION SUMMARY
           </span>
@@ -582,7 +582,7 @@ export default function DietPage() {
           </div>
 
           <div className="min-w-0 flex-1">
-            <span className="text-[9px] font-bold tracking-[0.15em] uppercase text-[#E05A47] block">
+            <span className="text-xs font-bold tracking-[0.15em] uppercase text-[#B8432F] block">
               INSTANT AI VISION
             </span>
             <h2 className="font-sans font-bold text-lg text-[#1C1917] leading-snug">
@@ -602,7 +602,7 @@ export default function DietPage() {
               setScannerMode("plate");
               setShowScanner(true);
             }}
-            className="w-full sm:w-auto bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-5 py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer whitespace-nowrap active:scale-95"
+            className="w-full sm:w-auto bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-5 py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer whitespace-nowrap active:scale-95"
           >
             <Camera className="w-4 h-4" />
             <span>Scan Plate</span>
@@ -615,10 +615,10 @@ export default function DietPage() {
         {/* Section Header */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center">
-            <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+            <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
               TODAY&apos;S NOURISHMENT LOG
             </span>
-            <span className="bg-[#EFECE4] text-[#1C1917] text-[10px] font-bold px-2 py-0.5 rounded-full ml-1.5">
+            <span className="bg-[#EFECE4] text-[#1C1917] text-xs font-bold px-2 py-0.5 rounded-full ml-1.5">
               {meals.length}
             </span>
           </div>
@@ -641,7 +641,7 @@ export default function DietPage() {
           </div>
         ) : meals.length === 0 ? (
           <div className="bg-[#FCFBF9] rounded-[28px] p-8 text-center border border-[#1C1917]/[0.06] shadow-xs">
-            <Utensils className="w-8 h-8 text-[#8C857B] mx-auto mb-2 opacity-60" />
+            <Utensils className="w-8 h-8 text-[#6B645A] mx-auto mb-2 opacity-60" />
             <p className="font-serif text-lg text-[#1C1917]">No Meals Logged Today</p>
             <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
               Snap a plate with instant AI vision, speak your meal, or log manual dishes.
@@ -653,7 +653,7 @@ export default function DietPage() {
                   setScannerMode("plate");
                   setShowScanner(true);
                 }}
-                className="bg-[#E05A47] text-white rounded-full px-4 py-2 text-xs font-semibold cursor-pointer"
+                className="bg-[#C94A38] text-white rounded-full px-4 py-2 text-xs font-semibold cursor-pointer"
               >
                 Scan Plate Now
               </button>
@@ -704,7 +704,7 @@ export default function DietPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
-                          <span className="text-[10px] font-mono uppercase text-[#8C857B] block">
+                          <span className="text-xs font-mono uppercase text-[#6B645A] block">
                             {timeLabel} · {categoryLabel}
                           </span>
                           <h3 className={cn("text-[15px] font-bold text-[#1C1917] leading-snug", !isExpanded && "line-clamp-1")}>
@@ -722,7 +722,7 @@ export default function DietPage() {
                             title="Save as a reusable meal"
                             type="button"
                             aria-label={`Save ${meal.name} as a reusable meal`}
-                            className="w-8 h-8 rounded-full hover:bg-[#EFECE4] text-[#8C857B] hover:text-[#1C1917] flex items-center justify-center transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-full hover:bg-[#EFECE4] text-[#6B645A] hover:text-[#1C1917] flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <BookmarkPlus className="w-4 h-4" />
                           </button>
@@ -735,7 +735,7 @@ export default function DietPage() {
                             title="Edit meal details"
                             type="button"
                             aria-label={`Edit ${meal.name}`}
-                            className="w-8 h-8 rounded-full hover:bg-[#EFECE4] text-[#8C857B] hover:text-[#2D6A4F] flex items-center justify-center transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-full hover:bg-[#EFECE4] text-[#6B645A] hover:text-[#2D6A4F] flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -747,12 +747,12 @@ export default function DietPage() {
                             }}
                             type="button"
                             aria-label={`Delete ${meal.name}`}
-                            className="w-8 h-8 rounded-full hover:bg-[#FADCD5] text-[#8C857B] hover:text-[#E05A47] flex items-center justify-center transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-full hover:bg-[#FADCD5] text-[#6B645A] hover:text-[#B8432F] flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
 
-                          <div className="w-6 h-8 flex items-center justify-center text-[#8C857B]">
+                          <div className="w-6 h-8 flex items-center justify-center text-[#6B645A]">
                             <ChevronDown className={cn("w-4 h-4 transition-transform duration-200", isExpanded && "rotate-180")} />
                           </div>
                         </div>
@@ -760,16 +760,16 @@ export default function DietPage() {
 
                       {/* Collapsed Macro Pills */}
                       <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                        <span className="bg-[#FADCD5]/70 text-[#C94A38] rounded-full px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap shrink-0">
+                        <span className="bg-[#FADCD5]/70 text-[#C94A38] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
                           {Math.round(meal.macros.calories)} kcal
                         </span>
-                        <span className="bg-[#D1FAE5] text-[#1B4332] rounded-full px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap shrink-0">
+                        <span className="bg-[#D1FAE5] text-[#1B4332] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
                           {Math.round(meal.macros.proteinG)}g P
                         </span>
-                        <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                        <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                           {Math.round(meal.macros.carbsG)}g C
                         </span>
-                        <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                        <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                           {Math.round(meal.macros.fatG)}g F
                         </span>
                       </div>
@@ -781,7 +781,7 @@ export default function DietPage() {
                     <div className="bg-[#F6F3EC] rounded-[20px] p-3.5 mt-3.5 border border-[#1C1917]/[0.04] space-y-3 animate-slide-down">
                       {/* Full Untruncated Meal Name & Items Breakdown */}
                       <div>
-                        <span className="text-[10px] font-bold text-[#8C857B] tracking-wider uppercase block mb-1">
+                        <span className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1">
                           NOURISHMENT BREAKDOWN
                         </span>
                         <p className="text-xs font-semibold text-[#1C1917] leading-relaxed">
@@ -792,7 +792,7 @@ export default function DietPage() {
                             {itemsList.map((it, idx) => (
                               <span
                                 key={idx}
-                                className="bg-[#FCFBF9] text-[#191D1A] border border-[#1C1917]/[0.06] rounded-full px-2.5 py-1 text-[11px] font-medium"
+                                className="bg-[#FCFBF9] text-[#191D1A] border border-[#1C1917]/[0.06] rounded-full px-2.5 py-1 text-xs font-medium"
                               >
                                 {it}
                               </span>
@@ -803,7 +803,7 @@ export default function DietPage() {
 
                       {/* Macro Donut & Micronutrients */}
                       <div className="pt-2 border-t border-[#1C1917]/[0.06]">
-                        <div className="flex items-center justify-between text-[10px] font-bold text-[#8C857B] tracking-wider uppercase mb-2">
+                        <div className="flex items-center justify-between text-xs font-bold text-[#6B645A] tracking-wider uppercase mb-2">
                           <span>MACRO DONUT BREAKDOWN</span>
                           <span>1 Serving</span>
                         </div>
@@ -854,7 +854,7 @@ export default function DietPage() {
             <div className="bg-[#191D1A] rounded-[28px] p-5 text-white shadow-xl relative overflow-hidden border border-white/[0.08]">
               {/* Top Row with Non-Truncating Remaining Calories */}
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-[10px] font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7]" />
                   DAILY NUTRITION
                 </span>
@@ -883,13 +883,13 @@ export default function DietPage() {
                 <div>
                   <div className="flex items-center justify-between text-xs mb-1">
                     <span className="text-stone-300 font-semibold">Protein</span>
-                    <span className="font-mono text-[#E05A47] font-bold">
+                    <span className="font-mono text-[#B8432F] font-bold">
                       {totals.proteinG}g / {goals?.proteinG || 150}g
                     </span>
                   </div>
                   <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
                     <div
-                      className="h-full bg-[#E05A47] rounded-full transition-all duration-500"
+                      className="h-full bg-[#C94A38] rounded-full transition-all duration-500"
                       style={{ width: `${Math.min(100, (totals.proteinG / (goals?.proteinG || 150)) * 100)}%` }}
                     />
                   </div>
@@ -952,7 +952,7 @@ export default function DietPage() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <span className="text-[9px] font-bold tracking-[0.15em] uppercase text-[#E05A47] block">
+                  <span className="text-xs font-bold tracking-[0.15em] uppercase text-[#B8432F] block">
                     INSTANT AI VISION
                   </span>
                   <h3 className="font-sans font-bold text-base text-[#1C1917] leading-snug">
@@ -970,13 +970,13 @@ export default function DietPage() {
                   setScannerMode("plate");
                   setShowScanner(true);
                 }}
-                className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3 px-4 text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer active:scale-95"
+                className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer active:scale-95"
               >
                 <Camera className="w-4 h-4" />
                 <span>Scan Plate with AI Vision →</span>
               </button>
 
-              <div className="pt-2 border-t border-[#1C1917]/[0.06] flex items-center justify-between text-[11px] text-[#8C857B]">
+              <div className="pt-2 border-t border-[#1C1917]/[0.06] flex items-center justify-between text-xs text-[#6B645A]">
                 <span>Digital Scale · Portion Mode</span>
                 <span className="text-[#2D6A4F] font-semibold">Review before logging</span>
               </div>
@@ -989,11 +989,11 @@ export default function DietPage() {
                   <span className="text-sm">💧</span>
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold uppercase text-[#8C857B]">WATER & DAILY HABITS</div>
+                  <div className="text-xs font-bold uppercase text-[#6B645A]">WATER & DAILY HABITS</div>
                   <div className="text-xs font-bold text-[#1C1917]">No water logged</div>
                 </div>
               </div>
-              <div className="bg-[#EFECE4] text-[#2D6A4F] rounded-full px-2.5 py-1 text-[10px] font-bold flex items-center gap-1">
+              <div className="bg-[#EFECE4] text-[#2D6A4F] rounded-full px-2.5 py-1 text-xs font-bold flex items-center gap-1">
                 <Check className="w-3 h-3 stroke-[3]" />
                 <span>Track water in your daily rituals</span>
               </div>
@@ -1005,10 +1005,10 @@ export default function DietPage() {
             {/* 1. Chronological Meal Log Header */}
             <div className="bg-[#FCFBF9] rounded-[24px] p-4 border border-[#1C1917]/[0.06] shadow-xs flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+                <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                   TODAY&apos;S NOURISHMENT LOG
                 </span>
-                <span className="bg-[#EFECE4] text-[#1C1917] text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                <span className="bg-[#EFECE4] text-[#1C1917] text-xs font-bold px-2.5 py-0.5 rounded-full">
                   {meals.length} Meals Logged
                 </span>
               </div>
@@ -1039,7 +1039,7 @@ export default function DietPage() {
               </div>
             ) : meals.length === 0 ? (
               <div className="bg-[#FCFBF9] rounded-[28px] p-8 text-center border border-[#1C1917]/[0.06] shadow-xs">
-                <Utensils className="w-10 h-10 text-[#8C857B] mx-auto mb-2 opacity-60" />
+                <Utensils className="w-10 h-10 text-[#6B645A] mx-auto mb-2 opacity-60" />
                 <p className="font-serif text-xl text-[#1C1917]">No Meals Logged Today</p>
                 <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
                   Snap a plate with instant AI vision or log a custom dish to track macros.
@@ -1050,7 +1050,7 @@ export default function DietPage() {
                     setScannerMode("plate");
                     setShowScanner(true);
                   }}
-                  className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-5 py-2.5 text-xs font-semibold cursor-pointer shadow-xs active:scale-95"
+                  className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-5 py-2.5 text-xs font-semibold cursor-pointer shadow-xs active:scale-95"
                 >
                   Scan Plate Now
                 </button>
@@ -1089,23 +1089,23 @@ export default function DietPage() {
                           </div>
 
                           <div className="min-w-0 flex-1">
-                            <span className="text-[10px] font-mono uppercase text-[#8C857B] block">
+                            <span className="text-xs font-mono uppercase text-[#6B645A] block">
                               {timeLabel} · {categoryLabel}
                             </span>
                             <h4 className={cn("font-bold text-base text-[#1C1917] mt-0.5", !isExpanded && "truncate")}>
                               {cleanTitle}
                             </h4>
                             <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                              <span className="bg-[#E0F2E9] text-[#2D6A4F] text-[10px] font-bold px-2 py-0.5 rounded-md">
+                              <span className="bg-[#E0F2E9] text-[#2D6A4F] text-xs font-bold px-2 py-0.5 rounded-md">
                                 {meal.macros?.calories || 0} kcal
                               </span>
-                              <span className="text-[10px] text-[#57534E] font-medium">
+                              <span className="text-xs text-[#57534E] font-medium">
                                 P: {meal.macros?.proteinG || 0}g
                               </span>
-                              <span className="text-[10px] text-[#8C857B]">
+                              <span className="text-xs text-[#6B645A]">
                                 C: {meal.macros?.carbsG || 0}g
                               </span>
-                              <span className="text-[10px] text-[#8C857B]">
+                              <span className="text-xs text-[#6B645A]">
                                 F: {meal.macros?.fatG || 0}g
                               </span>
                             </div>
@@ -1120,7 +1120,7 @@ export default function DietPage() {
                             }}
                             type="button"
                             title="Save as reusable template"
-                            className="w-8 h-8 rounded-full hover:bg-[#EFECE4] text-[#8C857B] hover:text-[#1C1917] flex items-center justify-center transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-full hover:bg-[#EFECE4] text-[#6B645A] hover:text-[#1C1917] flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <BookmarkPlus className="w-4 h-4" />
                           </button>
@@ -1131,7 +1131,7 @@ export default function DietPage() {
                             }}
                             type="button"
                             title="Edit meal details"
-                            className="w-8 h-8 rounded-full hover:bg-[#EFECE4] text-[#8C857B] hover:text-[#2D6A4F] flex items-center justify-center transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-full hover:bg-[#EFECE4] text-[#6B645A] hover:text-[#2D6A4F] flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -1142,11 +1142,11 @@ export default function DietPage() {
                             }}
                             type="button"
                             title="Delete meal"
-                            className="w-8 h-8 rounded-full hover:bg-rose-50 text-[#8C857B] hover:text-[#E05A47] flex items-center justify-center transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-full hover:bg-rose-50 text-[#6B645A] hover:text-[#B8432F] flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                          <div className="w-7 h-8 flex items-center justify-center text-[#8C857B]">
+                          <div className="w-7 h-8 flex items-center justify-center text-[#6B645A]">
                             <ChevronDown className={cn("w-4 h-4 transition-transform duration-200", isExpanded && "rotate-180")} />
                           </div>
                         </div>
@@ -1156,7 +1156,7 @@ export default function DietPage() {
                       {isExpanded && (
                         <div className="bg-[#F6F3EC] rounded-[20px] p-4 mt-3.5 border border-[#1C1917]/[0.04] space-y-3 animate-slide-down">
                           <div>
-                            <span className="text-[10px] font-bold text-[#8C857B] tracking-wider uppercase block mb-1">
+                            <span className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1">
                               FULL NOURISHMENT DETAILS
                             </span>
                             <p className="text-sm font-semibold text-[#1C1917] leading-relaxed">
@@ -1177,7 +1177,7 @@ export default function DietPage() {
                           </div>
 
                           <div className="pt-2 border-t border-[#1C1917]/[0.06]">
-                            <div className="flex items-center justify-between text-[10px] font-bold text-[#8C857B] tracking-wider uppercase mb-2">
+                            <div className="flex items-center justify-between text-xs font-bold text-[#6B645A] tracking-wider uppercase mb-2">
                               <span>MACRO DONUT BREAKDOWN</span>
                               <span>1 Serving</span>
                             </div>
@@ -1220,10 +1220,10 @@ export default function DietPage() {
             {/* 3. Orbit Autonomous Recommendation ("Adaptive Protein-Gap Dinner") Card */}
             <div className="bg-[#F2F9F5] dark:bg-[#131D18] border border-[#2D6A4F]/20 dark:border-[#34D399]/25 rounded-[26px] p-5 shadow-xs space-y-3.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#2D6A4F] dark:text-[#6EE7B7]">
+                <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F] dark:text-[#6EE7B7]">
                   MEAL IDEAS
                 </span>
-                <span className="bg-[#2D6A4F] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                <span className="bg-[#2D6A4F] text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
                   {Math.max(0, (goals?.proteinG || 150) - totals.proteinG)}g Gap Detected
                 </span>
               </div>
@@ -1235,9 +1235,9 @@ export default function DietPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="bg-white dark:bg-[#1A221D] rounded-2xl p-3.5 border border-[#2D6A4F]/15 dark:border-white/[0.08] flex flex-col justify-between">
                   <div>
-                    <span className="text-[10px] font-bold text-[#2D6A4F] dark:text-[#34D399] uppercase">Option A</span>
+                    <span className="text-xs font-bold text-[#2D6A4F] dark:text-[#34D399] uppercase">Option A</span>
                     <h5 className="font-bold text-xs text-[#1C1917] dark:text-[#F4F1EA] mt-0.5">Paneer Bhurji & 2 Rotis</h5>
-                    <p className="text-[11px] text-[#57534E] dark:text-[#9CA39E] mt-0.5">38g Protein · 480 kcal · Low GI</p>
+                    <p className="text-xs text-[#57534E] dark:text-[#9CA39E] mt-0.5">38g Protein · 480 kcal · Low GI</p>
                   </div>
                   <button
                     type="button"
@@ -1247,7 +1247,7 @@ export default function DietPage() {
                         { calories: 480, proteinG: 38, carbsG: 45, fatG: 18 }
                       )
                     }
-                    className="w-full mt-3 bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-1.5 text-xs font-semibold text-center transition-all cursor-pointer shadow-2xs"
+                    className="w-full mt-3 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-1.5 text-xs font-semibold text-center transition-all cursor-pointer shadow-2xs"
                   >
                     + Log This Recommended Dinner →
                   </button>
@@ -1255,9 +1255,9 @@ export default function DietPage() {
 
                 <div className="bg-white dark:bg-[#1A221D] rounded-2xl p-3.5 border border-[#2D6A4F]/15 dark:border-white/[0.08] flex flex-col justify-between">
                   <div>
-                    <span className="text-[10px] font-bold text-[#2D6A4F] dark:text-[#34D399] uppercase">Option B</span>
+                    <span className="text-xs font-bold text-[#2D6A4F] dark:text-[#34D399] uppercase">Option B</span>
                     <h5 className="font-bold text-xs text-[#1C1917] dark:text-[#F4F1EA] mt-0.5">Grilled Tofu & Quinoa Bowl</h5>
-                    <p className="text-[11px] text-[#57534E] dark:text-[#9CA39E] mt-0.5">34g Protein · 420 kcal · High Fiber</p>
+                    <p className="text-xs text-[#57534E] dark:text-[#9CA39E] mt-0.5">34g Protein · 420 kcal · High Fiber</p>
                   </div>
                   <button
                     type="button"
@@ -1486,7 +1486,7 @@ function AddMealModal({
             onClick={handleSave}
             disabled={saving || !name.trim() || Boolean(initialDraft?.incomplete && !missingConfirmed) || !parseMealMacroFields({ calories, proteinG: protein, carbsG: carbs, fatG: fat })}
             type="button"
-            className="flex-1 bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer disabled:opacity-50"
+            className="flex-1 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer disabled:opacity-50"
           >
             {saving ? "Saving meal…" : "Add to Today's Fuel →"}
           </button>
@@ -1495,10 +1495,10 @@ function AddMealModal({
       <div className="space-y-4">
         {/* Header badges */}
         <div className="flex items-center justify-between -mt-2">
-          <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#E05A47]">
+          <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#B8432F]">
             YOUR MEAL
           </span>
-          <span className="bg-[#E0F2E9] text-[#2D6A4F] text-[10px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+          <span className="bg-[#E0F2E9] text-[#2D6A4F] text-xs font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
             <Sparkles className="w-3 h-3" />
             Nutrition estimate
           </span>
@@ -1507,7 +1507,7 @@ function AddMealModal({
         {/* Dish Name & Live Matched Thumbnail */}
         <div className="bg-[#F6F3EC] dark:bg-[#181E1A] rounded-2xl p-3.5 flex items-center justify-between gap-3 border border-[#1C1917]/[0.05] dark:border-white/[0.08]">
           <div className="flex-1 min-w-0">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-[#8C857B] block mb-1">
+            <label className="text-xs font-bold uppercase tracking-wider text-[#6B645A] block mb-1">
               DISH NAME / RECIPE *
             </label>
             <input
@@ -1525,7 +1525,7 @@ function AddMealModal({
 
           <div className="w-14 h-14 rounded-2xl overflow-hidden relative shrink-0 shadow-2xs bg-[#EFECE4]">
             <img src={matchedPhoto} alt="Dish match preview" className="w-full h-full object-cover" />
-            <span className="absolute inset-x-0 bottom-0 bg-[#2D6A4F]/95 text-white px-2 py-0.5 text-[9px] font-bold truncate max-w-full tracking-wider uppercase flex items-center justify-center gap-0.5 leading-none">
+            <span className="absolute inset-x-0 bottom-0 bg-[#2D6A4F]/95 text-white px-2 py-0.5 text-xs font-bold truncate max-w-full tracking-wider uppercase flex items-center justify-center gap-0.5 leading-none">
               <Check className="w-2.5 h-2.5 shrink-0" /> <span className="truncate">Matched</span>
             </span>
           </div>
@@ -1551,7 +1551,7 @@ function AddMealModal({
         <div className="grid grid-cols-2 gap-3">
           {/* Calories */}
           <div className="bg-[#F6F3EC] dark:bg-[#181E1A] rounded-2xl p-3 border border-[#1C1917]/[0.05] dark:border-white/[0.08]">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#C94A38] block mb-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#C94A38] block mb-1">
               ENERGY (KCAL)
             </span>
             <div className="flex items-center justify-between gap-1">
@@ -1588,7 +1588,7 @@ function AddMealModal({
 
           {/* Protein */}
           <div className="bg-[#F6F3EC] dark:bg-[#181E1A] rounded-2xl p-3 border border-[#1C1917]/[0.05] dark:border-white/[0.08]">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#2D6A4F] block mb-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] block mb-1">
               PROTEIN (G)
             </span>
             <div className="flex items-center justify-between gap-1">
@@ -1625,7 +1625,7 @@ function AddMealModal({
 
           {/* Carbs */}
           <div className="bg-[#F6F3EC] dark:bg-[#181E1A] rounded-2xl p-3 border border-[#1C1917]/[0.05] dark:border-white/[0.08]">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#F59E0B] block mb-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B] block mb-1">
               CARBS (G)
             </span>
             <div className="flex items-center justify-between gap-1">
@@ -1662,7 +1662,7 @@ function AddMealModal({
 
           {/* Fat */}
           <div className="bg-[#F6F3EC] dark:bg-[#181E1A] rounded-2xl p-3 border border-[#1C1917]/[0.05] dark:border-white/[0.08]">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#E05A47] block mb-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#B8432F] block mb-1">
               FAT (G)
             </span>
             <div className="flex items-center justify-between gap-1">
@@ -1764,13 +1764,13 @@ function SavedMealsModal({
   return (
     <Modal title="Frequent & Saved Staples" onClose={onClose}>
       <div className="space-y-3.5">
-        <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#2D6A4F] block -mt-2">
+        <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F] block -mt-2">
           SAVED REPERTOIRE
         </span>
 
         {/* Search bar */}
         <div className="relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C857B]" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B645A]" />
           <input
             className="w-full bg-[#F6F3EC] rounded-full pl-10 pr-4 py-2 text-xs text-[#1C1917] outline-none border border-[#1C1917]/[0.06]"
             placeholder="Search staples (e.g., Oats, Dosa, Chicken)..."
@@ -1781,7 +1781,7 @@ function SavedMealsModal({
 
         {templates.length === 0 ? (
           <div className="text-center py-8">
-            <Bookmark className="w-10 h-10 text-[#8C857B] mx-auto mb-2 opacity-50" />
+            <Bookmark className="w-10 h-10 text-[#6B645A] mx-auto mb-2 opacity-50" />
             <p className="font-serif text-base text-[#1C1917]">No Saved Meals Yet</p>
             <p className="text-xs text-[#57534E] mt-1 px-4 leading-relaxed">
               Tap the bookmark icon on any logged meal to save it here for one-tap logging.
@@ -1809,17 +1809,17 @@ function SavedMealsModal({
                       <h4 className="font-bold text-xs text-[#1C1917] leading-snug truncate">
                         {t.name}
                       </h4>
-                      <p className="text-[10px] text-[#8C857B] mt-0.5 truncate">
+                      <p className="text-xs text-[#6B645A] mt-0.5 truncate">
                         Per {t.baseQuantity} {t.unit}
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                        <span className="bg-[#FADCD5]/70 text-[#C94A38] text-[9px] font-bold px-2 py-0.2 rounded-full whitespace-nowrap">
+                        <span className="bg-[#FADCD5]/70 text-[#C94A38] text-xs font-bold px-2 py-0.2 rounded-full whitespace-nowrap">
                           {Math.round(t.macros.calories)} kcal
                         </span>
-                        <span className="bg-[#D1FAE5] text-[#1B4332] text-[9px] font-bold px-2 py-0.2 rounded-full whitespace-nowrap">
+                        <span className="bg-[#D1FAE5] text-[#1B4332] text-xs font-bold px-2 py-0.2 rounded-full whitespace-nowrap">
                           {Math.round(t.macros.proteinG)}g P
                         </span>
-                        <span className="text-[9px] text-[#57534E] whitespace-nowrap">
+                        <span className="text-xs text-[#57534E] whitespace-nowrap">
                           {Math.round(t.macros.carbsG)}g C · {Math.round(t.macros.fatG)}g F
                         </span>
                       </div>
@@ -1830,7 +1830,7 @@ function SavedMealsModal({
                     <button
                       type="button"
                       onClick={() => setSelected(t)}
-                      className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shadow-xs transition-all cursor-pointer"
+                      className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shadow-xs transition-all cursor-pointer"
                     >
                       + Log
                     </button>
@@ -1838,7 +1838,7 @@ function SavedMealsModal({
                       type="button"
                       aria-label={`Delete saved meal ${t.name}`}
                       onClick={() => onDelete(t.id)}
-                      className="text-[#8C857B] hover:text-[#E05A47] p-1.5 transition-colors cursor-pointer"
+                      className="text-[#6B645A] hover:text-[#B8432F] p-1.5 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1935,7 +1935,7 @@ function LogTemplateView({
             onClick={handleLog}
             disabled={!canLog || saving}
             type="button"
-            className="flex-1 bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer inline-flex items-center justify-center gap-1.5"
+            className="flex-1 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer inline-flex items-center justify-center gap-1.5"
           >
             <Check className="w-3.5 h-3.5" />
             <span>{saving ? "Saving meal…" : "Log Meal"}</span>
@@ -1953,7 +1953,7 @@ function LogTemplateView({
 
         {/* Quantity Stepper */}
         <div className="bg-[#F6F3EC] rounded-2xl p-3.5 border border-[#1C1917]/[0.05]">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-[#8C857B] block mb-1">
+          <label className="text-xs font-bold uppercase tracking-wider text-[#6B645A] block mb-1">
             PORTION QUANTITY
           </label>
           <div className="flex items-center gap-3">
@@ -1974,7 +1974,7 @@ function LogTemplateView({
               value={qty}
               onChange={(e) => setQtyAndScale(e.target.value)}
             />
-            <span className="text-xs font-bold text-[#8C857B]">{template.unit}</span>
+            <span className="text-xs font-bold text-[#6B645A]">{template.unit}</span>
             <button
               aria-label="Increase saved meal portion"
               onClick={() => step(stepSize)}
@@ -2067,7 +2067,7 @@ function SaveTemplateModal({
 )}>
       <div className="space-y-4">
         <div>
-          <label className="text-[10px] font-bold uppercase tracking-wider text-[#8C857B] block mb-1">
+          <label className="text-xs font-bold uppercase tracking-wider text-[#6B645A] block mb-1">
             STAPLE NAME *
           </label>
           <input
@@ -2080,7 +2080,7 @@ function SaveTemplateModal({
         </div>
 
         <div>
-          <label className="text-[10px] font-bold uppercase tracking-wider text-[#8C857B] block mb-1.5">
+          <label className="text-xs font-bold uppercase tracking-wider text-[#6B645A] block mb-1.5">
             SERVING UNIT
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -2137,10 +2137,10 @@ function GoalsModal({
   };
 
   const fields = [
-    { key: "calories" as const, label: "Calories", unit: "kcal", color: "text-[#E05A47]" },
+    { key: "calories" as const, label: "Calories", unit: "kcal", color: "text-[#B8432F]" },
     { key: "proteinG" as const, label: "Protein", unit: "g", color: "text-[#2D6A4F]" },
     { key: "carbsG" as const, label: "Carbs", unit: "g", color: "text-[#F59E0B]" },
-    { key: "fatG" as const, label: "Fat", unit: "g", color: "text-[#E05A47]" },
+    { key: "fatG" as const, label: "Fat", unit: "g", color: "text-[#B8432F]" },
   ];
 
   return (
@@ -2181,7 +2181,7 @@ function GoalsModal({
               value={form[key]}
               onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
             />
-            <span className="col-span-2 text-xs font-semibold text-[#8C857B] whitespace-nowrap text-left">{unit}</span>
+            <span className="col-span-2 text-xs font-semibold text-[#6B645A] whitespace-nowrap text-left">{unit}</span>
           </div>
         ))}
       </div>
@@ -2300,7 +2300,7 @@ function EditMealModal({ meal, onSave, onClose }: EditMealModalProps) {
       <form id="edit-meal-form" onSubmit={handleSubmit} className="space-y-4">
         {/* Meal Slot Selector */}
         <div>
-          <label className="text-[10px] font-bold text-[#8C857B] tracking-wider uppercase block mb-1.5">
+          <label className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1.5">
             Meal Slot
           </label>
           <div className="grid grid-cols-4 gap-1.5">
@@ -2324,7 +2324,7 @@ function EditMealModal({ meal, onSave, onClose }: EditMealModalProps) {
 
         {/* Meal Name Input */}
         <div>
-          <label className="text-[10px] font-bold text-[#8C857B] tracking-wider uppercase block mb-1">
+          <label className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1">
             Meal Name &amp; Description
           </label>
           <input
@@ -2339,12 +2339,12 @@ function EditMealModal({ meal, onSave, onClose }: EditMealModalProps) {
 
         {/* Macros Grid */}
         <div>
-          <label className="text-[10px] font-bold text-[#8C857B] tracking-wider uppercase block mb-1.5">
+          <label className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1.5">
             Nutrition Values
           </label>
           <div className="grid grid-cols-2 gap-2.5">
             <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
-              <span className="text-[10px] font-bold text-[#C94A38] uppercase block">Calories</span>
+              <span className="text-xs font-bold text-[#C94A38] uppercase block">Calories</span>
               <div className="flex items-center gap-1 mt-0.5">
                 <input
                   type="number"
@@ -2354,12 +2354,12 @@ function EditMealModal({ meal, onSave, onClose }: EditMealModalProps) {
                   onChange={(e) => setCalories(Number(e.target.value))}
                   className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
                 />
-                <span className="text-[10px] text-[#8C857B] font-mono">kcal</span>
+                <span className="text-xs text-[#6B645A] font-mono">kcal</span>
               </div>
             </div>
 
             <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
-              <span className="text-[10px] font-bold text-[#2D6A4F] uppercase block">Protein</span>
+              <span className="text-xs font-bold text-[#2D6A4F] uppercase block">Protein</span>
               <div className="flex items-center gap-1 mt-0.5">
                 <input
                   type="number"
@@ -2369,12 +2369,12 @@ function EditMealModal({ meal, onSave, onClose }: EditMealModalProps) {
                   onChange={(e) => setProtein(Number(e.target.value))}
                   className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
                 />
-                <span className="text-[10px] text-[#8C857B] font-mono">g</span>
+                <span className="text-xs text-[#6B645A] font-mono">g</span>
               </div>
             </div>
 
             <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
-              <span className="text-[10px] font-bold text-[#57534E] uppercase block">Carbs</span>
+              <span className="text-xs font-bold text-[#57534E] uppercase block">Carbs</span>
               <div className="flex items-center gap-1 mt-0.5">
                 <input
                   type="number"
@@ -2384,12 +2384,12 @@ function EditMealModal({ meal, onSave, onClose }: EditMealModalProps) {
                   onChange={(e) => setCarbs(Number(e.target.value))}
                   className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
                 />
-                <span className="text-[10px] text-[#8C857B] font-mono">g</span>
+                <span className="text-xs text-[#6B645A] font-mono">g</span>
               </div>
             </div>
 
             <div className="bg-[#F6F3EC] rounded-2xl p-2.5 border border-[#1C1917]/[0.06]">
-              <span className="text-[10px] font-bold text-[#57534E] uppercase block">Fat</span>
+              <span className="text-xs font-bold text-[#57534E] uppercase block">Fat</span>
               <div className="flex items-center gap-1 mt-0.5">
                 <input
                   type="number"
@@ -2399,7 +2399,7 @@ function EditMealModal({ meal, onSave, onClose }: EditMealModalProps) {
                   onChange={(e) => setFat(Number(e.target.value))}
                   className="bg-transparent text-sm font-bold text-[#191D1A] outline-none w-full"
                 />
-                <span className="text-[10px] text-[#8C857B] font-mono">g</span>
+                <span className="text-xs text-[#6B645A] font-mono">g</span>
               </div>
             </div>
           </div>

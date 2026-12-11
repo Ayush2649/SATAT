@@ -489,7 +489,7 @@ export default function MealScannerModal({
                   <div className="absolute bottom-3.5 right-3.5 w-6 h-6 border-b-2 border-r-2 border-[#2D6A4F]/50 rounded-br-lg pointer-events-none group-hover:border-[#E05A47]" />
 
                   <div className="w-14 h-14 rounded-full bg-[#191D1A] text-white flex items-center justify-center mb-3 shadow-md group-hover:scale-105 transition-transform">
-                    <Camera className="w-6 h-6 text-[#E05A47]" />
+                    <Camera className="w-6 h-6 text-[#B8432F]" />
                   </div>
                   <h3 className="font-serif text-xl text-[#1C1917] leading-snug">
                     Capture or Upload Your Plate
@@ -499,7 +499,7 @@ export default function MealScannerModal({
                   </p>
 
                   <div className="mt-4">
-                    <span className="bg-[#E05A47] text-white rounded-full px-4 py-2 text-xs font-semibold shadow-xs inline-flex items-center gap-1.5">
+                    <span className="bg-[#C94A38] text-white rounded-full px-4 py-2 text-xs font-semibold shadow-xs inline-flex items-center gap-1.5">
                       <Camera className="w-3.5 h-3.5" /> Take / Choose Photo
                     </span>
                   </div>
@@ -511,7 +511,7 @@ export default function MealScannerModal({
                 <div className="rounded-[26px] overflow-hidden relative aspect-[4/3] bg-[var(--satat-bg)] border border-[var(--satat-border)] group">
                   <NextImage src={preview} alt="User plate scan" fill unoptimized className={showFullPhoto ? "object-contain" : "object-cover"} />
                   {!scanning && <button type="button" aria-label={showFullPhoto ? "Fill meal photo frame" : "Show full meal photo"} onClick={() => setShowFullPhoto(value => !value)} className="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--satat-anchor-dark)]/[0.85] text-white shadow-sm">{showFullPhoto ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>}
-                  {result && !scanning && !isNoFoodDetected && <div className="absolute bottom-3 left-3 rounded-full bg-[var(--satat-anchor-dark)]/90 px-3 py-1.5 text-[10px] font-medium text-white">Portions estimated · review below</div>}
+                  {result && !scanning && !isNoFoodDetected && <div className="absolute bottom-3 left-3 rounded-full bg-[var(--satat-anchor-dark)]/90 px-3 py-1.5 text-xs font-medium text-white">Portions estimated · review below</div>}
 
                   <div className="absolute top-3.5 left-3.5 w-6 h-6 border-t-2 border-l-2 border-[#E05A47] rounded-tl-lg pointer-events-none" />
                   <div className="absolute top-3.5 right-3.5 w-6 h-6 border-t-2 border-r-2 border-[#E05A47] rounded-tr-lg pointer-events-none" />
@@ -521,7 +521,7 @@ export default function MealScannerModal({
                   {/* STATE 2: SCANNING OVERLAY */}
                   {scanning && (
                     <div className="absolute inset-0 bg-[#191D1A]/75 backdrop-blur-sm flex flex-col items-center justify-center text-white p-4">
-                      <Loader2 className="w-8 h-8 animate-spin text-[#E05A47] mb-2" />
+                      <Loader2 className="w-8 h-8 animate-spin text-[#B8432F] mb-2" />
                       <p className="text-sm font-bold tracking-tight">{scanStage}</p>
                       <p className="text-xs text-stone-300 mt-0.5">Checking visible foods and approximate portions</p>
                     </div>
@@ -566,7 +566,7 @@ export default function MealScannerModal({
 
               {!result && (
               <div className="bg-[#FCFBF9] dark:bg-[#1C221E] rounded-[24px] p-4 border border-[#1C1917]/[0.06] dark:border-white/10 shadow-2xs">
-                <label className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block mb-1.5">
+                <label className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block mb-1.5">
                   CONTEXT HINT (OPTIONAL — OIL, GHEE, PREPARATION)
                 </label>
                 <div className="relative flex items-center">
@@ -590,7 +590,7 @@ export default function MealScannerModal({
                     <button
                       type="button"
                       onClick={handleReanalyzeWithHint}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-lg px-2.5 py-1 text-[10px] font-bold shadow-xs flex items-center gap-1 transition-all cursor-pointer active:scale-95"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-lg px-2.5 py-1 text-xs font-bold shadow-xs flex items-center gap-1 transition-all cursor-pointer active:scale-95"
                       aria-label="Apply Hint and re-analyze"
                     >
                       <span>Apply Hint</span>
@@ -628,7 +628,7 @@ export default function MealScannerModal({
                       <button
                         type="button"
                         onClick={handleReanalyzeWithHint}
-                        className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-4 py-2 text-xs font-semibold cursor-pointer transition-all active:scale-95"
+                        className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-2 text-xs font-semibold cursor-pointer transition-all active:scale-95"
                       >
                         Analyze from Context Hint
                       </button>
@@ -641,7 +641,7 @@ export default function MealScannerModal({
                 <div className="space-y-4">
                   <section aria-label="Meal scan details" className="rounded-[28px] bg-[var(--satat-anchor-dark)] p-4 text-white shadow-lg space-y-4">
                     <header className="border-b border-white/10 pb-3">
-                      <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/70">Detected meal</p>
+                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/70">Detected meal</p>
                       <h3 className="mt-1 font-serif text-xl leading-snug break-words">{scanTitle}</h3>
                     </header>
                     <div role="status">
@@ -652,7 +652,7 @@ export default function MealScannerModal({
                     <div className="border-t border-white/10 pt-3">
                       <ScanComponentEditor variant="dark" suggestions={suggestions} onSuggestionsChange={setSuggestions} rows={components} onChange={rows => { setComponents(rows); setError(""); }} onEditingChange={setEditingFood} />
                     </div>
-                    <p className="text-[10px] text-white/60">{componentSummary.complete && !suggestions.length ? "Estimated nutrition · portions and cooking oil may vary." : "Partial total · some nutrition is missing."}</p>
+                    <p className="text-xs text-white/60">{componentSummary.complete && !suggestions.length ? "Estimated nutrition · portions and cooking oil may vary." : "Partial total · some nutrition is missing."}</p>
                     <button type="button" onClick={handleLogPlateMeal} disabled={saving || !componentSummary.complete || needsInventoryReview || editingFood || currentCalories <= 0} className="w-full rounded-full bg-[var(--satat-brand)] text-white py-3.5 text-sm font-semibold disabled:opacity-50">{saving ? "Saving meal…" : "Log to Today’s Fuel"}</button>
                   </section>
                   <div className="flex justify-center gap-5 text-xs text-[var(--satat-text-secondary)]">
@@ -661,7 +661,7 @@ export default function MealScannerModal({
                   </div>
                   <details className="text-xs text-[var(--satat-text-muted)]"><summary className="cursor-pointer text-center">Add a note for the scan</summary>
               <div className="bg-[#FCFBF9] dark:bg-[#1C221E] rounded-[24px] p-4 border border-[#1C1917]/[0.06] dark:border-white/10 shadow-2xs">
-                <label className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block mb-1.5">
+                <label className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block mb-1.5">
                   CONTEXT HINT (OPTIONAL — OIL, GHEE, PREPARATION)
                 </label>
                 <div className="relative flex items-center">
@@ -685,7 +685,7 @@ export default function MealScannerModal({
                     <button
                       type="button"
                       onClick={handleReanalyzeWithHint}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-lg px-2.5 py-1 text-[10px] font-bold shadow-xs flex items-center gap-1 transition-all cursor-pointer active:scale-95"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-lg px-2.5 py-1 text-xs font-bold shadow-xs flex items-center gap-1 transition-all cursor-pointer active:scale-95"
                       aria-label="Apply Hint and re-analyze"
                     >
                       <span>Apply Hint</span>

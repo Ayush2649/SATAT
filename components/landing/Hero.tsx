@@ -15,7 +15,7 @@ export default function Hero() {
         {/* Eyebrow badge */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EFECE4] dark:bg-[#1C221E] border border-stone-300/60 dark:border-white/10 mb-3 whitespace-nowrap">
           <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F] dark:bg-[#34D399]" />
-          <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase text-[#57534E] dark:text-[#9CA39E]">
+          <span className="text-xs sm:text-xs font-bold tracking-[0.18em] uppercase text-[#57534E] dark:text-[#9CA39E]">
             A GENTLER WAY TO STAY CONTINUOUS
           </span>
         </div>
@@ -23,7 +23,7 @@ export default function Hero() {
         {/* Display Headline */}
         <h1 className="font-serif font-normal text-[38px] sm:text-5xl lg:text-[62px] leading-[1.1] tracking-tight text-[#1C1917] dark:text-[#F4F1EA] mt-3 max-w-none mx-auto text-center">
           <span className="block md:whitespace-nowrap">Your body doesn&apos;t live in</span>{" "}
-          <span className="block italic text-[#E05A47]">five separate apps.</span>
+          <span className="block italic text-[#B8432F]">five separate apps.</span>
         </h1>
 
         {/* Subtitle */}
@@ -40,7 +40,7 @@ export default function Hero() {
               e.preventDefault();
               handleStartOrSignIn("/dashboard");
             }}
-            className="w-full sm:w-auto min-w-[210px] py-3.5 px-7 rounded-full bg-[#E05A47] hover:bg-[#C94A38] text-white font-semibold text-sm shadow-lg flex items-center justify-center gap-2 hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+            className="w-full sm:w-auto min-w-[210px] py-3.5 px-7 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white font-semibold text-sm shadow-lg flex items-center justify-center gap-2 hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
           >
             <span>Start free</span>
             <span>&rarr;</span>
@@ -115,10 +115,10 @@ export default function Hero() {
           />
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E05A47]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C94A38]" />
               <span className="text-xs sm:text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA]">Oatmeal &amp; Whey</span>
             </div>
-            <p className="text-[11px] sm:text-xs text-[#57534E] dark:text-[#9CA39E] font-mono mt-0.5">
+            <p className="text-xs sm:text-xs text-[#57534E] dark:text-[#9CA39E] font-mono mt-0.5">
               420 kcal · 34g Protein
             </p>
           </div>

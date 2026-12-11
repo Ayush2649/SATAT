@@ -439,7 +439,7 @@ export default function HomeView() {
         <div className="space-y-4">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] uppercase text-[#8C857B] font-sans">
+              <div className="flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] font-sans">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]" />
                 <span>{formatDateEyebrow()}</span>
               </div>
@@ -448,12 +448,12 @@ export default function HomeView() {
                   <button
                     type="button"
                     onClick={() => setSelectedDate(todayString())}
-                    className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E05A47]/10 text-[#E05A47] hover:bg-[#E05A47]/20 transition-colors"
+                    className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#C94A38]/10 text-[#B8432F] hover:bg-[#C94A38]/20 transition-colors"
                   >
                     Jump to Today
                   </button>
                 )}
-                <div className="bg-[#EFECE4] dark:bg-[#1C221E] border border-[#1C1917]/[0.06] dark:border-white/[0.08] rounded-full px-2.5 py-0.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#1C1917] dark:text-[#F4F1EA] shrink-0">
+                <div className="bg-[#EFECE4] dark:bg-[#1C221E] border border-[#1C1917]/[0.06] dark:border-white/[0.08] rounded-full px-2.5 py-0.5 inline-flex items-center gap-1 text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] shrink-0">
                   <span>🔥</span>
                   <span>{activeStreakDays}d</span>
                 </div>
@@ -483,7 +483,7 @@ export default function HomeView() {
                       : "bg-[#FCFBF9] dark:bg-[#141916] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/[0.05] dark:border-white/[0.06] shadow-2xs hover:bg-[#F6F3EC]"
                   )}
                 >
-                  <span className={cn("text-[10px] font-semibold uppercase", isSelected ? "text-stone-400" : "text-[#8C857B]")}>
+                  <span className={cn("text-xs font-semibold uppercase", isSelected ? "text-stone-400" : "text-[#6B645A]")}>
                     {day.label}
                   </span>
                   <span className={cn("text-sm font-bold my-1 tabular-nums", isSelected ? "text-white" : "text-[#1C1917] dark:text-[#F4F1EA]")}>
@@ -492,7 +492,7 @@ export default function HomeView() {
                   <span
                     className={cn(
                       "w-1.5 h-1.5 rounded-full",
-                      day.isToday ? "bg-[#E05A47]" : isActive ? "bg-[#2D6A4F]" : "bg-transparent"
+                      day.isToday ? "bg-[#C94A38]" : isActive ? "bg-[#2D6A4F]" : "bg-transparent"
                     )}
                   />
                 </button>
@@ -512,8 +512,8 @@ export default function HomeView() {
               }}
             />
             <div className="bg-white/[0.08] border border-white/[0.08] rounded-full px-2.5 py-1 inline-flex items-center gap-1.5 w-fit relative z-10 shrink-0">
-              <Clock className="w-3 h-3 text-[#E05A47]" />
-              <span className="text-[10px] font-bold tracking-wider uppercase text-stone-200">
+              <Clock className="w-3 h-3 text-[#B8432F]" />
+              <span className="text-xs font-bold tracking-wider uppercase text-stone-200">
                 {workoutMetaText}
               </span>
             </div>
@@ -521,13 +521,13 @@ export default function HomeView() {
               <h2 className="font-sans font-bold text-lg leading-snug text-white line-clamp-2">
                 {todayWorkoutTitle}
               </h2>
-              <p className="text-[11px] text-stone-400 mt-1 line-clamp-2 leading-relaxed">
+              <p className="text-xs text-stone-400 mt-1 line-clamp-2 leading-relaxed">
                 {todayWorkoutSubtitle}
               </p>
             </div>
             <Link
               href="/dashboard/workout"
-              className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-2.5 px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-md transition-all relative z-10"
+              className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-md transition-all relative z-10"
             >
               <span>{isWorkoutCompleted ? "View Summary" : "Start Session"}</span>
               <span className="text-xs">▷</span>
@@ -557,19 +557,19 @@ export default function HomeView() {
                   />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <Flame className="w-3.5 h-3.5 text-[#E05A47] fill-[#E05A47]" />
+                  <Flame className="w-3.5 h-3.5 text-[#B8432F] fill-[#E05A47]" />
                 </div>
               </div>
               <div className="text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-1.5 whitespace-nowrap">
                 {loggedCalories.toLocaleString()}{" "}
-                <span className="font-serif italic font-normal text-[11px] text-[#8C857B]">kcal</span>
+                <span className="font-serif italic font-normal text-xs text-[#6B645A]">kcal</span>
               </div>
               {loggedCalories === 0 ? (
-                <div className="text-[10px] font-semibold text-[#E05A47] group-hover:underline whitespace-nowrap mt-0.5">
+                <div className="text-xs font-semibold text-[#B8432F] group-hover:underline whitespace-nowrap mt-0.5">
                   + Log first meal →
                 </div>
               ) : (
-                <div className="text-[10px] text-[#8C857B] whitespace-nowrap mt-0.5">{remainingCalories.toLocaleString()} kcal left</div>
+                <div className="text-xs text-[#6B645A] whitespace-nowrap mt-0.5">{remainingCalories.toLocaleString()} kcal left</div>
               )}
             </Link>
 
@@ -578,13 +578,13 @@ export default function HomeView() {
               className="flex-1 bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-3 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex flex-col justify-between overflow-hidden hover:border-[#1C1917]/[0.12] transition-colors"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B]">PROTEIN</span>
-                <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-[9px] font-bold px-1.5 py-0.5 rounded-full">
+                <span className="text-xs font-bold tracking-wider uppercase text-[#6B645A]">PROTEIN</span>
+                <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-xs font-bold px-1.5 py-0.5 rounded-full">
                   {proteinPct}%
                 </span>
               </div>
               <div className="text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap mt-1">
-                {loggedProtein} <span className="font-normal text-[10px] text-[#8C857B]">/ {targetProtein}g</span>
+                {loggedProtein} <span className="font-normal text-xs text-[#6B645A]">/ {targetProtein}g</span>
               </div>
               <div className="w-full h-1.5 bg-[#EFECE4] dark:bg-[#1E2621] rounded-full overflow-hidden my-1">
                 <div
@@ -592,18 +592,18 @@ export default function HomeView() {
                   style={{ width: `${proteinPct}%` }}
                 />
               </div>
-              <div className="text-[9px] font-medium text-[#2D6A4F] dark:text-[#34D399] truncate">{proteinStatusLabel}</div>
+              <div className="text-xs font-medium text-[#2D6A4F] dark:text-[#34D399] truncate">{proteinStatusLabel}</div>
             </Link>
           </div>
         </div>
 
         {/* Section 3: Mindful Whisper */}
         <div className="bg-[#EFECE4]/85 dark:bg-[#161C18] border border-[#1C1917]/[0.05] dark:border-white/[0.08] rounded-[26px] p-4 flex items-center gap-3.5 shadow-2xs">
-          <div className="w-10 h-10 rounded-full bg-[#FADCD5]/80 dark:bg-[#E05A47]/20 text-[#E05A47] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-full bg-[#FADCD5]/80 dark:bg-[#C94A38]/20 text-[#B8432F] flex items-center justify-center shrink-0">
             <Sparkles className="w-4 h-4 fill-current" />
           </div>
           <div className="min-w-0">
-            <div className="text-[9px] font-bold tracking-[0.15em] uppercase text-[#8C857B]">MINDFUL WHISPER</div>
+            <div className="text-xs font-bold tracking-[0.15em] uppercase text-[#6B645A]">MINDFUL WHISPER</div>
             <p className="text-xs text-[#1C1917] dark:text-[#F4F1EA] leading-relaxed mt-0.5">
               {mindfulWhisper}
             </p>
@@ -613,7 +613,7 @@ export default function HomeView() {
         {/* Section 4: Today's Rhythm Feed */}
         <div className="space-y-3 pt-1">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold tracking-[0.15em] uppercase text-[#8C857B]">TODAY&apos;S RHYTHM</span>
+            <span className="text-xs font-bold tracking-[0.15em] uppercase text-[#6B645A]">TODAY&apos;S RHYTHM</span>
             <span className="text-xs font-semibold text-[#2D6A4F] dark:text-[#34D399]">{completedRhythmCount} of 3 Done</span>
           </div>
 
@@ -625,13 +625,13 @@ export default function HomeView() {
               <h4 className="text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA]">
                 No activities logged yet for this day
               </h4>
-              <p className="text-[11px] text-[#8C857B] dark:text-[#9CA39E] mt-1 leading-relaxed">
+              <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] mt-1 leading-relaxed">
                 Set the tone for your day by logging a meal, starting your workout, or scheduling a priority focus block.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-2 mt-4">
                 <Link
                   href="/dashboard/diet"
-                  className="w-full sm:w-auto px-3.5 py-2 rounded-full bg-[#E05A47] hover:bg-[#C94A38] text-white font-semibold text-xs text-center shadow-xs inline-flex items-center justify-center gap-1"
+                  className="w-full sm:w-auto px-3.5 py-2 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white font-semibold text-xs text-center shadow-xs inline-flex items-center justify-center gap-1"
                 >
                   <Utensils className="w-3.5 h-3.5" />
                   <span>+ Log First Meal</span>
@@ -693,11 +693,11 @@ export default function HomeView() {
                               )}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="text-[10px] font-mono uppercase text-[#2D6A4F] dark:text-[#34D399] font-bold truncate">
+                              <div className="text-xs font-mono uppercase text-[#2D6A4F] dark:text-[#34D399] font-bold truncate">
                                 {item.timeStr} · FUEL
                               </div>
                               <h4 className="text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5">{item.name}</h4>
-                              <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] truncate mt-0.5">Logged · {item.calories} kcal · {item.protein}g P</p>
+                              <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate mt-0.5">Logged · {item.calories} kcal · {item.protein}g P</p>
                             </div>
                           </div>
                           <div className="shrink-0 text-[#2D6A4F] dark:text-[#34D399]"><CheckCircle2 className="w-5 h-5" /></div>
@@ -709,17 +709,17 @@ export default function HomeView() {
                     return (
                       <div key={`w_${item.id}`} className="relative z-10 flex items-center gap-3">
                         <div className="w-8 flex items-center justify-center shrink-0">
-                          <div className="w-6 h-6 rounded-full bg-[#E05A47] text-white ring-4 ring-[#F6F3EC] dark:ring-[#0A0D0B] flex items-center justify-center shadow-xs">
+                          <div className="w-6 h-6 rounded-full bg-[#C94A38] text-white ring-4 ring-[#F6F3EC] dark:ring-[#0A0D0B] flex items-center justify-center shadow-xs">
                             <Check className="w-3.5 h-3.5 stroke-[3]" />
                           </div>
                         </div>
                         <div className="flex-1 bg-[#FCFBF9] dark:bg-[#141916] rounded-[22px] p-3.5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-3 min-w-0 overflow-hidden">
                           <div className="min-w-0 flex-1">
-                            <div className="text-[10px] font-bold tracking-wider uppercase text-[#E05A47] truncate">
+                            <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F] truncate">
                               {item.duration} MIN · TRAINING
                             </div>
                             <h4 className="text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5">{item.title}</h4>
-                            <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] truncate mt-0.5">{item.subtitle}{item.caloriesBurned > 0 ? ` · ≈ ${item.caloriesBurned} kcal` : ""}</p>
+                            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate mt-0.5">{item.subtitle}{item.caloriesBurned > 0 ? ` · ≈ ${item.caloriesBurned} kcal` : ""}</p>
                           </div>
                           <Link href="/dashboard/workout" className="shrink-0 text-[#2D6A4F] dark:text-[#34D399]">
                             <CheckCircle2 className="w-5 h-5" />
@@ -735,28 +735,28 @@ export default function HomeView() {
                           {item.status === "completed" ? (
                             <Check className="w-3.5 h-3.5 text-white stroke-[3]" />
                           ) : (
-                            <span className="w-2 h-2 rounded-full bg-[#E05A47]" />
+                            <span className="w-2 h-2 rounded-full bg-[#C94A38]" />
                           )}
                         </div>
                       </div>
                       <div className="flex-1 bg-[#FCFBF9] dark:bg-[#141916] rounded-[22px] p-3.5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-3 min-w-0 overflow-hidden">
                         <div className="min-w-0 flex-1">
-                          <div className="text-[10px] font-bold tracking-wider uppercase text-[#E05A47] flex items-center gap-1 truncate">
+                          <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F] flex items-center gap-1 truncate">
                             <span>FOCUS TASK</span>
-                            <span className="text-[8px]">●</span>
+                            <span className="text-xs">●</span>
                           </div>
                           <h4 className={cn("text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5", item.status === "completed" && "line-through text-stone-400")}>
                             {item.title}
                           </h4>
                           {item.description && (
-                            <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] truncate mt-0.5">{item.description}</p>
+                            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate mt-0.5">{item.description}</p>
                           )}
                         </div>
                         <button
                           type="button"
                           onClick={() => handleToggleTask(item.id, item.status)}
                           aria-label="Toggle task completion"
-                          className="w-7 h-7 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#E05A47]/15 text-[#1C1917] dark:text-[#F4F1EA] flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                          className="w-7 h-7 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#C94A38]/15 text-[#1C1917] dark:text-[#F4F1EA] flex items-center justify-center cursor-pointer transition-colors shrink-0"
                         >
                           {item.status === "completed" ? (
                             <Check className="w-3.5 h-3.5 text-[#2D6A4F] stroke-[3]" />
@@ -790,7 +790,7 @@ export default function HomeView() {
           <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-6 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
             {/* Dedicated Top Eyebrow Row: Streak Pill Cleanly Positioned in Top-Right */}
             <div className="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-[#1C1917]/[0.05] dark:border-white/[0.06]">
-              <span className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#57534E] dark:text-[#9CA39E] whitespace-nowrap">
+              <span className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#57534E] dark:text-[#9CA39E] whitespace-nowrap">
                 <span className="w-2 h-2 rounded-full bg-[#2D6A4F] dark:bg-[#34D399]" />
                 CIRCADIAN ALIGNMENT · {formatDateEyebrow()}
               </span>
@@ -799,12 +799,12 @@ export default function HomeView() {
                   <button
                     type="button"
                     onClick={() => setSelectedDate(todayString())}
-                    className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E05A47]/10 text-[#E05A47] hover:bg-[#E05A47]/20 transition-colors cursor-pointer"
+                    className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C94A38]/10 text-[#B8432F] hover:bg-[#C94A38]/20 transition-colors cursor-pointer"
                   >
                     Jump to Today
                   </button>
                 )}
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 bg-[#EFECE4] dark:bg-[#1C221E] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap shrink-0 bg-[#EFECE4] dark:bg-[#1C221E] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs">
                   🔥 {activeStreakDays}d streak
                 </span>
               </div>
@@ -839,7 +839,7 @@ export default function HomeView() {
                           : "bg-[#F6F3EC] dark:bg-[#1C221E] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/[0.05] dark:border-white/[0.06] hover:bg-[#EFECE4]"
                       )}
                     >
-                      <span className={cn("text-[10px] font-semibold uppercase", isSelected ? "text-stone-400" : "text-[#8C857B]")}>
+                      <span className={cn("text-xs font-semibold uppercase", isSelected ? "text-stone-400" : "text-[#6B645A]")}>
                         {day.label}
                       </span>
                       <span className={cn("text-sm font-bold my-0.5 tabular-nums", isSelected ? "text-white" : "text-[#1C1917] dark:text-[#F4F1EA]")}>
@@ -848,7 +848,7 @@ export default function HomeView() {
                       <span
                         className={cn(
                           "w-1.5 h-1.5 rounded-full",
-                          day.isToday ? "bg-[#E05A47]" : isActive ? "bg-[#2D6A4F]" : "bg-transparent"
+                          day.isToday ? "bg-[#C94A38]" : isActive ? "bg-[#2D6A4F]" : "bg-transparent"
                         )}
                       />
                     </button>
@@ -871,12 +871,12 @@ export default function HomeView() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="bg-white/[0.08] border border-white/[0.08] rounded-full px-3 py-1 inline-flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#E05A47]" />
-                    <span className="text-[10px] font-bold tracking-wider uppercase text-stone-200">
+                    <Clock className="w-3.5 h-3.5 text-[#B8432F]" />
+                    <span className="text-xs font-bold tracking-wider uppercase text-stone-200">
                       {workoutMetaText}
                     </span>
                   </div>
-                  <span className="text-[11px] text-stone-300 font-medium">{profile?.workoutPlanAssignment?.planName || "Your routine"}</span>
+                  <span className="text-xs text-stone-300 font-medium">{profile?.workoutPlanAssignment?.planName || "Your routine"}</span>
                 </div>
 
                 <h2 className="font-serif text-2xl text-white mt-4 leading-snug">
@@ -892,7 +892,7 @@ export default function HomeView() {
                     {displayedSession.exercises.slice(0, 4).map((ex: any, idx: number) => (
                       <span
                         key={idx}
-                        className="bg-white/[0.08] text-stone-300 rounded-full px-2.5 py-0.5 text-[10px] font-medium"
+                        className="bg-white/[0.08] text-stone-300 rounded-full px-2.5 py-0.5 text-xs font-medium"
                       >
                         {ex.name || `Movement ${idx + 1}`}
                       </span>
@@ -907,7 +907,7 @@ export default function HomeView() {
 
               <Link
                 href="/dashboard/workout"
-                className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] mt-4"
+                className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] mt-4"
               >
                 <span>{isWorkoutCompleted ? "Review Completed Session" : "Start Session"}</span>
                 <span className="text-xs">▷</span>
@@ -922,17 +922,17 @@ export default function HomeView() {
                 className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[26px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-4 hover:border-[#1C1917]/[0.15] dark:hover:border-white/[0.15] transition-all group cursor-pointer"
               >
                 <div className="min-w-0 flex-1">
-                  <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block">
+                  <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block">
                     DAILY CALORIE BUDGET
                   </span>
                   <div className="text-2xl font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-1">
                     {loggedCalories.toLocaleString()}{" "}
-                    <span className="font-serif italic font-normal text-sm text-[#8C857B]">
+                    <span className="font-serif italic font-normal text-sm text-[#6B645A]">
                       / {calorieGoal.toLocaleString()} kcal
                     </span>
                   </div>
                   {loggedCalories === 0 ? (
-                    <p className="text-xs text-[#E05A47] font-semibold mt-0.5 group-hover:underline">
+                    <p className="text-xs text-[#B8432F] font-semibold mt-0.5 group-hover:underline">
                       + Log first meal →
                     </p>
                   ) : (
@@ -942,13 +942,13 @@ export default function HomeView() {
                   )}
 
                   <div className="flex items-center gap-2 mt-2.5">
-                    <span className="bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] rounded-md px-2 py-0.5 text-[10px] font-bold">
+                    <span className="bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] rounded-md px-2 py-0.5 text-xs font-bold">
                       P: {loggedProtein}g
                     </span>
-                    <span className="bg-[#EFECE4] dark:bg-[#1E2621] text-[#57534E] dark:text-[#9CA39E] rounded-md px-2 py-0.5 text-[10px] font-medium">
+                    <span className="bg-[#EFECE4] dark:bg-[#1E2621] text-[#57534E] dark:text-[#9CA39E] rounded-md px-2 py-0.5 text-xs font-medium">
                       C: {loggedCarbs}g
                     </span>
-                    <span className="bg-[#EFECE4] dark:bg-[#1E2621] text-[#57534E] dark:text-[#9CA39E] rounded-md px-2 py-0.5 text-[10px] font-medium">
+                    <span className="bg-[#EFECE4] dark:bg-[#1E2621] text-[#57534E] dark:text-[#9CA39E] rounded-md px-2 py-0.5 text-xs font-medium">
                       F: {loggedFat}g
                     </span>
                   </div>
@@ -983,16 +983,16 @@ export default function HomeView() {
                 className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[26px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs hover:border-[#1C1917]/[0.15] dark:hover:border-white/[0.15] transition-all cursor-pointer"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#8C857B]">
+                  <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
                     TARGET PROTEIN SYNTHESIS
                   </span>
-                  <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-xs font-bold px-2 py-0.5 rounded-full">
                     {proteinPct}% Met
                   </span>
                 </div>
                 <div className="text-xl font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-1.5">
                   {loggedProtein}g{" "}
-                  <span className="font-normal text-xs text-[#8C857B]">/ {targetProtein}g daily target</span>
+                  <span className="font-normal text-xs text-[#6B645A]">/ {targetProtein}g daily target</span>
                 </div>
                 <div className="w-full h-2 bg-[#EFECE4] dark:bg-[#1E2621] rounded-full overflow-hidden my-2.5">
                   <div
@@ -1014,7 +1014,7 @@ export default function HomeView() {
           <div className="space-y-4 pt-2">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[11px] font-bold tracking-[0.15em] uppercase text-[#8C857B]">
+                <span className="text-xs font-bold tracking-[0.15em] uppercase text-[#6B645A]">
                   TODAY&apos;S RHYTHM
                 </span>
                 <p className="text-xs text-[#57534E] dark:text-[#9CA39E] mt-0.5">
@@ -1050,13 +1050,13 @@ export default function HomeView() {
                 <h4 className="text-base font-bold text-[#1C1917] dark:text-[#F4F1EA]">
                   No activities logged yet for this day
                 </h4>
-                <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] max-w-md mx-auto mt-1 leading-relaxed">
+                <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] max-w-md mx-auto mt-1 leading-relaxed">
                   Set the tone for your day by logging a meal, starting your workout, or scheduling a priority focus block.
                 </p>
                 <div className="flex items-center justify-center gap-3 mt-5">
                   <Link
                     href="/dashboard/diet"
-                    className="px-4 py-2 rounded-full bg-[#E05A47] hover:bg-[#C94A38] text-white font-semibold text-xs transition-all shadow-xs inline-flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white font-semibold text-xs transition-all shadow-xs inline-flex items-center gap-1.5"
                   >
                     <Utensils className="w-3.5 h-3.5" />
                     <span>+ Log First Meal</span>
@@ -1097,13 +1097,13 @@ export default function HomeView() {
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="text-[10px] font-mono uppercase text-[#2D6A4F] dark:text-[#34D399] font-bold">
+                            <div className="text-xs font-mono uppercase text-[#2D6A4F] dark:text-[#34D399] font-bold">
                               {item.timeStr} · FUEL
                             </div>
                             <h4 className="text-base font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5">
                               {item.name}
                             </h4>
-                            <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] mt-0.5">
+                            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] mt-0.5">
                               Logged · {item.calories} kcal · {item.protein}g Protein
                             </p>
                           </div>
@@ -1121,16 +1121,16 @@ export default function HomeView() {
                       <div key={item.id} className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-4 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-4">
                         <div className="flex items-center gap-4 min-w-0 flex-1">
                           <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 bg-[#191D1A] text-white flex items-center justify-center">
-                            <Dumbbell className="w-6 h-6 text-[#E05A47]" />
+                            <Dumbbell className="w-6 h-6 text-[#B8432F]" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="text-[10px] font-mono uppercase text-[#E05A47] font-bold">
+                            <div className="text-xs font-mono uppercase text-[#B8432F] font-bold">
                               {item.duration} MIN · TRAINING
                             </div>
                             <h4 className="text-base font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5">
                               {item.title}
                             </h4>
-                            <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] mt-0.5">
+                            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] mt-0.5">
                               {item.subtitle}{item.caloriesBurned > 0 ? ` · ≈ ${item.caloriesBurned} kcal` : ""}
                             </p>
                           </div>
@@ -1153,7 +1153,7 @@ export default function HomeView() {
                           type="button"
                           onClick={() => handleToggleTask(item.id, item.status)}
                           aria-label="Toggle task completion"
-                          className="w-10 h-10 rounded-2xl bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#E05A47]/15 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                          className="w-10 h-10 rounded-2xl bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#C94A38]/15 flex items-center justify-center cursor-pointer transition-colors shrink-0"
                         >
                           {item.status === "completed" ? (
                             <Check className="w-5 h-5 text-[#2D6A4F] stroke-[3]" />
@@ -1162,14 +1162,14 @@ export default function HomeView() {
                           )}
                         </button>
                         <div className="min-w-0 flex-1">
-                          <div className="text-[10px] font-bold tracking-wider uppercase text-[#E05A47]">
+                          <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F]">
                             FOCUS TASK
                           </div>
                           <h4 className={cn("text-base font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5", item.status === "completed" && "line-through text-stone-400")}>
                             {item.title}
                           </h4>
                           {item.description && (
-                            <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] truncate mt-0.5">
+                            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate mt-0.5">
                               {item.description}
                             </p>
                           )}
@@ -1202,10 +1202,10 @@ export default function HomeView() {
           {/* 1. Orbit Adaptive Whisper Card */}
           <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B] dark:text-[#6E7872]">
+              <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] dark:text-[#6E7872]">
                 A NOTE FOR TODAY
               </span>
-              <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-[10px] font-bold px-2 py-0.5 rounded-full">
+              <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-xs font-bold px-2 py-0.5 rounded-full">
                 Based on your log
               </span>
             </div>
@@ -1215,7 +1215,7 @@ export default function HomeView() {
             </blockquote>
 
             <div className="mt-4 pt-3 border-t border-[#1C1917]/[0.06] dark:border-white/[0.06] flex items-center justify-between">
-              <span className="text-[11px] text-[#8C857B] dark:text-[#6E7872]">Keep going at your own pace</span>
+              <span className="text-xs text-[#6B645A] dark:text-[#6E7872]">Keep going at your own pace</span>
               <Link
                 href="/dashboard/orbit"
                 className="text-xs font-semibold text-[#2D6A4F] dark:text-[#34D399] hover:underline inline-flex items-center gap-1 transition-colors"
@@ -1229,7 +1229,7 @@ export default function HomeView() {
           {/* 2. Daily Rituals 2×2 Photo-Backed Grid */}
           <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
             <div className="flex items-center justify-between mb-3.5">
-              <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
+              <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
                 DAILY RITUALS · ON THIS DEVICE
               </span>
               <span className="text-xs font-semibold text-[#2D6A4F] dark:text-[#34D399]">
@@ -1276,7 +1276,7 @@ export default function HomeView() {
                     </div>
 
                     <div className="mt-2">
-                      <span className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B] dark:text-[#6E7872] block truncate">
+                      <span className="text-xs font-bold tracking-wider uppercase text-[#6B645A] dark:text-[#6E7872] block truncate">
                         {ritual.category}
                       </span>
                       <h5 className="font-bold text-xs text-[#1C1917] dark:text-[#F4F1EA] mt-0.5 leading-snug line-clamp-2">

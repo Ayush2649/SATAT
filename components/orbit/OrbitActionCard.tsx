@@ -100,7 +100,7 @@ export function OrbitRecommendationCard({
           {getCategoryIcon()}
         </div>
         <span
-          className="text-[10px] font-bold uppercase tracking-wider"
+          className="text-xs font-bold uppercase tracking-wider"
           style={{ color: "var(--brand)" }}
         >
           {recommendation.category} Recommendation
@@ -160,7 +160,7 @@ export function OrbitInsightCard({ insight, onExecuteAction }: OrbitInsightCardP
           style={{ backgroundColor: "var(--brand)" }}
         ></div>
         <span
-          className="text-[10px] font-bold uppercase tracking-wider"
+          className="text-xs font-bold uppercase tracking-wider"
           style={{ color: "var(--brand)" }}
         >
           Orbit Insight : {insight.category}

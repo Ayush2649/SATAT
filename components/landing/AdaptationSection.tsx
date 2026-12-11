@@ -70,8 +70,8 @@ export default function AdaptationSection() {
         {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center mb-16 sm:mb-20">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FCFBF9] border border-[rgba(28,25,23,0.07)] mb-4 shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E05A47]" />
-            <span className="font-mono text-xs font-semibold tracking-wider text-[#E05A47] uppercase">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#C94A38]" />
+            <span className="font-mono text-xs font-semibold tracking-wider text-[#B8432F] uppercase">
               DYNAMIC REBALANCING
             </span>
           </div>
@@ -79,7 +79,7 @@ export default function AdaptationSection() {
           <h2 className="text-3xl sm:text-5xl font-display font-bold text-[#1C1917] tracking-tight leading-tight">
             Life changes.
             <br />
-            <span className="font-serif italic font-normal text-[#E05A47]">
+            <span className="font-serif italic font-normal text-[#B8432F]">
               Your plan should too.
             </span>
           </h2>
@@ -101,7 +101,7 @@ export default function AdaptationSection() {
                 className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   !adapted
                     ? "bg-[#EFECE4] text-[#1C1917] shadow-xs"
-                    : "text-[#8C857B] hover:text-[#1C1917]"
+                    : "text-[#6B645A] hover:text-[#1C1917]"
                 }`}
               >
                 1. Disruption Occurs
@@ -111,8 +111,8 @@ export default function AdaptationSection() {
                 onClick={() => setAdapted(true)}
                 className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   adapted
-                    ? "bg-[#E05A47] text-white shadow-xs"
-                    : "text-[#8C857B] hover:text-[#1C1917]"
+                    ? "bg-[#C94A38] text-white shadow-xs"
+                    : "text-[#6B645A] hover:text-[#1C1917]"
                 }`}
               >
                 2. SATAT Adapts Quietly ✨
@@ -125,7 +125,7 @@ export default function AdaptationSection() {
             {/* Stage 1: The Schedule */}
             <div className="p-6 rounded-[26px] bg-[#FCFBF9] border border-[rgba(28,25,23,0.07)] shadow-[0_14px_34px_-12px_rgba(28,25,23,0.06)] flex flex-col justify-between">
               <div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#8C857B]">
+                <span className="font-mono text-xs uppercase tracking-wider text-[#6B645A]">
                   Step 01 · Intent
                 </span>
                 <h3 className="text-lg font-display font-bold text-[#1C1917] mt-1 mb-2">
@@ -134,10 +134,10 @@ export default function AdaptationSection() {
                 <div className="p-4 rounded-xl bg-[#EFECE4] border border-[rgba(28,25,23,0.06)] space-y-1.5 text-xs">
                   <div className="font-semibold text-[#1C1917]">Upper Body A · 45 min</div>
                   <div className="text-[#57534E]">Scheduled for 18:30</div>
-                  <div className="text-[#8C857B]">Target: 3 compound lifts + 2 stability sets</div>
+                  <div className="text-[#6B645A]">Target: 3 compound lifts + 2 stability sets</div>
                 </div>
               </div>
-              <div className="mt-5 pt-3 border-t border-[rgba(28,25,23,0.06)] text-[11px] font-mono text-[#8C857B]">
+              <div className="mt-5 pt-3 border-t border-[rgba(28,25,23,0.06)] text-xs font-mono text-[#6B645A]">
                 Baseline cadence target
               </div>
             </div>
@@ -145,7 +145,7 @@ export default function AdaptationSection() {
             {/* Stage 2: Reality */}
             <div className="p-6 rounded-[26px] bg-[#FCFBF9] border border-[rgba(28,25,23,0.07)] shadow-[0_14px_34px_-12px_rgba(28,25,23,0.06)] flex flex-col justify-between">
               <div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#D97706] font-semibold">
+                <span className="font-mono text-xs uppercase tracking-wider text-[#D97706] font-semibold">
                   Step 02 · Reality
                 </span>
                 <h3 className="text-lg font-display font-bold text-[#1C1917] mt-1 mb-2">
@@ -154,10 +154,10 @@ export default function AdaptationSection() {
                 <div className="p-4 rounded-xl bg-[#FEF3C7]/40 border border-[#D97706]/20 space-y-1.5 text-xs">
                   <div className="font-semibold text-[#92400E]">Urgent 3-hour team deadline</div>
                   <div className="text-[#57534E]">Workout missed at 18:30</div>
-                  <div className="text-[#8C857B]">Mental fatigue high · Sleep window preserved</div>
+                  <div className="text-[#6B645A]">Mental fatigue high · Sleep window preserved</div>
                 </div>
               </div>
-              <div className="mt-5 pt-3 border-t border-[rgba(28,25,23,0.06)] text-[11px] font-mono text-[#D97706] flex items-center justify-between">
+              <div className="mt-5 pt-3 border-t border-[rgba(28,25,23,0.06)] text-xs font-mono text-[#D97706] flex items-center justify-between">
                 <span>Workout Skipped</span>
                 <span>⚡ Real Life</span>
               </div>
@@ -173,8 +173,8 @@ export default function AdaptationSection() {
             >
               <div>
                 <span
-                  className={`font-mono text-[10px] uppercase tracking-wider font-semibold ${
-                    adapted ? "text-[#E05A47]" : "text-[#8C857B]"
+                  className={`font-mono text-xs uppercase tracking-wider font-semibold ${
+                    adapted ? "text-[#B8432F]" : "text-[#6B645A]"
                   }`}
                 >
                   Step 03 · Restoration
@@ -185,12 +185,12 @@ export default function AdaptationSection() {
                   }`}
                 >
                   <span>SATAT Dynamic Pivot</span>
-                  {adapted && <span className="w-2 h-2 rounded-full bg-[#E05A47] animate-ping" />}
+                  {adapted && <span className="w-2 h-2 rounded-full bg-[#C94A38] animate-ping" />}
                 </h3>
 
                 {adapted ? (
                   <div className="p-4 rounded-xl bg-white/10 border border-white/15 space-y-2 text-xs animate-fade-in">
-                    <div className="font-semibold text-[#E05A47] flex items-center gap-1.5">
+                    <div className="font-semibold text-[#B8432F] flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]" />
                       <span>Tomorrow&apos;s routine rebalanced</span>
                     </div>
@@ -199,15 +199,15 @@ export default function AdaptationSection() {
                     </div>
                   </div>
                 ) : (
-                  <div className="p-4 rounded-xl bg-[#EFECE4] text-xs text-[#8C857B]">
+                  <div className="p-4 rounded-xl bg-[#EFECE4] text-xs text-[#6B645A]">
                     Toggle &quot;SATAT Adapts Quietly&quot; above to preview automatic rebalancing.
                   </div>
                 )}
               </div>
 
               <div
-                className={`mt-5 pt-3 border-t text-[11px] font-mono flex items-center justify-between ${
-                  adapted ? "border-white/10 text-[#2D6A4F] font-semibold" : "border-[rgba(28,25,23,0.06)] text-[#8C857B]"
+                className={`mt-5 pt-3 border-t text-xs font-mono flex items-center justify-between ${
+                  adapted ? "border-white/10 text-[#2D6A4F] font-semibold" : "border-[rgba(28,25,23,0.06)] text-[#6B645A]"
                 }`}
               >
                 <span className="text-[#40916C]">Streak Protected</span>

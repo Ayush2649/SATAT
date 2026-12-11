@@ -110,8 +110,8 @@ export default function VoiceMealModal({
       closeLabel="Close voice logger"
       bodyClassName="space-y-4"
       headerActions={phase === "recording" ? (
-        <span className="bg-[#E05A47]/10 text-[#E05A47] rounded-full px-2.5 py-1 text-[10px] font-bold whitespace-nowrap inline-flex items-center gap-1.5 animate-pulse">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#E05A47]" />
+        <span className="bg-[#C94A38]/10 text-[#B8432F] rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 animate-pulse">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#C94A38]" />
           Listening...
         </span>
       ) : undefined}
@@ -124,7 +124,7 @@ export default function VoiceMealModal({
               onClick={startRecording}
               type="button"
               aria-label="Start recording"
-              className="w-16 h-16 rounded-full bg-[#E05A47] hover:bg-[#C94A38] text-white shadow-[0_8px_28px_rgba(224,90,71,0.4)] my-5 flex items-center justify-center mx-auto transition-transform active:scale-95 cursor-pointer"
+              className="w-16 h-16 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white shadow-[0_8px_28px_rgba(224,90,71,0.4)] my-5 flex items-center justify-center mx-auto transition-transform active:scale-95 cursor-pointer"
             >
               <Mic className="w-7 h-7" />
             </button>
@@ -148,8 +148,8 @@ export default function VoiceMealModal({
               <p className="text-sm font-semibold text-[#1C1917] dark:text-[#F4F1EA] mt-1">
                 Listening... describe your meal
               </p>
-              <span className="text-xs font-semibold text-[#E05A47] mt-1 inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#E05A47] animate-pulse" />
+              <span className="text-xs font-semibold text-[#B8432F] mt-1 inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#C94A38] animate-pulse" />
                 Recording…
               </span>
             </div>
@@ -164,12 +164,12 @@ export default function VoiceMealModal({
               <button
                 onClick={stopRecording}
                 type="button"
-                className="w-16 h-16 rounded-full bg-[#E05A47] hover:bg-[#C94A38] text-white flex items-center justify-center shadow-lg transition-transform active:scale-95 cursor-pointer"
+                className="w-16 h-16 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center shadow-lg transition-transform active:scale-95 cursor-pointer"
                 aria-label="Stop recording"
               >
                 <Square className="w-6 h-6 fill-current" />
               </button>
-              <p className="text-xs text-[#8C857B] font-medium mt-2">
+              <p className="text-xs text-[#6B645A] font-medium mt-2">
                 Tap to finish
               </p>
             </div>
@@ -210,7 +210,7 @@ export default function VoiceMealModal({
           <div className="space-y-4">
             {transcript && (
               <div className="bg-[#F6F3EC] rounded-2xl p-4 border border-[#1C1917]/[0.05]">
-                <p className="text-[9px] font-bold uppercase tracking-wider text-[#8C857B] mb-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#6B645A] mb-1">
                   TRANSCRIPT HEARD
                 </p>
                 <p className="font-serif italic text-sm text-[#1C1917] leading-relaxed">
@@ -255,10 +255,10 @@ export default function VoiceMealModal({
                             <p className="font-bold text-xs text-[#1C1917] truncate leading-tight">
                               {m.name}
                             </p>
-                            <p className="text-[10px] text-[#8C857B] mt-0.5 truncate">
+                            <p className="text-xs text-[#6B645A] mt-0.5 truncate">
                               {m.macros.calories} kcal · {m.macros.carbsG}g C · {m.macros.fatG}g F
                             </p>
-                            <span className="bg-[#D1FAE5] text-[#1B4332] text-[9px] font-bold px-2 py-0.2 rounded-full inline-block mt-1">
+                            <span className="bg-[#D1FAE5] text-[#1B4332] text-xs font-bold px-2 py-0.2 rounded-full inline-block mt-1">
                               {m.macros.proteinG}g Protein
                             </span>
                           </div>
@@ -267,7 +267,7 @@ export default function VoiceMealModal({
                         <button
                           onClick={() => removeMeal(i)}
                           type="button"
-                          className="text-[#8C857B] hover:text-[#E05A47] p-2 transition-colors cursor-pointer shrink-0"
+                          className="text-[#6B645A] hover:text-[#B8432F] p-2 transition-colors cursor-pointer shrink-0"
                           title="Remove item"
                         >
                           <Trash2 className="w-4 h-4" />

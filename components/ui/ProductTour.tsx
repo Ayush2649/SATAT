@@ -206,7 +206,7 @@ function Step1({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
           ))}
           {/* Progress bar */}
           <div className="mt-3 pt-2 border-t" style={{ borderColor: "var(--border)" }}>
-            <div className="flex justify-between text-[10px] font-bold mb-1.5" style={{ color: "var(--text-3)" }}>
+            <div className="flex justify-between text-xs font-bold mb-1.5" style={{ color: "var(--text-3)" }}>
               <span>Progress</span><span style={{ color: "var(--accent)" }}>2/4 done</span>
             </div>
             <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--surface-3)" }}>
@@ -323,7 +323,7 @@ function Step3({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
           <Ring color="var(--accent)" pct={82} size={96} stroke={7} />
           <div className="absolute text-center">
             <p className="text-xl font-semibold leading-none" style={{ color: "var(--text-1)" }}>360</p>
-            <p className="text-[10px] font-medium" style={{ color: "var(--text-3)" }}>kcal left</p>
+            <p className="text-xs font-medium" style={{ color: "var(--text-3)" }}>kcal left</p>
           </div>
         </div>
         <p className="text-xs font-medium" style={{ color: "var(--text-2)" }}>1,640 of 2,000 kcal consumed</p>
@@ -336,11 +336,11 @@ function Step3({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
             <div className="relative">
               <Ring color={m.color} pct={m.pct} size={52} stroke={5} />
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-[9px] font-black" style={{ color: m.color }}>{m.pct}%</span>
+                <span className="text-xs font-black" style={{ color: m.color }}>{m.pct}%</span>
               </div>
             </div>
-            <p className="text-[10px] font-semibold" style={{ color: "var(--text-1)" }}>{m.value}g</p>
-            <p className="text-[9px]" style={{ color: "var(--text-3)" }}>{m.label}</p>
+            <p className="text-xs font-semibold" style={{ color: "var(--text-1)" }}>{m.value}g</p>
+            <p className="text-xs" style={{ color: "var(--text-3)" }}>{m.label}</p>
           </div>
         ))}
       </div>

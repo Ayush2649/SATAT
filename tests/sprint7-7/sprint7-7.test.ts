@@ -54,7 +54,7 @@ describe("Sprint 7.7: Shimmer Contrast, 7-Day Calendar Strip & 12-Column Geometr
     // Tall workout hero card
     expect(skeletonsSource).toContain("h-[250px] rounded-[28px] bg-[#EFECE4] dark:bg-[#18211C] border border-[#34D399]/15 p-6 flex flex-col justify-between");
     expect(skeletonsSource).toContain("dark:bg-[#26332C]");
-    expect(skeletonsSource).toContain("h-11 w-44 rounded-full bg-[#E05A47]/30");
+    expect(skeletonsSource).toContain("h-11 w-44 rounded-full bg-[#C94A38]/30");
 
     // Two stacked Alabaster cards
     expect(skeletonsSource).toContain("h-[117px] rounded-[26px]");

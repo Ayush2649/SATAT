@@ -58,8 +58,8 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
   return (
     <section aria-label="Review meal components" className={cn("space-y-3", dark ? "text-white" : "text-[var(--satat-text-primary)]")}>
       <div className="flex items-center justify-between gap-3">
-        <h4 className={dark ? "text-[9px] font-bold uppercase tracking-[0.12em] text-white/60" : "font-serif text-xl"}>{dark ? "Plate components detected" : "Your meal"}</h4>
-        <span className={cn("text-[10px]", dark ? "text-white/60" : "text-[var(--satat-text-muted)]")}>Tap to edit</span>
+        <h4 className={dark ? "text-xs font-bold uppercase tracking-[0.12em] text-white/60" : "font-serif text-xl"}>{dark ? "Plate components detected" : "Your meal"}</h4>
+        <span className={cn("text-xs", dark ? "text-white/60" : "text-[var(--satat-text-muted)]")}>Tap to edit</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {rows.map((row, index) => {
@@ -67,14 +67,14 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
           return (
             <button key={row.id} type="button" disabled={isEditing} aria-label={`Edit ${row.name || "food"}`} aria-expanded={editing?.row.id === row.id} aria-controls="scan-food-editor"
               onClick={event => open(event.currentTarget, row, index)}
-              className={cn("inline-flex max-w-full items-center gap-1.5 border px-3 py-2 text-left", dark ? "min-h-9 rounded-full border-white/[0.15] bg-white/[0.08] text-[11px] hover:border-white/40" : "min-h-11 rounded-2xl border-[var(--satat-border-strong)] bg-[var(--satat-bg)] text-sm hover:border-[var(--satat-sage)]")}>
-              <span className="min-w-0 break-words"><span className="font-semibold">{row.name || "Unnamed food"}</span><span className={cn("ml-1", dark ? "text-[10px] text-white/70" : "text-xs text-[var(--satat-text-secondary)]")}>{row.amount} {row.unit}</span>{needsInfo ? <span className="ml-1.5 text-xs text-[var(--satat-brand)]">Check</span> : row.memoryNote ? <span title={row.memoryNote} className={cn("ml-1.5 text-xs", dark ? "text-white/70" : "text-[var(--satat-sage)]")}>Learned</span> : null}</span>
+              className={cn("inline-flex max-w-full items-center gap-1.5 border px-3 py-2 text-left", dark ? "min-h-9 rounded-full border-white/[0.15] bg-white/[0.08] text-xs hover:border-white/40" : "min-h-11 rounded-2xl border-[var(--satat-border-strong)] bg-[var(--satat-bg)] text-sm hover:border-[var(--satat-sage)]")}>
+              <span className="min-w-0 break-words"><span className="font-semibold">{row.name || "Unnamed food"}</span><span className={cn("ml-1", dark ? "text-xs text-white/70" : "text-xs text-[var(--satat-text-secondary)]")}>{row.amount} {row.unit}</span>{needsInfo ? <span className="ml-1.5 text-xs text-[var(--satat-brand)]">Check</span> : row.memoryNote ? <span title={row.memoryNote} className={cn("ml-1.5 text-xs", dark ? "text-white/70" : "text-[var(--satat-sage)]")}>Learned</span> : null}</span>
               <Pencil aria-hidden="true" className={cn("h-3 w-3 shrink-0", dark ? "text-white/60" : "text-[var(--satat-text-muted)]")} />
             </button>
           );
         })}
         <button type="button" disabled={isEditing} onClick={event => open(event.currentTarget, { id: crypto.randomUUID(), name: "", amount: "", unit: "g", per100g: null, micros: { ...UNKNOWN_MICROS }, source: "Choose a food reference or enter nutrition", confirmed: false, portionSource: "user" }, null)}
-          className={cn("inline-flex items-center gap-1.5 border border-dashed px-3 py-2 font-semibold", dark ? "min-h-9 rounded-full border-white/30 text-[11px] text-white/80" : "min-h-11 rounded-2xl border-[var(--satat-sage)] text-sm text-[var(--satat-sage)]")}>
+          className={cn("inline-flex items-center gap-1.5 border border-dashed px-3 py-2 font-semibold", dark ? "min-h-9 rounded-full border-white/30 text-xs text-white/80" : "min-h-11 rounded-2xl border-[var(--satat-sage)] text-sm text-[var(--satat-sage)]")}>
           <Plus aria-hidden="true" className="h-4 w-4" /> Add food
         </button>
       </div>
@@ -135,14 +135,14 @@ function FoodForm({ row, index, onChange }: { row: ScanComponent; index: number;
         <summary className="cursor-pointer text-xs underline">Nutrition &amp; recipe details</summary>
         <div className="space-y-3 pt-3">
       <p className="text-xs">{row.portionSource === "photo" ? "Photo estimate — replace with weighed grams when available." : "Your amount — kept without another AI guess."}{countedUnit && componentGrams(row) !== null ? ` ${row.unitWeight ? "Your weight conversion" : "Reference conversion"}: approximately ${Math.round(componentGrams(row)!)} g. Use grams if your bowl or piece differs.` : ""}{row.unit === "ml" ? " Liquids use an approximate 1 ml = 1 g conversion; weigh dense liquids for a better estimate." : ""}</p>
-      <p className="text-[11px] leading-relaxed">{row.source}{row.sourceUrl && <> · <a href={row.sourceUrl} target="_blank" rel="noreferrer" className="underline">Ingredient source</a></>}</p>
+      <p className="text-xs leading-relaxed">{row.source}{row.sourceUrl && <> · <a href={row.sourceUrl} target="_blank" rel="noreferrer" className="underline">Ingredient source</a></>}</p>
       {countedEstimate && <div className="space-y-2 text-xs" aria-label="Counted food estimate"><p>Estimate per 1 {row.perUnit!.unit}. Changing the count updates this estimate. Gram weight is unknown; changing to grams needs nutrition per 100 g.</p><dl className="grid grid-cols-2 gap-2">{fields.map(field => <div key={field.key}><dt>{field.label}</dt><dd>{Math.round(row.perUnit!.values[field.key] ?? 0)}</dd></div>)}</dl></div>}
       {row.recipe && <details><summary className="text-xs underline cursor-pointer">Edit recipe ingredients, oil and cooked yield</summary><div className="space-y-2 pt-2">
         <p className="text-xs">Illustrative starting recipe, not your measured recipe. Add missing ingredients before using it. Cooked yield includes water gain/loss; this is not the weight of your serving.</p>
         {row.recipe.ingredients.map((ingredient, ingredientIndex) => <label key={ingredientIndex} className="block text-xs">{ingredient.name} (g)<input aria-label={`Food ${index + 1} recipe ingredient ${ingredientIndex + 1} grams`} type="number" min="0" step="any" value={ingredient.grams} onChange={event => {
           const recipe = { ...row.recipe!, ingredients: row.recipe!.ingredients.map((item, position) => position === ingredientIndex ? { ...item, grams: event.target.value } : item) };
           update(row.id, { recipe, per100g: recipeNutrition(recipe), confirmed: false, portionSource: "user" });
-        }} className={inputClass} /><span className="block text-[10px] mt-1">{ingredient.source}</span></label>)}
+        }} className={inputClass} /><span className="block text-xs mt-1">{ingredient.source}</span></label>)}
         <label className="block text-xs">Cooked batch yield (g)<input aria-label={`Food ${index + 1} cooked batch yield`} type="number" min="1" step="any" value={row.recipe.yieldGrams} onChange={event => { const recipe = { ...row.recipe!, yieldGrams: event.target.value }; update(row.id, { recipe, per100g: recipeNutrition(recipe), confirmed: false }); }} className={inputClass} /></label>
         <div className="flex flex-wrap gap-3"><button type="button" className="text-xs underline" onClick={() => { const recipe = { ...row.recipe!, ingredients: row.recipe!.ingredients.slice(0, -1) }; update(row.id, { recipe, per100g: recipeNutrition(recipe), confirmed: false }); }}>Remove last recipe ingredient</button><button type="button" className="text-xs underline" onClick={() => update(row.id, { recipe: undefined, source: "User-entered nutrition — enter values from your label", confirmed: false })}>Use label nutrition instead</button></div>
         <button type="button" className="text-xs underline" onClick={() => { const recipe = { ...row.recipe!, ingredients: [...row.recipe!.ingredients, { name: "Additional ingredient", grams: "", per100g: { calories: NaN, proteinG: NaN, carbsG: NaN, fatG: NaN }, source: "Enter ingredient nutrition from its label below" }] }; update(row.id, { recipe, per100g: null, confirmed: false }); }}>Add recipe ingredient</button>

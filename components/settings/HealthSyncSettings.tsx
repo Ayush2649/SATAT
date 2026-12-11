@@ -6,12 +6,12 @@ function Step({ n, text }: { n: number; text: string }) {
   return (
     <div className="flex items-start gap-2.5">
       <span
-        className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black flex-shrink-0 mt-0.5"
+        className="w-5 h-5 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0 mt-0.5"
         style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
       >
         {n}
       </span>
-      <p className="text-[11px] leading-relaxed" style={{ color: "var(--text-2)" }} dangerouslySetInnerHTML={{ __html: text }} />
+      <p className="text-xs leading-relaxed" style={{ color: "var(--text-2)" }} dangerouslySetInnerHTML={{ __html: text }} />
     </div>
   );
 }
@@ -25,7 +25,7 @@ function PlatformGuide({ platform }: { platform: "apple" | "mi" }) {
     `Choose <span class="font-semibold" style="color: var(--text-1)">REST API</span> as the export type.`,
     `Paste your sync link into the <span class="font-semibold" style="color: var(--text-1)">URL</span> field. Method: <span class="font-semibold" style="color: var(--text-1)">POST</span>. Format: <span class="font-semibold" style="color: var(--text-1)">JSON</span>.`,
     `Under <span class="font-semibold" style="color: var(--text-1)">Data</span>, enable: <span class="font-semibold" style="color: var(--text-1)">Workouts</span>, <span class="font-semibold" style="color: var(--text-1)">Body Mass</span>, <span class="font-semibold" style="color: var(--text-1)">Steps</span>.`,
-    `Set the <span class="font-semibold" style="color: var(--text-1)">Key Mapping</span> → workouts array key: <span class="font-mono text-[10px] px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">workouts</span>, body mass key: <span class="font-mono text-[10px] px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">bodyWeightKg</span>, steps key: <span class="font-mono text-[10px] px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">steps</span>.`,
+    `Set the <span class="font-semibold" style="color: var(--text-1)">Key Mapping</span> → workouts array key: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">workouts</span>, body mass key: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">bodyWeightKg</span>, steps key: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">steps</span>.`,
     `Set schedule to <span class="font-semibold" style="color: var(--text-1)">Every Hour</span> (or Daily). Tap <span class="font-semibold" style="color: var(--text-1)">Save</span>.`,
     `Tap <span class="font-semibold" style="color: var(--text-1)">Run Now</span> once to test — then come back and tap <span class="font-semibold" style="color: var(--text-1)">Send test data</span> above to confirm it worked.`,
   ];
@@ -37,7 +37,7 @@ function PlatformGuide({ platform }: { platform: "apple" | "mi" }) {
     `Install <span class="font-semibold" style="color: var(--text-1)">MacroDroid</span> (free) from the Play Store — the easiest way to send data to a webhook on Android.`,
     `MacroDroid → <span class="font-semibold" style="color: var(--text-1)">Macros</span> → + → Trigger: <span class="font-semibold" style="color: var(--text-1)">Timer</span> → Repeat every 1 hour.`,
     `Add Action → <span class="font-semibold" style="color: var(--text-1)">Networking</span> → <span class="font-semibold" style="color: var(--text-1)">HTTP Request</span>. Method: POST. URL: paste your sync link.`,
-    `Headers: <span class="font-mono text-[10px] px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">Content-Type: application/json</span>. Body: <span class="font-mono text-[10px] px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">{"steps":8000,"bodyWeightKg":75}</span> (swap in MacroDroid Health Connect variables for live data).`,
+    `Headers: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">Content-Type: application/json</span>. Body: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">{"steps":8000,"bodyWeightKg":75}</span> (swap in MacroDroid Health Connect variables for live data).`,
     `Save and run once manually. Come back here and tap <span class="font-semibold" style="color: var(--text-1)">Send test data</span> to confirm the endpoint is working.`,
   ];
 
@@ -61,7 +61,7 @@ function PlatformGuide({ platform }: { platform: "apple" | "mi" }) {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs font-bold" style={{ color: "var(--text-1)" }}>{label}</p>
-          <p className="text-[10px] mt-0.5" style={{ color: "var(--text-3)" }}>
+          <p className="text-xs mt-0.5" style={{ color: "var(--text-3)" }}>
             {open ? "Tap to collapse" : `${steps.length}-step setup guide`}
           </p>
         </div>
@@ -168,7 +168,7 @@ export default function HealthSyncSettings() {
 
       {/* Sync link */}
       <div className="rounded-2xl px-4 py-4" style={{ background: "var(--surface-1)", border: "1px solid var(--border)" }}>
-        <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--text-3)" }}>
+        <label className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--text-3)" }}>
           Your sync link
         </label>
         <div className="mt-2 flex items-center gap-2">
@@ -219,7 +219,7 @@ export default function HealthSyncSettings() {
 
       {/* How to connect */}
       <div className="space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-wider px-1" style={{ color: "var(--text-3)" }}>
+        <p className="text-xs font-bold uppercase tracking-wider px-1" style={{ color: "var(--text-3)" }}>
           Connect your watch
         </p>
         <PlatformGuide platform="apple" />

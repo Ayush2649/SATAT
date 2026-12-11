@@ -66,21 +66,21 @@ export function StepHealth({
     <div className="flex flex-col justify-between flex-1 py-1 animate-fade-in">
       <div>
         {/* Eyebrow */}
-        <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
+        <div className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
           <span className="w-2 h-2 rounded-full bg-[#2D6A4F]" />
           <span>STEP 08 · GENTLE GUIDANCE</span>
         </div>
 
         {/* Headline */}
         <h1 className="font-serif font-normal text-[2.15rem] leading-[1.12] tracking-tight text-[#1C1917] mt-2">
-          Any conditions requiring <span className="italic text-[#E05A47]">gentle guidance?</span>
+          Any conditions requiring <span className="italic text-[#B8432F]">gentle guidance?</span>
         </h1>
         <p className="text-xs sm:text-sm text-[#57534E] mt-2 leading-relaxed">
           Satat places human safety before numerical targets. We respect clinical boundaries.
         </p>
 
         {/* Ephemeral Privacy Guarantee Pill */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFECE4] border border-[#1C1917]/[0.05] text-[11px] font-mono text-[#57534E] mt-3">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFECE4] border border-[#1C1917]/[0.05] text-xs font-mono text-[#57534E] mt-3">
           <Lock className="w-3 h-3 text-[#2D6A4F] shrink-0" />
           <span>Held strictly in RAM · Never saved to database drafts or logs</span>
         </div>
@@ -117,7 +117,7 @@ export function StepHealth({
                   <div
                     className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-colors ${
                       isChecked
-                        ? "bg-[#E05A47] text-white"
+                        ? "bg-[#C94A38] text-white"
                         : "border-2 border-stone-300 bg-white"
                     }`}
                   >
@@ -134,10 +134,10 @@ export function StepHealth({
 
                 {opt.isClinical && (
                   <span
-                    className={`text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
+                    className={`text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
                       isChecked
                         ? "bg-white/10 text-stone-300"
-                        : "bg-[#EFECE4] text-[#8C857B]"
+                        : "bg-[#EFECE4] text-[#6B645A]"
                     }`}
                   >
                     Clinical boundary
@@ -152,7 +152,7 @@ export function StepHealth({
       {/* Bottom Floating Capsule Bar */}
       <div className="bg-[#FCFBF9] rounded-full py-2.5 pl-5 pr-2.5 shadow-md border border-[#1C1917]/[0.06] flex items-center justify-between gap-3 mt-6">
         <div className="min-w-0 flex-1">
-          <span className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block truncate">
+          <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block truncate">
             SAFETY CLEARANCE
           </span>
           <span className="text-xs font-semibold text-[#1C1917] block truncate whitespace-nowrap">
@@ -165,7 +165,7 @@ export function StepHealth({
           onClick={() => onNext()}
           disabled={!hasSelection || isSaving}
           aria-label="Generate System Baseline"
-          className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-5 py-3 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 shadow-sm hover:shadow-md transition-all active:scale-95 disabled:opacity-40 cursor-pointer shrink-0"
+          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-5 py-3 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 shadow-sm hover:shadow-md transition-all active:scale-95 disabled:opacity-40 cursor-pointer shrink-0"
         >
           <span>Generate Baseline</span>
           <ArrowRight className="w-4 h-4" />

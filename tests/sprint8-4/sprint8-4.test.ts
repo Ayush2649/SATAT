@@ -26,7 +26,7 @@ describe("Sprint 8.4: Voice Meal Modal Typography, Mobile Fuel Non-Truncation & 
 
   it("2. Voice Meal Modal mic button and prompt copy match exact design specifications", () => {
     // Centered Coral Ember microphone button
-    expect(voiceModalSource).toContain("w-16 h-16 rounded-full bg-[#E05A47]");
+    expect(voiceModalSource).toContain("w-16 h-16 rounded-full bg-[#C94A38]");
     expect(voiceModalSource).toContain("shadow-[0_8px_28px_rgba(224,90,71,0.4)]");
     expect(voiceModalSource).toContain("my-5 flex items-center justify-center mx-auto");
 

@@ -84,7 +84,7 @@ const CARDIO_META: Record<
   { label: string; icon: React.ElementType; color: string; met: number; unit: string }
 > = {
   walking: { label: "Walking", icon: Footprints, color: "text-[#2D6A4F] bg-[#E0F2E9]", met: 3.5, unit: "km" },
-  running: { label: "Running", icon: PersonStanding, color: "text-[#E05A47] bg-[#FADCD5]", met: 9.8, unit: "km" },
+  running: { label: "Running", icon: PersonStanding, color: "text-[#B8432F] bg-[#FADCD5]", met: 9.8, unit: "km" },
   cycling: { label: "Cycling", icon: Bike, color: "text-blue-700 bg-blue-100", met: 7.5, unit: "km" },
   hiking: { label: "Hiking", icon: TrendingUp, color: "text-amber-700 bg-amber-100", met: 5.3, unit: "km" },
   mountain_climbing: { label: "Mountain Climbing", icon: Mountain, color: "text-rose-700 bg-rose-100", met: 8.0, unit: "m elev" },
@@ -1006,7 +1006,7 @@ export default function WorkoutPage() {
                     {/* 1. Completed Session Hero Card */}
                     <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[28px] p-4 sm:p-5 shadow-xl">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="h-7 px-2.5 sm:px-3 bg-[#2D6A4F]/35 border border-[#6EE7B7]/25 text-[#6EE7B7] rounded-full text-[10px] font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 leading-none">
+                        <span className="h-7 px-2.5 sm:px-3 bg-[#2D6A4F]/35 border border-[#6EE7B7]/25 text-[#6EE7B7] rounded-full text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 leading-none">
                           <Check className="w-3 h-3 text-[#6EE7B7] shrink-0" />
                           <span><span className="hidden sm:inline">SESSION </span>COMPLETED</span>
                         </span>
@@ -1014,14 +1014,14 @@ export default function WorkoutPage() {
                           <button
                             onClick={() => setShowAddCardio(true)}
                             type="button"
-                            className="h-7 px-3 bg-[#2D6A4F]/25 hover:bg-[#2D6A4F]/35 text-[#6EE7B7] border border-[#6EE7B7]/20 rounded-full text-[11px] font-semibold leading-none transition-all inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+                            className="h-7 px-3 bg-[#2D6A4F]/25 hover:bg-[#2D6A4F]/35 text-[#6EE7B7] border border-[#6EE7B7]/20 rounded-full text-xs font-semibold leading-none transition-all inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
                           >
                             + Cardio
                           </button>
                           <button
                             onClick={handleStartEditingToday}
                             type="button"
-                            className="h-7 px-3 bg-white/10 hover:bg-white/15 text-stone-200 border border-white/10 rounded-full text-[11px] font-medium leading-none transition-all inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+                            className="h-7 px-3 bg-white/10 hover:bg-white/15 text-stone-200 border border-white/10 rounded-full text-xs font-medium leading-none transition-all inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
                           >
                             Edit Session
                           </button>
@@ -1037,7 +1037,7 @@ export default function WorkoutPage() {
                         {sessionMeta.muscles.map((muscle) => (
                           <span
                             key={muscle}
-                            className="bg-white/[0.08] text-stone-300 rounded-full px-2.5 py-0.5 text-[10px] font-medium whitespace-nowrap shrink-0"
+                            className="bg-white/[0.08] text-stone-300 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap shrink-0"
                           >
                             {muscle}
                           </span>
@@ -1047,7 +1047,7 @@ export default function WorkoutPage() {
                       {/* 4-Column Telemetry Bento Strip */}
                       <div className="bg-white/[0.06] border border-white/[0.06] rounded-2xl p-3 grid grid-cols-4 gap-2 text-center mt-4">
                         <div>
-                          <div className="text-[9px] font-bold tracking-wider uppercase text-stone-400">
+                          <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
                             DURATION
                           </div>
                           <div className="text-base font-bold text-white mt-0.5">
@@ -1055,31 +1055,31 @@ export default function WorkoutPage() {
                           </div>
                         </div>
                         <div>
-                          <div className="text-[9px] font-bold tracking-wider uppercase text-stone-400">
+                          <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
                             ENERGY
                           </div>
-                          <div className="text-base font-bold text-[#E05A47] mt-0.5">
+                          <div className="text-base font-bold text-[#B8432F] mt-0.5">
                             {sessionCals > 0 ? `≈ ${sessionCals}` : "—"}
                           </div>
-                          <div className="text-[9px] text-stone-400">kcal (est.)</div>
+                          <div className="text-xs text-stone-400">kcal (est.)</div>
                         </div>
                         <div>
-                          <div className="text-[9px] font-bold tracking-wider uppercase text-stone-400">
+                          <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
                             VOLUME
                           </div>
                           <div className="text-base font-bold text-white mt-0.5">
                             {sVol > 0 ? sVol.toLocaleString() : "3,240"}
                           </div>
-                          <div className="text-[9px] text-stone-400">kg</div>
+                          <div className="text-xs text-stone-400">kg</div>
                         </div>
                         <div>
-                          <div className="text-[9px] font-bold tracking-wider uppercase text-stone-400">
+                          <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
                             SETS
                           </div>
                           <div className="text-base font-bold text-white mt-0.5">
                             {sSets}
                           </div>
-                          <div className="text-[9px] text-stone-400 truncate">
+                          <div className="text-xs text-stone-400 truncate">
                             {sessionExercises.length} mvts
                           </div>
                         </div>
@@ -1090,10 +1090,10 @@ export default function WorkoutPage() {
                     {sessionExercises.length > 0 && (
                       <div className="bg-[#FCFBF9] rounded-[28px] p-5 border border-[#1C1917]/[0.06] shadow-xs">
                         <div className="flex items-center justify-between mb-3.5">
-                          <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+                          <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                             MOVEMENT BREAKDOWN
                           </span>
-                          <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                          <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                             {sessionExercises.length} Completed
                           </span>
                         </div>
@@ -1111,24 +1111,24 @@ export default function WorkoutPage() {
                                 <div className="flex items-center justify-between">
                                   <h3 className="text-sm font-bold text-[#1C1917]">{ex.name}</h3>
                                   {maxWeight > 0 ? (
-                                    <span className="bg-[#E0F2E9] text-[#2D6A4F] rounded-full px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap shrink-0">
+                                    <span className="bg-[#E0F2E9] text-[#2D6A4F] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
                                       Top Set: {maxWeight}kg
                                     </span>
                                   ) : (
-                                    <span className="bg-[#FADCD5] text-[#C94A38] rounded-full px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap shrink-0">
+                                    <span className="bg-[#FADCD5] text-[#C94A38] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
                                       Volume PR
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-[11px] text-[#8C857B] mt-0.5">{targetMuscle}</p>
+                                <p className="text-xs text-[#6B645A] mt-0.5">{targetMuscle}</p>
 
                                 <div className="flex flex-wrap gap-1.5 mt-2.5">
                                   {(ex.sets || []).map((set: SetLog, idx: number) => (
                                     <span
                                       key={set.id}
-                                      className="bg-[#FCFBF9] border border-[#1C1917]/[0.07] text-[#1C1917] rounded-lg px-2.5 py-1 text-[11px] font-mono font-semibold shadow-2xs whitespace-nowrap shrink-0"
+                                      className="bg-[#FCFBF9] border border-[#1C1917]/[0.07] text-[#1C1917] rounded-lg px-2.5 py-1 text-xs font-mono font-semibold shadow-2xs whitespace-nowrap shrink-0"
                                     >
-                                      <span className="text-[#8C857B] mr-1">{idx + 1}</span>
+                                      <span className="text-[#6B645A] mr-1">{idx + 1}</span>
                                       {set.distance !== undefined || ex.type === "cardio"
                                         ? `${set.distance ?? ex.distance ?? 0} ${set.distanceUnit ?? ex.distanceUnit ?? "km"}`
                                         : set.unit === "bodyweight"
@@ -1148,10 +1148,10 @@ export default function WorkoutPage() {
                     {(todaySession.cardioLogs ?? []).length > 0 && (
                       <div className="bg-[#FCFBF9] rounded-[28px] p-5 border border-[#1C1917]/[0.06] shadow-xs">
                         <div className="flex items-center justify-between mb-3.5">
-                          <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+                          <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                             CARDIO & ZONE 2
                           </span>
-                          <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                          <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                             {todaySession.cardioLogs!.length} Logged
                           </span>
                         </div>
@@ -1170,12 +1170,12 @@ export default function WorkoutPage() {
                                   </div>
                                   <div>
                                     <p className="text-xs font-bold text-[#1C1917]">{meta?.label || c.activity}</p>
-                                    <p className="text-[10px] text-[#8C857B]">
+                                    <p className="text-xs text-[#6B645A]">
                                       {c.durationMinutes} min{c.distanceKm ? ` · ${c.distanceKm} ${meta?.unit || "km"}` : ""}
                                     </p>
                                   </div>
                                 </div>
-                                <span className="text-xs font-bold text-[#E05A47]">
+                                <span className="text-xs font-bold text-[#B8432F]">
                                   🔥 {c.caloriesBurned || calcCardioCals(c.activity, c.durationMinutes, bwKg)} kcal
                                 </span>
                               </div>
@@ -1189,7 +1189,7 @@ export default function WorkoutPage() {
                     <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
                       <div className="flex items-start justify-between gap-2 mb-4">
                         <div>
-                          <div className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#2D6A4F] dark:text-[#34D399]">
+                          <div className="text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F] dark:text-[#34D399]">
                             {todaySession.summary ? "ORBIT SUMMARY" : "WHAT YOU LOGGED"}
                           </div>
                           <h3 className="font-serif text-2xl text-[#1C1917] dark:text-[#F4F1EA] mt-0.5 leading-tight">
@@ -1197,7 +1197,7 @@ export default function WorkoutPage() {
                           </h3>
                         </div>
                         {coachIntel.intensityBadge && (
-                        <span className="bg-[#FADCD5]/70 dark:bg-[#341B18] text-[#C94A38] dark:text-[#F87171] rounded-full px-3 py-1 text-[10px] font-bold whitespace-nowrap shrink-0 border border-transparent dark:border-[#E05A47]/30">
+                        <span className="bg-[#FADCD5]/70 dark:bg-[#341B18] text-[#C94A38] dark:text-[#F87171] rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap shrink-0 border border-transparent dark:border-[#E05A47]/30">
                           {coachIntel.intensityBadge}
                         </span>
                         )}
@@ -1207,7 +1207,7 @@ export default function WorkoutPage() {
                         {/* Sub-Card 1: Mint Sage Highlight */}
                         {coachIntel.volumeHighlight && (
                         <div className="bg-[#F2F9F5] dark:bg-[#13221B] border border-[#2D6A4F]/20 dark:border-[#34D399]/25 text-[#1C1917] dark:text-[#E6F4ED] rounded-[20px] p-4">
-                          <div className="text-[10px] font-bold tracking-wider uppercase text-[#2D6A4F] dark:text-[#34D399] flex items-center gap-1.5">
+                          <div className="text-xs font-bold tracking-wider uppercase text-[#2D6A4F] dark:text-[#34D399] flex items-center gap-1.5">
                             <Check className="w-3.5 h-3.5 text-[#2D6A4F] dark:text-[#34D399]" />
                             VOLUME HIGHLIGHT
                           </div>
@@ -1225,7 +1225,7 @@ export default function WorkoutPage() {
                         {/* Sub-Card 2: Warm Stone Progression */}
                         {coachIntel.loadProgression && (
                         <div className="bg-[#F6F3EC] dark:bg-[#181E1A] border border-[#1C1917]/[0.06] dark:border-white/[0.08] rounded-[20px] p-4">
-                          <div className="text-[10px] font-bold tracking-wider uppercase text-[#1C1917] dark:text-[#F4F1EA] flex items-center gap-1.5">
+                          <div className="text-xs font-bold tracking-wider uppercase text-[#1C1917] dark:text-[#F4F1EA] flex items-center gap-1.5">
                             <TrendingUp className="w-3.5 h-3.5 text-[#1C1917] dark:text-[#34D399]" />
                             LOAD PROGRESSION
                           </div>
@@ -1243,8 +1243,8 @@ export default function WorkoutPage() {
                         {/* Sub-Card 3: Deep Botanical Espresso Next Session Tip */}
                         {coachIntel.nextSessionTip && (
                         <div className="bg-[#191D1A] dark:bg-[#101412] text-[#FCFBF9] rounded-[20px] p-4 shadow-md border border-transparent dark:border-white/[0.08]">
-                          <div className="text-[10px] font-bold tracking-wider uppercase text-[#E05A47] flex items-center gap-1.5">
-                            <Sparkles className="w-3.5 h-3.5 text-[#E05A47]" />
+                          <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F] flex items-center gap-1.5">
+                            <Sparkles className="w-3.5 h-3.5 text-[#B8432F]" />
                             NEXT SESSION TIP
                           </div>
                           <p className="text-xs text-stone-200 dark:text-stone-300 leading-relaxed mt-1.5">
@@ -1294,11 +1294,11 @@ export default function WorkoutPage() {
               ) : (
                 <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[28px] p-5 shadow-[0_18px_38px_-12px_rgba(25,29,26,0.28)] mb-4">
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-[10px] font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                    <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7] shrink-0" />
                       ASSIGNED SPLIT · {assignedRoutine?.daysPerWeek || 4} DAYS / WK
                     </span>
-                    <span className="text-[11px] text-stone-300 font-medium truncate max-w-[180px]">
+                    <span className="text-xs text-stone-300 font-medium truncate max-w-[180px]">
                       {assignedRoutine?.planName || "4-Day Upper / Lower Split"}
                     </span>
                   </div>
@@ -1325,7 +1325,7 @@ export default function WorkoutPage() {
                   <button
                     type="button"
                     onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
-                    className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98]"
+                    className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98]"
                   >
                     Load {primarySession.name} →
                   </button>
@@ -1337,7 +1337,7 @@ export default function WorkoutPage() {
                         key={tpl.id}
                         type="button"
                         onClick={() => handleLoadTemplate(tpl)}
-                        className="bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-[11px] whitespace-nowrap shrink-0 transition-all"
+                        className="bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0 transition-all"
                       >
                         <strong className="text-white">{tpl.name}</strong> · {tpl.exercises.length} mvts
                       </button>
@@ -1348,7 +1348,7 @@ export default function WorkoutPage() {
                           key={tpl.id}
                           type="button"
                           onClick={() => handleLoadTemplate(tpl)}
-                          className="bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-[11px] whitespace-nowrap shrink-0 transition-all"
+                          className="bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0 transition-all"
                         >
                           <strong className="text-white">{tpl.name}</strong>
                         </button>
@@ -1362,7 +1362,7 @@ export default function WorkoutPage() {
                 {/* Left Card: Date */}
                 <div className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B]">
+                    <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
                       SESSION DATE
                     </span>
                     <div className="flex items-center gap-1">
@@ -1373,7 +1373,7 @@ export default function WorkoutPage() {
                           y.setDate(y.getDate() - 1);
                           setDate(localDateString(y));
                         }}
-                        className="text-[10px] text-[#57534E] hover:text-[#191D1A] font-bold px-1"
+                        className="text-xs text-[#57534E] hover:text-[#191D1A] font-bold px-1"
                         title="Previous day"
                       >
                         &larr;
@@ -1382,7 +1382,7 @@ export default function WorkoutPage() {
                         type="button"
                         onClick={() => setDate(todayString())}
                         className={cn(
-                          "text-[9px] font-bold px-1.5 py-0.5 rounded-full transition-all",
+                          "text-xs font-bold px-1.5 py-0.5 rounded-full transition-all",
                           date === todayString()
                             ? "bg-[#2D6A4F] text-white"
                             : "bg-[#EFECE4] text-[#57534E]"
@@ -1397,7 +1397,7 @@ export default function WorkoutPage() {
                           y.setDate(y.getDate() + 1);
                           setDate(localDateString(y));
                         }}
-                        className="text-[10px] text-[#57534E] hover:text-[#191D1A] font-bold px-1"
+                        className="text-xs text-[#57534E] hover:text-[#191D1A] font-bold px-1"
                         title="Next day"
                       >
                         &rarr;
@@ -1417,7 +1417,7 @@ export default function WorkoutPage() {
 
                 {/* Right Card: Duration Stepper */}
                 <div className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs flex flex-col justify-between">
-                  <div className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B]">
+                  <div className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
                     DURATION
                   </div>
                   <div className="flex items-center justify-between gap-1 mt-1.5">
@@ -1449,10 +1449,10 @@ export default function WorkoutPage() {
               <div className="mb-4">
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+                    <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                       STRENGTH MOVEMENTS
                     </span>
-                    <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                    <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                       {exercises.length} Exercises
                     </span>
                   </div>
@@ -1460,16 +1460,16 @@ export default function WorkoutPage() {
                     <button
                       type="button"
                       onClick={() => setShowAddExercise(true)}
-                      className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3 py-1 text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
+                      className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
                     >
                       + Add
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowVoice(true)}
-                      className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3 py-1 text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                      className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3 py-1 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      <Mic className="w-3 h-3 text-[#E05A47]" /> Voice
+                      <Mic className="w-3 h-3 text-[#B8432F]" /> Voice
                     </button>
                   </div>
                 </div>
@@ -1495,7 +1495,7 @@ export default function WorkoutPage() {
                     <button
                       type="button"
                       onClick={() => setShowAddExercise(false)}
-                      className="text-[#8C857B] hover:text-[#1C1917] p-2"
+                      className="text-[#6B645A] hover:text-[#1C1917] p-2"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1504,7 +1504,7 @@ export default function WorkoutPage() {
 
                 {exercises.length === 0 && !showAddExercise && (
                   <div className="bg-[#FCFBF9] rounded-[26px] p-6 text-center border border-[#1C1917]/[0.06] shadow-xs">
-                    <Dumbbell className="w-8 h-8 text-[#8C857B] mx-auto mb-2 opacity-60" />
+                    <Dumbbell className="w-8 h-8 text-[#6B645A] mx-auto mb-2 opacity-60" />
                     <p className="font-serif text-lg text-[#1C1917]">No Movements Loaded Yet</p>
                     <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
                       Tap "Load {primarySession.name} →" above or add movements individually.
@@ -1544,7 +1544,7 @@ export default function WorkoutPage() {
                             <h3 className="font-sans font-bold text-base text-[#1C1917] truncate">
                               {ex.name}
                             </h3>
-                            <p className="text-[11px] text-[#8C857B] truncate">
+                            <p className="text-xs text-[#6B645A] truncate">
                               {getExerciseTargetMuscle(ex.name)}
                             </p>
                           </div>
@@ -1553,14 +1553,14 @@ export default function WorkoutPage() {
                           type="button"
                           onClick={() => removeExercise(ex.id)}
                           aria-label={`Remove ${ex.name}`}
-                          className="text-[#8C857B] hover:text-[#E05A47] p-1.5 transition-colors"
+                          className="text-[#6B645A] hover:text-[#B8432F] p-1.5 transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
 
                       {/* Set Table Header */}
-                      <div className="grid grid-cols-12 gap-2 text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B] mt-4 mb-2 px-1">
+                      <div className="grid grid-cols-12 gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] mt-4 mb-2 px-1">
                         <div className="col-span-2 text-center">SET</div>
                         <div className="col-span-3 text-center">PREV</div>
                         <div className="col-span-3 text-center">KG</div>
@@ -1577,13 +1577,13 @@ export default function WorkoutPage() {
                             <div key={set.id} className="grid grid-cols-12 gap-2 items-center">
                               {/* Set badge */}
                               <div className="col-span-2 flex justify-center">
-                                <span className="w-6 h-6 rounded-full bg-[#EFECE4] text-[#1C1917] text-[11px] font-bold flex items-center justify-center">
+                                <span className="w-6 h-6 rounded-full bg-[#EFECE4] text-[#1C1917] text-xs font-bold flex items-center justify-center">
                                   {setIdx + 1}
                                 </span>
                               </div>
 
                               {/* Previous reference */}
-                              <div className="col-span-3 text-center text-xs text-[#8C857B] font-mono truncate">
+                              <div className="col-span-3 text-center text-xs text-[#6B645A] font-mono truncate">
                                 {prevText}
                               </div>
 
@@ -1630,7 +1630,7 @@ export default function WorkoutPage() {
                                   <button
                                     type="button"
                                     onClick={() => updateSet(ex.id, set.id, { completed: true })}
-                                    className="px-2 py-1 min-w-[46px] h-7 rounded-lg border border-[#1C1917]/20 dark:border-white/25 bg-[#F6F3EC] dark:bg-[#18201C] text-[9px] font-bold tracking-wider uppercase text-[#57534E] dark:text-[#9CA39E] hover:border-[#2D6A4F] dark:hover:border-[#34D399] hover:text-[#2D6A4F] dark:hover:text-[#6EE7B7] flex items-center justify-center gap-1 transition-all cursor-pointer"
+                                    className="px-2 py-1 min-w-[46px] h-7 rounded-lg border border-[#1C1917]/20 dark:border-white/25 bg-[#F6F3EC] dark:bg-[#18201C] text-xs font-bold tracking-wider uppercase text-[#57534E] dark:text-[#9CA39E] hover:border-[#2D6A4F] dark:hover:border-[#34D399] hover:text-[#2D6A4F] dark:hover:text-[#6EE7B7] flex items-center justify-center gap-1 transition-all cursor-pointer"
                                   >
                                     Click
                                   </button>
@@ -1638,7 +1638,7 @@ export default function WorkoutPage() {
                                   <button
                                     type="button"
                                     onClick={() => updateSet(ex.id, set.id, { completed: false })}
-                                    className="px-2 py-1 min-w-[46px] h-7 rounded-lg bg-[#2D6A4F] text-white border border-[#34D399]/40 flex items-center justify-center gap-1 text-[9px] font-bold shadow-xs transition-all cursor-pointer"
+                                    className="px-2 py-1 min-w-[46px] h-7 rounded-lg bg-[#2D6A4F] text-white border border-[#34D399]/40 flex items-center justify-center gap-1 text-xs font-bold shadow-xs transition-all cursor-pointer"
                                   >
                                     <Check className="w-3 h-3" /> Done
                                   </button>
@@ -1670,7 +1670,7 @@ export default function WorkoutPage() {
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-sm font-bold text-[#1C1917]">Cardio & Zone 2</h3>
-                    <p className="text-xs text-[#8C857B] truncate">
+                    <p className="text-xs text-[#6B645A] truncate">
                       {cardioLogs.length > 0
                         ? `${cardioLogs.length} activity logged · ~${totalCardioCals} kcal`
                         : "Optional 15m post-lift recovery walk"}
@@ -1680,7 +1680,7 @@ export default function WorkoutPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddCardio(true)}
-                  className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 py-2 text-[11px] font-semibold shrink-0 transition-all cursor-pointer whitespace-nowrap"
+                  className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 py-2 text-xs font-semibold shrink-0 transition-all cursor-pointer whitespace-nowrap"
                 >
                   + Log Cardio
                 </button>
@@ -1699,7 +1699,7 @@ export default function WorkoutPage() {
                       {summarizing ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
-                        <Sparkles className="w-3.5 h-3.5 text-[#E05A47]" />
+                        <Sparkles className="w-3.5 h-3.5 text-[#B8432F]" />
                       )}
                       <span>{summarizing ? "Reviewing..." : "Review this session"}</span>
                     </button>
@@ -1718,7 +1718,7 @@ export default function WorkoutPage() {
                     type="button"
                     onClick={handleSave}
                     disabled={saving}
-                    className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-4 px-6 text-sm font-semibold shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50"
+                    className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-4 px-6 text-sm font-semibold shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50"
                   >
                     {saving ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -1744,7 +1744,7 @@ export default function WorkoutPage() {
                     </button>
                   )}
 
-                  <p className="text-[10px] text-[#8C857B] text-center mt-2.5">
+                  <p className="text-xs text-[#6B645A] text-center mt-2.5">
                     Saves your completed movements and cardio to your training history.
                   </p>
                 </div>
@@ -1759,11 +1759,11 @@ export default function WorkoutPage() {
             {/* 1. Dark Espresso Assigned Split Hero Card */}
             <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[28px] p-5 shadow-xl border border-white/[0.08] relative overflow-hidden">
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-[10px] font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7]" />
                   ASSIGNED SPLIT · {assignedRoutine?.daysPerWeek || 4} DAYS/WK
                 </span>
-                <span className="text-[10px] text-stone-300 font-semibold bg-white/10 px-2 py-0.5 rounded-full">
+                <span className="text-xs text-stone-300 font-semibold bg-white/10 px-2 py-0.5 rounded-full">
                   Choose your effort
                 </span>
               </div>
@@ -1777,7 +1777,7 @@ export default function WorkoutPage() {
                   loading="lazy"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex items-end p-3.5">
-                  <span className="bg-[#E05A47] text-white text-[9px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md shadow-xs">
+                  <span className="bg-[#C94A38] text-white text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md shadow-xs">
                     YOUR NEXT WORKOUT
                   </span>
                 </div>
@@ -1795,7 +1795,7 @@ export default function WorkoutPage() {
               <button
                 type="button"
                 onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
-                className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer mt-4"
+                className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer mt-4"
               >
                 Load {primarySession.name} →
               </button>
@@ -1807,7 +1807,7 @@ export default function WorkoutPage() {
                     key={tpl.id}
                     type="button"
                     onClick={() => handleLoadTemplate(tpl)}
-                    className="bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3 py-1 text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer"
+                    className="bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3 py-1 text-xs whitespace-nowrap shrink-0 transition-all cursor-pointer"
                   >
                     <strong className="text-white">{tpl.name}</strong> · {tpl.exercises.length}m
                   </button>
@@ -1818,7 +1818,7 @@ export default function WorkoutPage() {
                       key={tpl.id}
                       type="button"
                       onClick={() => handleLoadTemplate(tpl)}
-                      className="bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3 py-1 text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer"
+                      className="bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3 py-1 text-xs whitespace-nowrap shrink-0 transition-all cursor-pointer"
                     >
                       <strong className="text-white">{tpl.name}</strong>
                     </button>
@@ -1830,7 +1830,7 @@ export default function WorkoutPage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B]">
+                  <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
                     SESSION DATE
                   </span>
                   <div className="flex items-center gap-1">
@@ -1841,7 +1841,7 @@ export default function WorkoutPage() {
                         y.setDate(y.getDate() - 1);
                         setDate(localDateString(y));
                       }}
-                      className="text-[10px] text-[#57534E] hover:text-[#191D1A] font-bold px-1 cursor-pointer"
+                      className="text-xs text-[#57534E] hover:text-[#191D1A] font-bold px-1 cursor-pointer"
                       title="Previous day"
                     >
                       &larr;
@@ -1850,7 +1850,7 @@ export default function WorkoutPage() {
                       type="button"
                       onClick={() => setDate(todayString())}
                       className={cn(
-                        "text-[9px] font-bold px-2 py-0.5 rounded-full transition-all cursor-pointer",
+                        "text-xs font-bold px-2 py-0.5 rounded-full transition-all cursor-pointer",
                         date === todayString()
                           ? "bg-[#2D6A4F] text-white"
                           : "bg-[#EFECE4] text-[#57534E] hover:text-[#191D1A]"
@@ -1865,7 +1865,7 @@ export default function WorkoutPage() {
                         y.setDate(y.getDate() + 1);
                         setDate(localDateString(y));
                       }}
-                      className="text-[10px] text-[#57534E] hover:text-[#191D1A] font-bold px-1 cursor-pointer"
+                      className="text-xs text-[#57534E] hover:text-[#191D1A] font-bold px-1 cursor-pointer"
                       title="Next day"
                     >
                       &rarr;
@@ -1884,7 +1884,7 @@ export default function WorkoutPage() {
               </div>
 
               <div className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs flex flex-col justify-between">
-                <div className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B]">
+                <div className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
                   DURATION
                 </div>
                 <div className="flex items-center justify-between gap-1 mt-1.5">
@@ -1915,10 +1915,10 @@ export default function WorkoutPage() {
             {/* 3. Weekly Recovery & Volume Telemetry Card */}
             <div className="bg-[#FCFBF9] rounded-[24px] p-5 border border-[#1C1917]/[0.06] shadow-xs space-y-3.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+                <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                   PLAN YOUR RECOVERY
                 </span>
-                <span className="text-[10px] font-semibold text-[#2D6A4F] bg-[#E0F2E9] px-2 py-0.5 rounded-full">
+                <span className="text-xs font-semibold text-[#2D6A4F] bg-[#E0F2E9] px-2 py-0.5 rounded-full">
                   Training history
                 </span>
               </div>
@@ -1926,7 +1926,7 @@ export default function WorkoutPage() {
               <p className="text-sm text-[#57534E]">Recovery is not measured here. Review your recent training and how you feel before choosing your next session.</p>
 
               <div className="pt-2 border-t border-[#1C1917]/[0.06] flex items-center gap-2 text-xs text-[#57534E]">
-                <Sparkles className="w-3.5 h-3.5 text-[#E05A47] shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-[#B8432F] shrink-0" />
                 <span>Your training log helps you plan your next session.</span>
               </div>
             </div>
@@ -1937,10 +1937,10 @@ export default function WorkoutPage() {
             {/* 1. Strength Movements Header Row */}
             <div className="flex items-center justify-between gap-2 bg-[#FCFBF9] rounded-[24px] p-4 border border-[#1C1917]/[0.06] shadow-xs">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+                <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                   STRENGTH MOVEMENTS
                 </span>
-                <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                   {exercises.length} Exercises
                 </span>
               </div>
@@ -1957,7 +1957,7 @@ export default function WorkoutPage() {
                   onClick={() => setShowVoice(true)}
                   className="bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <Mic className="w-3.5 h-3.5 text-[#E05A47]" /> Voice Log
+                  <Mic className="w-3.5 h-3.5 text-[#B8432F]" /> Voice Log
                 </button>
               </div>
             </div>
@@ -1984,7 +1984,7 @@ export default function WorkoutPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddExercise(false)}
-                  className="text-[#8C857B] hover:text-[#1C1917] p-2 cursor-pointer"
+                  className="text-[#6B645A] hover:text-[#1C1917] p-2 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1994,7 +1994,7 @@ export default function WorkoutPage() {
             {/* Empty State */}
             {exercises.length === 0 && !showAddExercise && (
               <div className="bg-[#FCFBF9] rounded-[26px] p-8 text-center border border-[#1C1917]/[0.06] shadow-xs">
-                <Dumbbell className="w-10 h-10 text-[#8C857B] mx-auto mb-2 opacity-60" />
+                <Dumbbell className="w-10 h-10 text-[#6B645A] mx-auto mb-2 opacity-60" />
                 <p className="font-serif text-xl text-[#1C1917]">No Movements Loaded Yet</p>
                 <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
                   Tap "Load {primarySession.name} →" on the left or add movements individually.
@@ -2025,20 +2025,20 @@ export default function WorkoutPage() {
                         <h3 className="font-sans font-bold text-base text-[#1C1917] truncate">
                           {ex.name}
                         </h3>
-                        <p className="text-[11px] text-[#8C857B] truncate">
+                        <p className="text-xs text-[#6B645A] truncate">
                           {getExerciseTargetMuscle(ex.name)} · Progressive Hypertrophy
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="bg-[#FADCD5] text-[#C94A38] text-[10px] font-bold px-2 py-0.5 rounded-full">
+                      <span className="bg-[#FADCD5] text-[#C94A38] text-xs font-bold px-2 py-0.5 rounded-full">
                         Record your own best
                       </span>
                       <button
                         type="button"
                         onClick={() => removeExercise(ex.id)}
                         aria-label={`Remove ${ex.name}`}
-                        className="text-[#8C857B] hover:text-[#E05A47] p-1.5 transition-colors cursor-pointer"
+                        className="text-[#6B645A] hover:text-[#B8432F] p-1.5 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -2049,7 +2049,7 @@ export default function WorkoutPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#1C1917]/[0.06] text-[10px] font-bold tracking-wider uppercase text-[#8C857B]">
+                        <tr className="border-b border-[#1C1917]/[0.06] text-xs font-bold tracking-wider uppercase text-[#6B645A]">
                           <th className="py-2 px-2 text-center w-12">SET</th>
                           <th className="py-2 px-3 text-center">PREVIOUS SET</th>
                           <th className="py-2 px-3 text-center">WEIGHT (KG)</th>
@@ -2064,11 +2064,11 @@ export default function WorkoutPage() {
                           return (
                             <tr key={set.id} className="hover:bg-black/[0.01]">
                               <td className="py-2.5 px-2 text-center">
-                                <span className="w-6 h-6 rounded-full bg-[#EFECE4] text-[#1C1917] text-[11px] font-bold inline-flex items-center justify-center">
+                                <span className="w-6 h-6 rounded-full bg-[#EFECE4] text-[#1C1917] text-xs font-bold inline-flex items-center justify-center">
                                   {setIdx + 1}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-3 text-center font-mono text-[#8C857B]">
+                              <td className="py-2.5 px-3 text-center font-mono text-[#6B645A]">
                                 {prevText}
                               </td>
                               <td className="py-2.5 px-3 text-center">
@@ -2097,7 +2097,7 @@ export default function WorkoutPage() {
                                 />
                               </td>
                               <td className="py-2.5 px-3 text-center">
-                                <span className="bg-[#EFECE4] text-[#57534E] text-[11px] font-semibold px-2 py-0.5 rounded-md">
+                                <span className="bg-[#EFECE4] text-[#57534E] text-xs font-semibold px-2 py-0.5 rounded-md">
                                   —
                                 </span>
                               </td>
@@ -2106,7 +2106,7 @@ export default function WorkoutPage() {
                                   <button
                                     type="button"
                                     onClick={() => updateSet(ex.id, set.id, { completed: true })}
-                                    className="px-2.5 py-1.5 min-w-[54px] h-8 rounded-lg border border-[#1C1917]/20 dark:border-white/25 bg-[#F6F3EC] dark:bg-[#18201C] text-[10px] font-bold tracking-wider uppercase text-[#57534E] dark:text-[#9CA39E] hover:border-[#2D6A4F] dark:hover:border-[#34D399] hover:text-[#2D6A4F] dark:hover:text-[#6EE7B7] flex items-center justify-center gap-1 transition-all cursor-pointer ml-auto"
+                                    className="px-2.5 py-1.5 min-w-[54px] h-8 rounded-lg border border-[#1C1917]/20 dark:border-white/25 bg-[#F6F3EC] dark:bg-[#18201C] text-xs font-bold tracking-wider uppercase text-[#57534E] dark:text-[#9CA39E] hover:border-[#2D6A4F] dark:hover:border-[#34D399] hover:text-[#2D6A4F] dark:hover:text-[#6EE7B7] flex items-center justify-center gap-1 transition-all cursor-pointer ml-auto"
                                   >
                                     Click
                                   </button>
@@ -2114,7 +2114,7 @@ export default function WorkoutPage() {
                                   <button
                                     type="button"
                                     onClick={() => updateSet(ex.id, set.id, { completed: false })}
-                                    className="px-2.5 py-1.5 min-w-[54px] h-8 rounded-lg bg-[#2D6A4F] text-white border border-[#34D399]/40 flex items-center justify-center gap-1 text-[10px] font-bold shadow-xs transition-all cursor-pointer ml-auto"
+                                    className="px-2.5 py-1.5 min-w-[54px] h-8 rounded-lg bg-[#2D6A4F] text-white border border-[#34D399]/40 flex items-center justify-center gap-1 text-xs font-bold shadow-xs transition-all cursor-pointer ml-auto"
                                   >
                                     <Check className="w-3.5 h-3.5" /> Done
                                   </button>
@@ -2135,7 +2135,7 @@ export default function WorkoutPage() {
                     >
                       <Plus className="w-3.5 h-3.5" /> Add Set
                     </button>
-                    <span className="text-[11px] text-[#8C857B] bg-[#EFECE4] px-2.5 py-0.5 rounded-full">
+                    <span className="text-xs text-[#6B645A] bg-[#EFECE4] px-2.5 py-0.5 rounded-full">
                       Suggested rest: 90s
                     </span>
                   </div>
@@ -2151,7 +2151,7 @@ export default function WorkoutPage() {
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-sm font-bold text-[#1C1917]">Cardio & Zone 2</h3>
-                    <p className="text-xs text-[#8C857B] truncate">
+                    <p className="text-xs text-[#6B645A] truncate">
                       {cardioLogs.length > 0
                         ? `${cardioLogs.length} activity logged · ~${totalCardioCals} kcal`
                         : "Optional 15m post-lift recovery walk"}
@@ -2161,7 +2161,7 @@ export default function WorkoutPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddCardio(true)}
-                  className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 py-2 text-[11px] font-semibold shrink-0 transition-all cursor-pointer whitespace-nowrap"
+                  className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 py-2 text-xs font-semibold shrink-0 transition-all cursor-pointer whitespace-nowrap"
                 >
                   + Log Cardio
                 </button>
@@ -2180,7 +2180,7 @@ export default function WorkoutPage() {
                       {summarizing ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
-                        <Sparkles className="w-3.5 h-3.5 text-[#E05A47]" />
+                        <Sparkles className="w-3.5 h-3.5 text-[#B8432F]" />
                       )}
                       <span>{summarizing ? "Reviewing..." : "Review this session"}</span>
                     </button>
@@ -2199,7 +2199,7 @@ export default function WorkoutPage() {
                     type="button"
                     onClick={handleSave}
                     disabled={saving}
-                    className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-4 px-6 text-sm font-semibold shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50"
+                    className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-4 px-6 text-sm font-semibold shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50"
                   >
                     {saving ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -2225,7 +2225,7 @@ export default function WorkoutPage() {
                     </button>
                   )}
 
-                  <p className="text-[10px] text-[#8C857B] text-center mt-2.5">
+                  <p className="text-xs text-[#6B645A] text-center mt-2.5">
                     Saves your completed movements and cardio to your training history.
                   </p>
                 </div>
@@ -2244,10 +2244,10 @@ export default function WorkoutPage() {
           {/* Section 1: Assigned Architecture */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+              <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                 ASSIGNED ARCHITECTURE · {assignedRoutine?.daysPerWeek || 4} SESSIONS / WK
               </span>
-              <span className="bg-[#D1FAE5] text-[#1B4332] text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+              <span className="bg-[#D1FAE5] text-[#1B4332] text-xs font-bold px-2.5 py-0.5 rounded-full">
                 {assignedRoutine?.planName ? "UPPER / LOWER" : "STARTER"}
               </span>
             </div>
@@ -2274,7 +2274,7 @@ export default function WorkoutPage() {
                             className="w-full h-full object-cover"
                             loading="lazy"
                           />
-                          <div className="absolute inset-x-0 bottom-0 bg-[#191D1A]/85 text-white text-[8px] font-bold text-center py-0.5 tracking-wider uppercase">
+                          <div className="absolute inset-x-0 bottom-0 bg-[#191D1A]/85 text-white text-xs font-bold text-center py-0.5 tracking-wider uppercase">
                             {meta.badgeLabel}
                           </div>
                         </div>
@@ -2282,17 +2282,17 @@ export default function WorkoutPage() {
                         {/* Middle Info */}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 whitespace-nowrap">
-                            <span className="bg-[#D1FAE5] dark:bg-[#142B20] text-[#1B4332] dark:text-[#6EE7B7] border border-transparent dark:border-[#34D399]/20 text-[9px] font-bold px-2 py-0.5 rounded-full">
+                            <span className="bg-[#D1FAE5] dark:bg-[#142B20] text-[#1B4332] dark:text-[#6EE7B7] border border-transparent dark:border-[#34D399]/20 text-xs font-bold px-2 py-0.5 rounded-full">
                               ASSIGNED
                             </span>
-                            <span className="text-[11px] font-serif italic text-[#57534E]">
+                            <span className="text-xs font-serif italic text-[#57534E]">
                               45 min · ~340 kcal
                             </span>
                           </div>
                           <h3 className="font-serif font-bold text-[15px] sm:text-lg text-[#1C1917] dark:text-[#F4F1EA] leading-snug mt-1 whitespace-nowrap truncate">
                             {tpl.name}
                           </h3>
-                          <p className="text-xs text-[#8C857B] truncate">
+                          <p className="text-xs text-[#6B645A] truncate">
                             {tpl.exercises.length} exercises · {totalSetsCount} sets
                           </p>
                         </div>
@@ -2302,7 +2302,7 @@ export default function WorkoutPage() {
                           <button
                             type="button"
                             onClick={() => handleLoadTemplate(tpl)}
-                            className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-all shadow-xs cursor-pointer active:scale-95"
+                            className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all shadow-xs cursor-pointer active:scale-95"
                           >
                             Load →
                           </button>
@@ -2314,7 +2314,7 @@ export default function WorkoutPage() {
                                 [tpl.id]: !prev[tpl.id],
                               }))
                             }
-                            className="w-6 h-6 flex items-center justify-center text-[#8C857B] hover:text-[#1C1917] transition-colors cursor-pointer"
+                            className="w-6 h-6 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917] transition-colors cursor-pointer"
                           >
                             {isExpanded ? (
                               <ChevronUp className="w-4 h-4" />
@@ -2328,7 +2328,7 @@ export default function WorkoutPage() {
                       {/* Expanded Movement Drawer */}
                       {isExpanded && (
                         <div className="bg-[#F6F3EC] rounded-[20px] p-3.5 mt-3.5 space-y-2 border border-[#1C1917]/[0.05] animate-slide-down">
-                          <div className="flex items-center justify-between text-[10px] font-bold text-[#8C857B] tracking-wider uppercase mb-1">
+                          <div className="flex items-center justify-between text-xs font-bold text-[#6B645A] tracking-wider uppercase mb-1">
                             <span>{tpl.exercises.length} SCHEDULED MOVEMENTS</span>
                             <span>Phase 2 · Wave 1</span>
                           </div>
@@ -2341,13 +2341,13 @@ export default function WorkoutPage() {
                                 <span className="font-semibold text-[#1C1917]">
                                   {exIdx + 1}. {ex.name}
                                 </span>
-                                <span className="text-[10px] text-[#8C857B] block">
+                                <span className="text-xs text-[#6B645A] block">
                                   {getExerciseTargetMuscle(ex.name)}
                                 </span>
                               </div>
                               <div className="text-right shrink-0 font-medium text-[#1C1917]">
                                 {ex.defaultSets} × {ex.defaultReps}{" "}
-                                <span className="text-[10px] text-[#2D6A4F]">RPE 8</span>
+                                <span className="text-xs text-[#2D6A4F]">RPE 8</span>
                               </div>
                             </div>
                           ))}
@@ -2363,7 +2363,7 @@ export default function WorkoutPage() {
           {/* Section 2: Curated Splits by Muscle Group (2x2 Grid) */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
+              <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
                 CURATED SPLITS · BY MUSCLE GROUP
               </span>
             </div>
@@ -2383,7 +2383,7 @@ export default function WorkoutPage() {
                         className="w-full h-full object-cover"
                         loading="lazy"
                       />
-                      <span className="absolute top-2 left-2 bg-[#191D1A]/85 backdrop-blur-md text-[#F4F1EA] border border-white/15 px-2.5 py-1 rounded-full text-[10px] font-bold shadow-xs">
+                      <span className="absolute top-2 left-2 bg-[#191D1A]/85 backdrop-blur-md text-[#F4F1EA] border border-white/15 px-2.5 py-1 rounded-full text-xs font-bold shadow-xs">
                         45 min
                       </span>
                     </div>
@@ -2392,18 +2392,18 @@ export default function WorkoutPage() {
                         <h4 className="font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA] leading-tight">
                           {preset.name}
                         </h4>
-                        <p className="text-[11px] text-[#57534E] dark:text-[#9CA39E] mt-1 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-[#57534E] dark:text-[#9CA39E] mt-1 line-clamp-2 leading-relaxed">
                           {preset.description || "Targeted resistance routine for muscle stimulation."}
                         </p>
                       </div>
                       <div className="flex items-center justify-between mt-3 pt-2 border-t border-[#1C1917]/[0.05] dark:border-white/[0.06]">
-                        <span className="bg-[#D1FAE5] dark:bg-[#142B20] text-[#1B4332] dark:text-[#6EE7B7] border border-transparent dark:border-[#34D399]/20 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        <span className="bg-[#D1FAE5] dark:bg-[#142B20] text-[#1B4332] dark:text-[#6EE7B7] border border-transparent dark:border-[#34D399]/20 text-xs font-bold px-2 py-0.5 rounded-full">
                           {preset.exercises.length} mvts
                         </span>
                         <button
                           type="button"
                           onClick={() => handleLoadTemplate(preset)}
-                          className="bg-[#EFECE4] dark:bg-[#1C221E] hover:bg-[#191D1A] dark:hover:bg-[#2D6A4F] hover:text-white text-[#1C1917] dark:text-[#F4F1EA] rounded-full px-3 py-1 text-[11px] font-semibold transition-all cursor-pointer border border-transparent dark:border-white/[0.06]"
+                          className="bg-[#EFECE4] dark:bg-[#1C221E] hover:bg-[#191D1A] dark:hover:bg-[#2D6A4F] hover:text-white text-[#1C1917] dark:text-[#F4F1EA] rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer border border-transparent dark:border-white/[0.06]"
                         >
                           Load
                         </button>
@@ -2418,10 +2418,10 @@ export default function WorkoutPage() {
           {/* Section 3: Personal Workout Templates */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
+              <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
                 PERSONAL WORKOUT TEMPLATES
               </span>
-              <span className="text-xs font-semibold text-[#8C857B]">
+              <span className="text-xs font-semibold text-[#6B645A]">
                 {customTemplates.length} / 8 Slots
               </span>
             </div>
@@ -2436,7 +2436,7 @@ export default function WorkoutPage() {
                   >
                     <div className="min-w-0 flex-1">
                       <h4 className="font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA] truncate">{tpl.name}</h4>
-                      <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] truncate">
+                      <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate">
                         {tpl.exercises.length} exercises · Created by you
                       </p>
                     </div>
@@ -2444,14 +2444,14 @@ export default function WorkoutPage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteTemplate(tpl.id)}
-                        className="text-[#8C857B] hover:text-[#E05A47] p-1.5 transition-colors cursor-pointer"
+                        className="text-[#6B645A] hover:text-[#B8432F] p-1.5 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleLoadTemplate(tpl)}
-                        className="bg-[#191D1A] text-white rounded-full px-3 py-1 text-[11px] font-semibold cursor-pointer"
+                        className="bg-[#191D1A] text-white rounded-full px-3 py-1 text-xs font-semibold cursor-pointer"
                       >
                         Load
                       </button>
@@ -2488,16 +2488,16 @@ export default function WorkoutPage() {
           {/* 1. Monthly Archive Summary Banner */}
           <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[26px] p-4 shadow-lg mb-4">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-stone-400">
+              <span className="text-xs font-bold tracking-[0.14em] uppercase text-stone-400">
                 {historyArchiveMetrics.month} ARCHIVE
               </span>
-              <span className="bg-[#2D6A4F]/35 text-[#6EE7B7] rounded-full px-2.5 py-0.5 text-[9px] font-bold tracking-wider uppercase">
+              <span className="bg-[#2D6A4F]/35 text-[#6EE7B7] rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wider uppercase">
                 ACTIVE CADENCE
               </span>
             </div>
             <div className="bg-white/[0.06] rounded-2xl p-3 grid grid-cols-3 gap-2 text-center">
               <div>
-                <div className="text-[9px] font-bold tracking-wider uppercase text-stone-400">
+                <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
                   SESSIONS
                 </div>
                 <div className="text-sm sm:text-base font-bold text-white mt-0.5">
@@ -2505,7 +2505,7 @@ export default function WorkoutPage() {
                 </div>
               </div>
               <div>
-                <div className="text-[9px] font-bold tracking-wider uppercase text-stone-400">
+                <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
                   TOTAL VOLUME
                 </div>
                 <div className="text-sm sm:text-base font-bold text-white mt-0.5">
@@ -2513,10 +2513,10 @@ export default function WorkoutPage() {
                 </div>
               </div>
               <div>
-                <div className="text-[9px] font-bold tracking-wider uppercase text-stone-400">
+                <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
                   AVG BURN
                 </div>
-                <div className="text-sm sm:text-base font-bold text-[#E05A47] mt-0.5">
+                <div className="text-sm sm:text-base font-bold text-[#B8432F] mt-0.5">
                   🔥 {historyArchiveMetrics.avgCaloriesBurned}{" "}
                   <span className="font-serif italic font-normal text-xs text-stone-300">kcal</span>
                 </div>
@@ -2550,14 +2550,14 @@ export default function WorkoutPage() {
 
           {/* 3. Chronological Session Log Cards */}
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917]">
+            <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
               SESSION LOG ({filteredHistory.length})
             </span>
           </div>
 
           {filteredHistory.length === 0 ? (
             <div className="bg-[#FCFBF9] rounded-[26px] p-8 text-center border border-[#1C1917]/[0.06] shadow-xs">
-              <Dumbbell className="w-8 h-8 text-[#8C857B] mx-auto mb-2 opacity-60" />
+              <Dumbbell className="w-8 h-8 text-[#6B645A] mx-auto mb-2 opacity-60" />
               <p className="font-serif text-lg text-[#1C1917]">No Sessions Found in Filter</p>
               <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
                 Log a workout or select "All Sessions" to view your historical archive.
@@ -2622,30 +2622,30 @@ export default function WorkoutPage() {
                         </div>
                       </div>
 
-                      <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-1 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                      <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0">
                         {formattedDateStr}
                       </span>
                     </div>
 
                     {/* Telemetry Pills Row */}
                     <div className="flex flex-wrap items-center gap-1.5 mt-3">
-                      <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                      <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                         {meta.category}
                       </span>
                       {s.exercises.length > 0 && (
-                        <span className="bg-[#D1FAE5] text-[#1B4332] rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                        <span className="bg-[#D1FAE5] text-[#1B4332] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                           {s.exercises.length} exercises · {totalSetsCount} sets
                         </span>
                       )}
                       {(s.cardioLogs ?? []).length > 0 && (
-                        <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                        <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                           🏃 {s.cardioLogs!.length} Cardio
                         </span>
                       )}
-                      <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                      <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                         {s.durationMinutes || 45} min
                       </span>
-                      <span className="bg-[#FADCD5]/80 text-[#C94A38] rounded-full px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap shrink-0">
+                      <span className="bg-[#FADCD5]/80 text-[#C94A38] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
                         ≈ {cals} kcal
                       </span>
                     </div>
@@ -2655,7 +2655,7 @@ export default function WorkoutPage() {
                       <div className="bg-[#F6F3EC] rounded-2xl p-3 mt-3 text-xs text-[#1C1917] leading-relaxed">
                         <p className="text-stone-700">{topSetsSummary}</p>
                         {s.summary && (
-                          <div className="text-[11px] font-medium text-[#2D6A4F] mt-1.5 flex items-center gap-1.5">
+                          <div className="text-xs font-medium text-[#2D6A4F] mt-1.5 flex items-center gap-1.5">
                             <Sparkles className="w-3 h-3 text-[#2D6A4F] shrink-0" />
                             <span className="truncate">
                               {s.summary.replace(/\*\*/g, "").slice(0, 90)}...
@@ -2671,7 +2671,7 @@ export default function WorkoutPage() {
                         {s.exercises.map((ex) => (
                           <div key={ex.id} className="text-xs">
                             <span className="font-semibold text-[#1C1917]">{ex.name}:</span>{" "}
-                            <span className="text-[#8C857B]">
+                            <span className="text-[#6B645A]">
                               {ex.sets.map((st) => `${st.weight || 0}kg × ${st.reps}`).join(", ")}
                             </span>
                           </div>
@@ -2740,7 +2740,7 @@ export default function WorkoutPage() {
           )}
         >
           <div>
-            <label className="text-xs font-bold text-[#8C857B] uppercase tracking-wider block mb-1.5">
+            <label className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-1.5">
               Body Weight (kg)
             </label>
             <input
@@ -2757,7 +2757,7 @@ export default function WorkoutPage() {
 
           {bodyWeightEntries.slice(0, 3).length > 0 && (
             <div className="space-y-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C857B]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#6B645A]">
                 Recent Entries
               </span>
               {bodyWeightEntries.slice(0, 3).map((e) => (
@@ -2802,7 +2802,7 @@ export default function WorkoutPage() {
           )}
         >
           <div>
-            <label className="text-xs font-bold text-[#8C857B] uppercase tracking-wider block mb-1.5">
+            <label className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-1.5">
               Template Name
             </label>
             <input
@@ -2892,7 +2892,7 @@ function AddCardioModal({
     >
       {/* Activity picker */}
       <div className="mb-4">
-        <label className="text-[10px] font-bold text-[#8C857B] uppercase tracking-wider block mb-2">
+        <label className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-2">
           SELECT ACTIVITY
         </label>
         <div className="grid grid-cols-2 gap-2">
@@ -2923,7 +2923,7 @@ function AddCardioModal({
       {/* Duration + Distance */}
       <div className="grid grid-cols-2 gap-3 mb-4">
         <div>
-          <label className="text-[10px] font-bold text-[#8C857B] uppercase tracking-wider block mb-1">
+          <label className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-1">
             DURATION (MIN)
           </label>
           <input
@@ -2936,7 +2936,7 @@ function AddCardioModal({
           />
         </div>
         <div>
-          <label className="text-[10px] font-bold text-[#8C857B] uppercase tracking-wider block mb-1">
+          <label className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-1">
             DISTANCE ({meta.unit})
           </label>
           <input
@@ -2955,7 +2955,7 @@ function AddCardioModal({
       {/* Burn preview */}
       {estCals > 0 && (
         <div className="bg-[#FADCD5]/70 border border-[#E05A47]/20 rounded-2xl p-2.5 mb-4 flex items-center gap-2 text-xs font-bold text-[#C94A38]">
-          <Flame className="w-4 h-4 text-[#E05A47]" />
+          <Flame className="w-4 h-4 text-[#B8432F]" />
           <span>🔥 ~{estCals} kcal estimated burn</span>
         </div>
       )}

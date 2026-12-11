@@ -63,7 +63,7 @@ export default function OnboardingSetupSettings({
 
           <Link
             href="/onboarding?mode=update"
-            className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm px-5 py-2.5 rounded-xl font-bold shrink-0 shadow-sm bg-[#E05A47] hover:bg-[#C94A38] text-white transition-all cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm px-5 py-2.5 rounded-xl font-bold shrink-0 shadow-sm bg-[#C94A38] hover:bg-[#B23D2D] text-white transition-all cursor-pointer"
           >
             <Sliders className="w-4 h-4" />
             <span>Review & Update Setup →</span>
@@ -84,7 +84,7 @@ export default function OnboardingSetupSettings({
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span
-                  className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full"
+                  className="text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-full"
                   style={{
                     background: "rgba(245, 158, 11, 0.15)",
                     color: "var(--status-warning, #d97706)",

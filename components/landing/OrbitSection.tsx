@@ -69,7 +69,7 @@ export default function OrbitSection() {
           className="pointer-events-auto absolute top-[50%] -translate-y-1/2 left-4 xl:left-10 z-10 opacity-95 shadow-lg animate-[satatFloatSlow_5s_ease-in-out_infinite]"
         >
           <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap shadow-xs hover:border-[#E05A47] transition-colors">
-            <Moon className="w-4 h-4 text-[#E05A47] shrink-0" />
+            <Moon className="w-4 h-4 text-[#B8432F] shrink-0" />
             <span>How to improve my deep sleep score?</span>
           </div>
         </div>
@@ -126,7 +126,7 @@ export default function OrbitSection() {
           className="pointer-events-auto absolute top-[48%] -translate-y-1/2 right-4 xl:right-10 z-0 blur-[1.5px] opacity-45 scale-90 animate-[satatFloatDelayed_6.5s_ease-in-out_infinite] hover:blur-none hover:opacity-100 hover:scale-100 transition-all duration-300"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap">
-            <Sparkles className="w-3.5 h-3.5 text-[#E05A47] shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 text-[#B8432F] shrink-0" />
             <span>Shift Deep Work to dopamine peak</span>
           </div>
         </div>
@@ -150,7 +150,7 @@ export default function OrbitSection() {
           <span>How was my protein intake today?</span>
         </div>
         <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap shrink-0">
-          <Moon className="w-3.5 h-3.5 text-[#E05A47] shrink-0" />
+          <Moon className="w-3.5 h-3.5 text-[#B8432F] shrink-0" />
           <span>How to improve my deep sleep score?</span>
         </div>
         <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap shrink-0">

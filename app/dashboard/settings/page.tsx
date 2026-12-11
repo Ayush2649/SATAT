@@ -29,7 +29,7 @@ export default async function SettingsPage() {
       {/* ── Page Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-[10px] font-bold tracking-[0.14em] uppercase text-[#8C857B] dark:text-[#6E7872]">
+          <div className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] dark:text-[#6E7872]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F] dark:bg-[#34D399]" />
             YOUR PREFERENCES
           </div>
@@ -48,7 +48,7 @@ export default async function SettingsPage() {
         <div className="lg:col-span-5 space-y-6">
           {/* Card 1: Profile Identity Card */}
           <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
-            <div className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#8C857B] dark:text-[#6E7872] mb-3">
+            <div className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] dark:text-[#6E7872] mb-3">
               PROFILE IDENTITY
             </div>
             <div className="flex items-center gap-4">
@@ -70,7 +70,7 @@ export default async function SettingsPage() {
                   <p className="text-base font-bold truncate text-[#1C1917] dark:text-[#F4F1EA]">
                     {session?.user?.name || "Practitioner"}
                   </p>
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[#E6F4ED] dark:bg-[#13221B] text-[#2D6A4F] dark:text-[#6EE7B7] border border-[#2D6A4F]/20 shrink-0">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-[#E6F4ED] dark:bg-[#13221B] text-[#2D6A4F] dark:text-[#6EE7B7] border border-[#2D6A4F]/20 shrink-0">
                     Active
                   </span>
                 </div>
@@ -78,11 +78,11 @@ export default async function SettingsPage() {
                   {session?.user?.email || "Google Account Connected"}
                 </p>
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#8C857B] dark:text-[#6E7872]">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B645A] dark:text-[#6E7872]">
                     <Shield className="w-3 h-3 text-[#2D6A4F] dark:text-[#34D399]" /> Google SSO
                   </span>
                   <span className="text-stone-300 dark:text-white/20">·</span>
-                  <span className="text-[10px] font-semibold text-[#8C857B] dark:text-[#6E7872]">
+                  <span className="text-xs font-semibold text-[#6B645A] dark:text-[#6E7872]">
                     Google account connected
                   </span>
                 </div>

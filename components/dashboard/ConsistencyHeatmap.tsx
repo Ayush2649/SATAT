@@ -331,7 +331,7 @@ export default function ConsistencyHeatmap({
   const getPebbleStyle = (tier: string) => {
     switch (tier) {
       case "rest":
-        return "bg-[#EFECE4] dark:bg-[#181E1A] text-[#8C857B] dark:text-[#6E7872]";
+        return "bg-[#EFECE4] dark:bg-[#181E1A] text-[#6B645A] dark:text-[#6E7872]";
       case "mid":
         return "bg-[#A7F3D0] text-[#065F46] dark:bg-[#163828] dark:text-[#6EE7B7] dark:border dark:border-[#34D399]/25";
       case "target":
@@ -339,9 +339,9 @@ export default function ConsistencyHeatmap({
       case "today":
         return "bg-[#2D6A4F] text-white font-bold ring-2 ring-[#E05A47] dark:ring-[#34D399] ring-offset-2 ring-offset-[#FCFBF9] dark:ring-offset-[#141916]";
       case "overflow":
-        return "bg-[#EFECE4]/40 dark:bg-[#181E1A]/40 text-[#8C857B]/40 dark:text-[#6E7872]/40";
+        return "bg-[#EFECE4]/40 dark:bg-[#181E1A]/40 text-[#6B645A]/40 dark:text-[#6E7872]/40";
       default:
-        return "bg-[#EFECE4] dark:bg-[#181E1A] text-[#8C857B] dark:text-[#6E7872]";
+        return "bg-[#EFECE4] dark:bg-[#181E1A] text-[#6B645A] dark:text-[#6E7872]";
     }
   };
 
@@ -350,7 +350,7 @@ export default function ConsistencyHeatmap({
       {/* 1. Header Row — Fixed Single-Line Title without truncation */}
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="shrink-0">
-          <div className="text-[9px] font-bold tracking-[0.15em] uppercase text-[#8C857B] dark:text-[#6E7872]">
+          <div className="text-xs font-bold tracking-[0.15em] uppercase text-[#6B645A] dark:text-[#6E7872]">
             CONTINUITY · सतत्
           </div>
           <h2 className="font-serif text-[1.15rem] sm:text-xl text-[#1C1917] dark:text-[#F4F1EA] leading-tight whitespace-nowrap">
@@ -366,10 +366,10 @@ export default function ConsistencyHeatmap({
               setViewMode("month");
               setSelectedCell(null);
             }}
-            className={`rounded-full py-1 text-[10px] transition-all ${
+            className={`rounded-full py-1 text-xs transition-all ${
               viewMode === "month"
                 ? "bg-[#191D1A] dark:bg-[#1E4D38] text-white dark:text-[#E6F4ED] px-3.5 font-bold shadow-xs"
-                : "text-[#8C857B] dark:text-[#6E7872] hover:text-[#1C1917] dark:hover:text-[#F4F1EA] px-3 font-semibold"
+                : "text-[#6B645A] dark:text-[#6E7872] hover:text-[#1C1917] dark:hover:text-[#F4F1EA] px-3 font-semibold"
             }`}
           >
             Month
@@ -380,10 +380,10 @@ export default function ConsistencyHeatmap({
               setViewMode("year");
               setSelectedCell(null);
             }}
-            className={`rounded-full py-1 text-[10px] transition-all ${
+            className={`rounded-full py-1 text-xs transition-all ${
               viewMode === "year"
                 ? "bg-[#191D1A] dark:bg-[#1E4D38] text-white dark:text-[#E6F4ED] px-3.5 font-bold shadow-xs"
-                : "text-[#8C857B] dark:text-[#6E7872] hover:text-[#1C1917] dark:hover:text-[#F4F1EA] px-3 font-semibold"
+                : "text-[#6B645A] dark:text-[#6E7872] hover:text-[#1C1917] dark:hover:text-[#F4F1EA] px-3 font-semibold"
             }`}
           >
             Year
@@ -394,25 +394,25 @@ export default function ConsistencyHeatmap({
       {/* 2. 2x2 Dynamic Summary Pill Grid */}
       <div className="grid grid-cols-2 gap-2.5 mt-4">
         {/* Pill 1: Streak */}
-        <div className="bg-[#FDF2F0] text-[#C84331] dark:bg-[#2A1816] dark:text-[#F87171] dark:border dark:border-[#E05A47]/25 border border-[#E05A47]/15 rounded-full py-2 px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <div className="bg-[#FDF2F0] text-[#C84331] dark:bg-[#2A1816] dark:text-[#F87171] dark:border dark:border-[#E05A47]/25 border border-[#E05A47]/15 rounded-full py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
           <span>🔥</span>
           <span>{currentSummary.streak} Streak</span>
         </div>
 
         {/* Pill 2: Adherence */}
-        <div className="bg-[#D8F3DC] text-[#1B4332] dark:bg-[#142E22] dark:text-[#6EE7B7] dark:border dark:border-[#34D399]/25 border border-[#2D6A4F]/15 rounded-full py-2 px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <div className="bg-[#D8F3DC] text-[#1B4332] dark:bg-[#142E22] dark:text-[#6EE7B7] dark:border dark:border-[#34D399]/25 border border-[#2D6A4F]/15 rounded-full py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
           <span>🌿</span>
           <span>{currentSummary.adherence} Adherence</span>
         </div>
 
         {/* Pill 3: Best */}
-        <div className="bg-[#F6F3EC] text-[#1C1917] dark:bg-[#1C221E] dark:text-[#F4F1EA] dark:border dark:border-white/[0.07] border border-[#1C1917]/[0.06] rounded-full py-2 px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <div className="bg-[#F6F3EC] text-[#1C1917] dark:bg-[#1C221E] dark:text-[#F4F1EA] dark:border dark:border-white/[0.07] border border-[#1C1917]/[0.06] rounded-full py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
           <span>🏆</span>
           <span>{currentSummary.best} Best</span>
         </div>
 
         {/* Pill 4: Active */}
-        <div className="bg-[#F6F3EC] text-[#1C1917] dark:bg-[#1C221E] dark:text-[#F4F1EA] dark:border dark:border-white/[0.07] border border-[#1C1917]/[0.06] rounded-full py-2 px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <div className="bg-[#F6F3EC] text-[#1C1917] dark:bg-[#1C221E] dark:text-[#F4F1EA] dark:border dark:border-white/[0.07] border border-[#1C1917]/[0.06] rounded-full py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
           <span>✓</span>
           <span>{currentSummary.active} Active</span>
         </div>
@@ -422,7 +422,7 @@ export default function ConsistencyHeatmap({
       {viewMode === "month" ? (
         <>
           {/* 3. Weekday Header Row */}
-          <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-[10px] font-semibold text-[#8C857B] dark:text-[#6E7872] mt-4 mb-2 select-none">
+          <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs font-semibold text-[#6B645A] dark:text-[#6E7872] mt-4 mb-2 select-none">
             <span>M</span>
             <span>T</span>
             <span>W</span>
@@ -462,7 +462,7 @@ export default function ConsistencyHeatmap({
       ) : (
         /* Year View: 100% Dynamic 52-Week Botanical Matrix */
         <div className="mt-5 space-y-2">
-          <div className="flex items-center justify-between text-[10px] font-semibold text-[#8C857B]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#6B645A]">
             <span>JAN</span>
             <span>APR</span>
             <span>JUL</span>
@@ -502,7 +502,7 @@ export default function ConsistencyHeatmap({
       )}
 
       {/* 5. Bottom Legend Strip */}
-      <div className="flex items-center justify-between text-[10px] text-[#8C857B] dark:text-[#6E7872] mt-4 pt-2 border-t border-[#1C1917]/[0.05] dark:border-white/[0.06] flex-wrap gap-2">
+      <div className="flex items-center justify-between text-xs text-[#6B645A] dark:text-[#6E7872] mt-4 pt-2 border-t border-[#1C1917]/[0.05] dark:border-white/[0.06] flex-wrap gap-2">
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-[3px] bg-[#EFECE4] dark:bg-[#181E1A] inline-block" />
           <span>Rest</span>
@@ -517,7 +517,7 @@ export default function ConsistencyHeatmap({
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-[3px] bg-[#2D6A4F] ring-1 ring-[#E05A47] dark:ring-[#34D399] inline-block" />
-          <span className="text-[#E05A47] dark:text-[#34D399] font-semibold">Today</span>
+          <span className="text-[#B8432F] dark:text-[#34D399] font-semibold">Today</span>
         </div>
       </div>
 
@@ -537,7 +537,7 @@ export default function ConsistencyHeatmap({
             </span>
           </div>
           {activeSelectedCell.habitsCount > 0 && (
-            <span className="text-[11px] font-semibold text-[#2D6A4F] dark:text-[#34D399] tabular-nums shrink-0">
+            <span className="text-xs font-semibold text-[#2D6A4F] dark:text-[#34D399] tabular-nums shrink-0">
               {activeSelectedCell.habitsCount}/3 habits
             </span>
           )}

@@ -59,7 +59,7 @@ describe("Sprint 7.6: Full Verification Suite", () => {
 
   it("2. Workout template cards and badges have nocturnal botanical dark mode styles", () => {
     expect(workoutSource).toContain(
-      "bg-[#191D1A]/85 backdrop-blur-md text-[#F4F1EA] border border-white/15 px-2.5 py-1 rounded-full text-[10px] font-bold"
+      "bg-[#191D1A]/85 backdrop-blur-md text-[#F4F1EA] border border-white/15 px-2.5 py-1 rounded-full text-xs font-bold"
     );
     expect(workoutSource).toContain(
       "bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.08] rounded-[28px] p-8 text-center"
@@ -94,9 +94,8 @@ describe("Sprint 7.6: Full Verification Suite", () => {
     expect(appShellCss).toContain("#161C18 !important;");
   });
 
-  it("5. Navigation OS v2.4 badge and wordmark have dark mode native styling", () => {
-    expect(navSource).toContain("OS v2.4");
-    expect(navSource).toContain("dark:bg-[#1C221E]");
+  it("5. Navigation has no fake version badge and the wordmark has dark mode styling", () => {
+    expect(navSource).not.toContain("OS v2.4");
     expect(navSource).toContain("dark:text-[#9CA39E]");
     expect(navSource).toContain("text-[#1C1917] dark:text-[#F4F1EA]");
     expect(appShellCss).toContain("html.dark aside span[class*=\"rounded-full\"]");
