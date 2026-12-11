@@ -816,3 +816,7 @@ html.dark aside span[class*="rounded-full"] {
   color: #9CA39E !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
+
+/* Cards that stay dark in light mode: lift muted and coral text to readable contrast */
+.bg-\[\#191D1A\] .text-\[\#6B645A\] { color: #A39C91; }
+.bg-\[\#191D1A\] .text-\[\#B8432F\] { color: #EF7E6E; }

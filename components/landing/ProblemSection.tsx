@@ -45,7 +45,7 @@ const STAGES: TimelineStage[] = [
     subtitle: "Autonomous Time Condensation",
     desc: "Late team call ran over? Instead of a broken streak, SATAT condenses your 60-minute Upper Body lift into a high-density 35-minute compound session.",
     telemetry: "⚡ Upper Body A Condensed → 35m Compound Focus",
-    badgeClass: "bg-[#C94A38]/15 text-[#C84331] dark:text-[#F87171] border border-[#E05A47]/25",
+    badgeClass: "bg-[#C94A38]/15 text-[#B8432F] dark:text-[#F87171] border border-[#E05A47]/25",
     photo: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80",
   },
   {

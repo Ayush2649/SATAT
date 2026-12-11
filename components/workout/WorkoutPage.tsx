@@ -1660,7 +1660,7 @@ export default function WorkoutPage() {
                           </h3>
                         </div>
                         {coachIntel.intensityBadge && (
-                        <span className="bg-[#FADCD5]/70 dark:bg-[#341B18] text-[#C94A38] dark:text-[#F87171] rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap shrink-0 border border-transparent dark:border-[#E05A47]/30">
+                        <span className="bg-[#FADCD5]/70 dark:bg-[#341B18] text-[#B8432F] dark:text-[#F87171] rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap shrink-0 border border-transparent dark:border-[#E05A47]/30">
                           {coachIntel.intensityBadge}
                         </span>
                         )}
@@ -2835,7 +2835,7 @@ export default function WorkoutPage() {
                         </span>
                       )}
                       {cals > 0 && (
-                        <span className="bg-[#FADCD5]/80 text-[#C94A38] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
+                        <span className="bg-[#FADCD5]/80 text-[#B8432F] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
                           ≈ {cals} kcal
                         </span>
                       )}
@@ -3332,7 +3332,7 @@ function AddCardioModal({
 
       {/* Burn preview */}
       {estCals > 0 && (
-        <div className="bg-[#FADCD5]/70 border border-[#E05A47]/20 rounded-2xl p-2.5 mb-1 text-xs font-bold text-[#C94A38]">
+        <div className="bg-[#FADCD5]/70 border border-[#E05A47]/20 rounded-2xl p-2.5 mb-1 text-xs font-bold text-[#B8432F]">
           <div className="flex items-center gap-2">
             <Flame className="w-4 h-4 text-[#B8432F]" aria-hidden="true" />
             <span>≈ {estCals} kcal (estimated)</span>

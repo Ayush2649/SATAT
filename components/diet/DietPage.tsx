@@ -677,8 +677,9 @@ export default function DietPage() {
           <div className="w-16 h-16 rounded-2xl overflow-hidden relative shrink-0 shadow-xs bg-[#EFECE4]">
             <img
               src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=75"
-              alt="Meal scanning viewfinder"
+              alt=""
               className="w-full h-full object-cover"
+              onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
               loading="lazy"
             />
             {/* Corner brackets */}
@@ -877,8 +878,9 @@ export default function DietPage() {
                 <div className="w-16 h-16 rounded-2xl overflow-hidden relative shrink-0 shadow-xs bg-[#EFECE4]">
                   <img
                     src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=75"
-                    alt="Meal scanning viewfinder"
+                    alt=""
                     className="w-full h-full object-cover"
+                    onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
                     loading="lazy"
                   />
                   <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-[#E05A47]" />
@@ -1278,7 +1280,7 @@ function MealCard({
               <ChevronDown aria-hidden className={cn("w-4 h-4 mt-1 shrink-0 text-[#6B645A] transition-transform duration-200", expanded && "rotate-180")} />
             </span>
             <span className="flex flex-wrap items-center gap-1.5 mt-1.5">
-              <span className="bg-[#FADCD5]/70 text-[#C94A38] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
+              <span className="bg-[#FADCD5]/70 text-[#B8432F] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
                 {kcal} kcal
               </span>
               <span className="bg-[#D1FAE5] text-[#1B4332] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
@@ -1691,10 +1693,10 @@ function AddMealModal({
           </button>
         )}
 
-        {estimateError && <p role="alert" className="text-xs text-[#C94A38]">{estimateError}</p>}
+        {estimateError && <p role="alert" className="text-xs text-[#B8432F]">{estimateError}</p>}
         {/* 2x2 macro grid with steppers */}
         <div className="grid grid-cols-2 gap-3">
-          <MacroStepperField label="ENERGY (KCAL)" name="calories" colorClass="text-[#C94A38]" value={calories} onChange={edit(setCalories)} step={25} />
+          <MacroStepperField label="ENERGY (KCAL)" name="calories" colorClass="text-[#B8432F]" value={calories} onChange={edit(setCalories)} step={25} />
           <MacroStepperField label="PROTEIN (G)" name="protein in grams" colorClass="text-[#2D6A4F]" value={protein} onChange={edit(setProtein)} step={5} />
           <MacroStepperField label="CARBS (G)" name="carbs in grams" colorClass="text-[#B45309]" value={carbs} onChange={edit(setCarbs)} step={5} />
           <MacroStepperField label="FAT (G)" name="fat in grams" colorClass="text-[#B8432F]" value={fat} onChange={edit(setFat)} step={2} last />
@@ -1821,7 +1823,7 @@ function SavedMealsModal({
                         Per {t.baseQuantity} {t.unit}
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                        <span className="bg-[#FADCD5]/70 text-[#C94A38] text-xs font-bold px-2 py-0.2 rounded-full whitespace-nowrap">
+                        <span className="bg-[#FADCD5]/70 text-[#B8432F] text-xs font-bold px-2 py-0.2 rounded-full whitespace-nowrap">
                           {Math.round(t.macros.calories)} kcal
                         </span>
                         <span className="bg-[#D1FAE5] text-[#1B4332] text-xs font-bold px-2 py-0.2 rounded-full whitespace-nowrap">
@@ -2404,7 +2406,7 @@ function EditMealModal({ meal, onSave, onClose }: EditMealModalProps) {
             Nutrition
           </span>
           <div className="grid grid-cols-2 gap-2.5">
-            {numberField("edit-meal-calories", "Calories", "text-[#C94A38]", "kcal", calories, setCalories)}
+            {numberField("edit-meal-calories", "Calories", "text-[#B8432F]", "kcal", calories, setCalories)}
             {numberField("edit-meal-protein", "Protein", "text-[#2D6A4F]", "g", protein, setProtein)}
             {numberField("edit-meal-carbs", "Carbs", "text-[#57534E]", "g", carbs, setCarbs)}
             {numberField("edit-meal-fat", "Fat", "text-[#57534E]", "g", fat, setFat, true)}

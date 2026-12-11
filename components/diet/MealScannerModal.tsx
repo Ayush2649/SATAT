@@ -586,7 +586,7 @@ export default function MealScannerModal({
                   </div>
                 </div>
               ) : error && !scanning ? (
-                <div role="alert" className="rounded-2xl p-3 text-xs font-semibold bg-[#FADCD5] text-[#C94A38] border border-[#E05A47]/20 space-y-2">
+                <div role="alert" className="rounded-2xl p-3 text-xs font-semibold bg-[#FADCD5] text-[#B8432F] border border-[#E05A47]/20 space-y-2">
                   <p>{error}</p>
                   {!result && (
                     <div className="flex flex-wrap gap-2">

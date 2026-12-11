@@ -405,7 +405,7 @@ export default function ConsistencyHeatmap({
       {/* 2. 2x2 Dynamic Summary Pill Grid */}
       <div className="grid grid-cols-2 gap-2.5 mt-4">
         {/* Pill 1: Streak */}
-        <div className="bg-[#FDF2F0] text-[#C84331] dark:bg-[#2A1816] dark:text-[#F87171] dark:border dark:border-[#E05A47]/25 border border-[#E05A47]/15 rounded-full py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <div className="bg-[#FDF2F0] text-[#B8432F] dark:bg-[#2A1816] dark:text-[#F87171] dark:border dark:border-[#E05A47]/25 border border-[#E05A47]/15 rounded-full py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap">
           <span aria-hidden="true">🔥</span>
           <span>{currentSummary.streak} Streak</span>
         </div>

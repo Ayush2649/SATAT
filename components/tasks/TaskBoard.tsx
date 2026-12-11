@@ -1085,8 +1085,8 @@ export default function TaskBoard() {
                 {overdueTasks.length > 0 && (
                   <div className="mb-4 bg-rose-50/60 dark:bg-[#1F1414]/90 rounded-3xl p-4 border border-rose-200/70 dark:border-[#E05A47]/30">
                     <div className="flex items-center gap-2 mb-3">
-                      <AlertCircle className="w-4 h-4 text-[#C94A38] dark:text-[#F87171] shrink-0" />
-                      <span className="text-xs font-bold text-[#C94A38] dark:text-[#F87171] uppercase tracking-wider">
+                      <AlertCircle className="w-4 h-4 text-[#B8432F] dark:text-[#F87171] shrink-0" />
+                      <span className="text-xs font-bold text-[#B8432F] dark:text-[#F87171] uppercase tracking-wider">
                         Overdue · {plural(overdueTasks.length, "task")}
                       </span>
                     </div>
@@ -1670,8 +1670,8 @@ export default function TaskBoard() {
                 {overdueTasks.length > 0 && (
                   <div className="bg-rose-50/60 dark:bg-[#1F1414]/90 rounded-3xl p-4 border border-rose-200/70 dark:border-[#E05A47]/30">
                     <div className="flex items-center gap-2 mb-3">
-                      <AlertCircle className="w-4 h-4 text-[#C94A38] dark:text-[#F87171] shrink-0" />
-                      <span className="text-xs font-bold text-[#C94A38] dark:text-[#F87171] uppercase tracking-wider">
+                      <AlertCircle className="w-4 h-4 text-[#B8432F] dark:text-[#F87171] shrink-0" />
+                      <span className="text-xs font-bold text-[#B8432F] dark:text-[#F87171] uppercase tracking-wider">
                         Overdue · {plural(overdueTasks.length, "task")}
                       </span>
                     </div>

@@ -236,7 +236,7 @@ export default function VoiceMealModal({
         {/* ── Error Phase ── */}
         {phase === "error" && (
           <div className="text-center py-6">
-            <p className="text-xs font-semibold text-[#C94A38] bg-[#FADCD5] p-3 rounded-2xl border border-[#E05A47]/20">
+            <p className="text-xs font-semibold text-[#B8432F] bg-[#FADCD5] p-3 rounded-2xl border border-[#E05A47]/20">
               {error}
             </p>
             <button
@@ -275,7 +275,7 @@ export default function VoiceMealModal({
             ) : (
               <>
                 {saveFailed ? (
-                  <p role="alert" className="text-xs font-semibold text-[#C94A38] bg-[#FADCD5] p-3 rounded-2xl border border-[#E05A47]/20">
+                  <p role="alert" className="text-xs font-semibold text-[#B8432F] bg-[#FADCD5] p-3 rounded-2xl border border-[#E05A47]/20">
                     {meals.length === 1 ? "This item wasn’t saved." : "These items weren’t saved."} Check your connection and tap Log again.
                   </p>
                 ) : (

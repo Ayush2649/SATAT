@@ -354,7 +354,7 @@ export default function Navigation() {
             if (isOrbit) {
               itemClass = item.isActive
                 ? "bg-[#C94A38] text-white border border-[#F87171]/40 shadow-[0_6px_20px_rgba(224,90,71,0.35)] font-semibold"
-                : "bg-[#C94A38]/12 dark:bg-[#C94A38]/18 hover:bg-[#C94A38]/22 dark:hover:bg-[#C94A38]/28 text-[#C84331] dark:text-[#FF7A68] border border-[#E05A47]/30 shadow-[0_4px_14px_rgba(224,90,71,0.12)]";
+                : "bg-[#C94A38]/12 dark:bg-[#C94A38]/18 hover:bg-[#C94A38]/22 dark:hover:bg-[#C94A38]/28 text-[#B8432F] dark:text-[#FF7A68] border border-[#E05A47]/30 shadow-[0_4px_14px_rgba(224,90,71,0.12)]";
             } else if (item.isActive) {
               itemClass = "bg-[#2D6A4F] text-white font-semibold shadow-[0_4px_12px_rgba(45,106,79,0.28)] border border-transparent";
             } else {
