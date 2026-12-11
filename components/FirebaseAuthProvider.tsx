@@ -126,18 +126,22 @@ export function FirebaseAuthGate({
           </svg>
         </div>
         <div>
-          <h3 className="font-semibold text-base text-gray-900 dark:text-gray-100">Connection Error</h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400 max-w-sm mt-1">
-            {error.includes("configuration-not-found")
-              ? "Firebase Authentication is not yet enabled in your Firebase Console. In the Firebase Console, go to Build > Authentication and click 'Get started'."
-              : "Unable to connect to the database securely."}
+          <h2 className="font-semibold text-lg text-[var(--text-primary)]">Can&apos;t reach your data</h2>
+          <p className="text-sm text-[var(--text-secondary)] max-w-sm mt-1">
+            Check your internet connection and try again. Nothing you logged is lost.
           </p>
+          {process.env.NODE_ENV !== "production" && error.includes("configuration-not-found") && (
+            <p className="text-xs text-[var(--text-muted)] max-w-sm mt-2">
+              Dev note: Firebase Authentication isn&apos;t enabled for this project (Firebase Console → Build → Authentication).
+            </p>
+          )}
         </div>
         <button
+          type="button"
           onClick={() => syncToken()}
-          className="px-4 py-2 bg-[#3E7563] hover:bg-[#336152] text-white rounded-lg text-xs font-medium transition-colors"
+          className="min-h-11 px-6 bg-[#2D6A4F] hover:bg-[#245740] text-white rounded-full text-sm font-semibold transition-colors"
         >
-          Retry Connection
+          Try again
         </button>
       </div>
     );
@@ -148,7 +152,7 @@ export function FirebaseAuthGate({
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-7 h-7 text-[#3E7563] animate-spin" />
-        <p className="text-xs text-gray-400 font-medium">
+        <p className="text-sm text-[var(--text-secondary)] font-medium" role="status">
           Connecting securely...
         </p>
       </div>

@@ -81,6 +81,14 @@ export async function POST(req: NextRequest) {
   if (!tokDoc.exists) return NextResponse.json({ error: "Invalid token" }, { status: 401 });
   const userId = (tokDoc.data() as any).userId as string;
 
+  // ?dryRun=1 checks the link/token only and writes nothing (Settings "Test link").
+  if (req.nextUrl.searchParams.get("dryRun") === "1") {
+    return NextResponse.json(
+      { ok: true, dryRun: true, workouts: 0, skipped: 0, bodyWeight: 0, steps: 0 },
+      { headers: { "Cache-Control": "no-store, no-cache, must-revalidate", Pragma: "no-cache" } },
+    );
+  }
+
   let raw: any;
   try {
     raw = await req.json();

@@ -65,9 +65,9 @@ export function StepWorkoutEnv({
     <div className="flex flex-col justify-between flex-1 py-1 animate-fade-in">
       <div>
         {/* Eyebrow */}
-        <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
+        <div className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
           <span className="w-2 h-2 rounded-full bg-[#2D6A4F]" />
-          <span>STEP 06 · TRAINING SPACE</span>
+          <span>EQUIPMENT</span>
         </div>
 
         {/* Headline */}
@@ -121,15 +121,15 @@ export function StepWorkoutEnv({
                       {opt.title}
                     </h3>
                     <span
-                      className={`text-[10px] sm:text-[11px] font-mono mt-0.5 ${
-                        isSelected ? "text-[#6EE7B7]" : "text-[#E05A47]"
+                      className={`text-xs sm:text-xs font-mono mt-0.5 ${
+                        isSelected ? "text-[#6EE7B7]" : "text-[#B8432F]"
                       }`}
                     >
                       {opt.tag}
                     </span>
                   </div>
                   <p
-                    className={`text-[11px] sm:text-xs mt-1.5 leading-relaxed ${
+                    className={`text-xs sm:text-xs mt-1.5 leading-relaxed ${
                       isSelected ? "text-stone-300" : "text-[#57534E]"
                     }`}
                   >
@@ -138,7 +138,7 @@ export function StepWorkoutEnv({
                 </div>
 
                 {isSelected && (
-                  <div className="w-6 h-6 rounded-full bg-[#E05A47] text-white flex items-center justify-center absolute top-4 right-4 shadow-xs">
+                  <div className="w-6 h-6 rounded-full bg-[#C94A38] text-white flex items-center justify-center absolute top-4 right-4 shadow-xs">
                     <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                   </div>
                 )}
@@ -151,7 +151,7 @@ export function StepWorkoutEnv({
       {/* Bottom Floating Capsule Bar */}
       <div className="bg-[#FCFBF9] rounded-full p-2.5 pl-5 shadow-[0_14px_34px_rgba(28,25,23,0.08)] border border-[#1C1917]/[0.05] flex items-center justify-between mt-6">
         <div>
-          <span className="text-[9px] font-mono font-bold tracking-wider uppercase text-[#8C857B] block">
+          <span className="text-xs font-mono font-bold tracking-wider uppercase text-[#6B645A] block">
             ENVIRONMENT
           </span>
           <span className="text-xs font-bold text-[#1C1917]">
@@ -164,7 +164,7 @@ export function StepWorkoutEnv({
           onClick={() => onNext()}
           disabled={isSaving}
           aria-label="Continue"
-          className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer shrink-0"
+          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer shrink-0"
         >
           <span>Continue</span>
           <ArrowRight className="w-4 h-4" />

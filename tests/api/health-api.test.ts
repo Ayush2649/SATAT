@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
-import { GET as getToken } from "@/app/api/health/token/route";
+import { GET as getToken, POST as regenerateToken } from "@/app/api/health/token/route";
 import { POST as ingestHealth } from "@/app/api/health/ingest/route";
 import * as nextAuth from "next-auth";
 import { adminDb } from "@/lib/firebaseAdmin";
@@ -118,7 +118,7 @@ describe("ARGON-03: Health Sync API Routes Security & Verification", () => {
       );
     });
 
-    it("4. Deletes previous token and issues a new one when regenerate=1 is requested", async () => {
+    it("4. Deletes previous token and issues a new one on POST (regenerate)", async () => {
       (nextAuth.getServerSession as any).mockResolvedValue({
         user: { id: mockUserId, email: "user@example.com" },
       });
@@ -129,8 +129,8 @@ describe("ARGON-03: Health Sync API Routes Security & Verification", () => {
         docs: [{ id: "old_token_xyz", ref: existingDocRef }],
       });
 
-      const req = new NextRequest("http://localhost:3000/api/health/token?regenerate=1");
-      const res = await getToken(req);
+      const req = new NextRequest("http://localhost:3000/api/health/token", { method: "POST" });
+      const res = await regenerateToken(req);
 
       expect(res.status).toBe(200);
       const data = await res.json();
@@ -141,6 +141,23 @@ describe("ARGON-03: Health Sync API Routes Security & Verification", () => {
         })
       );
       expect(res.headers.get("Cache-Control")).toContain("no-store");
+    });
+
+    it("5. Keeps the old token when creating the new one fails (regenerate)", async () => {
+      (nextAuth.getServerSession as any).mockResolvedValue({
+        user: { id: mockUserId, email: "user@example.com" },
+      });
+
+      const existingDocRef = { delete: mockDelete };
+      mockGet.mockResolvedValueOnce({
+        empty: false,
+        docs: [{ id: "old_token_xyz", ref: existingDocRef }],
+      });
+      mockSet.mockRejectedValueOnce(new Error("write failed"));
+
+      const req = new NextRequest("http://localhost:3000/api/health/token", { method: "POST" });
+      await expect(regenerateToken(req)).rejects.toThrow("write failed");
+      expect(existingDocRef.delete).not.toHaveBeenCalled();
     });
   });
 

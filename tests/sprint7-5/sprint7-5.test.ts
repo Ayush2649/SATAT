@@ -54,23 +54,27 @@ describe("Sprint 7.5: Full Verification Suite", () => {
     expect(workoutSource).toContain("text-[#1C1917] dark:text-[#E6F4ED] leading-relaxed mt-1.5");
   });
 
-  it("4. Workout sets render 'Click' affordance when unchecked and 'Done' checkmark when completed", () => {
-    expect(workoutSource).toContain("Click");
+  // Updated in the UI/UX sweep (W4): the set button now always reads "Done"
+  // (a 44px toggle with aria-pressed), never "Click".
+  it("4. Workout sets render a labelled 'Done' toggle, checked when completed", () => {
     expect(workoutSource).toContain("Done");
-    expect(workoutSource).toContain("min-w-[54px] h-8 rounded-lg");
+    expect(workoutSource).toContain("aria-label={`Mark set ${n} done`}");
+    expect(workoutSource).toContain("aria-pressed={Boolean(set.completed)}");
     expect(workoutSource).toContain("bg-[#2D6A4F] text-white border border-[#34D399]/40");
   });
 
-  it("5. Completing workout filters out uncompleted sets and requires at least one completed set", () => {
-    expect(workoutSource).toContain("sets.filter((s) => Boolean(s.completed))");
+  // Updated in the UI/UX sweep (W1): unticked sets with reps are no longer
+  // dropped silently; the page asks first (selectSetsToSave / countSets).
+  it("5. Completing workout saves chosen sets and requires at least one set", () => {
+    expect(workoutSource).toContain("selectSetsToSave(exercises, mode)");
     expect(workoutSource).toContain(
       'toast("Please mark at least one completed set as Done before finishing your session.", "error")'
     );
   });
 
   it("6. Streak pill is positioned in dedicated top-right slot above the 7-day calendar strip", () => {
-    expect(homeSource).toContain("CIRCADIAN ALIGNMENT · {formatDateEyebrow()}");
-    expect(homeSource).toContain("🔥 {activeStreakDays}d streak");
+    expect(homeSource).toContain("{formatDateEyebrow()}");
+    expect(homeSource).toContain("{streakLabel} streak");
     expect(homeSource).toContain("Dedicated Top Eyebrow Row: Streak Pill Cleanly Positioned in Top-Right");
   });
 

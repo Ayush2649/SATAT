@@ -209,7 +209,7 @@
   justify-content: center;
   height: var(--bottom-nav-content-height, 62px);
   padding-bottom: 4px;
-  color: #8C857B;
+  color: #6B645A;
   text-decoration: none;
   transition: color 0.15s ease, transform 0.15s ease;
   user-select: none;
@@ -531,9 +531,9 @@ html.dark [class*="text-[#57534E]"] {
   color: #9CA39E !important;
 }
 
-html.dark .text-\[\#8C857B\],
-html.dark [class*="text-[#8C857B]"] {
-  color: #6E7872 !important;
+html.dark .text-\[\#6B645A\],
+html.dark [class*="text-[#6B645A]"] {
+  color: #8A948E !important;
 }
 
 /* 7. Precision Hairline Borders in Dark Mode */
@@ -555,6 +555,11 @@ html.dark [class*="bg-[#2D6A4F]"]:not(button):not(a) {
   color: #E6F4ED !important;
 }
 
+html.dark .text-\[\#B8432F\],
+html.dark [class*="text-[#B8432F]"] {
+  color: #EF7E6E !important;
+}
+
 html.dark .text-\[\#2D6A4F\] {
   color: #34D399 !important;
 }
@@ -568,16 +573,16 @@ html.dark button[class*="bg-[#2D6A4F]"] {
 }
 
 /* 9. Terracotta Clay Actions in Dark Mode */
-html.dark button.bg-\[\#E05A47\],
-html.dark a.bg-\[\#E05A47\],
-html.dark .bg-\[\#E05A47\] {
+html.dark button.bg-\[\#C94A38\],
+html.dark a.bg-\[\#C94A38\],
+html.dark .bg-\[\#C94A38\] {
   background-color: #C84331 !important;
   color: #FFFFFF !important;
 }
 
-html.dark button.bg-\[\#E05A47\]:hover,
-html.dark a.bg-\[\#E05A47\]:hover,
-html.dark .bg-\[\#E05A47\]:hover {
+html.dark button.bg-\[\#C94A38\]:hover,
+html.dark a.bg-\[\#C94A38\]:hover,
+html.dark .bg-\[\#C94A38\]:hover {
   background-color: #E05A47 !important;
 }
 
@@ -627,7 +632,7 @@ html.dark select {
 
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #6E7872 !important;
+  color: #8A948E !important;
 }
 
 /* 15. Orbit Chat Stream & Bubbles in Dark Mode */
@@ -811,3 +816,7 @@ html.dark aside span[class*="rounded-full"] {
   color: #9CA39E !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
+
+/* Cards that stay dark in light mode: lift muted and coral text to readable contrast */
+.bg-\[\#191D1A\] .text-\[\#6B645A\] { color: #A39C91; }
+.bg-\[\#191D1A\] .text-\[\#B8432F\] { color: #EF7E6E; }

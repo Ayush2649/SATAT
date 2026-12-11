@@ -147,7 +147,7 @@ export default function MacroDonutBreakdown({
           >
             {safeCalories.toLocaleString()}
           </span>
-          <span className="text-[10px] text-[#8C857B] mt-0.5 font-medium leading-none">
+          <span className="text-xs text-[#6B645A] mt-0.5 font-medium leading-none">
             {variant === "dark" ? "kcal" : "cal"}
           </span>
         </div>
@@ -186,8 +186,8 @@ export default function MacroDonutBreakdown({
             </span>
             <span
               className={cn(
-                "text-[10px] min-[360px]:text-[11px] font-normal block break-words mt-1 leading-snug",
-                variant === "dark" ? "text-stone-400" : "text-[#8C857B]"
+                "text-xs min-[360px]:text-xs font-normal block break-words mt-1 leading-snug",
+                variant === "dark" ? "text-stone-400" : "text-[#6B645A]"
               )}
             >
               {targetCarbs != null && targetCarbs > 0 ? `/${targetCarbs}g Carbs` : "Carbs"}
@@ -212,8 +212,8 @@ export default function MacroDonutBreakdown({
             </span>
             <span
               className={cn(
-                "text-[10px] min-[360px]:text-[11px] font-normal block break-words mt-1 leading-snug",
-                variant === "dark" ? "text-stone-400" : "text-[#8C857B]"
+                "text-xs min-[360px]:text-xs font-normal block break-words mt-1 leading-snug",
+                variant === "dark" ? "text-stone-400" : "text-[#6B645A]"
               )}
             >
               {targetFat != null && targetFat > 0 ? `/${targetFat}g Fat` : "Fat"}
@@ -238,8 +238,8 @@ export default function MacroDonutBreakdown({
             </span>
             <span
               className={cn(
-                "text-[10px] min-[360px]:text-[11px] font-normal block break-words mt-1 leading-snug",
-                variant === "dark" ? "text-stone-400" : "text-[#8C857B]"
+                "text-xs min-[360px]:text-xs font-normal block break-words mt-1 leading-snug",
+                variant === "dark" ? "text-stone-400" : "text-[#6B645A]"
               )}
             >
               {targetProtein != null && targetProtein > 0 ? `/${targetProtein}g Protein` : "Protein"}

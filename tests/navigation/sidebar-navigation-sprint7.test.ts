@@ -27,10 +27,10 @@ describe("Sprint 7.3, 7.4 & 7.5: Navigation, Profile Menu, Streak Positioning, &
   });
 
   it("2. Orbit AI sidebar button is styled with Coral Ember (#E05A47) and not green", () => {
-    expect(navSource).toContain("bg-[#E05A47]/12 dark:bg-[#E05A47]/18");
-    expect(navSource).toContain("text-[#C84331] dark:text-[#FF7A68]");
+    expect(navSource).toContain("bg-[#C94A38]/12 dark:bg-[#C94A38]/18");
+    expect(navSource).toContain("text-[#B8432F] dark:text-[#FF7A68]");
     expect(navSource).toContain("border-[#E05A47]/30");
-    expect(navSource).toContain("bg-[#E05A47] text-white border border-[#F87171]/40");
+    expect(navSource).toContain("bg-[#C94A38] text-white border border-[#F87171]/40");
     expect(cssSource).toContain("aside nav a[data-orbit=\"true\"]:not([aria-current=\"page\"])");
     expect(cssSource).toContain("background-color: #E05A47 !important;");
   });
@@ -43,8 +43,8 @@ describe("Sprint 7.3, 7.4 & 7.5: Navigation, Profile Menu, Streak Positioning, &
   });
 
   it("4. Desktop streak badge is cleanly positioned in dedicated top-right slot above 7-day strip", () => {
-    expect(homeSource).toContain("CIRCADIAN ALIGNMENT · {formatDateEyebrow()}");
-    expect(homeSource).toContain("🔥 {activeStreakDays}d streak");
+    expect(homeSource).toContain("{formatDateEyebrow()}");
+    expect(homeSource).toContain("{streakLabel} streak");
     expect(homeSource).toContain("Dedicated Top Eyebrow Row: Streak Pill Cleanly Positioned in Top-Right");
   });
 

@@ -15,7 +15,6 @@ import {
   Plus,
   Menu,
   Search,
-  Zap,
   Camera,
   RotateCcw,
   FolderOpen,
@@ -189,10 +188,15 @@ export default function Navigation() {
       }
       setShowProfileMenu(false);
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowProfileMenu(false);
+    };
     const t = setTimeout(() => document.addEventListener("mousedown", handler), 50);
+    document.addEventListener("keydown", onKey);
     return () => {
       clearTimeout(t);
       document.removeEventListener("mousedown", handler);
+      document.removeEventListener("keydown", onKey);
     };
   }, [showProfileMenu]);
 
@@ -323,7 +327,7 @@ export default function Navigation() {
               type="button"
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               aria-label="Toggle navigation drawer"
-              className="w-8 h-8 rounded-lg hover:bg-black/5 flex items-center justify-center text-[#1C1917] transition-colors shrink-0"
+              className="w-11 h-11 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 flex items-center justify-center text-[#1C1917] transition-colors shrink-0"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -331,9 +335,7 @@ export default function Navigation() {
               <span className="font-serif font-bold text-xl tracking-tight text-[#1C1917] dark:text-[#F4F1EA]">
                 SATAT
               </span>
-              <span className="bg-[#EFECE4] dark:bg-[#1C221E] text-[#57534E] dark:text-[#9CA39E] border border-transparent dark:border-white/[0.08] rounded-full px-2 py-0.5 text-[10px] font-bold">
-                OS v2.4
-              </span>
+
             </div>
           </div>
           <div className={cn(collapsed ? "flex mx-auto" : "flex lg:hidden")}>
@@ -351,8 +353,8 @@ export default function Navigation() {
             let itemClass = "";
             if (isOrbit) {
               itemClass = item.isActive
-                ? "bg-[#E05A47] text-white border border-[#F87171]/40 shadow-[0_6px_20px_rgba(224,90,71,0.35)] font-semibold"
-                : "bg-[#E05A47]/12 dark:bg-[#E05A47]/18 hover:bg-[#E05A47]/22 dark:hover:bg-[#E05A47]/28 text-[#C84331] dark:text-[#FF7A68] border border-[#E05A47]/30 shadow-[0_4px_14px_rgba(224,90,71,0.12)]";
+                ? "bg-[#C94A38] text-white border border-[#F87171]/40 shadow-[0_6px_20px_rgba(224,90,71,0.35)] font-semibold"
+                : "bg-[#C94A38]/12 dark:bg-[#C94A38]/18 hover:bg-[#C94A38]/22 dark:hover:bg-[#C94A38]/28 text-[#B8432F] dark:text-[#FF7A68] border border-[#E05A47]/30 shadow-[0_4px_14px_rgba(224,90,71,0.12)]";
             } else if (item.isActive) {
               itemClass = "bg-[#2D6A4F] text-white font-semibold shadow-[0_4px_12px_rgba(45,106,79,0.28)] border border-transparent";
             } else {
@@ -420,12 +422,12 @@ export default function Navigation() {
             )}
           >
             <div className="flex items-center justify-between px-3 mb-2">
-              <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#8C857B]">
+              <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
                 WORKSPACES
               </span>
               <Link
                 href="/dashboard/tasks?action=new_project"
-                className="text-[10px] font-semibold text-[#2D6A4F] hover:underline"
+                className="text-xs font-semibold text-[#2D6A4F] hover:underline"
               >
                 + New
               </Link>
@@ -448,7 +450,7 @@ export default function Navigation() {
             ) : (
               <Link
                 href="/dashboard/tasks?action=new_project"
-                className="flex items-center gap-2 px-3 py-1.5 text-xs text-[#8C857B] hover:text-[#1C1917] transition-colors"
+                className="flex items-center gap-2 px-3 py-1.5 text-xs text-[#6B645A] hover:text-[#1C1917] transition-colors"
               >
                 <FolderOpen className="w-3.5 h-3.5" />
                 <span>+ New Workspace</span>
@@ -459,22 +461,6 @@ export default function Navigation() {
 
         {/* Bottom Status Card & User Bar */}
         <div className="mt-auto p-3 shrink-0 border-t border-[#1C1917]/[0.06] space-y-2">
-          {/* Bottom Streak Status Card */}
-          <div
-            className={cn(
-              "bg-[#FCFBF9] border border-[#1C1917]/[0.06] rounded-2xl p-2.5 shadow-2xs flex items-center gap-2.5",
-              collapsed ? "justify-center" : "justify-center lg:justify-start"
-            )}
-          >
-            <div className="w-7 h-7 rounded-xl bg-[#E0F2E9] text-[#2D6A4F] flex items-center justify-center shrink-0">
-              <Zap className="w-3.5 h-3.5 text-[#2D6A4F] fill-[#2D6A4F]" />
-            </div>
-            <div className={cn("min-w-0", collapsed ? "hidden" : "hidden lg:block")}>
-              <div className="text-[11px] font-bold text-[#1C1917] truncate">Account connected</div>
-              <div className="text-[10px] text-[#8C857B] truncate">Ready when you are</div>
-            </div>
-          </div>
-
           {/* User Profile Area */}
           {session?.user && (
             <div
@@ -494,7 +480,7 @@ export default function Navigation() {
                       onError={() => setDpError(true)}
                     />
                   ) : (
-                    <span className="text-[11px] font-bold">
+                    <span className="text-xs font-bold">
                       {session.user.name?.charAt(0).toUpperCase() || "A"}
                     </span>
                   )}
@@ -503,7 +489,7 @@ export default function Navigation() {
                   <p className="text-xs font-semibold text-[#1C1917] truncate">
                     {session.user.name?.split(" ")[0]}
                   </p>
-                  <p className="text-[10px] text-[#8C857B] truncate">{session.user.email}</p>
+                  <p className="text-xs text-[#6B645A] truncate">{session.user.email}</p>
                 </div>
               </div>
               <button
@@ -514,7 +500,7 @@ export default function Navigation() {
                 title="Sign out"
                 aria-label="Sign out"
                 className={cn(
-                  "p-1.5 rounded-lg text-[#E05A47] hover:bg-[#E05A47]/10 transition-colors shrink-0",
+                  "p-1.5 rounded-lg text-[#B8432F] hover:bg-[#C94A38]/10 transition-colors shrink-0",
                   collapsed ? "hidden" : "hidden lg:flex"
                 )}
               >
@@ -539,12 +525,12 @@ export default function Navigation() {
             <span className="font-bold tracking-tight text-[#1C1917]">SATAT</span>
             {getSectionName() && (
               <>
-                <span className="text-[#8C857B] font-light">/</span>
+                <span className="text-[#6B645A] font-light">/</span>
                 <span className="font-semibold text-[#1C1917]">{getSectionName()}</span>
               </>
             )}
           </div>
-          <span className="bg-[#E0F2E9] text-[#2D6A4F] text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+          <span className="bg-[#E0F2E9] text-[#2D6A4F] text-xs font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]" />
             <span>Signed in</span>
           </span>
@@ -555,17 +541,17 @@ export default function Navigation() {
           onSubmit={handleSearchSubmit}
           className="hidden md:flex flex-1 max-w-[460px] mx-auto items-center"
         >
-          <div className="w-full bg-[#FCFBF9] border border-[#1C1917]/[0.08] hover:border-[#1C1917]/[0.16] focus-within:border-[#2D6A4F] rounded-full px-4 py-2 flex items-center justify-between gap-2.5 text-xs text-[#8C857B] shadow-2xs transition-colors">
-            <Search className="w-3.5 h-3.5 text-[#8C857B] shrink-0" />
+          <div className="w-full bg-[#FCFBF9] border border-[#1C1917]/[0.08] hover:border-[#1C1917]/[0.16] focus-within:border-[#2D6A4F] rounded-full px-4 py-2 flex items-center justify-between gap-2.5 text-xs text-[#6B645A] shadow-2xs transition-colors">
+            <Search className="w-3.5 h-3.5 text-[#6B645A] shrink-0" />
             <input
               ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search habits, nutrition, cadence or ask Orbit..."
-              className="bg-transparent text-[#1C1917] placeholder-[#8C857B] focus:outline-hidden text-xs flex-1 min-w-0"
+              className="bg-transparent text-[#1C1917] placeholder-[#6B645A] focus:outline-hidden text-xs flex-1 min-w-0"
             />
-            <div className="flex items-center gap-1 text-[10px] font-mono text-[#8C857B] bg-[#EFECE4] border border-[#1C1917]/[0.08] rounded px-1.5 py-0.5 shrink-0 select-none">
+            <div className="flex items-center gap-1 text-xs font-mono text-[#6B645A] bg-[#EFECE4] border border-[#1C1917]/[0.08] rounded px-1.5 py-0.5 shrink-0 select-none">
               <span>⌘</span>
               <span>K</span>
             </div>
@@ -578,7 +564,7 @@ export default function Navigation() {
           <button
             type="button"
             onClick={contextCTA.action}
-            className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+            className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer whitespace-nowrap"
           >
             <span>{contextCTA.label}</span>
           </button>
@@ -613,7 +599,7 @@ export default function Navigation() {
                     {session.user.name.charAt(0).toUpperCase()}
                   </span>
                 ) : (
-                  <User className="w-4 h-4 text-[#8C857B]" />
+                  <User className="w-4 h-4 text-[#6B645A]" />
                 )}
               </button>
 
@@ -626,7 +612,7 @@ export default function Navigation() {
                     <p className="text-xs font-semibold text-[#1C1917] dark:text-[#F4F1EA] truncate">
                       {session.user.name}
                     </p>
-                    <p className="text-[11px] text-[#8C857B] dark:text-[#9CA39E] truncate mt-0.5">
+                    <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate mt-0.5">
                       {session.user.email}
                     </p>
                   </div>
@@ -636,7 +622,7 @@ export default function Navigation() {
                       setShowProfileMenu(false);
                       router.push("/dashboard/settings");
                     }}
-                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-[#57534E] dark:text-[#9CA39E] hover:bg-black/5 dark:hover:bg-white/5 hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-4 min-h-11 text-sm font-medium text-[#57534E] dark:text-[#9CA39E] hover:bg-black/5 dark:hover:bg-white/5 hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors cursor-pointer"
                   >
                     <Settings className="w-3.5 h-3.5" />
                     <span>Settings & Profile</span>
@@ -647,7 +633,7 @@ export default function Navigation() {
                       await signOut({ callbackUrl: "/" });
                       window.location.href = "/";
                     }}
-                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium text-[#E05A47] hover:bg-red-500/10 transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-4 min-h-11 text-sm font-medium text-[#B8432F] hover:bg-red-500/10 transition-colors cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>Sign out</span>
@@ -657,7 +643,7 @@ export default function Navigation() {
             </div>
           ) : (
             <div className="w-9 h-9 rounded-full flex items-center justify-center bg-[#191D1A] text-white/60 border border-white/10">
-              <User className="w-4 h-4 text-[#8C857B]" />
+              <User className="w-4 h-4 text-[#6B645A]" />
             </div>
           )}
         </div>
@@ -672,7 +658,7 @@ export default function Navigation() {
               <span className="font-bold tracking-tight text-[var(--text-primary)]">SATAT</span>
               {getMobileSection() && (
                 <>
-                  <span className="text-[#8C857B] font-light">/</span>
+                  <span className="text-[#6B645A] font-light">/</span>
                   <span className="font-semibold text-[var(--text-primary)]">{getMobileSection()}</span>
                 </>
               )}
@@ -694,7 +680,7 @@ export default function Navigation() {
                   title="Account menu"
                   aria-label="Open account menu"
                   aria-expanded={showProfileMenu}
-                  className="w-8 h-8 rounded-full flex items-center justify-center bg-[#191D1A] text-white shadow-sm border border-white/10 transition-transform active:scale-95 overflow-hidden cursor-pointer"
+                  className="w-11 h-11 rounded-full flex items-center justify-center bg-[#191D1A] text-white shadow-sm border border-white/10 transition-transform active:scale-95 overflow-hidden cursor-pointer"
                 >
                   {session.user.image && !dpError ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
@@ -709,7 +695,7 @@ export default function Navigation() {
                       {session.user.name.charAt(0).toUpperCase()}
                     </span>
                   ) : (
-                    <User className="w-4 h-4 text-[#8C857B]" />
+                    <User className="w-4 h-4 text-[#6B645A]" />
                   )}
                 </button>
 
@@ -727,7 +713,7 @@ export default function Navigation() {
                       <p className="text-xs font-semibold truncate" style={{ color: "var(--text-primary)" }}>
                         {session.user.name}
                       </p>
-                      <p className="text-[11px] truncate mt-0.5" style={{ color: "var(--text-muted)" }}>
+                      <p className="text-xs truncate mt-0.5" style={{ color: "var(--text-muted)" }}>
                         {session.user.email}
                       </p>
                     </div>
@@ -737,7 +723,7 @@ export default function Navigation() {
                         setShowProfileMenu(false);
                         router.push("/dashboard/settings");
                       }}
-                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium transition-colors hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-4 min-h-11 text-sm font-medium transition-colors hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
                       style={{ color: "var(--text-secondary)" }}
                     >
                       <Settings className="w-3.5 h-3.5" />
@@ -749,7 +735,7 @@ export default function Navigation() {
                         await signOut({ callbackUrl: "/" });
                         window.location.href = "/";
                       }}
-                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium transition-colors hover:bg-red-500/10 cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-4 min-h-11 text-sm font-medium transition-colors hover:bg-red-500/10 cursor-pointer"
                       style={{ color: "var(--error)" }}
                     >
                       <LogOut className="w-3.5 h-3.5" />
@@ -759,8 +745,8 @@ export default function Navigation() {
                 )}
               </div>
             ) : (
-              <div className="w-8 h-8 rounded-full flex items-center justify-center bg-[#191D1A] text-white/60 border border-white/10">
-                <User className="w-4 h-4 text-[#8C857B]" />
+              <div className="w-11 h-11 rounded-full flex items-center justify-center bg-[#191D1A] text-white/60 border border-white/10">
+                <User className="w-4 h-4 text-[#6B645A]" />
               </div>
             )}
           </div>
@@ -782,7 +768,7 @@ export default function Navigation() {
             aria-label="Today"
             aria-current={pathname === "/dashboard" ? "page" : undefined}
             className={cn(
-              "w-[64px] sm:w-[72px] h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
+              "w-full max-w-[64px] sm:max-w-[72px] min-w-0 h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
               pathname === "/dashboard"
                 ? "bg-[#2D6A4F] text-white shadow-[0_4px_12px_rgba(45,106,79,0.4)]"
                 : "text-stone-400 hover:text-stone-200"
@@ -797,7 +783,7 @@ export default function Navigation() {
             />
             <span
               className={cn(
-                "text-[10px] leading-none tracking-tight",
+                "text-xs leading-none tracking-tight",
                 pathname === "/dashboard" ? "font-semibold" : "font-medium"
               )}
             >
@@ -811,7 +797,7 @@ export default function Navigation() {
             aria-label="Plan"
             aria-current={pathname?.startsWith("/dashboard/tasks") ? "page" : undefined}
             className={cn(
-              "w-[64px] sm:w-[72px] h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
+              "w-full max-w-[64px] sm:max-w-[72px] min-w-0 h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
               pathname?.startsWith("/dashboard/tasks")
                 ? "bg-[#2D6A4F] text-white shadow-[0_4px_12px_rgba(45,106,79,0.4)]"
                 : "text-stone-400 hover:text-stone-200"
@@ -826,7 +812,7 @@ export default function Navigation() {
             />
             <span
               className={cn(
-                "text-[10px] leading-none tracking-tight",
+                "text-xs leading-none tracking-tight",
                 pathname?.startsWith("/dashboard/tasks") ? "font-semibold" : "font-medium"
               )}
             >
@@ -840,7 +826,7 @@ export default function Navigation() {
               type="button"
               onClick={() => setShowTrackSheet(true)}
               aria-label="Quick track"
-              className="w-11 h-11 rounded-full bg-[#E05A47] hover:bg-[#C94A38] active:scale-95 text-white flex items-center justify-center shadow-[0_4px_14px_rgba(224,90,71,0.45)] transition-all cursor-pointer"
+              className="w-11 h-11 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] active:scale-95 text-white flex items-center justify-center shadow-[0_4px_14px_rgba(224,90,71,0.45)] transition-all cursor-pointer"
             >
               <Plus className="w-5 h-5 stroke-[2.4]" />
               <span className="sr-only">Track</span>
@@ -853,7 +839,7 @@ export default function Navigation() {
             aria-label="Train"
             aria-current={pathname?.startsWith("/dashboard/workout") ? "page" : undefined}
             className={cn(
-              "w-[64px] sm:w-[72px] h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
+              "w-full max-w-[64px] sm:max-w-[72px] min-w-0 h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
               pathname?.startsWith("/dashboard/workout")
                 ? "bg-[#2D6A4F] text-white shadow-[0_4px_12px_rgba(45,106,79,0.4)]"
                 : "text-stone-400 hover:text-stone-200"
@@ -868,7 +854,7 @@ export default function Navigation() {
             />
             <span
               className={cn(
-                "text-[10px] leading-none tracking-tight",
+                "text-xs leading-none tracking-tight",
                 pathname?.startsWith("/dashboard/workout") ? "font-semibold" : "font-medium"
               )}
             >
@@ -882,7 +868,7 @@ export default function Navigation() {
             aria-label="Fuel"
             aria-current={pathname?.startsWith("/dashboard/diet") ? "page" : undefined}
             className={cn(
-              "w-[64px] sm:w-[72px] h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
+              "w-full max-w-[64px] sm:max-w-[72px] min-w-0 h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
               pathname?.startsWith("/dashboard/diet")
                 ? "bg-[#2D6A4F] text-white shadow-[0_4px_12px_rgba(45,106,79,0.4)]"
                 : "text-stone-400 hover:text-stone-200"
@@ -897,7 +883,7 @@ export default function Navigation() {
             />
             <span
               className={cn(
-                "text-[10px] leading-none tracking-tight",
+                "text-xs leading-none tracking-tight",
                 pathname?.startsWith("/dashboard/diet") ? "font-semibold" : "font-medium"
               )}
             >

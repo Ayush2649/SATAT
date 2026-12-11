@@ -1,11 +1,14 @@
 "use client";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { ShieldAlert, LogOut, ExternalLink, HeartHandshake } from "lucide-react";
+import { ShieldAlert, LogOut, ExternalLink, HeartHandshake, Pencil } from "lucide-react";
 import { BRAND_NAME } from "@/lib/onboarding/constants";
+import { wrongAgeReturnUrl } from "@/components/onboarding/fieldRules";
 
 export default function Under18TerminalPage() {
+  const router = useRouter();
   return (
     <div
       className="min-h-screen flex items-center justify-center p-4 sm:p-6"
@@ -63,13 +66,28 @@ export default function Under18TerminalPage() {
           </ul>
         </div>
 
-        <div className="pt-2 flex flex-col sm:flex-row gap-3">
+        <button
+          type="button"
+          onClick={() => router.replace(wrongAgeReturnUrl(window.location.search))}
+          className="w-full min-h-11 flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-sm font-semibold transition-all"
+          style={{
+            background: "var(--surface-2)",
+            color: "var(--text-1)",
+            border: "1px solid var(--border)",
+          }}
+        >
+          <Pencil className="w-4 h-4" />
+          <span>I entered the wrong age</span>
+        </button>
+
+        <div className="flex flex-col sm:flex-row gap-3">
           <button
+            type="button"
             onClick={async () => {
               await signOut({ callbackUrl: "/" });
               window.location.href = "/";
             }}
-            className="flex-1 flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-sm font-medium transition-all"
+            className="flex-1 min-h-11 flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-sm font-medium transition-all"
             style={{
               background: "var(--surface-2)",
               color: "var(--text-1)",
@@ -83,7 +101,7 @@ export default function Under18TerminalPage() {
             href="https://www.eatright.org/food/nutrition/dietary-guidelines-and-myplate"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-sm font-medium transition-all text-center"
+            className="flex-1 min-h-11 flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-sm font-medium transition-all text-center"
             style={{
               background: "var(--surface-2)",
               color: "var(--text-2)",

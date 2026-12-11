@@ -497,7 +497,7 @@ export default function MealScanShowcase() {
                 </div>
                 <div className="absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-black/85 to-transparent" />
                 <div className="absolute bottom-4 inset-x-0 flex flex-col items-center gap-2">
-                  <div className="flex items-center gap-2.5 text-[9px] tracking-widest text-white/75 font-semibold uppercase select-none">
+                  <div className="flex items-center gap-2.5 text-xs tracking-widest text-white/75 font-semibold uppercase select-none">
                     <span>VIDEO</span>
                     <span className="text-[#34D399] font-bold">PHOTO</span>
                     <span>PORTRAIT</span>
@@ -533,12 +533,12 @@ export default function MealScanShowcase() {
                   <h4 className="font-serif font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA] truncate">
                     Rice &amp; Paneer Bowl
                   </h4>
-                  <span className="text-[11px] font-semibold text-[#57534E] dark:text-[#9CA39E]">
+                  <span className="text-xs font-semibold text-[#57534E] dark:text-[#9CA39E]">
                     454 Cal
                   </span>
                 </div>
               </div>
-              <div className="divide-y divide-[#1C1917]/[0.06] dark:divide-white/[0.06] mt-1 text-[11px]">
+              <div className="divide-y divide-[#1C1917]/[0.06] dark:divide-white/[0.06] mt-1 text-xs">
                 <FoodRow detail="1 katori · 242 Cal">Grilled Paneer</FoodRow>
                 <FoodRow detail="0.5 cup · 159 Cal">Steamed Basmati Rice</FoodRow>
                 <FoodRow detail="0.5 cup · 53 Cal">Broccoli &amp; Greens</FoodRow>

@@ -57,7 +57,7 @@ export function OrbitLauncherBadge({
         <span
           role="tooltip"
           className={cn(
-            "absolute left-1/2 -translate-x-1/2 bg-[#191D1A] text-white text-[10px] font-semibold px-2 py-1 rounded-md shadow-lg pointer-events-none whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity z-50 border border-white/10",
+            "absolute left-1/2 -translate-x-1/2 bg-[#191D1A] text-white text-xs font-semibold px-2 py-1 rounded-md shadow-lg pointer-events-none whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity z-50 border border-white/10",
             tooltipPosition === "bottom" ? "top-full mt-2" : "bottom-full mb-2"
           )}
         >

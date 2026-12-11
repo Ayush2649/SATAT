@@ -138,12 +138,12 @@ export default function ProgressSection() {
 
       {/* Header */}
       <div className="mb-10 text-center">
-        <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-[#2D6A4F] dark:text-[#6EE7B7] block">
+        <span className="text-xs font-bold tracking-[0.18em] uppercase text-[#2D6A4F] dark:text-[#6EE7B7] block">
           LIVING STREAKS
           <span className="sr-only"> · LIVING EVIDENCE · सतत्</span>
         </span>
         <h2 className="font-serif text-3xl sm:text-5xl text-[#1C1917] dark:text-[#F4F1EA] mt-2 mb-3 leading-tight">
-          Why continuous beats <span className="italic text-[#E05A47]">perfect.</span>
+          Why continuous beats <span className="italic text-[#B8432F]">perfect.</span>
         </h2>
         <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#9CA39E] leading-relaxed max-w-[540px] mx-auto">
           Other apps punish you with a broken streak when real life happens. Satat bends with your week so your momentum compounds.
@@ -193,7 +193,7 @@ export default function ProgressSection() {
                     <div key={item.day} className="flex flex-col items-center">
                       <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#A7F3D0]/60 dark:bg-[#132A1F] text-[#065F46] dark:text-[#6EE7B7] flex flex-col items-center justify-center font-bold border border-[#065F46]/20 dark:border-[#34D399]/30 transition-transform hover:scale-105">
                         <span className="text-xs sm:text-sm leading-none">{item.day}</span>
-                        <span className="text-[8px] font-semibold tracking-tight uppercase leading-none mt-0.5">
+                        <span className="text-xs font-semibold tracking-tight uppercase leading-none mt-0.5">
                           {item.label}
                         </span>
                       </div>
@@ -203,9 +203,9 @@ export default function ProgressSection() {
                 if (item.type === "today") {
                   return (
                     <div key={item.day} className="flex flex-col items-center">
-                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#E05A47] text-white flex flex-col items-center justify-center font-bold shadow-md ring-4 ring-[#E05A47]/20 transition-transform hover:scale-105">
+                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#C94A38] text-white flex flex-col items-center justify-center font-bold shadow-md ring-4 ring-[#E05A47]/20 transition-transform hover:scale-105">
                         <span className="text-xs sm:text-sm leading-none">{item.day}</span>
-                        <span className="text-[8px] font-bold tracking-tight uppercase leading-none mt-0.5">
+                        <span className="text-xs font-bold tracking-tight uppercase leading-none mt-0.5">
                           {item.label}
                         </span>
                       </div>
@@ -214,7 +214,7 @@ export default function ProgressSection() {
                 }
                 return (
                   <div key={item.day} className="flex flex-col items-center">
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#F6F3EC] dark:bg-[#1C221E] text-[#8C857B] dark:text-[#6E7872] flex items-center justify-center text-xs sm:text-sm font-medium">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#F6F3EC] dark:bg-[#1C221E] text-[#6B645A] dark:text-[#6E7872] flex items-center justify-center text-xs sm:text-sm font-medium">
                       {item.day}
                     </div>
                   </div>
@@ -233,7 +233,7 @@ export default function ProgressSection() {
                 <span className="font-medium">Auto-Rested Bridge</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-[#E05A47] inline-block shadow-xs" />
+                <span className="w-3 h-3 rounded-full bg-[#C94A38] inline-block shadow-xs" />
                 <span className="font-medium">Active Milestone</span>
               </div>
             </div>
@@ -243,10 +243,10 @@ export default function ProgressSection() {
           <div className="lg:col-span-5 bg-[#F6F3EC]/70 dark:bg-[#101512] rounded-[24px] p-6 sm:p-7 border border-[#1C1917]/[0.06] dark:border-white/[0.08] flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.16em] uppercase text-[#2D6A4F] dark:text-[#6EE7B7]">
+                <span className="text-xs sm:text-xs font-bold tracking-[0.16em] uppercase text-[#2D6A4F] dark:text-[#6EE7B7]">
                   LIVE MOMENTUM TELEMETRY · DAY {activeMilestone}
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#2D6A4F] dark:text-[#6EE7B7] bg-[#E6F2EC] dark:bg-[#132A1F] px-2.5 py-0.5 rounded-full border border-[#2D6A4F]/15 dark:border-[#34D399]/20">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] dark:text-[#6EE7B7] bg-[#E6F2EC] dark:bg-[#132A1F] px-2.5 py-0.5 rounded-full border border-[#2D6A4F]/15 dark:border-[#34D399]/20">
                   {activeScenario.badge}
                 </span>
               </div>
@@ -278,11 +278,11 @@ export default function ProgressSection() {
                 <div>
                   <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
                     <span className="text-[#57534E] dark:text-[#9CA39E]">Measured Strength / Capacity</span>
-                    <span className="text-[#E05A47] font-mono">{activeScenario.measuredCapacity}</span>
+                    <span className="text-[#B8432F] font-mono">{activeScenario.measuredCapacity}</span>
                   </div>
                   <div className="h-2 rounded-full bg-[#E6E1D6] dark:bg-[#1C221E] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#E05A47] transition-all duration-500"
+                      className="h-full rounded-full bg-[#C94A38] transition-all duration-500"
                       style={{ width: `${activeScenario.capacityPct}%` }}
                     />
                   </div>
@@ -292,7 +292,7 @@ export default function ProgressSection() {
                 <div>
                   <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
                     <span className="text-[#57534E] dark:text-[#9CA39E]">Adaptive Recovery / Rest</span>
-                    <span className="text-[#2D6A4F] dark:text-[#6EE7B7] font-mono text-[11px]">{activeScenario.restDaysBridged}</span>
+                    <span className="text-[#2D6A4F] dark:text-[#6EE7B7] font-mono text-xs">{activeScenario.restDaysBridged}</span>
                   </div>
                   <div className="h-2 rounded-full bg-[#E6E1D6] dark:bg-[#1C221E] overflow-hidden">
                     <div
@@ -330,7 +330,7 @@ export default function ProgressSection() {
                 key={sc.key}
                 type="button"
                 onClick={() => handleSelectScenario(sc)}
-                className={`whitespace-nowrap text-[11px] font-semibold py-2 px-3 rounded-full transition-all text-center cursor-pointer ${
+                className={`whitespace-nowrap text-xs font-semibold py-2 px-3 rounded-full transition-all text-center cursor-pointer ${
                   isSelected
                     ? "bg-[#191D1A] dark:bg-[#FCFBF9] text-white dark:text-[#191D1A] shadow-xs"
                     : "text-[#57534E] dark:text-[#9CA39E] hover:text-[#1C1917]"
@@ -355,12 +355,12 @@ export default function ProgressSection() {
                 key={dayNumber}
                 className={`aspect-square rounded-xl sm:rounded-2xl flex flex-col items-center justify-center text-xs font-mono transition-all duration-300 relative ${
                   isActive
-                    ? "bg-[#E05A47] text-white font-bold ring-2 ring-[#E05A47]/30 shadow-sm scale-105 z-10"
+                    ? "bg-[#C94A38] text-white font-bold ring-2 ring-[#E05A47]/30 shadow-sm scale-105 z-10"
                     : isCompleted
                     ? "bg-[#2D6A4F] text-white font-semibold"
                     : isAdaptive
                     ? "bg-[#A7F3D0]/60 dark:bg-[#132A1F] text-[#065F46] dark:text-[#6EE7B7] border border-[#065F46]/20 dark:border-[#34D399]/30 font-medium"
-                    : "bg-[#EFECE4] dark:bg-[#1C221E] text-[#8C857B] dark:text-[#6E7872]"
+                    : "bg-[#EFECE4] dark:bg-[#1C221E] text-[#6B645A] dark:text-[#6E7872]"
                 }`}
               >
                 <span>{dayNumber}</span>
@@ -371,10 +371,10 @@ export default function ProgressSection() {
 
         {/* Dynamic Context Card for Active Scenario */}
         <div className="mt-4 p-3 rounded-2xl bg-[#F6F3EC]/80 dark:bg-[#101512] border border-[#1C1917]/[0.05] dark:border-white/[0.06] flex items-center justify-between gap-3 text-left">
-          <p className="text-[11px] text-[#57534E] dark:text-[#9CA39E] leading-relaxed m-0 font-normal">
+          <p className="text-xs text-[#57534E] dark:text-[#9CA39E] leading-relaxed m-0 font-normal">
             {activeScenario.explanation}
           </p>
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-[#2D6A4F] dark:text-[#6EE7B7] bg-[#E6F2EC] dark:bg-[#132A1F] px-2.5 py-1 rounded-full border border-[#2D6A4F]/15 dark:border-[#34D399]/20">
+          <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-[#2D6A4F] dark:text-[#6EE7B7] bg-[#E6F2EC] dark:bg-[#132A1F] px-2.5 py-1 rounded-full border border-[#2D6A4F]/15 dark:border-[#34D399]/20">
             {activeScenario.badge}
           </span>
         </div>

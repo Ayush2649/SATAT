@@ -64,14 +64,14 @@ export function StepFocus({
     <div className="flex flex-col justify-between flex-1 py-1 animate-fade-in">
       <div>
         {/* Eyebrow */}
-        <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
+        <div className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
           <span className="w-2 h-2 rounded-full bg-[#2D6A4F]" />
-          <span>STEP 01 · YOUR INTENTION</span>
+          <span>YOUR GOAL</span>
         </div>
 
         {/* Headline */}
         <h1 className="font-serif font-normal text-[2.15rem] leading-[1.12] tracking-tight text-[#1C1917] mt-2">
-          How do you want to feel <span className="italic text-[#E05A47]">12 weeks</span> from today?
+          How do you want to feel <span className="italic text-[#B8432F]">12 weeks</span> from today?
         </h1>
         <p className="text-xs sm:text-sm text-[#57534E] mt-2.5 leading-relaxed">
           Choose what resonates deepest. Satat gently recalibrates as your daily life shifts.
@@ -87,6 +87,7 @@ export function StepFocus({
                 type="button"
                 onClick={() => handleSelect(opt.id)}
                 aria-label={opt.ariaLabel}
+                aria-pressed={isSelected}
                 className={`rounded-[26px] p-3.5 text-left border-2 transition-all flex flex-col justify-between relative cursor-pointer active:scale-[0.98] ${
                   isSelected
                     ? "bg-[#191D1A] text-[#FCFBF9] border-[#E05A47] shadow-[0_16px_36px_rgba(25,29,26,0.22)] ring-2 ring-[#E05A47]/25"
@@ -102,7 +103,7 @@ export function StepFocus({
                     loading="lazy"
                   />
                   <span
-                    className={`text-[10px] font-medium px-2 py-0.5 rounded-full absolute bottom-2 left-2 shadow-xs transition-colors ${
+                    className={`text-xs font-medium px-2 py-0.5 rounded-full absolute bottom-2 left-2 shadow-xs transition-colors ${
                       isSelected
                         ? "bg-[#191D1A]/85 backdrop-blur-md text-[#6EE7B7] border border-white/15"
                         : "bg-[#FCFBF9]/90 backdrop-blur-md text-[#1C1917]"
@@ -111,7 +112,7 @@ export function StepFocus({
                     {opt.pillText}
                   </span>
                   {isSelected && (
-                    <div className="w-6 h-6 rounded-full bg-[#E05A47] text-white flex items-center justify-center absolute top-2 right-2 shadow-md">
+                    <div className="w-6 h-6 rounded-full bg-[#C94A38] text-white flex items-center justify-center absolute top-2 right-2 shadow-md">
                       <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                     </div>
                   )}
@@ -125,7 +126,7 @@ export function StepFocus({
                     {opt.title}
                   </h3>
                   <p
-                    className={`text-[11px] mt-1 leading-relaxed ${
+                    className={`text-xs mt-1 leading-relaxed ${
                       isSelected ? "text-stone-300" : "text-[#57534E]"
                     }`}
                   >
@@ -151,7 +152,7 @@ export function StepFocus({
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[#2D6A4F] shrink-0" />
           <div>
-            <span className="text-[9px] font-mono font-bold tracking-wider uppercase text-[#8C857B] block">
+            <span className="text-xs font-mono font-bold tracking-wider uppercase text-[#6B645A] block">
               BASELINE TARGET
             </span>
             <span className="text-xs font-bold text-[#1C1917]">
@@ -165,12 +166,18 @@ export function StepFocus({
           onClick={() => onNext()}
           disabled={!selected || isSaving}
           aria-label="Continue"
-          className="w-12 h-12 rounded-full bg-[#E05A47] hover:bg-[#C94A38] text-white flex items-center justify-center disabled:opacity-40 shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
+          aria-describedby={!selected ? "focus-continue-reason" : undefined}
+          className="w-12 h-12 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center disabled:opacity-40 shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
         >
           <ArrowRight className="w-5 h-5" />
           <span className="sr-only">Continue</span>
         </button>
       </div>
+      {!selected && (
+        <p id="focus-continue-reason" className="text-xs text-[#6B645A] text-center mt-2">
+          Choose a goal to continue.
+        </p>
+      )}
     </div>
   );
 }

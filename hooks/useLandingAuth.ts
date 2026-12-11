@@ -2,7 +2,11 @@
 
 import { useSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
+
+// Shared across every CTA on the page, so a double tap (or two buttons) can't
+// start two Google sign-ins.
+let signInInFlight = false;
 
 /**
  * Unified authentication and CTA handler for the SATAT landing page.
@@ -21,6 +25,8 @@ export function useLandingAuth() {
     router = null;
   }
 
+  const [busy, setBusy] = useState(false);
+
   const handleStartOrSignIn = useCallback(
     async (targetPath: string = "/dashboard") => {
       if (session?.user) {
@@ -29,8 +35,18 @@ export function useLandingAuth() {
         } else if (typeof window !== "undefined") {
           window.location.href = targetPath;
         }
-      } else {
+        return;
+      }
+      if (signInInFlight) return;
+      signInInFlight = true;
+      setBusy(true);
+      try {
         await signIn("google", { callbackUrl: targetPath });
+      } finally {
+        // signIn normally navigates away; if it returns (e.g. popup closed or
+        // network error) let the user try again.
+        signInInFlight = false;
+        setBusy(false);
       }
     },
     [session, router]
@@ -40,6 +56,7 @@ export function useLandingAuth() {
     session,
     isAuthenticated: Boolean(session?.user),
     isLoading: status === "loading",
+    busy,
     handleStartOrSignIn,
   };
 }

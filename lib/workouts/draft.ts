@@ -15,6 +15,12 @@ export interface WorkoutDraft {
   duration: number;
   title: string;
   isEditingSession: boolean;
+  /** Session date the workout is being logged for (YYYY-MM-DD). Older drafts lack it. */
+  date?: string;
+  /** True once the user changed the duration; otherwise it is the 45 min default. */
+  durationSet?: boolean;
+  /** The saved session being edited, if any; saving updates that record only. */
+  editingSessionId?: string | null;
 }
 
 export const WORKOUT_DRAFT_MAX_AGE_MS = 18 * 60 * 60 * 1000;
@@ -53,6 +59,13 @@ export function parseWorkoutDraft(
     duration: typeof d.duration === "number" && d.duration > 0 ? d.duration : 45,
     title: typeof d.title === "string" ? d.title : "",
     isEditingSession: Boolean(d.isEditingSession),
+    date:
+      typeof d.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && d.date <= ctx.today
+        ? d.date
+        : ctx.today,
+    durationSet: Boolean(d.durationSet),
+    editingSessionId:
+      typeof d.editingSessionId === "string" && d.editingSessionId ? d.editingSessionId : null,
   };
   return hasDraftContent(draft) ? draft : null;
 }

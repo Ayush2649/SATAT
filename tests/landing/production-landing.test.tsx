@@ -94,7 +94,7 @@ describe("Stitch Editorial Landing Page with Header, Footer & Continuous Proof",
     expect(html).toContain("Build a body and routine you can");
     expect(html).toContain("actually keep.");
     expect(html).toContain("text-[#6EE7B7]");
-    expect(html).toContain("Begin in 60 seconds");
+    expect(html).toContain("Start free");
 
     // Section 8: Grounded Footer
     expect(html).toContain("Timeline");

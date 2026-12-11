@@ -17,10 +17,10 @@ export default function Footer() {
             <span className="font-serif text-base tracking-tight text-[#1C1917] dark:text-[#F4F1EA] font-semibold">
               satat.
             </span>
-            <span className="text-[#8C857B] dark:text-[#6E7872]">·</span>
-            <span className="font-sans text-xs text-[#8C857B] dark:text-[#6E7872] font-semibold">सतत्</span>
-            <span className="text-[#8C857B] dark:text-[#6E7872] hidden sm:inline">—</span>
-            <span className="text-[11px] text-[#8C857B] dark:text-[#9CA39E] leading-relaxed">
+            <span className="text-[#6B645A] dark:text-[#6E7872]">·</span>
+            <span className="font-sans text-xs text-[#6B645A] dark:text-[#6E7872] font-semibold">सतत्</span>
+            <span className="text-[#6B645A] dark:text-[#6E7872] hidden sm:inline">—</span>
+            <span className="text-xs text-[#6B645A] dark:text-[#9CA39E] leading-relaxed">
               Rooted in सतत् (Satat) — the Sanskrit principle of continuous, unbroken flow.
             </span>
           </div>

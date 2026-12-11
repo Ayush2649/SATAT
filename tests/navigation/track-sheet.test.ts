@@ -26,15 +26,15 @@ describe("Sprint 7.2 & 7.4: Quick Track (+) Modal Translucent Backdrop & Orbit A
 
   it("3. Replaces 4th tile with Ask Orbit AI Copilot", () => {
     expect(trackSheetSource).toContain("Ask Orbit AI");
-    expect(trackSheetSource).toContain("Unified Copilot · Orbit");
+    expect(trackSheetSource).toContain("Questions about your day · Orbit");
     expect(trackSheetSource).toContain('<Orbit3DCore size="sm" state="idle" />');
     expect(trackSheetSource).toContain('handleAction("/dashboard/orbit")');
   });
 
   it("4. Contains all 4 distinct quick capture paths", () => {
-    expect(trackSheetSource).toContain("Scan Meal Plate");
-    expect(trackSheetSource).toContain("Start Workout");
-    expect(trackSheetSource).toContain("Deep Work Task");
+    expect(trackSheetSource).toContain("Scan a meal");
+    expect(trackSheetSource).toContain("Log a workout");
+    expect(trackSheetSource).toContain("Add a task");
     expect(trackSheetSource).toContain("Ask Orbit AI");
     expect(trackSheetSource).not.toContain("Water & Biometrics");
   });

@@ -102,9 +102,9 @@ export function StepDiet({
     <div className="flex flex-col justify-between flex-1 py-1 animate-fade-in">
       <div>
         {/* Eyebrow */}
-        <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
+        <div className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F]">
           <span className="w-2 h-2 rounded-full bg-[#2D6A4F]" />
-          <span>STEP 07 · DAILY NOURISHMENT</span>
+          <span>FOOD</span>
         </div>
 
         {/* Headline */}
@@ -176,14 +176,14 @@ export function StepDiet({
                     {opt.title}
                   </h3>
                   <p
-                    className={`text-[11px] sm:text-xs mt-0.5 leading-relaxed ${
+                    className={`text-xs sm:text-xs mt-0.5 leading-relaxed ${
                       isSelected ? "text-stone-300" : "text-[#57534E]"
                     }`}
                   >
                     {opt.desc}
                   </p>
                   <span
-                    className={`text-[10px] font-mono block mt-0.5 ${
+                    className={`text-xs font-mono block mt-0.5 ${
                       isSelected ? "text-[#6EE7B7]" : "text-[#2D6A4F]"
                     }`}
                   >
@@ -192,7 +192,7 @@ export function StepDiet({
                 </div>
 
                 {isSelected && (
-                  <div className="w-6 h-6 rounded-full bg-[#E05A47] text-white flex items-center justify-center absolute top-3.5 right-3.5 shadow-xs relative z-10">
+                  <div className="w-6 h-6 rounded-full bg-[#C94A38] text-white flex items-center justify-center absolute top-3.5 right-3.5 shadow-xs relative z-10">
                     <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                   </div>
                 )}
@@ -203,7 +203,7 @@ export function StepDiet({
 
         {/* Common Sensitivities / Avoidances */}
         <div className="mt-5">
-          <span className="text-[10px] font-bold tracking-wider uppercase text-[#57534E] block mb-2">
+          <span className="text-xs font-bold tracking-wider uppercase text-[#57534E] block mb-2">
             ANY FOODS OR INGREDIENTS YOU AVOID?
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -231,7 +231,7 @@ export function StepDiet({
       {/* Bottom Floating Capsule Bar */}
       <div className="bg-[#FCFBF9] rounded-full p-2.5 pl-5 shadow-[0_14px_34px_rgba(28,25,23,0.08)] border border-[#1C1917]/[0.05] flex items-center justify-between mt-6">
         <div>
-          <span className="text-[9px] font-mono font-bold tracking-wider uppercase text-[#8C857B] block">
+          <span className="text-xs font-mono font-bold tracking-wider uppercase text-[#6B645A] block">
             DIETARY ANCHOR
           </span>
           <span className="text-xs font-bold text-[#1C1917]">
@@ -244,7 +244,7 @@ export function StepDiet({
           onClick={() => onNext()}
           disabled={isSaving}
           aria-label="Continue"
-          className="bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer shrink-0"
+          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer shrink-0"
         >
           <span>Continue</span>
           <ArrowRight className="w-4 h-4" />

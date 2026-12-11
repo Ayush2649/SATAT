@@ -5,6 +5,8 @@
   flex-shrink: 0; min-height: 56px; padding: .375rem 1rem;
   border-bottom: 1px solid var(--border); background: var(--surface);
 }
+.orbit-chat-avatar-link { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; }
+.orbit-chat-avatar-link:hover .orbit-chat-avatar { box-shadow: 0 0 0 2px var(--satat-sage); }
 .orbit-chat-avatar {
   display: grid; place-items: center; width: 32px; height: 32px; overflow: hidden;
   border-radius: 50%; background: var(--satat-anchor-dark); color: #FCFBF9; font-size: .75rem;
@@ -24,11 +26,12 @@
 .orbit-chat-suggestions::-webkit-scrollbar { display: none; }
 .orbit-chat-suggestion {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: 0;
-  min-height: 40px; padding: .5rem .75rem; border: 1px solid var(--border); border-radius: 999px;
+  min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--border); border-radius: 999px;
   background: var(--surface); color: var(--text-secondary); font-size: .75rem; line-height: 1.4;
   cursor: pointer; transition: background-color 150ms, border-color 150ms;
 }
-.orbit-chat-suggestion:hover { background: var(--surface-subtle); border-color: var(--satat-sage); color: var(--text-primary); }
+.orbit-chat-suggestion:disabled { opacity: .5; cursor: not-allowed; }
+.orbit-chat-suggestion:hover:not(:disabled) { background: var(--surface-subtle); border-color: var(--satat-sage); color: var(--text-primary); }
 .orbit-chat-input-shell {
   position: relative; border: 1px solid var(--border-strong); border-radius: 24px; background: var(--surface);
   box-shadow: 0 6px 24px color-mix(in srgb, var(--satat-anchor-dark) 5%, transparent);
@@ -46,14 +49,16 @@ html.dark .orbit-chat-input { background-color: transparent !important; color: v
 html.dark .orbit-chat-input::placeholder { color: var(--text-muted) !important; }
 .orbit-chat-input-actions { display: flex; align-items: center; justify-content: space-between; padding: .25rem .625rem .625rem; }
 .orbit-chat-icon-button, .orbit-chat-send {
-  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
   flex-shrink: 0; border-radius: 50%; cursor: pointer; color: var(--text-secondary); list-style: none;
 }
 .orbit-chat-icon-button::-webkit-details-marker { display: none; }
 .orbit-chat-icon-button:hover { background: var(--surface-subtle); color: var(--text-primary); }
 .orbit-chat-send { background: var(--satat-brand); color: var(--satat-brand-text); }
 .orbit-chat-send:hover { background: var(--satat-brand-hover); }
-.orbit-chat-send:disabled { opacity: .4; cursor: default; }
+.orbit-chat-send:disabled { opacity: .4; cursor: not-allowed; }
+.orbit-chat-send-group { display: inline-flex; align-items: center; gap: .5rem; }
+.orbit-chat-connecting { font-size: .75rem; color: var(--text-secondary); }
 .orbit-chat-tools { position: relative; }
 .orbit-chat-tools-menu {
   position: absolute; bottom: calc(100% + .75rem); left: 0; z-index: 40; width: min(240px, calc(100vw - 56px));
@@ -61,7 +66,7 @@ html.dark .orbit-chat-input::placeholder { color: var(--text-muted) !important; 
   box-shadow: 0 8px 28px color-mix(in srgb, var(--satat-anchor-dark) 12%, transparent);
   max-height: min(12rem, calc(var(--orbit-visible-height, 100dvh) / 2.5)); overflow-y: auto;
 }
-.orbit-chat-tools-menu > button { display: flex; gap: .625rem; align-items: center; width: 100%; min-height: 40px; padding: .5rem; border-radius: 8px; text-align: left; font-size: .8125rem; }
+.orbit-chat-tools-menu > button { display: flex; gap: .625rem; align-items: center; width: 100%; min-height: 44px; padding: .5rem; border-radius: 8px; text-align: left; font-size: .8125rem; }
 .orbit-chat-tools-menu > button:hover:not(:disabled) { background: var(--surface-subtle); }
 .orbit-chat-tools-menu > button:disabled { opacity: .45; }
 .orbit-chat-context-label { display: flex; align-items: center; gap: .5rem; padding: .5rem; font-size: .75rem; color: var(--text-secondary); }

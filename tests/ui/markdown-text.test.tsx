@@ -303,7 +303,7 @@ You demonstrated solid momentum with strength workouts this week. Nutrition trac
     const markdown = "*Counts every rep performed during session without double counting warmup sets.";
     const html = renderToStaticMarkup(React.createElement(MarkdownText, { text: markdown }));
 
-    expect(html).toContain("text-[11px] italic text-stone-300");
+    expect(html).toContain("text-xs italic text-stone-300");
     expect(html).toContain("Counts every rep performed during session without double counting warmup sets.");
     // Must NOT contain leading raw asterisk
     expect(html).not.toContain(">*Counts");

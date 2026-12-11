@@ -46,15 +46,23 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
   const [visible, setVisible] = useState(false);
   const Icon = icons[toast.type];
 
+  // Errors stay longer; hovering or focusing a toast pauses its timer.
+  const [paused, setPaused] = useState(false);
+  const duration = toast.durationMs ?? (toast.type === "error" || toast.type === "warning" ? 6000 : 3500);
+
   useEffect(() => {
     // Trigger enter animation
     requestAnimationFrame(() => setVisible(true));
+  }, []);
+
+  useEffect(() => {
+    if (paused) return;
     const timer = setTimeout(() => {
       setVisible(false);
       setTimeout(() => onRemove(toast.id), 300);
-    }, toast.durationMs ?? 3500);
+    }, duration);
     return () => clearTimeout(timer);
-  }, [toast.id, toast.durationMs, onRemove]);
+  }, [toast.id, duration, paused, onRemove]);
 
   const close = () => {
     setVisible(false);
@@ -63,6 +71,11 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
 
   return (
     <div
+      role={toast.type === "error" || toast.type === "warning" ? "alert" : undefined}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
       className={cn(
         "flex items-center gap-3 px-4 py-3 rounded-lg border max-w-sm w-full text-sm font-medium",
         "transition-all duration-150 ease-out",
@@ -92,7 +105,7 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
       <button
         onClick={close}
         type="button"
-        className="flex-shrink-0 -m-2.5 p-2.5 opacity-50 hover:opacity-100 transition-opacity"
+        className="flex-shrink-0 -my-3 -mr-3 w-11 h-11 inline-flex items-center justify-center opacity-60 hover:opacity-100 transition-opacity"
         aria-label="Dismiss notification"
       >
         <X className="w-3.5 h-3.5" />
@@ -106,7 +119,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const toast = useCallback<ToastFn>((message, type = "success", options) => {
     const id = Math.random().toString(36).slice(2);
-    setToasts((prev) => [...prev, { id, message, type, ...options }]);
+    setToasts((prev) => {
+      // Same message already showing (e.g. a double tap): don't stack a copy.
+      if (!options?.action && prev.some((t) => t.message === message && t.type === type)) return prev;
+      // Keep at most 3 on screen; the oldest goes first.
+      return [...prev, { id, message, type, ...options }].slice(-3);
+    });
   }, []);
 
   const remove = useCallback((id: string) => {

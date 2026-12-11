@@ -49,7 +49,7 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
         className="relative w-full sm:max-w-md bg-[#191D1A] text-[#FCFBF9] rounded-t-[32px] sm:rounded-[32px] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 z-10 max-h-[94dvh] overflow-y-auto overscroll-contain no-scrollbar shadow-2xl border border-white/[0.08] animate-slide-up"
         role="dialog"
         aria-modal="true"
-        aria-label="Quick Track Actions"
+        aria-label="Quick track"
       >
         {/* Mobile handle indicator */}
         <div className="w-10 h-1 rounded-full mx-auto mb-4 bg-white/20 sm:hidden" />
@@ -58,22 +58,20 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
         <div className="flex items-start justify-between gap-3 mb-2">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#E05A47]">
-                SATAT INSTANT CAPTURE
+              <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#B8432F]">
+                Quick track
               </span>
-              <span className="text-[10px] text-stone-400 font-semibold bg-white/[0.06] px-2 py-0.5 rounded-full">
-                4 Quick Paths
-              </span>
+
             </div>
             <h2 className="font-serif italic text-2xl sm:text-3xl text-white mt-1 leading-tight">
-              What are we logging right now?
+              What do you want to log?
             </h2>
           </div>
           <button
             onClick={onClose}
             type="button"
             aria-label="Close track sheet"
-            className="w-10 h-10 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-stone-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-11 h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-stone-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -90,6 +88,7 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
               src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=75"
               alt=""
               loading="lazy"
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
               className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-45 group-hover:scale-105 transition-all duration-300 pointer-events-none"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#141715] via-[#141715]/60 to-transparent pointer-events-none" />
@@ -97,8 +96,8 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
               <Utensils className="w-3.5 h-3.5" />
             </div>
             <div className="relative z-10">
-              <p className="font-bold text-xs text-white leading-tight">Scan Meal Plate</p>
-              <p className="text-[10px] text-stone-300 mt-0.5">Instant AI Vision · Fuel</p>
+              <p className="font-bold text-xs text-white leading-tight">Scan a meal</p>
+              <p className="text-xs text-stone-300 mt-0.5">Photo to calories · Fuel</p>
             </div>
           </button>
 
@@ -111,6 +110,7 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
               src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=300&q=75"
               alt=""
               loading="lazy"
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
               className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-45 group-hover:scale-105 transition-all duration-300 pointer-events-none"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#141715] via-[#141715]/60 to-transparent pointer-events-none" />
@@ -118,8 +118,8 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
               <Dumbbell className="w-3.5 h-3.5" />
             </div>
             <div className="relative z-10">
-              <p className="font-bold text-xs text-white leading-tight">Start Workout</p>
-              <p className="text-[10px] text-stone-300 mt-0.5">Training Studio · Train</p>
+              <p className="font-bold text-xs text-white leading-tight">Log a workout</p>
+              <p className="text-xs text-stone-300 mt-0.5">Sets and reps · Train</p>
             </div>
           </button>
 
@@ -132,15 +132,16 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
               src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=300&q=75"
               alt=""
               loading="lazy"
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
               className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-45 group-hover:scale-105 transition-all duration-300 pointer-events-none"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#141715] via-[#141715]/60 to-transparent pointer-events-none" />
-            <div className="relative z-10 w-7 h-7 rounded-lg bg-[#E05A47]/40 backdrop-blur-xs flex items-center justify-center text-[#FADCD5]">
+            <div className="relative z-10 w-7 h-7 rounded-lg bg-[#C94A38]/40 backdrop-blur-xs flex items-center justify-center text-[#FADCD5]">
               <CheckSquare className="w-3.5 h-3.5" />
             </div>
             <div className="relative z-10">
-              <p className="font-bold text-xs text-white leading-tight">Deep Work Task</p>
-              <p className="text-[10px] text-stone-300 mt-0.5">Execution Studio · Plan</p>
+              <p className="font-bold text-xs text-white leading-tight">Add a task</p>
+              <p className="text-xs text-stone-300 mt-0.5">To-dos for the day · Plan</p>
             </div>
           </button>
 
@@ -171,7 +172,7 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
             {/* Bottom text */}
             <div className="relative z-10">
               <p className="font-bold text-sm text-white leading-tight">Ask Orbit AI</p>
-              <p className="text-[11px] text-[#6EE7B7] mt-0.5">Unified Copilot · Orbit</p>
+              <p className="text-xs text-[#6EE7B7] mt-0.5">Questions about your day · Orbit</p>
             </div>
           </button>
         </div>

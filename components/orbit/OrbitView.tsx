@@ -22,6 +22,8 @@ import {
   Mic,
   Paperclip,
   Plus,
+  Square,
+  User,
 } from "lucide-react";
 import { cn, todayString } from "@/lib/utils";
 import { OrbitIcon, type OrbitState } from "@/components/orbit/OrbitMark";
@@ -39,6 +41,11 @@ import type {
 } from "@/types/orbit";
 import { classifyOrbitIntent, type OrbitIntent } from "@/lib/orbit/intentClassifier";
 import { measureOrbitViewport, ORBIT_KEYBOARD_THRESHOLD } from "@/lib/orbit/viewport";
+import Link from "next/link";
+import Sheet from "@/components/ui/Sheet";
+import { OrbitHttpError, orbitErrorMessage } from "@/components/orbit/orbitErrors";
+
+const MAX_INPUT_LENGTH = 4000;
 
 interface OrbitViewProps {
   isOverlay?: boolean;
@@ -70,7 +77,7 @@ const QUICK_CHIPS = [
   },
   {
     icon: Utensils,
-    iconColor: "text-[#E05A47]",
+    iconColor: "text-[#B8432F]",
     label: "Today's protein gap",
     query: "Review my protein intake today and calculate remaining protein gap.",
   },
@@ -89,8 +96,10 @@ const QUICK_CHIPS = [
 ];
 
 export function OrbitView({ isOverlay = false, isOpen = true, onClose, className }: OrbitViewProps) {
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
   const userId = getUserKey(session);
+  // Send stays disabled (with a short "Connecting…" hint) until sign-in is ready.
+  const isReady = sessionStatus !== "loading" && !!userId;
   const storageKey = userId ? `${STORAGE_KEY}:${encodeURIComponent(userId)}` : null;
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -472,7 +481,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
         });
 
         if (!res.ok) {
-          throw new Error(`Orbit response error (${res.status})`);
+          throw new OrbitHttpError(res.status);
         }
 
         const data = await res.json();
@@ -507,7 +516,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
         }, 900);
       } catch (err: any) {
         if (controller.signal.aborted || err?.name === "AbortError") return;
-        setError("Orbit couldn't connect right now. Please try again.");
+        setError(orbitErrorMessage(err));
         setOrbitState("error");
       } finally {
         if (requestRef.current === controller) setLoading(false);
@@ -527,7 +536,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
 
   // Retry sending the last user message without duplicating it in the message list
   const handleRetry = useCallback(async () => {
-    if (loading) return;
+    if (loading || !userId) return;
 
     // Find the latest user message in the current conversation
     const lastUserIndex = messages.map((m) => m.role).lastIndexOf("user");
@@ -593,7 +602,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
       });
 
       if (!res.ok) {
-        throw new Error(`Orbit response error (${res.status})`);
+        throw new OrbitHttpError(res.status);
       }
 
       const data = await res.json();
@@ -627,12 +636,12 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
       }, 900);
     } catch (err: any) {
       if (controller.signal.aborted || err?.name === "AbortError") return;
-      setError("Orbit couldn't connect right now. Please try again.");
+      setError(orbitErrorMessage(err));
       setOrbitState("error");
     } finally {
       if (requestRef.current === controller) setLoading(false);
     }
-  }, [loading, messages, focusMode, persistMessages, activeContext, dispatchMutationRefreshEvents]);
+  }, [loading, userId, messages, focusMode, persistMessages, activeContext, dispatchMutationRefreshEvents]);
 
   // Clear conversation / Reset chat
   const handleReset = () => {
@@ -651,7 +660,53 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
       // ignore
     }
   };
-  const handleResetChat = handleReset;
+  // Header "Reset chat" asks first when there is something to lose.
+  const [confirmReset, setConfirmReset] = useState(false);
+  const handleResetChat = () => {
+    if (messages.length > 0 || loading || !!error) setConfirmReset(true);
+    else handleReset();
+  };
+
+  // Stop a reply that is still on its way.
+  const handleStop = () => {
+    const controller = requestRef.current;
+    if (!controller) return;
+    controller.abort();
+    requestRef.current = null;
+    setLoading(false);
+    if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    setOrbitState("idle");
+    inputRef.current?.focus();
+  };
+
+  // Tools menu: close on outside tap and after choosing an action.
+  const toolsRef = useRef<HTMLDetailsElement>(null);
+  const closeTools = () => { if (toolsRef.current) toolsRef.current.open = false; };
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      const el = toolsRef.current;
+      if (el?.open && !el.contains(event.target as Node)) el.open = false;
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      const el = toolsRef.current;
+      if (event.key === "Escape" && el?.open) {
+        el.open = false;
+        el.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+  const goTo = (href: string) => { closeTools(); router.push(href); };
+
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const avatarImage = session?.user?.image && !avatarFailed ? session.user.image : null;
+  const avatarInitial = session?.user?.name?.trim().charAt(0).toUpperCase();
+
   const resetRef = useRef(handleReset);
   resetRef.current = handleReset;
   useEffect(() => {
@@ -715,12 +770,15 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
             <RotateCcw className="w-4 h-4" /><span className="sr-only">New Chat</span>
           </button>
           <NotificationBell />
-          <span className="orbit-chat-avatar" aria-label={session?.user?.name || "Account"}>
-            {session?.user?.image ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={session.user.image} alt={session.user.name || "User"} className="w-full h-full object-cover" />
-            ) : (session?.user?.name?.charAt(0).toUpperCase() || "A")}
-          </span>
+          {/* Phones hide the app header here, so this is the way to Settings and Sign out. */}
+          <Link href="/dashboard/settings" aria-label="Settings and account" className="orbit-chat-avatar-link">
+            <span className="orbit-chat-avatar" aria-hidden>
+              {avatarImage ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={avatarImage} alt="" onError={() => setAvatarFailed(true)} className="w-full h-full object-cover" />
+              ) : avatarInitial ? avatarInitial : <User className="w-4 h-4" />}
+            </span>
+          </Link>
           {isOverlay && onClose && <button type="button" onClick={onClose} aria-label="Close Orbit" className="orbit-chat-icon-button"><X className="w-4 h-4" /></button>}
         </div>
       </header>
@@ -735,7 +793,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
               <div className="orbit-chat-suggestions" aria-label="Suggested questions">
                 {QUICK_CHIPS.map((chip) => {
                   const Icon = chip.icon;
-                  return <button key={chip.label} type="button" disabled={loading} onClick={() => handleSend(chip.query)} className="orbit-chat-suggestion">
+                  return <button key={chip.label} type="button" disabled={loading || !isReady} onClick={() => handleSend(chip.query)} className="orbit-chat-suggestion">
                     <Icon className="w-4 h-4 shrink-0" /><span>{chip.label}</span>
                   </button>;
                 })}
@@ -754,11 +812,11 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
                     aria-label={m.role === "user" ? "You" : "Orbit"}>
                     {m.role === "user" ? <p className="orbit-chat-user-text">{m.content}</p> : <>
                       <div className="orbit-chat-response"><MarkdownText text={m.content} /></div>
-                      {m.recommendation && <OrbitRecommendationCard recommendation={m.recommendation} onExecuteAction={(act) => { if (act.href) window.location.href = act.href; }} />}
+                      {m.recommendation && <OrbitRecommendationCard recommendation={m.recommendation} onExecuteAction={(act) => { if (act.href && act.href.startsWith("/") && !act.href.startsWith("//")) router.push(act.href); }} />}
                       {m.insight && <OrbitInsightCard insight={m.insight} />}
                       {m.suggested_actions && m.suggested_actions.length > 0 && isLastAssistant && (
                         <div className="orbit-chat-followups">{m.suggested_actions.map((act, index) => (
-                          <button key={index} type="button" disabled={loading} onClick={() => handleSend(act.prompt)} className="orbit-chat-suggestion">{act.label}</button>
+                          <button key={index} type="button" disabled={loading || !isReady} onClick={() => handleSend(act.prompt)} className="orbit-chat-suggestion">{act.label}</button>
                         ))}</div>
                       )}
                     </>}
@@ -771,7 +829,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
               </div>}
               {error && <div className="orbit-chat-error" role="alert">
                 <AlertCircle className="w-4 h-4 shrink-0" /><span>{error}</span>
-                <button type="button" onClick={handleRetry} disabled={loading} className="orbit-chat-suggestion"><RefreshCw className="w-3.5 h-3.5" />Retry</button>
+                <button type="button" onClick={handleRetry} disabled={loading || !isReady} className="orbit-chat-suggestion"><RefreshCw className="w-3.5 h-3.5" />Retry</button>
               </div>}
               <div ref={messagesEndRef} />
             </div>
@@ -788,12 +846,14 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
               onKeyDown={handleKeyDown}
               onFocus={handleInputFocus}
               onBlur={handleInputBlur}
+              maxLength={MAX_INPUT_LENGTH}
+              enterKeyHint="send"
               placeholder="Ask Orbit about training, diet, or focus..."
               aria-label={isDesktop ? "Ask Orbit desktop" : "Ask Orbit"}
               className="orbit-chat-input"
             />
             <div className="orbit-chat-input-actions">
-              <details className="orbit-chat-tools">
+              <details ref={toolsRef} className="orbit-chat-tools">
                 <summary className="orbit-chat-icon-button" aria-label="Chat options" title="Chat options"><Plus className="w-5 h-5" /></summary>
                 <div className="orbit-chat-tools-menu">
                   <label className="orbit-chat-context-label">Context
@@ -801,16 +861,39 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
                       {FOCUS_MODES.map((mode) => <option key={mode.id} value={mode.id}>{mode.label}</option>)}
                     </select>
                   </label>
-                  <button type="button" onClick={() => router.push("/dashboard/diet?action=scan")}><Camera className="w-4 h-4" />Camera Scan</button>
-                  <button type="button" onClick={() => router.push("/dashboard/diet?action=voice")}><Mic className="w-4 h-4" />Voice Input</button>
+                  <button type="button" onClick={() => goTo("/dashboard/diet?action=scan")}><Camera className="w-4 h-4" />Camera Scan</button>
+                  <button type="button" onClick={() => goTo("/dashboard/diet?action=voice")}><Mic className="w-4 h-4" />Voice Input</button>
                   <button type="button" disabled aria-label="File attachments are not available; use Camera Scan for meal photos"><Paperclip className="w-4 h-4" />Attach file</button>
                 </div>
               </details>
-              <button type="submit" disabled={!input.trim() || loading} aria-label="Send message" className="orbit-chat-send"><ArrowUp className="w-5 h-5" /></button>
+              <div className="orbit-chat-send-group">
+                {!isReady && <span className="orbit-chat-connecting" role="status">Connecting…</span>}
+                {loading ? (
+                  <button type="button" onClick={handleStop} aria-label="Stop reply" className="orbit-chat-send"><Square className="w-4 h-4" fill="currentColor" /></button>
+                ) : (
+                  <button type="submit" disabled={!input.trim() || !isReady} aria-label="Send message" className="orbit-chat-send"><ArrowUp className="w-5 h-5" /></button>
+                )}
+              </div>
             </div>
           </form>
         </section>
       </div>
+
+      {confirmReset && (
+        <Sheet
+          variant="dialog"
+          title="Start a new chat?"
+          onClose={() => setConfirmReset(false)}
+          footer={
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setConfirmReset(false)} className="btn-secondary text-xs min-h-11 px-4">Cancel</button>
+              <button type="button" onClick={() => { setConfirmReset(false); handleReset(); }} className="min-h-11 px-4 rounded-xl text-xs font-bold text-white bg-[#C94A38] hover:bg-[#B23D2D]">New chat</button>
+            </div>
+          }
+        >
+          <p className="text-sm text-[#57534E] dark:text-[#9CA39E]">This clears the current conversation. Anything Orbit already logged for you stays saved.</p>
+        </Sheet>
+      )}
     </div>
   );
 }

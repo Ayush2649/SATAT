@@ -126,7 +126,7 @@ function SheetInner({
             <div className="shrink-0 flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-[#1C1917]/[0.06] dark:border-white/[0.06]">
               <div className="min-w-0">
                 {eyebrow && (
-                  <p className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#E05A47] mb-0.5">{eyebrow}</p>
+                  <p className="text-xs font-bold tracking-[0.14em] uppercase text-[#B8432F] mb-0.5">{eyebrow}</p>
                 )}
                 <h2 id={titleId} className="font-serif text-xl sm:text-2xl leading-tight text-[#1C1917] dark:text-[#F4F1EA]">
                   {title}

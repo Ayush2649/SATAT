@@ -45,7 +45,7 @@ const STAGES: TimelineStage[] = [
     subtitle: "Autonomous Time Condensation",
     desc: "Late team call ran over? Instead of a broken streak, SATAT condenses your 60-minute Upper Body lift into a high-density 35-minute compound session.",
     telemetry: "⚡ Upper Body A Condensed → 35m Compound Focus",
-    badgeClass: "bg-[#E05A47]/15 text-[#C84331] dark:text-[#F87171] border border-[#E05A47]/25",
+    badgeClass: "bg-[#C94A38]/15 text-[#B8432F] dark:text-[#F87171] border border-[#E05A47]/25",
     photo: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80",
   },
   {
@@ -74,7 +74,7 @@ export default function ProblemSection() {
 
       {/* Section Header */}
       <div className="mb-12 sm:mb-16 text-center max-w-none mx-auto">
-        <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-[#E05A47] dark:text-[#FF7A68] block">
+        <span className="text-xs font-bold tracking-[0.18em] uppercase text-[#B8432F] dark:text-[#FF7A68] block">
           DAILY BIOLOGICAL CADENCE
           <span className="sr-only"> · RHYTHMIC CADENCE</span>
         </span>
@@ -158,7 +158,7 @@ export default function ProblemSection() {
                     />
                   </div>
 
-                  <span className="text-[10px] font-bold tracking-wider uppercase text-[#E05A47] dark:text-[#FF7A68]">
+                  <span className="text-xs font-bold tracking-wider uppercase text-[#B8432F] dark:text-[#FF7A68]">
                     {stage.time}
                   </span>
                   <h3 className="font-serif text-lg font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-1 mb-1.5 leading-snug">
@@ -171,7 +171,7 @@ export default function ProblemSection() {
 
                 <div className="mt-4 pt-3 border-t border-[#1C1917]/[0.06] dark:border-white/[0.06]">
                   <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold ${stage.badgeClass}`}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${stage.badgeClass}`}
                   >
                     {stage.telemetry}
                   </span>
@@ -194,10 +194,10 @@ export default function ProblemSection() {
               className="relative z-10 bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.07] dark:border-white/[0.08] rounded-[26px] p-5 shadow-xs"
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-bold tracking-wider uppercase text-[#E05A47] dark:text-[#FF7A68] bg-[#E05A47]/10 dark:bg-[#E05A47]/20 px-2.5 py-0.5 rounded-full">
+                <span className="text-xs font-bold tracking-wider uppercase text-[#B8432F] dark:text-[#FF7A68] bg-[#C94A38]/10 dark:bg-[#C94A38]/20 px-2.5 py-0.5 rounded-full">
                   {stage.time}
                 </span>
-                <span className="text-xs font-semibold text-[#8C857B] dark:text-[#9CA39E]">
+                <span className="text-xs font-semibold text-[#6B645A] dark:text-[#9CA39E]">
                   Stage {stage.id}/4
                 </span>
               </div>
@@ -221,7 +221,7 @@ export default function ProblemSection() {
 
               <div className="pt-3 border-t border-[#1C1917]/[0.06] dark:border-white/[0.06]">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold w-full justify-center ${stage.badgeClass}`}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold w-full justify-center ${stage.badgeClass}`}
                 >
                   {stage.telemetry}
                 </span>

@@ -8,8 +8,8 @@ export default function HeroProductScene() {
     <div className="relative w-full w-full max-w-md lg:max-w-xl mx-auto mt-6 mb-4 select-none">
       {/* 1. Floating Tilted Dark Botanical Pill (Top-Right) */}
       <div className="relative z-30 flex justify-end pr-1 -mb-3.5">
-        <div className="-rotate-2 bg-[#191D1A] text-[#FCFBF9] rounded-full px-4 py-2 text-[11px] sm:text-xs shadow-[0_12px_28px_rgba(25,29,26,0.28)] border border-white/10 inline-flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#E05A47] shrink-0 animate-pulse" />
+        <div className="-rotate-2 bg-[#191D1A] text-[#FCFBF9] rounded-full px-4 py-2 text-xs sm:text-xs shadow-[0_12px_28px_rgba(25,29,26,0.28)] border border-white/10 inline-flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-[#C94A38] shrink-0 animate-pulse" />
           <span className="tracking-tight">
             <strong className="font-semibold text-white">Upper Body</strong>{" "}
             <span className="text-stone-300">moved to 6PM · Sleep was light</span>
@@ -52,7 +52,7 @@ export default function HeroProductScene() {
           />
 
           {/* Floating Telemetry Pill Inside the Oatmeal Card */}
-          <div className="absolute bottom-2.5 right-2.5 bg-[#191D1A]/90 backdrop-blur-md text-[#FCFBF9] rounded-full px-3.5 py-1.5 text-[10px] sm:text-[11px] shadow-md flex items-center gap-2 border border-white/10">
+          <div className="absolute bottom-2.5 right-2.5 bg-[#191D1A]/90 backdrop-blur-md text-[#FCFBF9] rounded-full px-3.5 py-1.5 text-xs sm:text-xs shadow-md flex items-center gap-2 border border-white/10">
             <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7] shrink-0" />
             <span className="font-semibold">Oatmeal &amp; Whey</span>
             <span className="text-[#6EE7B7] font-mono">420 kcal · 34g P</span>

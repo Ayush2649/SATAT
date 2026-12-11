@@ -2,13 +2,13 @@
 
 import { DEFAULT_MACRO_GOALS } from "@/lib/nutrition/goals";
 import { useRituals } from "@/lib/useRituals";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useFirebaseAuth } from "@/components/FirebaseAuthProvider";
 import Link from "next/link";
 import {
   Clock, Flame, Check, Sparkles, CheckCircle2, Utensils,
-  ArrowRight, Dumbbell
+  ArrowRight, Dumbbell, AlertTriangle, RotateCw
 } from "lucide-react";
 import { setDietContext, setWorkoutContext, setTaskContext } from "@/lib/orbitContext";
 import {
@@ -19,8 +19,13 @@ import {
 import ProgressTrendChart from "@/components/dashboard/ProgressTrendChart";
 import ConsistencyHeatmap from "@/components/dashboard/ConsistencyHeatmap";
 import { TodayPageSkeleton } from "@/components/ui/PageSkeletons";
+import { useToast } from "@/components/ui/Toast";
 import { cn, todayString, localDateString } from "@/lib/utils";
 import { extractOrComputeWorkoutCalories } from "@/lib/workouts/workoutMeta";
+import {
+  settleTodayLoad, todayUnknowns, shownNumber, dailyNote, computeStreak,
+  weekDatesFor, formatDayLong, UNKNOWN, type TodaySource,
+} from "@/components/dashboard/todayData";
 import type { Task, MealEntry, MacroGoals, WorkoutSession, BodyWeightEntry, UserProfileDocument } from "@/types";
 
 /* ── Date Helpers ── */
@@ -39,29 +44,6 @@ function formatDateEyebrow() {
     month: "short",
     day: "numeric",
   }).toUpperCase();
-}
-
-function getCurrentWeekDates(refDate: Date = new Date()) {
-  const dow = (refDate.getDay() + 6) % 7; // ISO Mon=0..Sun=6
-  const monday = new Date(refDate);
-  monday.setDate(refDate.getDate() - dow);
-
-  const dates: { dateStr: string; label: string; dayNum: number; isToday: boolean; isPast: boolean }[] = [];
-  const dayLabels = ["M", "T", "W", "T", "F", "S", "S"];
-  const tDay = todayString();
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
-    const dStr = localDateString(d);
-    dates.push({
-      dateStr: dStr,
-      label: dayLabels[i],
-      dayNum: d.getDate(),
-      isToday: dStr === tDay,
-      isPast: dStr < tDay,
-    });
-  }
-  return { dates, todayIndex: dow };
 }
 
 const DESKTOP_RITUALS = [
@@ -91,16 +73,21 @@ const DESKTOP_RITUALS = [
   },
 ];
 
+const TIMELINE_FILTERS = ["All", "Meals", "Workouts", "Tasks"] as const;
+type TimelineFilter = (typeof TIMELINE_FILTERS)[number];
+
 type RhythmItem =
   | { type: "meal"; id: string; name: string; calories: number; protein: number; timeStr: string; photoUrl?: string }
-  | { type: "workout"; id: string; title: string; subtitle: string; duration: number; caloriesBurned: number }
+  | { type: "workout"; id: string; title: string; subtitle: string; duration?: number; caloriesBurned: number }
   | { type: "task"; id: string; title: string; description?: string; status: string; priority?: any; dueDate?: string };
 
 export default function HomeView() {
   const { data: session } = useSession();
   const { firebaseUser, isReady } = useFirebaseAuth();
+  const { toast } = useToast();
   const userId = firebaseUser?.uid ?? (session?.user as any)?.id as string | undefined;
-  const firstName = session?.user?.name?.split(" ")[0] || "Ayush";
+  // No made-up fallback name: without a name the greeting is just "Good afternoon".
+  const firstName = session?.user?.name?.trim().split(" ")[0] || "";
 
   const [meals, setMeals] = useState<MealEntry[]>([]);
   const [goals, setGoals] = useState<MacroGoals | null>(null);
@@ -110,19 +97,48 @@ export default function HomeView() {
   const [allMeals, setAllMeals] = useState<MealEntry[]>([]);
   const [profile, setProfile] = useState<UserProfileDocument | null>(null);
   const [loading, setLoading] = useState(true);
+  // Reads that failed on the last load; their numbers show as "–", never as 0.
+  const [failed, setFailed] = useState<TodaySource[]>([]);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [retrying, setRetrying] = useState(false);
+
+  // "Today" is state so it can roll over at midnight (see the visibility effect below).
+  const [today, setToday] = useState<string>(todayString());
 
   // Sprint 8.3 & 8.4: Reactive date selection across 7-day strip
   const [selectedDate, setSelectedDate] = useState<string>(todayString());
   const { rituals, toggleRitual } = useRituals(userId ?? "", selectedDate);
-  const [timelineFilter, setTimelineFilter] = useState<string>("All Timeline");
+  const [timelineFilter, setTimelineFilter] = useState<TimelineFilter>("All");
 
-  // Load production data
+  // Recompute "today" when the app comes back to the foreground; refetch if the date changed.
+  const todayRef = useRef(today);
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState === "hidden") return;
+      const now = todayString();
+      if (now === todayRef.current) return;
+      const previous = todayRef.current;
+      todayRef.current = now;
+      setToday(now);
+      setSelectedDate((sel) => (sel === previous ? now : sel));
+      setReloadKey((k) => k + 1);
+    };
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => {
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+    };
+  }, []);
+
+  // Load production data. allSettled: cards whose data loaded still render.
   useEffect(() => {
     if (!userId || !firebaseUser || !isReady) return;
-    const today = todayString();
-    setLoading(true);
-    Promise.all([
-      getMeals(userId, today),
+    let cancelled = false;
+    const tDay = todayString();
+    if (reloadKey === 0) setLoading(true);
+    Promise.allSettled([
+      getMeals(userId, tDay),
       getMacroGoals(userId),
       getAllTasks(userId),
       getWorkoutSessions(userId),
@@ -130,7 +146,11 @@ export default function HomeView() {
       getAllMeals(userId),
       getUserProfile(userId),
     ])
-      .then(([m, g, t, s, w, am, p]) => {
+      .then((results) => {
+        if (cancelled) return;
+        const { meals: m, goals: g, tasks: t, sessions: s, weights: w, allMeals: am, profile: p, failed: bad } =
+          settleTodayLoad(results);
+        if (bad.length > 0) console.error("Some Today data failed to load:", bad);
         setMeals(m);
         setGoals(g);
         setTasks(t);
@@ -138,60 +158,77 @@ export default function HomeView() {
         setWeights(w);
         setAllMeals(am);
         setProfile(p);
+        setFailed(bad);
 
-        // Keep Orbit AI context populated with actual user data
-        const tDay = todayString();
-        setTaskContext({
-          todayDate: tDay,
-          pendingToday: t.filter((x: any) => x.status === "pending" && (!x.dueDate || x.dueDate <= tDay)).map((x: any) => ({ title: x.title, priority: x.priority })),
-          completedToday: t.filter((x: any) => x.status === "completed" && x.completedAt && localDateString(new Date(x.completedAt)) === tDay).map((x: any) => ({ title: x.title, completedAt: x.completedAt })),
-          overdue: t.filter((x: any) => x.status === "pending" && x.dueDate && x.dueDate < tDay).map((x: any) => ({ title: x.title, dueDate: x.dueDate })),
-          totalPending: t.filter((x: any) => x.status === "pending").length,
-        }, userId);
+        // Keep Orbit AI context populated with actual user data (only from reads that succeeded)
+        if (!bad.includes("tasks")) {
+          setTaskContext({
+            todayDate: tDay,
+            pendingToday: t.filter((x: any) => x.status === "pending" && (!x.dueDate || x.dueDate <= tDay)).map((x: any) => ({ title: x.title, priority: x.priority })),
+            completedToday: t.filter((x: any) => x.status === "completed" && x.completedAt && localDateString(new Date(x.completedAt)) === tDay).map((x: any) => ({ title: x.title, completedAt: x.completedAt })),
+            overdue: t.filter((x: any) => x.status === "pending" && x.dueDate && x.dueDate < tDay).map((x: any) => ({ title: x.title, dueDate: x.dueDate })),
+            totalPending: t.filter((x: any) => x.status === "pending").length,
+          }, userId);
+        }
 
-        const mealTotals = m.reduce(
-          (acc: any, item: any) => ({
-            calories: acc.calories + (item.macros?.calories || 0),
-            proteinG: acc.proteinG + (item.macros?.proteinG || 0),
-            carbsG: acc.carbsG + (item.macros?.carbsG || 0),
-            fatG: acc.fatG + (item.macros?.fatG || 0),
-          }),
-          { calories: 0, proteinG: 0, carbsG: 0, fatG: 0 }
-        );
+        if (!bad.includes("meals") && !bad.includes("goals")) {
+          const mealTotals = m.reduce(
+            (acc: any, item: any) => ({
+              calories: acc.calories + (item.macros?.calories || 0),
+              proteinG: acc.proteinG + (item.macros?.proteinG || 0),
+              carbsG: acc.carbsG + (item.macros?.carbsG || 0),
+              fatG: acc.fatG + (item.macros?.fatG || 0),
+            }),
+            { calories: 0, proteinG: 0, carbsG: 0, fatG: 0 }
+          );
 
-        setDietContext({
-          date: tDay,
-          meals: m.map((tm: any) => ({
-            name: tm.name,
-            calories: tm.macros?.calories || 0,
-            proteinG: tm.macros?.proteinG || 0,
-            carbsG: tm.macros?.carbsG || 0,
-            fatG: tm.macros?.fatG || 0,
-            fiberG: tm.macros?.fiberG,
-          })),
-          totals: mealTotals,
-          goals: g ? { calories: g.calories, proteinG: g.proteinG, carbsG: g.carbsG, fatG: g.fatG } : null,
-        }, userId);
+          setDietContext({
+            date: tDay,
+            meals: m.map((tm: any) => ({
+              name: tm.name,
+              calories: tm.macros?.calories || 0,
+              proteinG: tm.macros?.proteinG || 0,
+              carbsG: tm.macros?.carbsG || 0,
+              fatG: tm.macros?.fatG || 0,
+              fiberG: tm.macros?.fiberG,
+            })),
+            totals: mealTotals,
+            goals: g ? { calories: g.calories, proteinG: g.proteinG, carbsG: g.carbsG, fatG: g.fatG } : null,
+          }, userId);
+        }
 
-        setWorkoutContext({
-          bodyWeightKg: w.length > 0 ? w[0].weightKg : undefined,
-          recentSessions: s.map((sess: any) => ({
-            date: sess.date,
-            durationMinutes: sess.durationMinutes || 0,
-            exercises: sess.exercises || [],
-            cardio: sess.cardio || [],
-            summary: sess.summary,
-          })),
-        }, userId);
+        if (!bad.includes("sessions") && !bad.includes("weights")) {
+          setWorkoutContext({
+            bodyWeightKg: w.length > 0 ? w[0].weightKg : undefined,
+            recentSessions: s.map((sess: any) => ({
+              date: sess.date,
+              durationMinutes: sess.durationMinutes || 0,
+              exercises: sess.exercises || [],
+              cardio: sess.cardio || [],
+              summary: sess.summary,
+            })),
+          }, userId);
+        }
       })
-      .catch((err) => {
-        console.error("Error loading home data:", err);
-      })
-      .finally(() => setLoading(false));
-  }, [userId, firebaseUser, isReady]);
+      .finally(() => {
+        if (cancelled) return;
+        setLoading(false);
+        setRetrying(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, firebaseUser, isReady, reloadKey]);
+
+  const retryLoad = useCallback(() => {
+    setRetrying(true);
+    setReloadKey((k) => k + 1);
+  }, []);
 
   // Derived metrics for Selected Date (truthful zero-state defaults)
-  const isSelectedDateToday = selectedDate === todayString();
+  const isSelectedDateToday = selectedDate === today;
+  const unknown = useMemo(() => todayUnknowns(failed, isSelectedDateToday), [failed, isSelectedDateToday]);
+  const selectedDayLabel = formatDayLong(selectedDate);
 
   const displayedMeals = useMemo(() => {
     const list = allMeals.length > 0
@@ -228,31 +265,13 @@ export default function HomeView() {
       if (m.date) set.add(m.date);
     });
     return set;
-  }, [sessions, tasks, allMeals]);
+    // `today` is a dependency so the set is rebuilt after a date rollover
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessions, tasks, allMeals, today]);
 
-  // Real consecutive active streak days
-  const activeStreakDays = useMemo(() => {
-    const tDay = todayString();
-    let curr = new Date();
-    if (!activeDatesSet.has(tDay)) {
-      curr.setDate(curr.getDate() - 1);
-      const yStr = localDateString(curr);
-      if (!activeDatesSet.has(yStr)) {
-        return 0;
-      }
-    }
-    let streak = 0;
-    while (true) {
-      const ds = localDateString(curr);
-      if (activeDatesSet.has(ds)) {
-        streak++;
-        curr.setDate(curr.getDate() - 1);
-      } else {
-        break;
-      }
-    }
-    return streak;
-  }, [activeDatesSet]);
+  // Real consecutive active streak days ("–" if any history read failed)
+  const activeStreakDays = useMemo(() => computeStreak(activeDatesSet), [activeDatesSet]);
+  const streakLabel = unknown.history ? UNKNOWN : `${activeStreakDays}d`;
 
   // Real totals computed strictly from displayedMeals for selectedDate
   const totals = useMemo(() => {
@@ -267,29 +286,43 @@ export default function HomeView() {
     );
   }, [displayedMeals]);
 
-  // Sprint 8.3: Calorie & Protein calculations — strictly 0 when no meals logged!
+  // One shared default (lib/nutrition/goals.ts), labelled as such when the user has no goals.
+  const goalIsDefault = !goals && !unknown.goals;
   const calorieGoal = goals?.calories ?? DEFAULT_MACRO_GOALS.calories;
   const loggedCalories = Math.round(totals.cal);
   const remainingCalories = Math.max(0, calorieGoal - loggedCalories);
-  const caloriePct = Math.min(100, Math.round((loggedCalories / Math.max(calorieGoal, 1)) * 100));
+  const caloriePct = unknown.meals || unknown.goals
+    ? 0
+    : Math.min(100, Math.round((loggedCalories / Math.max(calorieGoal, 1)) * 100));
 
   const targetProtein = goals?.proteinG ?? DEFAULT_MACRO_GOALS.proteinG;
   const loggedProtein = Math.round(totals.p);
   const proteinRemaining = Math.max(0, targetProtein - loggedProtein);
-  const proteinPct = Math.min(100, Math.round((loggedProtein / Math.max(targetProtein, 1)) * 100));
+  const proteinPct = unknown.meals || unknown.goals
+    ? 0
+    : Math.min(100, Math.round((loggedProtein / Math.max(targetProtein, 1)) * 100));
 
   const loggedCarbs = Math.round(totals.c);
   const loggedFat = Math.round(totals.f);
 
+  // Display strings: "–" when the data behind them failed to load
+  const caloriesShown = shownNumber(loggedCalories, unknown.meals);
+  const calorieGoalShown = shownNumber(calorieGoal, unknown.goals);
+  const proteinShown = shownNumber(loggedProtein, unknown.meals);
+  const proteinGoalShown = shownNumber(targetProtein, unknown.goals);
+  const pctShown = (pct: number) => (unknown.meals || unknown.goals ? UNKNOWN : `${pct}%`);
+
   const proteinStatusLabel = useMemo(() => {
+    if (unknown.meals || unknown.goals) return "Couldn't load";
     if (loggedProtein === 0) return "Log a meal to track protein";
     if (loggedProtein >= targetProtein) return "✓ Daily protein target hit!";
     return `${proteinRemaining}g away from goal`;
-  }, [loggedProtein, targetProtein, proteinRemaining]);
+  }, [unknown.meals, unknown.goals, loggedProtein, targetProtein, proteinRemaining]);
 
   // Workout details with strict sanitization
   const isWorkoutCompleted = !!displayedSession;
   const todayWorkoutTitle = useMemo(() => {
+    if (unknown.sessions) return "Workout";
     if (isWorkoutCompleted && displayedSession) {
       if (displayedSession.summary && !displayedSession.summary.startsWith("**") && displayedSession.summary.length < 35) {
         return displayedSession.summary;
@@ -297,9 +330,10 @@ export default function HomeView() {
       return "Workout Completed";
     }
     return "Choose a workout";
-  }, [isWorkoutCompleted, displayedSession, profile]);
+  }, [unknown.sessions, isWorkoutCompleted, displayedSession]);
 
   const todayWorkoutSubtitle = useMemo(() => {
+    if (unknown.sessions) return "Couldn't load your workouts.";
     if (isWorkoutCompleted && displayedSession) {
       const count = displayedSession.exercises?.length || 0;
       const kcal = extractOrComputeWorkoutCalories(displayedSession as any);
@@ -309,32 +343,31 @@ export default function HomeView() {
       return parts.join(" · ");
     }
     return "Choose a saved routine or build your own in Train.";
-  }, [isWorkoutCompleted, displayedSession]);
+  }, [unknown.sessions, isWorkoutCompleted, displayedSession]);
 
-  const workoutMetaText = isWorkoutCompleted && displayedSession
-    ? `COMPLETED · ${displayedSession.durationMinutes || 45} MIN`
+  // Only show a duration that was actually recorded
+  const workoutMetaText = unknown.sessions
+    ? "WORKOUT"
+    : isWorkoutCompleted && displayedSession
+    ? (displayedSession.durationMinutes ? `COMPLETED · ${displayedSession.durationMinutes} MIN` : "COMPLETED")
     : "YOUR NEXT SESSION";
 
-  // Dynamic Mindful Whisper (truthful context without hardcoded assumptions)
-  const mindfulWhisper = useMemo(() => {
-    if (isWorkoutCompleted && loggedCalories === 0) {
-      return "Great session in the books! Prioritize a high-protein post-workout meal to kickstart recovery.";
-    }
-    if (loggedCalories === 0) {
-      return "Fresh slate today. Fuel your body with high-protein nutrition and check your workout split when you're ready.";
-    }
-    if (loggedProtein >= targetProtein) {
-      return `Target reached — excellent fueling today with ${loggedProtein}g protein.`;
-    }
-    return `You've logged ${loggedProtein}g protein so far. ${proteinRemaining}g to reach your ${targetProtein}g daily goal.`;
-  }, [isWorkoutCompleted, loggedCalories, loggedProtein, targetProtein, proteinRemaining]);
+  // Daily note: only sentences computed from the user's own log (null hides the card)
+  const note = dailyNote({
+    loggedProtein,
+    targetProtein,
+    goalIsDefault,
+    isToday: isSelectedDateToday,
+    mealsUnknown: unknown.meals,
+    goalsUnknown: unknown.goals,
+  });
 
   // Rhythm timeline items built strictly from real user data
   const rhythmItems = useMemo<RhythmItem[]>(() => {
     const items: RhythmItem[] = [];
 
     // Real Meals
-    if (timelineFilter === "All Timeline" || timelineFilter === "Meals") {
+    if (timelineFilter === "All" || timelineFilter === "Meals") {
       displayedMeals.forEach((m) => {
         items.push({
           type: "meal",
@@ -351,9 +384,8 @@ export default function HomeView() {
     }
 
     // Real Workout
-    if (timelineFilter === "All Timeline" || timelineFilter === "Movement") {
+    if (timelineFilter === "All" || timelineFilter === "Workouts") {
       if (displayedSession) {
-        const minutes = displayedSession.durationMinutes || 45;
         items.push({
           type: "workout",
           id: displayedSession.id || `session_${displayedSession.date}`,
@@ -362,14 +394,14 @@ export default function HomeView() {
             const n = displayedSession.exercises?.length || 0;
             return n > 0 ? `Completed · ${n} ${n === 1 ? "exercise" : "exercises"} logged` : "Completed";
           })(),
-          duration: minutes,
+          duration: displayedSession.durationMinutes || undefined,
           caloriesBurned: extractOrComputeWorkoutCalories(displayedSession as any),
         });
       }
     }
 
     // Real Tasks
-    if (timelineFilter === "All Timeline" || timelineFilter === "Deep Work") {
+    if (timelineFilter === "All" || timelineFilter === "Tasks") {
       displayedTasks.forEach((t) => {
         items.push({
           type: "task",
@@ -386,27 +418,36 @@ export default function HomeView() {
     return items;
   }, [displayedMeals, displayedSession, displayedTasks, timelineFilter]);
 
-  const completedRhythmCount = useMemo(() => {
-    let count = 0;
-    if (displayedMeals.length > 0) count++;
-    if (displayedSession) count++;
-    if (displayedTasks.some((t) => t.status === "completed")) count++;
-    return count;
-  }, [displayedMeals.length, displayedSession, displayedTasks]);
+  // Which of the three daily areas have something logged (shown as Meal · Workout · Task)
+  const rhythmAreas = [
+    { label: "Meal", done: displayedMeals.length > 0, unknown: unknown.meals },
+    { label: "Workout", done: !!displayedSession, unknown: unknown.sessions },
+    { label: "Task", done: displayedTasks.some((t) => t.status === "completed"), unknown: unknown.tasks },
+  ];
+  const rhythmTitle = isSelectedDateToday ? "TODAY'S RHYTHM" : selectedDayLabel.toUpperCase();
+  const rhythmUnknown = unknown.meals || unknown.sessions || unknown.tasks;
 
-  // Weekly consistency & dates
-  const { dates: weekDays } = useMemo(() => getCurrentWeekDates(), []);
+  // Weekly consistency & dates (rebuilt when the date rolls over)
+  const weekDays = useMemo(() => {
+    const [y, m, d] = today.split("-").map(Number);
+    return weekDatesFor(new Date(y, m - 1, d));
+  }, [today]);
 
-  // Toggle task completion inline
+  // Toggle task completion inline (optimistic; rolls back with a toast on failure)
+  const togglingRef = useRef<Set<string>>(new Set());
   const handleToggleTask = async (taskId: string, currentStatus: string) => {
+    if (togglingRef.current.has(taskId)) return;
+    togglingRef.current.add(taskId);
+    const previous = tasks.find((t) => t.id === taskId);
     const isNowCompleted = currentStatus !== "completed";
+    const completedAt = isNowCompleted ? Date.now() : undefined;
     setTasks((prev) =>
       prev.map((t) =>
         t.id === taskId
           ? {
               ...t,
               status: isNowCompleted ? "completed" : "pending",
-              completedAt: isNowCompleted ? Date.now() : undefined,
+              completedAt,
             }
           : t
       )
@@ -414,23 +455,50 @@ export default function HomeView() {
     try {
       await updateTask(taskId, {
         status: isNowCompleted ? "completed" : "pending",
-        completedAt: isNowCompleted ? Date.now() : undefined,
+        completedAt,
       });
     } catch {
       setTasks((prev) =>
         prev.map((t) =>
-          t.id === taskId ? { ...t, status: currentStatus as any } : t
+          t.id === taskId && previous ? { ...t, status: previous.status, completedAt: previous.completedAt } : t
         )
       );
+      toast(
+        `Couldn't update "${previous?.title ?? "task"}". Check your connection and try again.`,
+        "error"
+      );
+    } finally {
+      togglingRef.current.delete(taskId);
     }
   };
+
+  const taskToggleLabel = (title: string, status: string) =>
+    status === "completed" ? `Mark "${title}" as not done` : `Mark "${title}" as done`;
 
   if (loading) {
     return <TodayPageSkeleton />;
   }
 
   return (
-    <div className="w-full max-w-none mx-auto px-0 sm:px-2 pt-2 pb-8 select-none animate-fade-in">
+    <div className="w-full max-w-none mx-auto px-0 sm:px-2 pt-2 pb-8 animate-fade-in">
+      {/* Load failure: say so (with Retry) instead of showing zeros */}
+      {unknown.any && (
+        <div role="alert" className="max-w-md lg:max-w-none mx-auto mb-4 bg-[#FDF2F0] dark:bg-[#2A1816] border border-[#E05A47]/25 rounded-[22px] p-4 flex items-center gap-3">
+          <AlertTriangle aria-hidden="true" className="w-5 h-5 text-[#B8432F] shrink-0" />
+          <p className="flex-1 min-w-0 text-sm text-[#1C1917] dark:text-[#F4F1EA]">
+            Couldn&apos;t load all of today. Check your connection. Numbers we couldn&apos;t load show as &ldquo;–&rdquo;.
+          </p>
+          <button
+            type="button"
+            onClick={retryLoad}
+            disabled={retrying}
+            className="min-h-11 px-4 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <RotateCw aria-hidden="true" className={cn("w-3.5 h-3.5", retrying && "animate-spin")} />
+            <span>{retrying ? "Retrying…" : "Retry"}</span>
+          </button>
+        </div>
+      )}
       {/* ──────────────────────────────────────────────────────────────────────────
          MOBILE FLOW (< 1024px) — Clean Responsive Bento with Collapsible Secondary Trends
          ────────────────────────────────────────────────────────────────────────── */}
@@ -439,7 +507,7 @@ export default function HomeView() {
         <div className="space-y-4">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] uppercase text-[#8C857B] font-sans">
+              <div className="flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] font-sans">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]" />
                 <span>{formatDateEyebrow()}</span>
               </div>
@@ -448,20 +516,26 @@ export default function HomeView() {
                   <button
                     type="button"
                     onClick={() => setSelectedDate(todayString())}
-                    className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E05A47]/10 text-[#E05A47] hover:bg-[#E05A47]/20 transition-colors"
+                    className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#C94A38]/10 text-[#B8432F] hover:bg-[#C94A38]/20 transition-colors"
                   >
                     Jump to Today
                   </button>
                 )}
-                <div className="bg-[#EFECE4] dark:bg-[#1C221E] border border-[#1C1917]/[0.06] dark:border-white/[0.08] rounded-full px-2.5 py-0.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#1C1917] dark:text-[#F4F1EA] shrink-0">
-                  <span>🔥</span>
-                  <span>{activeStreakDays}d</span>
+                <div className="bg-[#EFECE4] dark:bg-[#1C221E] border border-[#1C1917]/[0.06] dark:border-white/[0.08] rounded-full px-2.5 py-0.5 inline-flex items-center gap-1 text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] shrink-0">
+                  <span className="sr-only">Streak:</span>
+                  <span aria-hidden="true">🔥</span>
+                  <span>{streakLabel}</span>
                 </div>
               </div>
             </div>
             <h1 className="font-serif font-normal text-[1.6rem] sm:text-3xl leading-tight tracking-tight text-[#1C1917] dark:text-[#F4F1EA] mt-1">
-              {getGreetingPrefix()},{" "}
-              <span className="italic text-[#2D6A4F] dark:text-[#6EE7B7] font-normal">{firstName}</span>
+              {getGreetingPrefix()}
+              {firstName && (
+                <>
+                  ,{" "}
+                  <span className="italic text-[#2D6A4F] dark:text-[#6EE7B7] font-normal">{firstName}</span>
+                </>
+              )}
             </h1>
           </div>
 
@@ -476,23 +550,25 @@ export default function HomeView() {
                   key={day.dateStr}
                   type="button"
                   onClick={() => setSelectedDate(day.dateStr)}
+                  aria-pressed={isSelected}
+                  aria-label={`${day.fullLabel}${day.isToday ? " (today)" : ""}${isActive ? ", activity logged" : ""}`}
                   className={cn(
                     "rounded-[22px] py-3 flex flex-col items-center justify-between transition-all cursor-pointer",
                     isSelected
                       ? "bg-[#191D1A] text-[#FCFBF9] shadow-[0_10px_24px_rgba(25,29,26,0.22)] ring-2 ring-[#2D6A4F]"
-                      : "bg-[#FCFBF9] dark:bg-[#141916] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/[0.05] dark:border-white/[0.06] shadow-2xs hover:bg-[#F6F3EC]"
+                      : "bg-[#FCFBF9] dark:bg-[#141916] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/[0.05] dark:border-white/[0.06] shadow-2xs [@media(hover:hover)]:hover:bg-[#F6F3EC] dark:[@media(hover:hover)]:hover:bg-[#1C221E]"
                   )}
                 >
-                  <span className={cn("text-[10px] font-semibold uppercase", isSelected ? "text-stone-400" : "text-[#8C857B]")}>
+                  <span className={cn("text-xs font-semibold uppercase", isSelected ? "text-stone-400" : "text-[#6B645A]")}>
                     {day.label}
                   </span>
-                  <span className={cn("text-sm font-bold my-1 tabular-nums", isSelected ? "text-white" : "text-[#1C1917] dark:text-[#F4F1EA]")}>
+                  <span className={cn("text-sm font-bold my-1 tabular-nums", isSelected ? "text-white underline underline-offset-4 decoration-2" : "text-[#1C1917] dark:text-[#F4F1EA]")}>
                     {day.dayNum}
                   </span>
                   <span
                     className={cn(
                       "w-1.5 h-1.5 rounded-full",
-                      day.isToday ? "bg-[#E05A47]" : isActive ? "bg-[#2D6A4F]" : "bg-transparent"
+                      day.isToday ? "bg-[#C94A38]" : isActive ? "bg-[#2D6A4F]" : "bg-transparent"
                     )}
                   />
                 </button>
@@ -504,7 +580,7 @@ export default function HomeView() {
         {/* Section 2: Mobile Bento Grid */}
         <div className="grid grid-cols-12 gap-3 items-stretch">
           {/* Left Column (col-span-7) — Compact Workout Card */}
-          <div className="col-span-7 h-[244px] flex flex-col justify-between p-4 rounded-[26px] bg-[#191D1A] text-[#FCFBF9] overflow-hidden relative shadow-[0_18px_38px_-12px_rgba(25,29,26,0.28)]">
+          <div className="col-span-7 min-h-[244px] flex flex-col justify-between p-4 rounded-[26px] bg-[#191D1A] text-[#FCFBF9] overflow-hidden relative shadow-[0_18px_38px_-12px_rgba(25,29,26,0.28)]">
             <div
               className="absolute -bottom-10 -right-10 w-48 h-48 rounded-full pointer-events-none"
               style={{
@@ -512,8 +588,8 @@ export default function HomeView() {
               }}
             />
             <div className="bg-white/[0.08] border border-white/[0.08] rounded-full px-2.5 py-1 inline-flex items-center gap-1.5 w-fit relative z-10 shrink-0">
-              <Clock className="w-3 h-3 text-[#E05A47]" />
-              <span className="text-[10px] font-bold tracking-wider uppercase text-stone-200">
+              <Clock className="w-3 h-3 text-[#B8432F]" />
+              <span className="text-xs font-bold tracking-wider uppercase text-stone-200">
                 {workoutMetaText}
               </span>
             </div>
@@ -521,21 +597,21 @@ export default function HomeView() {
               <h2 className="font-sans font-bold text-lg leading-snug text-white line-clamp-2">
                 {todayWorkoutTitle}
               </h2>
-              <p className="text-[11px] text-stone-400 mt-1 line-clamp-2 leading-relaxed">
+              <p className="text-xs text-stone-400 mt-1 line-clamp-2 leading-relaxed">
                 {todayWorkoutSubtitle}
               </p>
             </div>
             <Link
               href="/dashboard/workout"
-              className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-2.5 px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-md transition-all relative z-10"
+              className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-md transition-all relative z-10"
             >
               <span>{isWorkoutCompleted ? "View Summary" : "Start Session"}</span>
-              <span className="text-xs">▷</span>
+              <span aria-hidden="true" className="text-xs">▷</span>
             </Link>
           </div>
 
           {/* Right Column (col-span-5) — Calorie Ring + Protein */}
-          <div className="col-span-5 flex flex-col gap-3 h-[244px]">
+          <div className="col-span-5 flex flex-col gap-3 min-h-[244px]">
             <Link
               href="/dashboard/diet"
               className="flex-1 bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-3 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex flex-col items-center justify-center text-center overflow-hidden hover:border-[#1C1917]/[0.12] transition-colors group"
@@ -557,19 +633,22 @@ export default function HomeView() {
                   />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <Flame className="w-3.5 h-3.5 text-[#E05A47] fill-[#E05A47]" />
+                  <Flame className="w-3.5 h-3.5 text-[#B8432F] fill-[#E05A47]" />
                 </div>
               </div>
               <div className="text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-1.5 whitespace-nowrap">
-                {loggedCalories.toLocaleString()}{" "}
-                <span className="font-serif italic font-normal text-[11px] text-[#8C857B]">kcal</span>
+                {caloriesShown}{" "}
+                <span className="font-serif italic font-normal text-xs text-[#6B645A]">kcal</span>
               </div>
-              {loggedCalories === 0 ? (
-                <div className="text-[10px] font-semibold text-[#E05A47] group-hover:underline whitespace-nowrap mt-0.5">
-                  + Log first meal →
-                </div>
+              {unknown.meals || unknown.goals ? (
+                <div className="text-xs text-[#6B645A] whitespace-nowrap mt-0.5">Couldn&apos;t load</div>
+              ) : loggedCalories === 0 ? (
+                <div className="text-xs text-[#6B645A] whitespace-nowrap mt-0.5">No meals yet</div>
               ) : (
-                <div className="text-[10px] text-[#8C857B] whitespace-nowrap mt-0.5">{remainingCalories.toLocaleString()} kcal left</div>
+                <div className="text-xs text-[#6B645A] whitespace-nowrap mt-0.5">{remainingCalories.toLocaleString()} kcal left</div>
+              )}
+              {goalIsDefault && (
+                <div className="text-xs text-[#6B645A] whitespace-nowrap">of default {calorieGoal.toLocaleString()}</div>
               )}
             </Link>
 
@@ -578,13 +657,13 @@ export default function HomeView() {
               className="flex-1 bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-3 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex flex-col justify-between overflow-hidden hover:border-[#1C1917]/[0.12] transition-colors"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B]">PROTEIN</span>
-                <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-[9px] font-bold px-1.5 py-0.5 rounded-full">
-                  {proteinPct}%
+                <span className="text-xs font-bold tracking-wider uppercase text-[#6B645A]">PROTEIN</span>
+                <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-xs font-bold px-1.5 py-0.5 rounded-full">
+                  {pctShown(proteinPct)}
                 </span>
               </div>
               <div className="text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap mt-1">
-                {loggedProtein} <span className="font-normal text-[10px] text-[#8C857B]">/ {targetProtein}g</span>
+                {proteinShown} <span className="font-normal text-xs text-[#6B645A]">/ {proteinGoalShown}g{goalIsDefault ? " default" : ""}</span>
               </div>
               <div className="w-full h-1.5 bg-[#EFECE4] dark:bg-[#1E2621] rounded-full overflow-hidden my-1">
                 <div
@@ -592,32 +671,38 @@ export default function HomeView() {
                   style={{ width: `${proteinPct}%` }}
                 />
               </div>
-              <div className="text-[9px] font-medium text-[#2D6A4F] dark:text-[#34D399] truncate">{proteinStatusLabel}</div>
+              <div className="text-xs font-medium text-[#2D6A4F] dark:text-[#34D399] truncate">{proteinStatusLabel}</div>
             </Link>
           </div>
         </div>
 
-        {/* Section 3: Mindful Whisper */}
+        {/* Section 3: Daily note (computed from the user's log only) */}
+        {note && (
         <div className="bg-[#EFECE4]/85 dark:bg-[#161C18] border border-[#1C1917]/[0.05] dark:border-white/[0.08] rounded-[26px] p-4 flex items-center gap-3.5 shadow-2xs">
-          <div className="w-10 h-10 rounded-full bg-[#FADCD5]/80 dark:bg-[#E05A47]/20 text-[#E05A47] flex items-center justify-center shrink-0">
-            <Sparkles className="w-4 h-4 fill-current" />
+          <div className="w-10 h-10 rounded-full bg-[#FADCD5]/80 dark:bg-[#C94A38]/20 text-[#B8432F] flex items-center justify-center shrink-0">
+            <Sparkles aria-hidden="true" className="w-4 h-4 fill-current" />
           </div>
           <div className="min-w-0">
-            <div className="text-[9px] font-bold tracking-[0.15em] uppercase text-[#8C857B]">MINDFUL WHISPER</div>
+            <div className="text-xs font-bold tracking-[0.15em] uppercase text-[#6B645A]">DAILY NOTE</div>
             <p className="text-xs text-[#1C1917] dark:text-[#F4F1EA] leading-relaxed mt-0.5">
-              {mindfulWhisper}
+              {note}
             </p>
           </div>
         </div>
+        )}
 
         {/* Section 4: Today's Rhythm Feed */}
         <div className="space-y-3 pt-1">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold tracking-[0.15em] uppercase text-[#8C857B]">TODAY&apos;S RHYTHM</span>
-            <span className="text-xs font-semibold text-[#2D6A4F] dark:text-[#34D399]">{completedRhythmCount} of 3 Done</span>
+            <h2 className="text-xs font-bold tracking-[0.15em] uppercase text-[#6B645A]">{rhythmTitle}</h2>
+            <RhythmAreas areas={rhythmAreas} />
           </div>
 
-          {rhythmItems.length === 0 ? (
+          {rhythmItems.length === 0 && rhythmUnknown ? (
+            <p role="status" className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] text-center text-xs text-[#6B645A] dark:text-[#9CA39E]">
+              Couldn&apos;t load this day&apos;s meals, workouts and tasks. Use Retry above.
+            </p>
+          ) : rhythmItems.length === 0 ? (
             <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-5 border border-dashed border-[#1C1917]/20 dark:border-white/20 text-center shadow-xs">
               <div className="w-10 h-10 rounded-2xl bg-[#EFECE4] dark:bg-[#1E2621] text-[#2D6A4F] dark:text-[#34D399] flex items-center justify-center mx-auto mb-2.5">
                 <Sparkles className="w-5 h-5 fill-current" />
@@ -625,13 +710,13 @@ export default function HomeView() {
               <h4 className="text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA]">
                 No activities logged yet for this day
               </h4>
-              <p className="text-[11px] text-[#8C857B] dark:text-[#9CA39E] mt-1 leading-relaxed">
+              <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] mt-1 leading-relaxed">
                 Set the tone for your day by logging a meal, starting your workout, or scheduling a priority focus block.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-2 mt-4">
                 <Link
                   href="/dashboard/diet"
-                  className="w-full sm:w-auto px-3.5 py-2 rounded-full bg-[#E05A47] hover:bg-[#C94A38] text-white font-semibold text-xs text-center shadow-xs inline-flex items-center justify-center gap-1"
+                  className="w-full sm:w-auto px-3.5 py-2 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white font-semibold text-xs text-center shadow-xs inline-flex items-center justify-center gap-1"
                 >
                   <Utensils className="w-3.5 h-3.5" />
                   <span>+ Log First Meal</span>
@@ -648,7 +733,7 @@ export default function HomeView() {
                   className="w-full sm:w-auto px-3.5 py-2 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] font-semibold text-xs text-center border border-[#1C1917]/10 dark:border-white/10 inline-flex items-center justify-center gap-1"
                 >
                   <Clock className="w-3.5 h-3.5" />
-                  <span>+ Add Focus Task</span>
+                  <span>+ Add Task</span>
                 </Link>
               </div>
             </div>
@@ -693,11 +778,11 @@ export default function HomeView() {
                               )}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="text-[10px] font-mono uppercase text-[#2D6A4F] dark:text-[#34D399] font-bold truncate">
+                              <div className="text-xs font-mono uppercase text-[#2D6A4F] dark:text-[#34D399] font-bold truncate">
                                 {item.timeStr} · FUEL
                               </div>
                               <h4 className="text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5">{item.name}</h4>
-                              <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] truncate mt-0.5">Logged · {item.calories} kcal · {item.protein}g P</p>
+                              <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate mt-0.5">Logged · {item.calories} kcal · {item.protein}g P</p>
                             </div>
                           </div>
                           <div className="shrink-0 text-[#2D6A4F] dark:text-[#34D399]"><CheckCircle2 className="w-5 h-5" /></div>
@@ -709,20 +794,24 @@ export default function HomeView() {
                     return (
                       <div key={`w_${item.id}`} className="relative z-10 flex items-center gap-3">
                         <div className="w-8 flex items-center justify-center shrink-0">
-                          <div className="w-6 h-6 rounded-full bg-[#E05A47] text-white ring-4 ring-[#F6F3EC] dark:ring-[#0A0D0B] flex items-center justify-center shadow-xs">
+                          <div className="w-6 h-6 rounded-full bg-[#C94A38] text-white ring-4 ring-[#F6F3EC] dark:ring-[#0A0D0B] flex items-center justify-center shadow-xs">
                             <Check className="w-3.5 h-3.5 stroke-[3]" />
                           </div>
                         </div>
                         <div className="flex-1 bg-[#FCFBF9] dark:bg-[#141916] rounded-[22px] p-3.5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-3 min-w-0 overflow-hidden">
                           <div className="min-w-0 flex-1">
-                            <div className="text-[10px] font-bold tracking-wider uppercase text-[#E05A47] truncate">
-                              {item.duration} MIN · TRAINING
+                            <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F] truncate">
+                              {item.duration ? `${item.duration} MIN · ` : ""}TRAINING
                             </div>
                             <h4 className="text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5">{item.title}</h4>
-                            <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] truncate mt-0.5">{item.subtitle}{item.caloriesBurned > 0 ? ` · ≈ ${item.caloriesBurned} kcal` : ""}</p>
+                            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate mt-0.5">{item.subtitle}{item.caloriesBurned > 0 ? ` · ≈ ${item.caloriesBurned} kcal` : ""}</p>
                           </div>
-                          <Link href="/dashboard/workout" className="shrink-0 text-[#2D6A4F] dark:text-[#34D399]">
-                            <CheckCircle2 className="w-5 h-5" />
+                          <Link
+                            href="/dashboard/workout"
+                            aria-label={`Open ${item.title} in Train`}
+                            className="shrink-0 min-h-11 min-w-11 -m-3 flex items-center justify-center text-[#2D6A4F] dark:text-[#34D399]"
+                          >
+                            <CheckCircle2 aria-hidden="true" className="w-5 h-5" />
                           </Link>
                         </div>
                       </div>
@@ -735,34 +824,37 @@ export default function HomeView() {
                           {item.status === "completed" ? (
                             <Check className="w-3.5 h-3.5 text-white stroke-[3]" />
                           ) : (
-                            <span className="w-2 h-2 rounded-full bg-[#E05A47]" />
+                            <span className="w-2 h-2 rounded-full bg-[#C94A38]" />
                           )}
                         </div>
                       </div>
                       <div className="flex-1 bg-[#FCFBF9] dark:bg-[#141916] rounded-[22px] p-3.5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-3 min-w-0 overflow-hidden">
                         <div className="min-w-0 flex-1">
-                          <div className="text-[10px] font-bold tracking-wider uppercase text-[#E05A47] flex items-center gap-1 truncate">
-                            <span>FOCUS TASK</span>
-                            <span className="text-[8px]">●</span>
+                          <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F] flex items-center gap-1 truncate">
+                            <span>TASK</span>
+                            <span aria-hidden="true" className="text-xs">●</span>
                           </div>
                           <h4 className={cn("text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5", item.status === "completed" && "line-through text-stone-400")}>
                             {item.title}
                           </h4>
                           {item.description && (
-                            <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] truncate mt-0.5">{item.description}</p>
+                            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate mt-0.5">{item.description}</p>
                           )}
                         </div>
                         <button
                           type="button"
                           onClick={() => handleToggleTask(item.id, item.status)}
-                          aria-label="Toggle task completion"
-                          className="w-7 h-7 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#E05A47]/15 text-[#1C1917] dark:text-[#F4F1EA] flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                          aria-label={taskToggleLabel(item.title, item.status)}
+                          aria-pressed={item.status === "completed"}
+                          className="min-w-11 min-h-11 -m-2 flex items-center justify-center cursor-pointer shrink-0 group/tick"
                         >
-                          {item.status === "completed" ? (
-                            <Check className="w-3.5 h-3.5 text-[#2D6A4F] stroke-[3]" />
-                          ) : (
-                            <div className="w-2 h-2 rounded-full bg-stone-400" />
-                          )}
+                          <span className="w-7 h-7 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] group-hover/tick:bg-[#C94A38]/15 text-[#1C1917] dark:text-[#F4F1EA] flex items-center justify-center transition-colors">
+                            {item.status === "completed" ? (
+                              <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#2D6A4F] stroke-[3]" />
+                            ) : (
+                              <span aria-hidden="true" className="w-2 h-2 rounded-full bg-stone-400" />
+                            )}
+                          </span>
                         </button>
                       </div>
                     </div>
@@ -775,8 +867,8 @@ export default function HomeView() {
 
         {/* Section 5 & 6: Weekly Momentum & Streak Consistency (Always Visible) */}
         <div className="space-y-4 pt-2">
-          <ProgressTrendChart sessions={sessions} tasks={tasks} allMeals={allMeals} goals={goals} />
-          <ConsistencyHeatmap sessions={sessions} tasks={tasks} allMeals={allMeals} streakDays={activeStreakDays} />
+          <ProgressTrendChart sessions={sessions} tasks={tasks} allMeals={allMeals} goals={goals} unavailable={unknown.history} />
+          <ConsistencyHeatmap sessions={sessions} tasks={tasks} allMeals={allMeals} streakDays={activeStreakDays} unavailable={unknown.history} />
         </div>
       </div>
 
@@ -790,22 +882,22 @@ export default function HomeView() {
           <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-6 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
             {/* Dedicated Top Eyebrow Row: Streak Pill Cleanly Positioned in Top-Right */}
             <div className="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-[#1C1917]/[0.05] dark:border-white/[0.06]">
-              <span className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#57534E] dark:text-[#9CA39E] whitespace-nowrap">
+              <span className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#57534E] dark:text-[#9CA39E] whitespace-nowrap">
                 <span className="w-2 h-2 rounded-full bg-[#2D6A4F] dark:bg-[#34D399]" />
-                CIRCADIAN ALIGNMENT · {formatDateEyebrow()}
+                {formatDateEyebrow()}
               </span>
               <div className="flex items-center gap-2">
                 {!isSelectedDateToday && (
                   <button
                     type="button"
                     onClick={() => setSelectedDate(todayString())}
-                    className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E05A47]/10 text-[#E05A47] hover:bg-[#E05A47]/20 transition-colors cursor-pointer"
+                    className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C94A38]/10 text-[#B8432F] hover:bg-[#C94A38]/20 transition-colors cursor-pointer"
                   >
                     Jump to Today
                   </button>
                 )}
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 bg-[#EFECE4] dark:bg-[#1C221E] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs">
-                  🔥 {activeStreakDays}d streak
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap shrink-0 bg-[#EFECE4] dark:bg-[#1C221E] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs">
+                  <span aria-hidden="true">🔥</span> {streakLabel} streak
                 </span>
               </div>
             </div>
@@ -813,11 +905,16 @@ export default function HomeView() {
             <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
               <div className="flex-1 min-w-0">
                 <h1 className="font-serif font-normal text-3xl leading-tight tracking-tight text-[#1C1917] dark:text-[#F4F1EA]">
-                  {getGreetingPrefix()},{" "}
-                  <span className="italic text-[#2D6A4F] dark:text-[#6EE7B7]">{firstName}</span>
+                  {getGreetingPrefix()}
+                  {firstName && (
+                    <>
+                      ,{" "}
+                      <span className="italic text-[#2D6A4F] dark:text-[#6EE7B7]">{firstName}</span>
+                    </>
+                  )}
                 </h1>
                 <p className="text-xs text-[#57534E] dark:text-[#9CA39E] mt-1">
-                  Your meals, movement and plans for {selectedDate}
+                  Your meals, movement and plans for {isSelectedDateToday ? "today" : selectedDayLabel}
                 </p>
               </div>
 
@@ -832,23 +929,25 @@ export default function HomeView() {
                       key={day.dateStr}
                       type="button"
                       onClick={() => setSelectedDate(day.dateStr)}
+                      aria-pressed={isSelected}
+                      aria-label={`${day.fullLabel}${day.isToday ? " (today)" : ""}${isActive ? ", activity logged" : ""}`}
                       className={cn(
                         "rounded-[20px] py-3 flex flex-col items-center justify-between transition-all cursor-pointer",
                         isSelected
                           ? "bg-[#191D1A] text-[#FCFBF9] shadow-[0_8px_20px_rgba(25,29,26,0.25)] ring-2 ring-[#2D6A4F]"
-                          : "bg-[#F6F3EC] dark:bg-[#1C221E] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/[0.05] dark:border-white/[0.06] hover:bg-[#EFECE4]"
+                          : "bg-[#F6F3EC] dark:bg-[#1C221E] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/[0.05] dark:border-white/[0.06] [@media(hover:hover)]:hover:bg-[#EFECE4] dark:[@media(hover:hover)]:hover:bg-[#232B26]"
                       )}
                     >
-                      <span className={cn("text-[10px] font-semibold uppercase", isSelected ? "text-stone-400" : "text-[#8C857B]")}>
+                      <span className={cn("text-xs font-semibold uppercase", isSelected ? "text-stone-400" : "text-[#6B645A]")}>
                         {day.label}
                       </span>
-                      <span className={cn("text-sm font-bold my-0.5 tabular-nums", isSelected ? "text-white" : "text-[#1C1917] dark:text-[#F4F1EA]")}>
+                      <span className={cn("text-sm font-bold my-0.5 tabular-nums", isSelected ? "text-white underline underline-offset-4 decoration-2" : "text-[#1C1917] dark:text-[#F4F1EA]")}>
                         {day.dayNum}
                       </span>
                       <span
                         className={cn(
                           "w-1.5 h-1.5 rounded-full",
-                          day.isToday ? "bg-[#E05A47]" : isActive ? "bg-[#2D6A4F]" : "bg-transparent"
+                          day.isToday ? "bg-[#C94A38]" : isActive ? "bg-[#2D6A4F]" : "bg-transparent"
                         )}
                       />
                     </button>
@@ -871,12 +970,12 @@ export default function HomeView() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="bg-white/[0.08] border border-white/[0.08] rounded-full px-3 py-1 inline-flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#E05A47]" />
-                    <span className="text-[10px] font-bold tracking-wider uppercase text-stone-200">
+                    <Clock className="w-3.5 h-3.5 text-[#B8432F]" />
+                    <span className="text-xs font-bold tracking-wider uppercase text-stone-200">
                       {workoutMetaText}
                     </span>
                   </div>
-                  <span className="text-[11px] text-stone-300 font-medium">{profile?.workoutPlanAssignment?.planName || "Your routine"}</span>
+                  <span className="text-xs text-stone-300 font-medium">{profile?.workoutPlanAssignment?.planName || "Your routine"}</span>
                 </div>
 
                 <h2 className="font-serif text-2xl text-white mt-4 leading-snug">
@@ -892,7 +991,7 @@ export default function HomeView() {
                     {displayedSession.exercises.slice(0, 4).map((ex: any, idx: number) => (
                       <span
                         key={idx}
-                        className="bg-white/[0.08] text-stone-300 rounded-full px-2.5 py-0.5 text-[10px] font-medium"
+                        className="bg-white/[0.08] text-stone-300 rounded-full px-2.5 py-0.5 text-xs font-medium"
                       >
                         {ex.name || `Movement ${idx + 1}`}
                       </span>
@@ -907,10 +1006,10 @@ export default function HomeView() {
 
               <Link
                 href="/dashboard/workout"
-                className="w-full bg-[#E05A47] hover:bg-[#C94A38] text-white rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] mt-4"
+                className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] mt-4"
               >
                 <span>{isWorkoutCompleted ? "Review Completed Session" : "Start Session"}</span>
-                <span className="text-xs">▷</span>
+                <span aria-hidden="true" className="text-xs">▷</span>
               </Link>
             </div>
 
@@ -922,19 +1021,19 @@ export default function HomeView() {
                 className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[26px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-4 hover:border-[#1C1917]/[0.15] dark:hover:border-white/[0.15] transition-all group cursor-pointer"
               >
                 <div className="min-w-0 flex-1">
-                  <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#8C857B] block">
+                  <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block">
                     DAILY CALORIE BUDGET
                   </span>
                   <div className="text-2xl font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-1">
-                    {loggedCalories.toLocaleString()}{" "}
-                    <span className="font-serif italic font-normal text-sm text-[#8C857B]">
-                      / {calorieGoal.toLocaleString()} kcal
+                    {caloriesShown}{" "}
+                    <span className="font-serif italic font-normal text-sm text-[#6B645A]">
+                      / {calorieGoalShown} kcal{goalIsDefault ? " (default goal)" : ""}
                     </span>
                   </div>
-                  {loggedCalories === 0 ? (
-                    <p className="text-xs text-[#E05A47] font-semibold mt-0.5 group-hover:underline">
-                      + Log first meal →
-                    </p>
+                  {unknown.meals || unknown.goals ? (
+                    <p className="text-xs text-[#6B645A] mt-0.5">Couldn&apos;t load your meals.</p>
+                  ) : loggedCalories === 0 ? (
+                    <p className="text-xs text-[#6B645A] mt-0.5">No meals logged yet</p>
                   ) : (
                     <p className="text-xs text-[#2D6A4F] dark:text-[#34D399] font-semibold mt-0.5">
                       {remainingCalories.toLocaleString()} kcal remaining
@@ -942,14 +1041,14 @@ export default function HomeView() {
                   )}
 
                   <div className="flex items-center gap-2 mt-2.5">
-                    <span className="bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] rounded-md px-2 py-0.5 text-[10px] font-bold">
-                      P: {loggedProtein}g
+                    <span className="bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] rounded-md px-2 py-0.5 text-xs font-bold">
+                      P: {proteinShown}g
                     </span>
-                    <span className="bg-[#EFECE4] dark:bg-[#1E2621] text-[#57534E] dark:text-[#9CA39E] rounded-md px-2 py-0.5 text-[10px] font-medium">
-                      C: {loggedCarbs}g
+                    <span className="bg-[#EFECE4] dark:bg-[#1E2621] text-[#57534E] dark:text-[#9CA39E] rounded-md px-2 py-0.5 text-xs font-medium">
+                      C: {shownNumber(loggedCarbs, unknown.meals)}g
                     </span>
-                    <span className="bg-[#EFECE4] dark:bg-[#1E2621] text-[#57534E] dark:text-[#9CA39E] rounded-md px-2 py-0.5 text-[10px] font-medium">
-                      F: {loggedFat}g
+                    <span className="bg-[#EFECE4] dark:bg-[#1E2621] text-[#57534E] dark:text-[#9CA39E] rounded-md px-2 py-0.5 text-xs font-medium">
+                      F: {shownNumber(loggedFat, unknown.meals)}g
                     </span>
                   </div>
                 </div>
@@ -972,27 +1071,27 @@ export default function HomeView() {
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA]">{caloriePct}%</span>
+                    <span className="text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA]">{pctShown(caloriePct)}</span>
                   </div>
                 </div>
               </Link>
 
-              {/* Bottom Alabaster Card: TARGET PROTEIN SYNTHESIS */}
+              {/* Bottom Alabaster Card: PROTEIN */}
               <Link
                 href="/dashboard/diet"
                 className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[26px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs hover:border-[#1C1917]/[0.15] dark:hover:border-white/[0.15] transition-all cursor-pointer"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#8C857B]">
-                    TARGET PROTEIN SYNTHESIS
+                  <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
+                    PROTEIN
                   </span>
-                  <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-[10px] font-bold px-2 py-0.5 rounded-full">
-                    {proteinPct}% Met
+                  <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-xs font-bold px-2 py-0.5 rounded-full">
+                    {pctShown(proteinPct)} met
                   </span>
                 </div>
                 <div className="text-xl font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-1.5">
-                  {loggedProtein}g{" "}
-                  <span className="font-normal text-xs text-[#8C857B]">/ {targetProtein}g daily target</span>
+                  {proteinShown}g{" "}
+                  <span className="font-normal text-xs text-[#6B645A]">/ {proteinGoalShown}g {goalIsDefault ? "default target" : "daily target"}</span>
                 </div>
                 <div className="w-full h-2 bg-[#EFECE4] dark:bg-[#1E2621] rounded-full overflow-hidden my-2.5">
                   <div
@@ -1003,7 +1102,7 @@ export default function HomeView() {
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-[#57534E] dark:text-[#9CA39E] font-medium">{proteinStatusLabel}</span>
                   <span className="text-[#2D6A4F] dark:text-[#34D399] font-semibold">
-                    {loggedProtein >= targetProtein ? "Target met" : `${proteinRemaining}g to go`}
+                    {unknown.meals || unknown.goals ? UNKNOWN : loggedProtein >= targetProtein ? "Target met" : `${proteinRemaining}g to go`}
                   </span>
                 </div>
               </Link>
@@ -1014,22 +1113,26 @@ export default function HomeView() {
           <div className="space-y-4 pt-2">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[11px] font-bold tracking-[0.15em] uppercase text-[#8C857B]">
-                  TODAY&apos;S RHYTHM
-                </span>
+                <div className="flex items-center gap-3">
+                  <h2 className="text-xs font-bold tracking-[0.15em] uppercase text-[#6B645A]">
+                    {rhythmTitle}
+                  </h2>
+                  <RhythmAreas areas={rhythmAreas} />
+                </div>
                 <p className="text-xs text-[#57534E] dark:text-[#9CA39E] mt-0.5">
-                  Chronological biological & cognitive execution cadence
+                  Meals, workouts and tasks in the order they happened
                 </p>
               </div>
 
               {/* Filter Pills */}
-              <div className="flex items-center gap-1.5 bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.06] dark:border-white/[0.08] rounded-full p-1 shadow-2xs">
-                {["All Timeline", "Meals", "Movement", "Deep Work"].map((pill) => (
+              <div role="group" aria-label="Show" className="flex items-center gap-1.5 bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.06] dark:border-white/[0.08] rounded-full p-1 shadow-2xs">
+                {TIMELINE_FILTERS.map((pill) => (
                   <button
                     key={pill}
                     type="button"
+                    aria-pressed={timelineFilter === pill}
                     onClick={() => setTimelineFilter(pill)}
-                    className={`rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                    className={`rounded-full px-3 min-h-11 text-xs font-semibold transition-all cursor-pointer ${
                       timelineFilter === pill
                         ? "bg-[#191D1A] dark:bg-[#2D6A4F] text-white shadow-2xs"
                         : "text-[#57534E] dark:text-[#9CA39E] hover:text-[#1C1917] dark:hover:text-white"
@@ -1042,7 +1145,11 @@ export default function HomeView() {
             </div>
 
             {/* Real Items or Empty Day Kickoff Card */}
-            {rhythmItems.length === 0 ? (
+            {rhythmItems.length === 0 && rhythmUnknown ? (
+              <p role="status" className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[26px] p-8 border border-[#1C1917]/[0.06] dark:border-white/[0.08] text-center text-sm text-[#6B645A] dark:text-[#9CA39E]">
+                Couldn&apos;t load this day&apos;s meals, workouts and tasks. Use Retry above.
+              </p>
+            ) : rhythmItems.length === 0 ? (
               <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[26px] p-8 border border-dashed border-[#1C1917]/20 dark:border-white/20 text-center shadow-xs">
                 <div className="w-12 h-12 rounded-2xl bg-[#EFECE4] dark:bg-[#1E2621] text-[#2D6A4F] dark:text-[#34D399] flex items-center justify-center mx-auto mb-3">
                   <Sparkles className="w-6 h-6 fill-current" />
@@ -1050,13 +1157,13 @@ export default function HomeView() {
                 <h4 className="text-base font-bold text-[#1C1917] dark:text-[#F4F1EA]">
                   No activities logged yet for this day
                 </h4>
-                <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] max-w-md mx-auto mt-1 leading-relaxed">
+                <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] max-w-md mx-auto mt-1 leading-relaxed">
                   Set the tone for your day by logging a meal, starting your workout, or scheduling a priority focus block.
                 </p>
                 <div className="flex items-center justify-center gap-3 mt-5">
                   <Link
                     href="/dashboard/diet"
-                    className="px-4 py-2 rounded-full bg-[#E05A47] hover:bg-[#C94A38] text-white font-semibold text-xs transition-all shadow-xs inline-flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white font-semibold text-xs transition-all shadow-xs inline-flex items-center gap-1.5"
                   >
                     <Utensils className="w-3.5 h-3.5" />
                     <span>+ Log First Meal</span>
@@ -1073,7 +1180,7 @@ export default function HomeView() {
                     className="px-4 py-2 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#E5E0D5] text-[#1C1917] dark:text-[#F4F1EA] font-semibold text-xs transition-all shadow-xs inline-flex items-center gap-1.5 border border-[#1C1917]/10 dark:border-white/10"
                   >
                     <Clock className="w-3.5 h-3.5" />
-                    <span>+ Add Focus Task</span>
+                    <span>+ Add Task</span>
                   </Link>
                 </div>
               </div>
@@ -1097,20 +1204,20 @@ export default function HomeView() {
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="text-[10px] font-mono uppercase text-[#2D6A4F] dark:text-[#34D399] font-bold">
+                            <div className="text-xs font-mono uppercase text-[#2D6A4F] dark:text-[#34D399] font-bold">
                               {item.timeStr} · FUEL
                             </div>
                             <h4 className="text-base font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5">
                               {item.name}
                             </h4>
-                            <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] mt-0.5">
+                            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] mt-0.5">
                               Logged · {item.calories} kcal · {item.protein}g Protein
                             </p>
                           </div>
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
                           <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-xs font-bold px-3 py-1 rounded-full">
-                            Logged ✓
+                            Logged <span aria-hidden="true">✓</span>
                           </span>
                         </div>
                       </div>
@@ -1121,16 +1228,16 @@ export default function HomeView() {
                       <div key={item.id} className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-4 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-4">
                         <div className="flex items-center gap-4 min-w-0 flex-1">
                           <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 bg-[#191D1A] text-white flex items-center justify-center">
-                            <Dumbbell className="w-6 h-6 text-[#E05A47]" />
+                            <Dumbbell className="w-6 h-6 text-[#B8432F]" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="text-[10px] font-mono uppercase text-[#E05A47] font-bold">
-                              {item.duration} MIN · TRAINING
+                            <div className="text-xs font-mono uppercase text-[#B8432F] font-bold">
+                              {item.duration ? `${item.duration} MIN · ` : ""}TRAINING
                             </div>
                             <h4 className="text-base font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5">
                               {item.title}
                             </h4>
-                            <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] mt-0.5">
+                            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] mt-0.5">
                               {item.subtitle}{item.caloriesBurned > 0 ? ` · ≈ ${item.caloriesBurned} kcal` : ""}
                             </p>
                           </div>
@@ -1140,7 +1247,7 @@ export default function HomeView() {
                             href="/dashboard/workout"
                             className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-xs font-bold px-3 py-1 rounded-full hover:opacity-80 transition-opacity"
                           >
-                            Completed ✓
+                            Completed <span aria-hidden="true">✓</span>
                           </Link>
                         </div>
                       </div>
@@ -1152,8 +1259,9 @@ export default function HomeView() {
                         <button
                           type="button"
                           onClick={() => handleToggleTask(item.id, item.status)}
-                          aria-label="Toggle task completion"
-                          className="w-10 h-10 rounded-2xl bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#E05A47]/15 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                          aria-label={taskToggleLabel(item.title, item.status)}
+                          aria-pressed={item.status === "completed"}
+                          className="w-11 h-11 rounded-2xl bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#C94A38]/15 flex items-center justify-center cursor-pointer transition-colors shrink-0"
                         >
                           {item.status === "completed" ? (
                             <Check className="w-5 h-5 text-[#2D6A4F] stroke-[3]" />
@@ -1162,14 +1270,14 @@ export default function HomeView() {
                           )}
                         </button>
                         <div className="min-w-0 flex-1">
-                          <div className="text-[10px] font-bold tracking-wider uppercase text-[#E05A47]">
-                            FOCUS TASK
+                          <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F]">
+                            TASK
                           </div>
                           <h4 className={cn("text-base font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5", item.status === "completed" && "line-through text-stone-400")}>
                             {item.title}
                           </h4>
                           {item.description && (
-                            <p className="text-xs text-[#8C857B] dark:text-[#9CA39E] truncate mt-0.5">
+                            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate mt-0.5">
                               {item.description}
                             </p>
                           )}
@@ -1180,7 +1288,7 @@ export default function HomeView() {
                           href="/dashboard/tasks"
                           className="bg-[#191D1A] dark:bg-[#2D6A4F] hover:opacity-90 text-white rounded-full px-4 py-1.5 text-xs font-semibold transition-all inline-flex items-center gap-1.5 shadow-2xs"
                         >
-                          <span>▷ Focus</span>
+                          <span><span aria-hidden="true">▷ </span>Focus</span>
                         </Link>
                       </div>
                     </div>
@@ -1192,36 +1300,38 @@ export default function HomeView() {
 
           {/* 4. Momentum & Habit Compounding */}
           <div className="space-y-4">
-            <ProgressTrendChart sessions={sessions} tasks={tasks} allMeals={allMeals} goals={goals} />
-            <ConsistencyHeatmap sessions={sessions} tasks={tasks} allMeals={allMeals} streakDays={activeStreakDays} />
+            <ProgressTrendChart sessions={sessions} tasks={tasks} allMeals={allMeals} goals={goals} unavailable={unknown.history} />
+            <ConsistencyHeatmap sessions={sessions} tasks={tasks} allMeals={allMeals} streakDays={activeStreakDays} unavailable={unknown.history} />
           </div>
         </div>
 
         {/* ── RIGHT 4 COLUMNS: Sticky Biological Co-pilot Rail ── */}
         <div className="col-span-4 space-y-5 lg:sticky lg:top-20">
-          {/* 1. Orbit Adaptive Whisper Card */}
+          {/* 1. Daily note (computed from the user's log only) */}
           <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[9px] font-bold tracking-[0.14em] uppercase text-[#8C857B] dark:text-[#6E7872]">
-                A NOTE FOR TODAY
-              </span>
-              <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-[10px] font-bold px-2 py-0.5 rounded-full">
-                Based on your log
-              </span>
+              <h2 className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] dark:text-[#6E7872]">
+                Daily note
+              </h2>
             </div>
 
-            <blockquote className="font-serif italic text-lg text-[#1C1917] dark:text-[#F4F1EA] leading-relaxed">
-              &ldquo;{mindfulWhisper}&rdquo;
-            </blockquote>
+            {note ? (
+              <p className="font-serif italic text-lg text-[#1C1917] dark:text-[#F4F1EA] leading-relaxed">
+                {note}
+              </p>
+            ) : (
+              <p className="text-sm text-[#6B645A] dark:text-[#9CA39E] leading-relaxed">
+                Log a meal and a note about your protein will show here.
+              </p>
+            )}
 
-            <div className="mt-4 pt-3 border-t border-[#1C1917]/[0.06] dark:border-white/[0.06] flex items-center justify-between">
-              <span className="text-[11px] text-[#8C857B] dark:text-[#6E7872]">Keep going at your own pace</span>
+            <div className="mt-4 pt-3 border-t border-[#1C1917]/[0.06] dark:border-white/[0.06] flex items-center justify-end">
               <Link
                 href="/dashboard/orbit"
                 className="text-xs font-semibold text-[#2D6A4F] dark:text-[#34D399] hover:underline inline-flex items-center gap-1 transition-colors"
               >
                 <span>Open in Orbit AI</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
@@ -1229,7 +1339,7 @@ export default function HomeView() {
           {/* 2. Daily Rituals 2×2 Photo-Backed Grid */}
           <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
             <div className="flex items-center justify-between mb-3.5">
-              <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
+              <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
                 DAILY RITUALS · ON THIS DEVICE
               </span>
               <span className="text-xs font-semibold text-[#2D6A4F] dark:text-[#34D399]">
@@ -1276,7 +1386,7 @@ export default function HomeView() {
                     </div>
 
                     <div className="mt-2">
-                      <span className="text-[9px] font-bold tracking-wider uppercase text-[#8C857B] dark:text-[#6E7872] block truncate">
+                      <span className="text-xs font-bold tracking-wider uppercase text-[#6B645A] dark:text-[#6E7872] block truncate">
                         {ritual.category}
                       </span>
                       <h5 className="font-bold text-xs text-[#1C1917] dark:text-[#F4F1EA] mt-0.5 leading-snug line-clamp-2">
@@ -1291,5 +1401,26 @@ export default function HomeView() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** "Meal ✓ · Workout · Task ✓" — which of the three daily areas have something logged. */
+function RhythmAreas({ areas }: { areas: { label: string; done: boolean; unknown: boolean }[] }) {
+  return (
+    <ul className="flex items-center gap-2 text-xs font-semibold" aria-label="Logged on this day">
+      {areas.map((a) => (
+        <li
+          key={a.label}
+          className={cn(
+            "inline-flex items-center gap-0.5",
+            a.done ? "text-[#2D6A4F] dark:text-[#34D399]" : "text-[#6B645A] dark:text-[#9CA39E]"
+          )}
+        >
+          {a.done && <Check aria-hidden="true" className="w-3 h-3 stroke-[3]" />}
+          <span>{a.label}</span>
+          <span className="sr-only">{a.unknown ? ": couldn't load" : a.done ? ": done" : ": not yet"}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

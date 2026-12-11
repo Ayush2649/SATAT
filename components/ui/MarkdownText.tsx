@@ -10,6 +10,26 @@ interface Props {
 }
 
 /**
+ * Returns the URL if it is safe to put in an href: http:, https:, mailto: or a
+ * relative URL. Anything else (javascript:, data:, vbscript:, …) returns null.
+ */
+export function safeHref(raw: string): string | null {
+  const url = raw.trim();
+  if (!url) return null;
+  // Browsers ignore control characters and whitespace inside a scheme ("java\tscript:").
+  const compact = url.replace(/[\u0000- \u007F]+/g, "");
+  const scheme = compact.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+  if (scheme) {
+    const s = scheme[1].toLowerCase();
+    return s === "http" || s === "https" || s === "mailto" ? url : null;
+  }
+  // A colon before any "/", "?" or "#" with no valid scheme is still suspicious.
+  if (/^[^/?#]*:/.test(compact)) return null;
+  // Relative path, query, fragment or protocol-relative URL.
+  return url;
+}
+
+/**
  * Checks if a column name represents numeric data (calories, protein, carbs, etc.)
  */
 function isNumericHeader(header: string): boolean {
@@ -122,7 +142,7 @@ function renderInline(text: string): React.ReactNode[] {
           key={i}
           className={cn(
             "font-semibold",
-            isRating && "inline-flex items-center px-1.5 py-0.5 rounded font-bold text-[#E05A47] bg-[#E05A47]/15 border border-[#E05A47]/30"
+            isRating && "inline-flex items-center px-1.5 py-0.5 rounded font-bold text-[#B8432F] bg-[#C94A38]/15 border border-[#E05A47]/30"
           )}
           style={!isRating ? { color: "var(--text-primary, #F2F3F0)" } : undefined}
         >
@@ -156,12 +176,15 @@ function renderInline(text: string): React.ReactNode[] {
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (linkMatch) {
       const [, label, url] = linkMatch;
+      const href = safeHref(url);
+      // Unsafe schemes (javascript:, data:, vbscript: …) render as plain text.
+      if (!href) return <span key={i}>{label}</span>;
+      const external = /^(https?:)?\/\//i.test(href);
       return (
         <a
           key={i}
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={href}
+          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           className="underline underline-offset-2 transition-opacity hover:opacity-80"
           style={{ color: "var(--satat-brand, #6E8BFF)" }}
         >
@@ -235,7 +258,7 @@ export function MarkdownText({ text, className }: Props) {
         >
           {lang && (
             <div
-              className="px-3 py-1 text-[10px] uppercase font-mono tracking-wider border-b font-semibold"
+              className="px-3 py-1 text-xs uppercase font-mono tracking-wider border-b font-semibold"
               style={{
                 borderColor: "var(--border-subtle, rgba(255, 255, 255, 0.05))",
                 color: "var(--text-muted, #7F8682)",
@@ -382,7 +405,7 @@ export function MarkdownText({ text, className }: Props) {
           style={{ paddingLeft: `${indentLevel * 14}px` }}
         >
           <span
-            className="markdown-num-badge shrink-0 min-w-5 h-5 px-1 rounded-full text-[10px] font-mono font-bold flex items-center justify-center mt-0.5 bg-[#2D6A4F]/45 border border-[#6EE7B7]/35 text-[#6EE7B7]"
+            className="markdown-num-badge shrink-0 min-w-5 h-5 px-1 rounded-full text-xs font-mono font-bold flex items-center justify-center mt-0.5 bg-[#2D6A4F]/45 border border-[#6EE7B7]/35 text-[#6EE7B7]"
           >
             {num}
           </span>
@@ -475,7 +498,7 @@ export function MarkdownText({ text, className }: Props) {
           >
             <table
               className={cn(
-                "border-collapse text-[11px] leading-snug",
+                "border-collapse text-xs leading-snug",
                 isTwoColumn ? "w-full table-fixed" : "w-full min-w-full sm:min-w-[480px]"
               )}
             >
@@ -494,7 +517,7 @@ export function MarkdownText({ text, className }: Props) {
                       <th
                         key={colIdx}
                         className={cn(
-                          "py-1.5 px-2.5 font-semibold tracking-wide text-[10px] uppercase select-none",
+                          "py-1.5 px-2.5 font-semibold tracking-wide text-xs uppercase select-none",
                           align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left",
                           isTwoColumn
                             ? colIdx === 0
@@ -569,7 +592,7 @@ export function MarkdownText({ text, className }: Props) {
         elements.push(
           <p
             key={`fn-${i}`}
-            className="text-[11px] italic text-stone-300 my-1 leading-normal break-words"
+            className="text-xs italic text-stone-300 my-1 leading-normal break-words"
           >
             {renderInline(withoutClosing)}
           </p>
