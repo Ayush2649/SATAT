@@ -152,7 +152,7 @@ export function FirebaseAuthGate({
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-7 h-7 text-[#3E7563] animate-spin" />
-        <p className="text-xs text-gray-400 font-medium">
+        <p className="text-sm text-[var(--text-secondary)] font-medium" role="status">
           Connecting securely...
         </p>
       </div>

@@ -1,6 +1,32 @@
 "use client";
-import { useState, useEffect } from "react";
-import { Copy, Check, RefreshCw, Send, Loader2, Apple, Smartphone, ChevronDown, ChevronUp } from "lucide-react";
+import { useState, useEffect, useCallback, useId, useRef } from "react";
+import { Copy, Check, RefreshCw, Send, Loader2, Apple, Smartphone, ChevronDown, ChevronUp, AlertCircle } from "lucide-react";
+import Sheet from "@/components/ui/Sheet";
+import { useToast } from "@/components/ui/Toast";
+
+/**
+ * "Test link" sends a dry run: the server checks the token and writes nothing.
+ * Exported for tests.
+ */
+export async function testSyncLink(token: string, fetchImpl: typeof fetch = fetch): Promise<{ ok: boolean; msg: string }> {
+  try {
+    const res = await fetchImpl("/api/health/ingest?dryRun=1", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: "{}",
+    });
+    const d = await res.json().catch(() => ({} as any));
+    if (res.ok && d?.ok && d?.dryRun) {
+      return { ok: true, msg: "Your sync link works. Nothing was saved." };
+    }
+    if (res.status === 401) {
+      return { ok: false, msg: "This link no longer works. Tap Regenerate to get a new one." };
+    }
+    return { ok: false, msg: d?.error || "The link didn't respond as expected. Try again." };
+  } catch {
+    return { ok: false, msg: "Couldn't reach SATAT. Check your connection." };
+  }
+}
 
 function Step({ n, text }: { n: number; text: string }) {
   return (
@@ -18,6 +44,7 @@ function Step({ n, text }: { n: number; text: string }) {
 
 function PlatformGuide({ platform }: { platform: "apple" | "mi" }) {
   const [open, setOpen] = useState(false);
+  const panelId = useId();
 
   const appleSteps = [
     `On your iPhone, install <span class="font-semibold" style="color: var(--text-1)">Health Auto Export</span> from the App Store (it's free with a one-time purchase for REST API).`,
@@ -27,7 +54,7 @@ function PlatformGuide({ platform }: { platform: "apple" | "mi" }) {
     `Under <span class="font-semibold" style="color: var(--text-1)">Data</span>, enable: <span class="font-semibold" style="color: var(--text-1)">Workouts</span>, <span class="font-semibold" style="color: var(--text-1)">Body Mass</span>, <span class="font-semibold" style="color: var(--text-1)">Steps</span>.`,
     `Set the <span class="font-semibold" style="color: var(--text-1)">Key Mapping</span> → workouts array key: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">workouts</span>, body mass key: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">bodyWeightKg</span>, steps key: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">steps</span>.`,
     `Set schedule to <span class="font-semibold" style="color: var(--text-1)">Every Hour</span> (or Daily). Tap <span class="font-semibold" style="color: var(--text-1)">Save</span>.`,
-    `Tap <span class="font-semibold" style="color: var(--text-1)">Run Now</span> once to test — then come back and tap <span class="font-semibold" style="color: var(--text-1)">Send test data</span> above to confirm it worked.`,
+    `Tap <span class="font-semibold" style="color: var(--text-1)">Run Now</span> once to send your data. Your workouts, weight and steps will appear on the Train and Fuel pages.`,
   ];
 
   const miSteps = [
@@ -37,8 +64,8 @@ function PlatformGuide({ platform }: { platform: "apple" | "mi" }) {
     `Install <span class="font-semibold" style="color: var(--text-1)">MacroDroid</span> (free) from the Play Store — the easiest way to send data to a webhook on Android.`,
     `MacroDroid → <span class="font-semibold" style="color: var(--text-1)">Macros</span> → + → Trigger: <span class="font-semibold" style="color: var(--text-1)">Timer</span> → Repeat every 1 hour.`,
     `Add Action → <span class="font-semibold" style="color: var(--text-1)">Networking</span> → <span class="font-semibold" style="color: var(--text-1)">HTTP Request</span>. Method: POST. URL: paste your sync link.`,
-    `Headers: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">Content-Type: application/json</span>. Body: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">{"steps":8000,"bodyWeightKg":75}</span> (swap in MacroDroid Health Connect variables for live data).`,
-    `Save and run once manually. Come back here and tap <span class="font-semibold" style="color: var(--text-1)">Send test data</span> to confirm the endpoint is working.`,
+    `Headers: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">Content-Type: application/json</span>. Body: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">{"steps":STEPS,"bodyWeightKg":WEIGHT}</span> — replace STEPS and WEIGHT with MacroDroid's Health Connect variables so your real numbers are sent.`,
+    `Save and run once manually. Your steps and weight will appear on the Train and Fuel pages.`,
   ];
 
   const steps = platform === "apple" ? appleSteps : miSteps;
@@ -49,8 +76,11 @@ function PlatformGuide({ platform }: { platform: "apple" | "mi" }) {
   return (
     <div className="rounded-xl overflow-hidden" style={{ border: "1px solid var(--border)" }}>
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center gap-3 px-4 py-3 text-left transition-colors"
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-left transition-colors"
         style={{ background: open ? "var(--surface-2)" : "var(--surface-1)" }}
       >
         <div
@@ -72,7 +102,7 @@ function PlatformGuide({ platform }: { platform: "apple" | "mi" }) {
       </button>
 
       {open && (
-        <div className="px-4 pb-4 pt-2 space-y-3" style={{ background: "var(--surface-1)" }}>
+        <div id={panelId} className="px-4 pb-4 pt-2 space-y-3" style={{ background: "var(--surface-1)" }}>
           {steps.map((text, i) => (
             <Step key={i} n={i + 1} text={text} />
           ))}
@@ -83,21 +113,37 @@ function PlatformGuide({ platform }: { platform: "apple" | "mi" }) {
 }
 
 export default function HealthSyncSettings() {
+  const { toast } = useToast();
   const [token, setToken] = useState("");
   const [origin, setOrigin] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [regenerating, setRegenerating] = useState(false);
+  const [confirmRegenerate, setConfirmRegenerate] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; msg: string } | null>(null);
+  const busyRef = useRef(false);
+
+  const loadToken = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const r = await fetch("/api/health/token");
+      const d = r.ok ? await r.json().catch(() => ({})) : {};
+      if (r.ok && typeof d?.token === "string" && d.token) setToken(d.token);
+      else setLoadError(true);
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     setOrigin(window.location.origin);
-    fetch("/api/health/token")
-      .then((r) => r.json())
-      .then((d) => { if (d.token) setToken(d.token); })
-      .finally(() => setLoading(false));
-  }, []);
+    loadToken();
+  }, [loadToken]);
 
   const ingestUrl = token ? `${origin}/api/health/ingest?token=${token}` : "";
 
@@ -106,50 +152,49 @@ export default function HealthSyncSettings() {
       await navigator.clipboard.writeText(text);
       setCopied(key);
       setTimeout(() => setCopied(null), 1500);
-    } catch { /* clipboard blocked */ }
+      toast("Sync link copied", "success");
+    } catch {
+      toast("Couldn't copy. Press and hold the link to copy it.", "error");
+    }
   };
 
   const regenerate = async () => {
-    if (!window.confirm("Generate a new sync link? Your current link will stop working and you'll need to update any connected device.")) return;
+    if (busyRef.current) return;
+    busyRef.current = true;
     setRegenerating(true);
     setTestResult(null);
     try {
-      const d = await fetch("/api/health/token?regenerate=1").then((r) => r.json());
-      if (d.token) setToken(d.token);
+      const r = await fetch("/api/health/token", { method: "POST" });
+      const d = r.ok ? await r.json().catch(() => ({})) : {};
+      if (!r.ok || typeof d?.token !== "string" || !d.token) throw new Error("regenerate failed");
+      setToken(d.token);
+      setLoadError(false);
+      setConfirmRegenerate(false);
+      toast("New sync link ready. Update it on your devices.", "success");
+    } catch {
+      toast("Couldn't make a new link. Your old link still works. Try again.", "error");
     } finally {
+      busyRef.current = false;
       setRegenerating(false);
     }
   };
 
   const sendTest = async () => {
+    if (!token || busyRef.current) return;
+    busyRef.current = true;
     setTesting(true);
     setTestResult(null);
     try {
-      const res = await fetch(`/api/health/ingest?token=${token}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          workouts: [{ type: "running", durationMin: 28, distanceKm: 5, calories: 300, externalId: "test-" + Date.now() }],
-          bodyWeightKg: 78.2,
-          steps: 8200,
-        }),
-      });
-      const d = await res.json();
-      setTestResult(
-        d.ok
-          ? { ok: true, msg: `Logged ${d.workouts} workout + body weight + steps. Check the Workout & Diet pages!` }
-          : { ok: false, msg: d.error || "Something went wrong" },
-      );
-    } catch {
-      setTestResult({ ok: false, msg: "Couldn't reach the endpoint" });
+      setTestResult(await testSyncLink(token));
     } finally {
+      busyRef.current = false;
       setTesting(false);
     }
   };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-10">
+      <div className="flex items-center justify-center py-10" role="status" aria-label="Loading your sync link">
         <Loader2 className="w-5 h-5 animate-spin" style={{ color: "var(--text-3)" }} />
       </div>
     );
@@ -168,52 +213,71 @@ export default function HealthSyncSettings() {
 
       {/* Sync link */}
       <div className="rounded-2xl px-4 py-4" style={{ background: "var(--surface-1)", border: "1px solid var(--border)" }}>
-        <label className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--text-3)" }}>
+        <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--text-3)" }}>
           Your sync link
-        </label>
-        <div className="mt-2 flex items-center gap-2">
-          <code
-            className="flex-1 min-w-0 truncate text-xs px-3 py-2.5 rounded-xl font-mono"
-            style={{ background: "var(--surface-3)", color: "var(--text-2)", border: "1px solid var(--border)" }}
-          >
-            {ingestUrl || "Generating…"}
-          </code>
-          <button
-            onClick={() => copy(ingestUrl, "url")}
-            className="p-2.5 rounded-xl flex-shrink-0 active:scale-90 transition-all"
-            style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
-            title="Copy sync link"
-          >
-            {copied === "url" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-          </button>
-        </div>
+        </p>
 
-        <div className="flex flex-wrap items-center gap-2 mt-3">
-          <button
-            onClick={sendTest}
-            disabled={testing || !token}
-            className="btn-primary text-xs flex items-center gap-1.5"
-          >
-            {testing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-            Send test data
-          </button>
-          <button
-            onClick={regenerate}
-            disabled={regenerating}
-            className="btn-secondary text-xs flex items-center gap-1.5"
-          >
-            {regenerating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
-            Regenerate
-          </button>
-        </div>
+        {loadError || !token ? (
+          <div role="alert" className="mt-2 flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 text-xs text-[#B8432F]" style={{ background: "var(--surface-3)", border: "1px solid var(--border)" }}>
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span className="flex-1 min-w-[160px] font-semibold">Couldn&apos;t load your sync link. Check your connection.</span>
+            <button type="button" onClick={loadToken} className="btn-secondary text-xs min-h-11 px-4 inline-flex items-center gap-1.5">
+              <RefreshCw className="w-3.5 h-3.5" /> Retry
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="mt-2 flex items-center gap-2">
+              <code
+                className="flex-1 min-w-0 truncate text-xs px-3 py-2.5 rounded-xl font-mono"
+                style={{ background: "var(--surface-3)", color: "var(--text-2)", border: "1px solid var(--border)" }}
+              >
+                {ingestUrl}
+              </code>
+              <button
+                type="button"
+                onClick={() => copy(ingestUrl, "url")}
+                className="min-h-11 min-w-11 flex items-center justify-center rounded-xl flex-shrink-0 active:scale-90 transition-all"
+                style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
+                aria-label="Copy sync link"
+              >
+                {copied === "url" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              </button>
+            </div>
 
-        {testResult && (
-          <p
-            className="text-xs mt-3 font-semibold"
-            style={{ color: testResult.ok ? "var(--status-success)" : "var(--status-danger)" }}
-          >
-            {testResult.ok ? "✓ " : "✗ "}{testResult.msg}
-          </p>
+            <div className="flex flex-wrap items-center gap-2 mt-3">
+              <button
+                type="button"
+                onClick={sendTest}
+                disabled={testing || regenerating}
+                className="btn-primary text-xs min-h-11 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {testing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                {testing ? "Testing…" : "Test link"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmRegenerate(true)}
+                disabled={regenerating || testing}
+                className="btn-secondary text-xs min-h-11 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {regenerating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                Regenerate
+              </button>
+            </div>
+            <p className="text-xs mt-2" style={{ color: "var(--text-3)" }}>
+              Test link checks the link works. It doesn&apos;t add any data.
+            </p>
+
+            {testResult && (
+              <p
+                role={testResult.ok ? "status" : "alert"}
+                className={`text-xs mt-3 font-semibold ${testResult.ok ? "text-[#2D6A4F] dark:text-[#34D399]" : "text-[#B8432F]"}`}
+              >
+                {testResult.ok ? "✓ " : "✗ "}{testResult.msg}
+              </p>
+            )}
+          </>
         )}
       </div>
 
@@ -225,6 +289,29 @@ export default function HealthSyncSettings() {
         <PlatformGuide platform="apple" />
         <PlatformGuide platform="mi" />
       </div>
+
+      {confirmRegenerate && (
+        <Sheet
+          variant="dialog"
+          title="Make a new sync link?"
+          onClose={() => { if (!regenerating) setConfirmRegenerate(false); }}
+          footer={
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setConfirmRegenerate(false)} disabled={regenerating} className="btn-secondary text-xs min-h-11 px-4">
+                Cancel
+              </button>
+              <button type="button" onClick={regenerate} disabled={regenerating} className="btn-primary text-xs min-h-11 px-4 inline-flex items-center gap-1.5 disabled:opacity-50">
+                {regenerating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {regenerating ? "Making link…" : "Make new link"}
+              </button>
+            </div>
+          }
+        >
+          <p className="text-sm" style={{ color: "var(--text-2)" }}>
+            Your current link will stop working. You&apos;ll need to paste the new link into any connected app.
+          </p>
+        </Sheet>
+      )}
     </div>
   );
 }

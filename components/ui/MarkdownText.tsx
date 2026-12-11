@@ -10,6 +10,26 @@ interface Props {
 }
 
 /**
+ * Returns the URL if it is safe to put in an href: http:, https:, mailto: or a
+ * relative URL. Anything else (javascript:, data:, vbscript:, …) returns null.
+ */
+export function safeHref(raw: string): string | null {
+  const url = raw.trim();
+  if (!url) return null;
+  // Browsers ignore control characters and whitespace inside a scheme ("java\tscript:").
+  const compact = url.replace(/[\u0000- \u007F]+/g, "");
+  const scheme = compact.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+  if (scheme) {
+    const s = scheme[1].toLowerCase();
+    return s === "http" || s === "https" || s === "mailto" ? url : null;
+  }
+  // A colon before any "/", "?" or "#" with no valid scheme is still suspicious.
+  if (/^[^/?#]*:/.test(compact)) return null;
+  // Relative path, query, fragment or protocol-relative URL.
+  return url;
+}
+
+/**
  * Checks if a column name represents numeric data (calories, protein, carbs, etc.)
  */
 function isNumericHeader(header: string): boolean {
@@ -156,12 +176,15 @@ function renderInline(text: string): React.ReactNode[] {
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (linkMatch) {
       const [, label, url] = linkMatch;
+      const href = safeHref(url);
+      // Unsafe schemes (javascript:, data:, vbscript: …) render as plain text.
+      if (!href) return <span key={i}>{label}</span>;
+      const external = /^(https?:)?\/\//i.test(href);
       return (
         <a
           key={i}
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={href}
+          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           className="underline underline-offset-2 transition-opacity hover:opacity-80"
           style={{ color: "var(--satat-brand, #6E8BFF)" }}
         >
