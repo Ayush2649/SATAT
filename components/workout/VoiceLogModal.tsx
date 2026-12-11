@@ -14,6 +14,8 @@ import {
   Activity,
 } from "lucide-react";
 import { generateId } from "@/lib/utils";
+import { plural } from "@/lib/plural";
+import { voiceSetToKg } from "@/lib/workouts/logging";
 import { useAudioRecorder, audioExt } from "@/hooks/useAudioRecorder";
 import AudioWaveformVisualizer from "@/components/ui/AudioWaveformVisualizer";
 import type { ExerciseLog, CardioActivity, SetLog } from "@/types";
@@ -136,21 +138,23 @@ export default function VoiceLogModal({
   const removeExercise = (i: number) => setParsed((prev) => prev.filter((_, idx) => idx !== i));
   const removeCardio = (i: number) => setParsedCardio((prev) => prev.filter((_, idx) => idx !== i));
 
+  // Weights said in lbs are converted to kg, so totals stay in one unit.
+  const hasLbs = parsed.some((p) => p.sets.some((s) => voiceSetToKg(s).convertedFromLbs));
+
   const handleAdd = () => {
     const logs: ExerciseLog[] = parsed.map((p) => ({
       id: generateId(),
       name: p.name,
       sets: (p.sets.length ? p.sets : [{ reps: 0, unit: "kg" }]).map((s) => {
-        const isBw = s.unit === "bodyweight";
-        const unit = (s.unit === "lbs" || s.unit === "bodyweight" ? s.unit : "kg") as ExerciseLog["sets"][number]["unit"];
+        const converted = voiceSetToKg(s);
         const set: SetLog = {
           id: generateId(),
           reps: Number(s.reps) || 0,
-          unit,
+          unit: converted.unit,
           completed: false,
         };
-        if (!isBw && s.weight != null && !Number.isNaN(Number(s.weight))) {
-          set.weight = Number(s.weight);
+        if (converted.unit !== "bodyweight" && converted.weight != null) {
+          set.weight = converted.weight;
         }
         return set;
       }),
@@ -184,10 +188,11 @@ export default function VoiceLogModal({
             <div className="text-center py-6">
               <button
                 onClick={startRecording}
+                aria-label="Start recording"
                 type="button"
                 className="w-20 h-20 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center mx-auto shadow-lg transition-transform active:scale-95 cursor-pointer"
               >
-                <Mic className="w-8 h-8" />
+                <Mic className="w-8 h-8" aria-hidden="true" />
               </button>
               <p className="font-serif text-lg text-[#1C1917] mt-5">
                 Tap and describe your movements
@@ -292,7 +297,7 @@ export default function VoiceLogModal({
               ) : (
                 <>
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#2D6A4F]">
-                    <Sparkles className="w-3.5 h-3.5" /> Found {parsed.length + parsedCardio.length} logged activity
+                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> Found {plural(parsed.length + parsedCardio.length, "item")}
                   </div>
 
                   <div className="space-y-2 max-h-[36dvh] overflow-y-auto no-scrollbar">
@@ -304,12 +309,18 @@ export default function VoiceLogModal({
                         <div className="min-w-0 flex-1">
                           <p className="font-bold text-xs text-[#1C1917] truncate">{ex.name}</p>
                           <p className="text-xs text-[#57534E] mt-0.5">{setSummary(ex.sets)}</p>
+                          {ex.sets.some((s) => voiceSetToKg(s).convertedFromLbs) && (
+                            <p className="text-xs text-[#2D6A4F] font-semibold mt-0.5">
+                              Will be added as{" "}
+                              {setSummary(ex.sets.map((s) => ({ ...s, ...voiceSetToKg(s) })))}
+                            </p>
+                          )}
                         </div>
                         <button
                           onClick={() => removeExercise(i)}
                           type="button"
-                          className="text-[#6B645A] hover:text-[#B8432F] p-1.5 transition-colors cursor-pointer shrink-0"
-                          title="Remove item"
+                          aria-label={`Remove ${ex.name}`}
+                          className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer shrink-0"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -335,14 +346,20 @@ export default function VoiceLogModal({
                         <button
                           onClick={() => removeCardio(i)}
                           type="button"
-                          className="text-[#6B645A] hover:text-[#B8432F] p-1.5 transition-colors cursor-pointer shrink-0"
-                          title="Remove item"
+                          aria-label={`Remove ${CARDIO_LABEL[c.activity] || c.activity}`}
+                          className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer shrink-0"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     ))}
                   </div>
+
+                  {hasLbs && (
+                    <p className="text-xs text-[#57534E] bg-[#F6F3EC] rounded-xl p-2.5">
+                      Weights you said in lbs are converted to kg (1 lb = 0.45 kg).
+                    </p>
+                  )}
 
                   <div className="flex gap-2 pt-2">
                     <button

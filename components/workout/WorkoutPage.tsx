@@ -63,6 +63,33 @@ import {
   getTemplateCoverPhoto,
   getExerciseTargetMuscle,
 } from "@/lib/workouts/workoutMeta";
+import {
+  clampWeight,
+  clampReps,
+  clampDuration,
+  parseBodyWeightKg,
+  nextSetAfter,
+  countSets,
+  selectSetsToSave,
+  untickedMessage,
+  cloneExercisesAsDraft,
+  formatVolume,
+  sanitizeSessionDate,
+  canApplyRefreshToLogger,
+  DEFAULT_DURATION,
+  DURATION_MIN,
+  DURATION_MAX,
+  CARDIO_DURATION_MAX,
+  FALLBACK_BODY_WEIGHT_KG,
+  WEIGHT_MAX_KG,
+  REPS_MAX,
+  BODY_WEIGHT_MIN_KG,
+  BODY_WEIGHT_MAX_KG,
+  type FinishMode,
+  type SetCounts,
+} from "@/lib/workouts/logging";
+import { plural } from "@/lib/plural";
+import { runUndoable, flushUndoables } from "@/lib/undoableAction";
 import { setWorkoutContext, getWorkoutContext } from "@/lib/orbitContext";
 import { useToast } from "@/components/ui/Toast";
 import Sheet from "@/components/ui/Sheet";
@@ -199,11 +226,45 @@ export default function WorkoutPage() {
   // Active session logging state
   const [exercises, setExercises] = useState<ExerciseLog[]>([]);
   const [cardioLogs, setCardioLogs] = useState<CardioLog[]>([]);
-  const [duration, setDuration] = useState<number>(45);
-  const [date, setDate] = useState(todayString());
+  const [duration, setDuration] = useState<number>(DEFAULT_DURATION);
+  // False while the duration is still the 45 min default (never shown as measured).
+  const [durationSet, setDurationSet] = useState(false);
+  const [date, setDateRaw] = useState(todayString());
+  // Blank input is ignored; future days snap back to today.
+  const setDate = (value: string) => {
+    const next = sanitizeSessionDate(value, todayString());
+    if (next) setDateRaw(next);
+  };
   const [bodyWeight, setBodyWeight] = useState<string>("");
   const [activeSessionTitle, setActiveSessionTitle] = useState<string>("");
   const [isEditingSession, setIsEditingSession] = useState<boolean>(false);
+  // The saved session the logger is editing. Saving updates only this record;
+  // null means saving creates a new session for the chosen date.
+  const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
+
+  // Load failures are shown as errors with Retry, never as empty states.
+  const [loadErrors, setLoadErrors] = useState({ sessions: false, templates: false, bodyWeight: false });
+  const [reloadKey, setReloadKey] = useState(0);
+  const anyLoadError = loadErrors.sessions || loadErrors.templates || loadErrors.bodyWeight;
+
+  // Finish confirm (unticked sets) and replace confirm (loading over logged sets)
+  const [finishConfirm, setFinishConfirm] = useState<SetCounts | null>(null);
+  const [pendingLoad, setPendingLoad] = useState<{ name: string; apply: () => void } | null>(null);
+
+  // True while the open logger holds sets/cardio that are not saved yet.
+  // Background refreshes must not overwrite them. Assigned each render below.
+  const hasUnsavedWorkRef = useRef(false);
+
+  const applySessionDuration = (s: WorkoutSession) => {
+    const d = (s as any).duration || s.durationMinutes;
+    if (d) {
+      setDuration(clampDuration(d));
+      setDurationSet(!(s as any).durationIsDefault);
+    } else {
+      setDuration(DEFAULT_DURATION);
+      setDurationSet(false);
+    }
+  };
 
   // Strength editing modals
   const [showAddExercise, setShowAddExercise] = useState(false);
@@ -216,6 +277,8 @@ export default function WorkoutPage() {
   // Body weight modal
   const [showBodyWeightModal, setShowBodyWeightModal] = useState(false);
   const [newBodyWeight, setNewBodyWeight] = useState("");
+  const [savingBodyWeight, setSavingBodyWeight] = useState(false);
+  const savingBodyWeightRef = useRef(false);
 
   // Template builder modal
   const [showCreateTemplate, setShowCreateTemplate] = useState(false);
@@ -262,10 +325,16 @@ export default function WorkoutPage() {
       setExercises(draft.exercises);
       setCardioLogs(draft.cardioLogs);
       setDuration(draft.duration);
+      setDurationSet(Boolean(draft.durationSet));
+      setDateRaw(draft.date || todayString());
       setActiveSessionTitle(draft.title);
       setIsEditingSession(draft.isEditingSession);
+      setEditingSessionId(draft.editingSessionId ?? null);
       setView("log");
-      toast("Restored your unsaved workout", "info");
+      toast("Restored your unsaved workout", "info", {
+        action: { label: "Discard", onClick: () => discardWorkout() },
+        durationMs: 8000,
+      });
     } catch {
       /* storage unavailable (private mode); nothing to restore */
     }
@@ -273,12 +342,8 @@ export default function WorkoutPage() {
   }, [loading, userId]);
 
 
-  // Reset editing mode whenever switching tabs away from log
-  useEffect(() => {
-    if (view !== "log") {
-      setIsEditingSession(false);
-    }
-  }, [view]);
+  // Switching tabs keeps the open logger as it is, so edits in progress are
+  // never hidden behind the summary (and its draft is kept).
 
   // Load database state
   useEffect(() => {
@@ -288,21 +353,22 @@ export default function WorkoutPage() {
     getWorkoutSessions(userId)
       .then((sessions) => {
         if (isCancelled) return;
+        setLoadErrors((prev) => ({ ...prev, sessions: false }));
         setPastSessions(sessions);
         const todaySess = sessions.find((s) => s.date === todayString());
-        if (todaySess) {
+        // A retry must not replace sets the user has typed meanwhile.
+        if (todaySess && canApplyRefreshToLogger({ hasUnsavedWork: hasUnsavedWorkRef.current })) {
           const rawList = (todaySess.exercises && todaySess.exercises.length > 0)
             ? todaySess.exercises
             : ((todaySess as any).movements || []);
-          if (rawList.length > 0 && (todaySess.status === "in-progress" || todaySess.status !== "completed")) {
+          if (rawList.length > 0 && todaySess.status !== "completed") {
             setExercises(normalizeSessionExercises(rawList));
             setIsEditingSession(true);
+            setEditingSessionId(todaySess.id);
             if ((todaySess as any).name || (todaySess as any).title || (todaySess as any).routineTitle) {
               setActiveSessionTitle((todaySess as any).name || (todaySess as any).title || (todaySess as any).routineTitle);
             }
-            if ((todaySess as any).duration || todaySess.durationMinutes) {
-              setDuration((todaySess as any).duration || todaySess.durationMinutes);
-            }
+            applySessionDuration(todaySess);
           }
         }
         const current = getWorkoutContext();
@@ -329,17 +395,22 @@ export default function WorkoutPage() {
       })
       .catch((err) => {
         console.error("Error loading workout sessions:", err);
+        if (!isCancelled) setLoadErrors((prev) => ({ ...prev, sessions: true }));
       })
       .finally(() => {
-        setLoading(false);
+        if (!isCancelled) setLoading(false);
       });
 
     getWorkoutTemplates(userId)
       .then((templates) => {
-        if (!isCancelled) setUserTemplates(templates);
+        if (isCancelled) return;
+        setUserTemplates(templates);
+        setLoadErrors((prev) => ({ ...prev, templates: false }));
       })
       .catch((err) => {
-        if (!isCancelled) console.error("Error loading workout templates:", err);
+        if (isCancelled) return;
+        console.error("Error loading workout templates:", err);
+        setLoadErrors((prev) => ({ ...prev, templates: true }));
       });
 
     getUserProfile(userId)
@@ -355,6 +426,7 @@ export default function WorkoutPage() {
     getBodyWeightEntries(userId)
       .then((entries) => {
         if (isCancelled) return;
+        setLoadErrors((prev) => ({ ...prev, bodyWeight: false }));
         bodyWeightEntriesRef.current = entries;
         setBodyWeightEntries(entries);
         if (entries.length > 0) {
@@ -367,13 +439,16 @@ export default function WorkoutPage() {
         }
       })
       .catch((err) => {
-        if (!isCancelled) console.error("Error loading body weight entries:", err);
+        if (isCancelled) return;
+        console.error("Error loading body weight entries:", err);
+        setLoadErrors((prev) => ({ ...prev, bodyWeight: true }));
       });
 
     return () => {
       isCancelled = true;
     };
-  }, [userId, firebaseUser, isReady]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, firebaseUser, isReady, reloadKey]);
 
   // Listen for real-time Orbit / studio mutations across windows or copilot
   useEffect(() => {
@@ -385,22 +460,24 @@ export default function WorkoutPage() {
         getWorkoutSessions(userId)
           .then((sessions) => {
             setPastSessions(sessions);
+            setLoadErrors((prev) => ({ ...prev, sessions: false }));
             const todaySess = sessions.find((s) => s.date === todayString());
-            if (todaySess) {
+            // Never overwrite sets the user is typing; the saved copy still
+            // shows in History and the summary.
+            if (todaySess && canApplyRefreshToLogger({ hasUnsavedWork: hasUnsavedWorkRef.current })) {
               const rawList = (todaySess.exercises && todaySess.exercises.length > 0)
                 ? todaySess.exercises
                 : ((todaySess as any).movements || []);
               if (rawList.length > 0) {
                 setExercises(normalizeSessionExercises(rawList));
-                if (todaySess.status === "in-progress" || todaySess.status !== "completed") {
+                if (todaySess.status !== "completed") {
                   setIsEditingSession(true);
+                  setEditingSessionId(todaySess.id);
                 }
                 if ((todaySess as any).name || (todaySess as any).title || (todaySess as any).routineTitle) {
                   setActiveSessionTitle((todaySess as any).name || (todaySess as any).title || (todaySess as any).routineTitle);
                 }
-                if ((todaySess as any).duration || todaySess.durationMinutes) {
-                  setDuration((todaySess as any).duration || todaySess.durationMinutes);
-                }
+                applySessionDuration(todaySess);
               }
             }
             const current = getWorkoutContext();
@@ -424,7 +501,11 @@ export default function WorkoutPage() {
   // Only show a body weight the user actually logged; estimates fall back to 70 kg quietly.
   const latestBodyWeight: number | null =
     bodyWeightEntries[0]?.weightKg || (bodyWeight && parseFloat(bodyWeight) > 0 ? parseFloat(bodyWeight) : null);
-  const bwKg = latestBodyWeight ?? 70;
+  const bwKg = latestBodyWeight ?? FALLBACK_BODY_WEIGHT_KG;
+  // Shown next to calorie estimates that use the fallback weight.
+  const usingFallbackWeight = latestBodyWeight == null;
+  const showingTodaySummary = !!todaySession && todaySession.status !== "in-progress" && !isEditingSession;
+  hasUnsavedWorkRef.current = !showingTodaySummary && hasDraftContent({ exercises, cardioLogs });
   // What the user really lifted last time, per exercise (today excluded).
   const lastSetsByExercise = useMemo(() => buildLastSetsByExercise(pastSessions, todayString()), [pastSessions]);
 
@@ -435,8 +516,7 @@ export default function WorkoutPage() {
       const key = workoutDraftKey(userId);
       // Only an open logger counts as unsaved work. A finished session shown as a
       // summary (even with its exercises still loaded) is not a draft.
-      const showingSummary = !!todaySession && todaySession.status !== "in-progress" && !isEditingSession;
-      if (showingSummary || !hasDraftContent({ exercises, cardioLogs })) {
+      if (showingTodaySummary || !hasDraftContent({ exercises, cardioLogs })) {
         window.localStorage.removeItem(key);
         return;
       }
@@ -450,12 +530,42 @@ export default function WorkoutPage() {
         duration,
         title: activeSessionTitle,
         isEditingSession,
+        date,
+        durationSet,
+        editingSessionId,
       };
       window.localStorage.setItem(key, JSON.stringify(draft));
     } catch {
       /* storage full or unavailable; the in-memory session still works */
     }
-  }, [userId, exercises, cardioLogs, duration, activeSessionTitle, isEditingSession, todaySession]);
+  }, [userId, exercises, cardioLogs, duration, durationSet, date, editingSessionId, activeSessionTitle, isEditingSession, todaySession, showingTodaySummary]);
+
+  // Leaving the page writes any pending template deletes.
+  useEffect(() => () => flushUndoables(), []);
+
+  /** Clears the open logger and its saved draft. */
+  const discardWorkout = () => {
+    setExercises([]);
+    setCardioLogs([]);
+    setDuration(DEFAULT_DURATION);
+    setDurationSet(false);
+    setDateRaw(todayString());
+    setActiveSessionTitle("");
+    setIsEditingSession(false);
+    setEditingSessionId(null);
+    setSummaryResult("");
+    setCaloriesBurned(null);
+    try {
+      if (userId) window.localStorage.removeItem(workoutDraftKey(userId));
+    } catch {
+      /* storage unavailable */
+    }
+  };
+
+  const changeDuration = (delta: number) => {
+    setDuration((prev) => clampDuration((prev || DEFAULT_DURATION) + delta));
+    setDurationSet(true);
+  };
 
   // Active primary session in assigned routine
   const primarySession = useMemo(() => {
@@ -479,6 +589,12 @@ export default function WorkoutPage() {
       rawTemplate: fallbackPreset,
     };
   }, [assignedTemplates]);
+
+  // With no plan assigned, the first starter workout is only a suggestion.
+  const hasAssignedPlan = assignedTemplates.length > 0;
+  const splitBadge = hasAssignedPlan
+    ? `ASSIGNED SPLIT${assignedRoutine?.daysPerWeek ? ` · ${assignedRoutine.daysPerWeek} DAYS / WK` : ""}`
+    : "SUGGESTED SPLIT";
 
   // Active form telemetry calculations
   const totalSets = exercises.reduce((acc, ex) => acc + ex.sets.length, 0);
@@ -510,7 +626,26 @@ export default function WorkoutPage() {
   };
 
   const removeExercise = (id: string) => {
+    const index = exercises.findIndex((e) => e.id === id);
+    if (index < 0) return;
+    const removed = exercises[index];
     setExercises((prev) => prev.filter((e) => e.id !== id));
+    // Nothing is written until Finish, so commit is a no-op; Undo puts it back.
+    const handle = runUndoable({
+      delayMs: 5000,
+      commit: () => Promise.resolve(),
+      restore: () =>
+        setExercises((prev) => {
+          if (prev.some((e) => e.id === id)) return prev;
+          const next = [...prev];
+          next.splice(Math.min(index, next.length), 0, removed);
+          return next;
+        }),
+    });
+    toast(`Removed ${removed.name}`, "info", {
+      action: { label: "Undo", onClick: () => handle.undo() },
+      durationMs: 5000,
+    });
   };
 
   const addVoiceExercises = (
@@ -533,21 +668,15 @@ export default function WorkoutPage() {
     }
     setShowVoice(false);
     const n = newOnes.length + newCardio.length;
-    if (n) toast(`Added ${n} movement${n !== 1 ? "s" : ""} from voice 🎙️`, "success");
+    if (n) toast(`Added ${plural(n, "movement")} from voice`, "success");
   };
 
   const addSet = (exId: string) => {
     setExercises((prev) =>
       prev.map((ex) => {
         if (ex.id !== exId) return ex;
-        const lastSet = ex.sets[ex.sets.length - 1];
-        const next: SetLog = {
-          id: generateId(),
-          reps: lastSet?.reps || 10,
-          weight: lastSet?.weight || 20,
-          unit: lastSet?.unit || "kg",
-          completed: false,
-        };
+        // Copies the last set's weight/reps only if they were really entered.
+        const next = nextSetAfter(ex.sets[ex.sets.length - 1]);
         return { ...ex, sets: [...ex.sets, next] };
       })
     );
@@ -597,14 +726,16 @@ export default function WorkoutPage() {
               : s
           )
         );
-        toast("Additional cardio logged & saved! 🔥", "success");
+        toast("Cardio saved", "success");
       } catch (err) {
         console.error("Failed to update cardio on today's session:", err);
-        toast("Failed to save cardio", "error");
+        toast("Couldn't save the cardio. Check your connection and try again.", "error");
+        // Keep the sheet open with the user's input.
+        return;
       }
     } else {
       setCardioLogs((prev) => [...prev, newLog]);
-      toast("Cardio added to active session! 🔥", "success");
+      toast("Cardio added to this workout", "success");
     }
     setShowAddCardio(false);
   };
@@ -614,26 +745,55 @@ export default function WorkoutPage() {
   };
 
   // ── Template Actions ──
+  /**
+   * Loading a template or past session replaces the exercises in the logger.
+   * If the user already has exercises in it, ask first.
+   */
+  const confirmReplace = (name: string, apply: () => void) => {
+    if (exercises.length > 0) {
+      setPendingLoad({ name, apply });
+      return;
+    }
+    apply();
+  };
+
   const handleLoadTemplate = (tpl: WorkoutTemplate) => {
-    const loaded = normalizeTemplateToExercises(tpl, undefined, lastSetsByExercise);
-    setExercises(loaded);
-    setActiveSessionTitle(tpl.name);
-    setIsEditingSession(true);
-    setView("log");
-    toast(`Loaded "${tpl.name}" into Training Studio ✓`, "success");
+    confirmReplace(tpl.name, () => {
+      const loaded = normalizeTemplateToExercises(tpl, undefined, lastSetsByExercise);
+      setExercises(loaded);
+      setActiveSessionTitle(tpl.name);
+      setIsEditingSession(true);
+      setView("log");
+      toast(`Loaded ${tpl.name}`, "success");
+    });
+  };
+
+  /**
+   * Repeats a past session as a NEW workout for the selected date: fresh ids,
+   * nothing ticked, and not linked to the old record, so saving never
+   * overwrites another day.
+   */
+  const handleRepeatSession = (s: WorkoutSession, title: string) => {
+    confirmReplace(title, () => {
+      setExercises(cloneExercisesAsDraft(s.exercises));
+      setCardioLogs([]);
+      setActiveSessionTitle(title);
+      setEditingSessionId(null);
+      setIsEditingSession(true);
+      setSummaryResult("");
+      setCaloriesBurned(null);
+      setView("log");
+      toast(`Loaded ${title} as a new workout`, "success");
+    });
   };
 
   const handleBuildNewTemplate = async () => {
-    if (!templateName.trim()) return;
+    if (!templateName.trim() || savingTemplate) return;
+    // Templates are saved from real exercises only; nothing is invented.
+    if (exercises.length === 0) return;
     setSavingTemplate(true);
     try {
-      const defaultExercises = exercises.length > 0
-        ? normalizeExercisesToTemplateExercises(exercises)
-        : [
-            { id: generateId(), name: "Bench Press", defaultSets: 3, defaultReps: 10, defaultWeight: 0, defaultUnit: "kg" as const },
-            { id: generateId(), name: "Incline DB Press", defaultSets: 3, defaultReps: 10, defaultWeight: 0, defaultUnit: "kg" as const },
-            { id: generateId(), name: "Lateral Raises", defaultSets: 3, defaultReps: 15, defaultWeight: 0, defaultUnit: "kg" as const },
-          ];
+      const defaultExercises = normalizeExercisesToTemplateExercises(exercises);
 
       const tpl: Omit<WorkoutTemplate, "id"> = {
         userId,
@@ -648,19 +808,39 @@ export default function WorkoutPage() {
       setUserTemplates((prev) => [saved, ...prev]);
       setTemplateName("");
       setShowCreateTemplate(false);
-      toast(`Split Template "${saved.name}" saved!`, "success");
+      toast(`Template "${saved.name}" saved`, "success");
     } catch (err) {
       console.error("Failed to save template:", err);
-      toast("Failed to save split template", "error");
+      toast("Couldn't save the template. Check your connection and try again.", "error");
     } finally {
       setSavingTemplate(false);
     }
   };
 
-  const handleDeleteTemplate = async (id: string) => {
-    await deleteWorkoutTemplate(id);
+  const handleDeleteTemplate = (id: string) => {
+    const index = userTemplates.findIndex((t) => t.id === id);
+    if (index < 0) return;
+    const tpl = userTemplates[index];
     setUserTemplates((prev) => prev.filter((t) => t.id !== id));
-    toast("Template removed", "success");
+    const handle = runUndoable({
+      delayMs: 5000,
+      commit: () => deleteWorkoutTemplate(id),
+      restore: () =>
+        setUserTemplates((prev) => {
+          if (prev.some((t) => t.id === id)) return prev;
+          const next = [...prev];
+          next.splice(Math.min(index, next.length), 0, tpl);
+          return next;
+        }),
+      onFailed: (err) => {
+        console.error("Failed to delete template:", err);
+        toast("Couldn't delete the template. Please try again.", "error");
+      },
+    });
+    toast(`Deleted ${tpl.name}`, "info", {
+      action: { label: "Undo", onClick: () => handle.undo() },
+      durationMs: 5000,
+    });
   };
 
   // ── AI Summary Analysis ──
@@ -674,10 +854,11 @@ export default function WorkoutPage() {
         body: JSON.stringify({
           exercises,
           cardioLogs,
-          durationMinutes: duration || 45,
+          durationMinutes: duration || DEFAULT_DURATION,
           bodyWeightKg: bwKg,
         }),
       });
+      if (!res.ok) throw new Error(`summarize-workout ${res.status}`);
       const data = await res.json();
       if (data.summary) {
         setSummaryResult(data.summary);
@@ -692,10 +873,10 @@ export default function WorkoutPage() {
         }
         toast("Your session review is ready", "success");
       } else {
-        toast("Analysis completed with local telemetry", "info");
+        toast("Couldn't write a review this time. Your workout is still here.", "info");
       }
     } catch {
-      toast("Computed telemetry locally", "info");
+      toast("Couldn't get a review right now. Your workout is still here.", "warning");
     } finally {
       setSummarizing(false);
     }
@@ -704,28 +885,37 @@ export default function WorkoutPage() {
   // ── Save Completed Workout ──
   // State updates are async, so a fast second tap can still see saving === false.
   const savingRef = useRef(false);
-  const handleSave = async () => {
+  /**
+   * Finish: never drops typed sets silently. If some sets have reps but are
+   * not ticked, ask whether to save them too (also makes "1 of 24 ticked"
+   * visible before saving).
+   */
+  const handleSave = () => {
     if (saving || savingRef.current) return;
     if (!hasAnything) {
-      toast("Add at least one movement or cardio activity", "error");
+      toast("Add at least one exercise or cardio activity", "error");
       return;
     }
-
-    // Filter to keep ONLY completed sets and exercises with at least one completed set
-    const validExercises = exercises
-      .map((ex) => ({
-        ...ex,
-        sets: ex.sets.filter((s) => Boolean(s.completed)),
-      }))
-      .filter((ex) => ex.sets.length > 0);
-
-    const totalCompletedSets = validExercises.reduce((acc, ex) => acc + ex.sets.length, 0);
-
-    // If exercises are entered but 0 sets marked completed (and no cardio logged)
-    if (totalCompletedSets === 0 && cardioLogs.length === 0) {
+    const counts = countSets(exercises);
+    if (counts.untickedWithReps > 0) {
+      setFinishConfirm(counts);
+      return;
+    }
+    if (counts.ticked === 0 && cardioLogs.length === 0) {
       toast("Please mark at least one completed set as Done before finishing your session.", "error");
       return;
     }
+    void saveWorkout("ticked");
+  };
+
+  const saveWorkout = async (mode: FinishMode) => {
+    if (saving || savingRef.current) return;
+    const validExercises = selectSetsToSave(exercises, mode);
+    if (validExercises.length === 0 && cardioLogs.length === 0) {
+      toast("Please mark at least one completed set as Done before finishing your session.", "error");
+      return;
+    }
+    setFinishConfirm(null);
 
     savingRef.current = true;
     setSaving(true);
@@ -745,7 +935,7 @@ export default function WorkoutPage() {
 
       const sessionCalories = extractOrComputeWorkoutCalories(
         {
-          durationMinutes: duration || 45,
+          durationMinutes: duration || DEFAULT_DURATION,
           exercises: sanitizedExercises,
           cardioLogs,
           summary: summaryResult,
@@ -778,8 +968,9 @@ export default function WorkoutPage() {
           })),
           completed: true,
         })),
-        durationMinutes: duration || 45,
-        duration: duration || 45,
+        durationMinutes: duration || DEFAULT_DURATION,
+        durationIsDefault: !durationSet,
+        duration: duration || DEFAULT_DURATION,
         status: "completed",
         createdAt: Date.now(),
         updatedAt: new Date().toISOString(),
@@ -794,10 +985,15 @@ export default function WorkoutPage() {
 
       let saved: WorkoutSession;
       let updatedSessions: WorkoutSession[];
-      if (isEditingSession && todaySession) {
-        await updateWorkoutSession(todaySession.id, session_data);
-        saved = { ...session_data, id: todaySession.id };
-        updatedSessions = pastSessions.map((s) => (s.id === todaySession.id ? saved : s));
+      // Only the record the user opened for editing is updated; anything else
+      // (templates, repeated past sessions) becomes a new session.
+      const targetId = editingSessionId && pastSessions.some((s) => s.id === editingSessionId)
+        ? editingSessionId
+        : null;
+      if (targetId) {
+        await updateWorkoutSession(targetId, session_data);
+        saved = { ...session_data, id: targetId };
+        updatedSessions = pastSessions.map((s) => (s.id === targetId ? saved : s));
         setPastSessions(updatedSessions);
       } else {
         saved = await saveWorkoutSession(session_data);
@@ -813,15 +1009,18 @@ export default function WorkoutPage() {
 
       setExercises([]);
       setCardioLogs([]);
-      setDuration(45);
+      setDuration(DEFAULT_DURATION);
+      setDurationSet(false);
       setSummaryResult("");
       setCaloriesBurned(null);
       setIsEditingSession(false);
+      setEditingSessionId(null);
       setActiveSessionTitle("");
-      toast("Workout logged & synchronized! 💪", "success");
+      toast("Workout saved", "success");
     } catch (err) {
       console.error("Failed to save workout session:", err);
-      toast("Failed to save workout", "error");
+      // Sets stay in the logger (and the on-device draft) so nothing is lost.
+      toast("Couldn't save your workout. Your sets are still here; try again.", "error");
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -835,31 +1034,39 @@ export default function WorkoutPage() {
       : ((todaySession as any).movements || []);
     setExercises(normalizeSessionExercises(sessionExercises));
     setCardioLogs(todaySession.cardioLogs || []);
-    setDuration((todaySession as any).duration || todaySession.durationMinutes || 45);
+    applySessionDuration(todaySession);
     setDate(todaySession.date);
     if ((todaySession as any).name || (todaySession as any).title) {
       setActiveSessionTitle((todaySession as any).name || (todaySession as any).title);
     }
+    setEditingSessionId(todaySession.id);
     setIsEditingSession(true);
   };
 
+  const parsedNewBodyWeight = parseBodyWeightKg(newBodyWeight);
   const handleLogBodyWeight = async () => {
-    if (!newBodyWeight) return;
+    if (parsedNewBodyWeight == null || savingBodyWeightRef.current) return;
+    savingBodyWeightRef.current = true;
+    setSavingBodyWeight(true);
     try {
       const entry = await logBodyWeight({
         userId,
         date: todayString(),
-        weightKg: parseFloat(newBodyWeight),
+        weightKg: parsedNewBodyWeight,
         createdAt: Date.now(),
       });
       setBodyWeightEntries((prev) => [entry, ...prev]);
-      setBodyWeight(newBodyWeight);
+      setBodyWeight(String(entry.weightKg));
       setNewBodyWeight("");
       setShowBodyWeightModal(false);
-      toast(`Body weight logged: ${entry.weightKg} kg`, "success");
+      toast(`Body weight saved: ${entry.weightKg} kg`, "success");
     } catch (err) {
       console.error("Failed to log body weight:", err);
-      toast("Failed to log body weight", "error");
+      // Sheet stays open with the typed value.
+      toast("Couldn't save your weight. Check your connection and try again.", "error");
+    } finally {
+      savingBodyWeightRef.current = false;
+      setSavingBodyWeight(false);
     }
   };
 
@@ -912,6 +1119,222 @@ export default function WorkoutPage() {
     };
   }, [pastSessions, bwKg]);
 
+  // ── Shared pieces of the logger (rendered in both the phone and desktop layouts) ──
+  const today = todayString();
+  const shiftDate = (days: number) => {
+    const d = new Date(`${date}T12:00:00`);
+    d.setDate(d.getDate() + days);
+    setDate(localDateString(d));
+  };
+
+  const renderDateCard = (idSuffix: string) => (
+    <div className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs">
+      <div className="flex items-center justify-between gap-2">
+        <label
+          htmlFor={`train-date-${idSuffix}`}
+          className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]"
+        >
+          SESSION DATE
+        </label>
+        {date !== today && (
+          <button
+            type="button"
+            onClick={() => setDate(today)}
+            className="min-h-11 px-2 text-xs font-bold text-[#2D6A4F] hover:underline cursor-pointer"
+          >
+            Today
+          </button>
+        )}
+      </div>
+      <div className="flex items-center gap-1 mt-1">
+        <button
+          type="button"
+          onClick={() => shiftDate(-1)}
+          aria-label="Previous day"
+          className="min-h-11 min-w-11 flex items-center justify-center rounded-full text-[#57534E] hover:text-[#191D1A] hover:bg-[#EFECE4] font-bold cursor-pointer"
+        >
+          &larr;
+        </button>
+        <input
+          id={`train-date-${idSuffix}`}
+          type="date"
+          value={date}
+          max={today}
+          required
+          onChange={(e) => setDate(e.target.value)}
+          className="min-w-0 flex-1 min-h-11 bg-transparent text-sm font-bold text-[#1C1917] outline-none text-center cursor-pointer"
+        />
+        <button
+          type="button"
+          onClick={() => shiftDate(1)}
+          disabled={date >= today}
+          aria-label="Next day"
+          className="min-h-11 min-w-11 flex items-center justify-center rounded-full text-[#57534E] hover:text-[#191D1A] hover:bg-[#EFECE4] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+        >
+          &rarr;
+        </button>
+      </div>
+    </div>
+  );
+
+  const renderDurationCard = (idSuffix: string) => (
+    <div className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs flex flex-col justify-between">
+      <div id={`train-duration-${idSuffix}`} className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
+        DURATION
+      </div>
+      <div
+        className="flex items-center justify-between gap-1 mt-1"
+        role="group"
+        aria-labelledby={`train-duration-${idSuffix}`}
+      >
+        <button
+          type="button"
+          onClick={() => changeDuration(-5)}
+          disabled={duration <= DURATION_MIN}
+          aria-label="5 minutes less"
+          className="min-h-11 min-w-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-sm font-bold flex items-center justify-center transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          −
+        </button>
+        <span className="flex items-center gap-1.5 text-center" aria-live="polite">
+          <Clock className="w-4 h-4 text-[#2D6A4F] shrink-0" aria-hidden="true" />
+          <span className="text-sm font-bold text-[#1C1917]">
+            {duration} min
+            {!durationSet && <span className="block text-xs font-medium text-[#6B645A]">(default)</span>}
+          </span>
+        </span>
+        <button
+          type="button"
+          onClick={() => changeDuration(5)}
+          disabled={duration >= DURATION_MAX}
+          aria-label="5 minutes more"
+          className="min-h-11 min-w-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-sm font-bold flex items-center justify-center transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
+
+  const renderCardioCard = () => (
+    <div className="bg-[#FCFBF9] rounded-[26px] p-4 border border-[#1C1917]/[0.06] shadow-xs mb-5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-full bg-[#E0F2E9] text-[#2D6A4F] flex items-center justify-center shrink-0">
+            <PersonStanding className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-[#1C1917]">Cardio</h3>
+            <p className="text-xs text-[#6B645A] truncate">
+              {cardioLogs.length > 0
+                ? `${plural(cardioLogs.length, "activity", "activities")} · ≈ ${totalCardioCals} kcal`
+                : "Optional: add a walk, run or ride"}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowAddCardio(true)}
+          className="min-h-11 bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 py-2 text-xs font-semibold shrink-0 transition-all cursor-pointer whitespace-nowrap"
+        >
+          + Log cardio
+        </button>
+      </div>
+      {cardioLogs.length > 0 && (
+        <ul className="mt-3 space-y-2">
+          {cardioLogs.map((c) => {
+            const m = CARDIO_META[c.activity];
+            const label = m?.label || c.activity;
+            return (
+              <li key={c.id} className="bg-[#F6F3EC] rounded-2xl pl-3 flex items-center justify-between gap-2">
+                <span className="text-xs text-[#1C1917] min-w-0 truncate">
+                  <strong>{label}</strong> · {c.durationMinutes} min
+                  {c.distanceKm ? ` · ${c.distanceKm} ${m?.unit || "km"}` : ""}
+                  {c.caloriesBurned ? ` · ≈ ${c.caloriesBurned} kcal` : ""}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeCardioLog(c.id)}
+                  aria-label={`Remove ${label}, ${c.durationMinutes} min`}
+                  className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer shrink-0"
+                >
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {cardioLogs.length > 0 && usingFallbackWeight && (
+        <FallbackWeightNote onAdd={() => setShowBodyWeightModal(true)} />
+      )}
+    </div>
+  );
+
+  const editingSaved = Boolean(editingSessionId);
+  const renderFinishBlock = () =>
+    hasAnything ? (
+      <div className="pt-2">
+        <div className="flex gap-2.5 mb-2">
+          <button
+            type="button"
+            onClick={handleSummarize}
+            disabled={summarizing}
+            className="flex-1 min-h-11 bg-[#FCFBF9] hover:bg-[#F6F3EC] border border-[#1C1917]/[0.08] text-[#1C1917] rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+          >
+            {summarizing ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Sparkles className="w-3.5 h-3.5 text-[#B8432F]" aria-hidden="true" />
+            )}
+            <span>{summarizing ? "Reviewing..." : "Review this workout"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowCreateTemplate(true)}
+            className="min-h-11 bg-[#FCFBF9] hover:bg-[#F6F3EC] border border-[#1C1917]/[0.08] text-[#1C1917] rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+          >
+            <LayoutTemplate className="w-3.5 h-3.5 text-[#2D6A4F]" aria-hidden="true" />
+            <span>Save as template</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={saving}
+          className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-4 px-6 text-sm font-semibold shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:bg-[#D6D1C7] disabled:text-[#6B645A] disabled:cursor-not-allowed"
+        >
+          {saving ? (
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Check className="w-4 h-4" aria-hidden="true" />
+          )}
+          <span>{saving ? "Saving..." : editingSaved ? "Save changes" : "Finish workout"}</span>
+        </button>
+
+        {isEditingSession && todaySession && (
+          <button
+            type="button"
+            onClick={() => setIsEditingSession(false)}
+            className="w-full min-h-11 text-xs font-semibold text-[#57534E] hover:text-[#1C1917] py-2 text-center mt-1 transition-colors cursor-pointer"
+          >
+            Back to summary
+          </button>
+        )}
+
+        <p className="text-xs text-[#6B645A] text-center mt-2.5">
+          {(() => {
+            const c = countSets(exercises);
+            return c.total > 0
+              ? `${c.ticked} of ${plural(c.total, "set")} ticked. Ticked sets and cardio are saved to your history.`
+              : "Saves your cardio to your training history.";
+          })()}
+        </p>
+      </div>
+    ) : null;
+
   if (loading && pastSessions.length === 0) {
     return <TrainPageSkeleton />;
   }
@@ -931,19 +1354,61 @@ export default function WorkoutPage() {
         <button
           onClick={() => setShowBodyWeightModal(true)}
           type="button"
-          title="Log body weight"
-          className="bg-[#EFECE4] hover:bg-[#E4E0D6] border border-[#1C1917]/[0.06] rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1917] transition-all cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
+          aria-label={latestBodyWeight ? `Body weight ${latestBodyWeight} kg. Log body weight` : "Log body weight"}
+          className="min-h-11 bg-[#EFECE4] hover:bg-[#E4E0D6] border border-[#1C1917]/[0.06] rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1917] transition-all cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
         >
-          <span>⚖️</span>
-          <span>{latestBodyWeight ? `${latestBodyWeight} kg` : "Add weight"}</span>
+          <span aria-hidden="true">⚖️</span>
+          <span>
+            {latestBodyWeight
+              ? `${latestBodyWeight} kg`
+              : loadErrors.bodyWeight
+              ? "Weight —"
+              : "Add weight"}
+          </span>
         </button>
       </div>
+
+      {/* Load failures: say so, offer Retry; never show them as empty data. */}
+      {anyLoadError && (
+        <div
+          role="alert"
+          className="bg-[#FADCD5]/60 border border-[#C94A38]/25 rounded-2xl p-3.5 mb-4 flex items-center justify-between gap-3"
+        >
+          <p className="text-xs font-semibold text-[#1C1917] leading-relaxed">
+            Couldn&apos;t load your{" "}
+            {[
+              loadErrors.sessions && "workouts",
+              loadErrors.templates && "templates",
+              loadErrors.bodyWeight && "body weight",
+            ]
+              .filter(Boolean)
+              .join(", ")}
+            . Check your connection.
+          </p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((k) => k + 1)}
+            className="min-h-11 shrink-0 bg-[#191D1A] text-white rounded-full px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /> Retry
+          </button>
+        </div>
+      )}
 
       {/* ── 3-TAB SEGMENTED SWITCHER ── */}
       <div
         className="bg-[#EFECE4] p-1 rounded-full grid grid-cols-3 gap-1 mb-5"
         role="tablist"
-        aria-label="Training Studio sections"
+        aria-label="Train sections"
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+          const order = ["log", "templates", "history"] as const;
+          const i = order.indexOf(view);
+          const next = order[(i + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length];
+          e.preventDefault();
+          setView(next);
+          document.getElementById(`train-tab-${next}`)?.focus();
+        }}
       >
         {(
           [
@@ -956,17 +1421,15 @@ export default function WorkoutPage() {
           return (
             <button
               key={key}
-              onClick={() => {
-                if (key !== "log") {
-                  setIsEditingSession(false);
-                }
-                setView(key);
-              }}
+              id={`train-tab-${key}`}
+              onClick={() => setView(key)}
               type="button"
               role="tab"
               aria-selected={isActive}
+              aria-controls={`train-panel-${key}`}
+              tabIndex={isActive ? 0 : -1}
               className={cn(
-                "rounded-full py-2 text-xs transition-all text-center whitespace-nowrap cursor-pointer",
+                "min-h-11 rounded-full py-2 text-xs transition-all text-center whitespace-nowrap cursor-pointer",
                 isActive
                   ? "bg-[#191D1A] text-[#FCFBF9] font-semibold shadow-xs"
                   : "text-[#57534E] hover:text-[#1C1917] font-medium"
@@ -980,8 +1443,8 @@ export default function WorkoutPage() {
 
       {/* ── TAB 1: LOG WORKOUT VIEW ── */}
       {view === "log" && (
-        <>
-          {todaySession && todaySession.status !== "in-progress" && !isEditingSession ? (
+        <div role="tabpanel" id="train-panel-log" aria-labelledby="train-tab-log">
+          {showingTodaySummary && todaySession ? (
             /* ════════════════════════════════════════════════════════════════════
                VIEW 1B: COMPLETED SESSION & SESSION INTELLIGENCE STATE (image_793942.jpg)
                ════════════════════════════════════════════════════════════════════ */
@@ -1014,16 +1477,16 @@ export default function WorkoutPage() {
                           <button
                             onClick={() => setShowAddCardio(true)}
                             type="button"
-                            className="h-7 px-3 bg-[#2D6A4F]/25 hover:bg-[#2D6A4F]/35 text-[#6EE7B7] border border-[#6EE7B7]/20 rounded-full text-xs font-semibold leading-none transition-all inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+                            className="min-h-11 px-3 bg-[#2D6A4F]/25 hover:bg-[#2D6A4F]/35 text-[#6EE7B7] border border-[#6EE7B7]/20 rounded-full text-xs font-semibold leading-none transition-all inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
                           >
                             + Cardio
                           </button>
                           <button
                             onClick={handleStartEditingToday}
                             type="button"
-                            className="h-7 px-3 bg-white/10 hover:bg-white/15 text-stone-200 border border-white/10 rounded-full text-xs font-medium leading-none transition-all inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+                            className="min-h-11 px-3 bg-white/10 hover:bg-white/15 text-stone-200 border border-white/10 rounded-full text-xs font-medium leading-none transition-all inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
                           >
-                            Edit Session
+                            Edit workout
                           </button>
                         </div>
                       </div>
@@ -1051,8 +1514,11 @@ export default function WorkoutPage() {
                             DURATION
                           </div>
                           <div className="text-base font-bold text-white mt-0.5">
-                            {todaySession.durationMinutes || 45}m
+                            {todaySession.durationMinutes ? `${todaySession.durationMinutes}m` : "—"}
                           </div>
+                          {(todaySession as any).durationIsDefault && (
+                            <div className="text-xs text-stone-400">default</div>
+                          )}
                         </div>
                         <div>
                           <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
@@ -1068,9 +1534,9 @@ export default function WorkoutPage() {
                             VOLUME
                           </div>
                           <div className="text-base font-bold text-white mt-0.5">
-                            {sVol > 0 ? sVol.toLocaleString() : "3,240"}
+                            {formatVolume(sVol)}
                           </div>
-                          <div className="text-xs text-stone-400">kg</div>
+                          {sVol > 0 && <div className="text-xs text-stone-400">kg</div>}
                         </div>
                         <div>
                           <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
@@ -1080,7 +1546,7 @@ export default function WorkoutPage() {
                             {sSets}
                           </div>
                           <div className="text-xs text-stone-400 truncate">
-                            {sessionExercises.length} mvts
+                            {plural(sessionExercises.length, "exercise")}
                           </div>
                         </div>
                       </div>
@@ -1094,7 +1560,7 @@ export default function WorkoutPage() {
                             MOVEMENT BREAKDOWN
                           </span>
                           <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
-                            {sessionExercises.length} Completed
+                            {plural(sessionExercises.length, "exercise")}
                           </span>
                         </div>
 
@@ -1110,13 +1576,9 @@ export default function WorkoutPage() {
                               >
                                 <div className="flex items-center justify-between">
                                   <h3 className="text-sm font-bold text-[#1C1917]">{ex.name}</h3>
-                                  {maxWeight > 0 ? (
+                                  {maxWeight > 0 && (
                                     <span className="bg-[#E0F2E9] text-[#2D6A4F] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
-                                      Top Set: {maxWeight}kg
-                                    </span>
-                                  ) : (
-                                    <span className="bg-[#FADCD5] text-[#C94A38] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
-                                      Volume PR
+                                      Top set: {maxWeight}kg
                                     </span>
                                   )}
                                 </div>
@@ -1152,7 +1614,7 @@ export default function WorkoutPage() {
                             CARDIO & ZONE 2
                           </span>
                           <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
-                            {todaySession.cardioLogs!.length} Logged
+                            {plural(todaySession.cardioLogs!.length, "activity", "activities")}
                           </span>
                         </div>
                         <div className="space-y-2">
@@ -1176,12 +1638,13 @@ export default function WorkoutPage() {
                                   </div>
                                 </div>
                                 <span className="text-xs font-bold text-[#B8432F]">
-                                  🔥 {c.caloriesBurned || calcCardioCals(c.activity, c.durationMinutes, bwKg)} kcal
+                                  ≈ {c.caloriesBurned || calcCardioCals(c.activity, c.durationMinutes, bwKg)} kcal
                                 </span>
                               </div>
                             );
                           })}
                         </div>
+                        {usingFallbackWeight && <FallbackWeightNote onAdd={() => setShowBodyWeightModal(true)} />}
                       </div>
                     )}
 
@@ -1281,14 +1744,14 @@ export default function WorkoutPage() {
               {isEditingSession && todaySession ? (
                 <div className="bg-[#EFECE4] border border-[#1C1917]/[0.08] rounded-2xl p-3.5 mb-4 flex items-center justify-between animate-fade-in">
                   <span className="text-xs font-semibold text-[#1C1917]">
-                    ✎ Editing Today&apos;s Session
+                    {editingSessionId === todaySession.id ? "✎ Editing today's workout" : "New workout"}
                   </span>
                   <button
                     type="button"
                     onClick={() => setIsEditingSession(false)}
-                    className="text-xs font-bold text-[#2D6A4F] hover:underline cursor-pointer"
+                    className="min-h-11 text-xs font-bold text-[#2D6A4F] hover:underline cursor-pointer"
                   >
-                    ← Back to Summary
+                    ← Back to summary
                   </button>
                 </div>
               ) : (
@@ -1296,11 +1759,13 @@ export default function WorkoutPage() {
                   <div className="flex items-center justify-between gap-2 mb-4">
                     <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7] shrink-0" />
-                      ASSIGNED SPLIT · {assignedRoutine?.daysPerWeek || 4} DAYS / WK
+                      {splitBadge}
                     </span>
-                    <span className="text-xs text-stone-300 font-medium truncate max-w-[180px]">
-                      {assignedRoutine?.planName || "4-Day Upper / Lower Split"}
-                    </span>
+                    {assignedRoutine?.planName && hasAssignedPlan && (
+                      <span className="text-xs text-stone-300 font-medium truncate max-w-[180px]">
+                        {assignedRoutine.planName}
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-3.5 mb-4">
@@ -1317,7 +1782,7 @@ export default function WorkoutPage() {
                         {primarySession.name}
                       </h2>
                       <p className="text-xs text-stone-400 mt-0.5 truncate">
-                        {primarySession.muscleSummary} · {primarySession.exercises.length} movements
+                        {primarySession.muscleSummary} · {plural(primarySession.exercises.length, "exercise")}
                       </p>
                     </div>
                   </div>
@@ -1337,9 +1802,9 @@ export default function WorkoutPage() {
                         key={tpl.id}
                         type="button"
                         onClick={() => handleLoadTemplate(tpl)}
-                        className="bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0 transition-all"
+                        className="min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0 transition-all"
                       >
-                        <strong className="text-white">{tpl.name}</strong> · {tpl.exercises.length} mvts
+                        <strong className="text-white">{tpl.name}</strong> · {plural(tpl.exercises.length, "exercise")}
                       </button>
                     ))}
                     {assignedTemplates.length <= 1 &&
@@ -1348,7 +1813,7 @@ export default function WorkoutPage() {
                           key={tpl.id}
                           type="button"
                           onClick={() => handleLoadTemplate(tpl)}
-                          className="bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0 transition-all"
+                          className="min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0 transition-all"
                         >
                           <strong className="text-white">{tpl.name}</strong>
                         </button>
@@ -1357,92 +1822,10 @@ export default function WorkoutPage() {
                 </div>
               )}
 
-              {/* 2. Session Date & Duration 2-Column Bento Row */}
-              <div className="grid grid-cols-2 gap-3 mb-5">
-                {/* Left Card: Date */}
-                <div className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
-                      SESSION DATE
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const y = new Date(`${date}T12:00:00`);
-                          y.setDate(y.getDate() - 1);
-                          setDate(localDateString(y));
-                        }}
-                        className="text-xs text-[#57534E] hover:text-[#191D1A] font-bold px-1"
-                        title="Previous day"
-                      >
-                        &larr;
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDate(todayString())}
-                        className={cn(
-                          "text-xs font-bold px-1.5 py-0.5 rounded-full transition-all",
-                          date === todayString()
-                            ? "bg-[#2D6A4F] text-white"
-                            : "bg-[#EFECE4] text-[#57534E]"
-                        )}
-                      >
-                        Today
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const y = new Date(`${date}T12:00:00`);
-                          y.setDate(y.getDate() + 1);
-                          setDate(localDateString(y));
-                        }}
-                        className="text-xs text-[#57534E] hover:text-[#191D1A] font-bold px-1"
-                        title="Next day"
-                      >
-                        &rarr;
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 mt-1.5">
-                    <Calendar className="w-4 h-4 text-[#2D6A4F] shrink-0" />
-                    <input
-                      type="date"
-                      value={date}
-                      onChange={(e) => setDate(e.target.value)}
-                      className="bg-transparent text-sm font-bold text-[#1C1917] outline-none w-full"
-                    />
-                  </div>
-                </div>
-
-                {/* Right Card: Duration Stepper */}
-                <div className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs flex flex-col justify-between">
-                  <div className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
-                    DURATION
-                  </div>
-                  <div className="flex items-center justify-between gap-1 mt-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-[#2D6A4F] shrink-0" />
-                      <span className="text-sm font-bold text-[#1C1917]">{duration || 45} min</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setDuration((prev) => Math.max(10, (prev || 45) - 5))}
-                        className="w-7 h-7 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-xs font-bold flex items-center justify-center transition-all cursor-pointer"
-                      >
-                        -
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDuration((prev) => Math.min(240, (prev || 45) + 5))}
-                        className="w-7 h-7 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-xs font-bold flex items-center justify-center transition-all cursor-pointer"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                </div>
+              {/* 2. Session Date & Duration */}
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 mb-5">
+                {renderDateCard("m")}
+                {renderDurationCard("m")}
               </div>
 
               {/* 3. Strength Movements Section */}
@@ -1453,21 +1836,21 @@ export default function WorkoutPage() {
                       STRENGTH MOVEMENTS
                     </span>
                     <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
-                      {exercises.length} Exercises
+                      {plural(exercises.length, "exercise")}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => setShowAddExercise(true)}
-                      className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
+                      className="min-h-11 bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 py-1 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
                     >
                       + Add
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowVoice(true)}
-                      className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3 py-1 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                      className="min-h-11 bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 py-1 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <Mic className="w-3 h-3 text-[#B8432F]" /> Voice
                     </button>
@@ -1495,7 +1878,8 @@ export default function WorkoutPage() {
                     <button
                       type="button"
                       onClick={() => setShowAddExercise(false)}
-                      className="text-[#6B645A] hover:text-[#1C1917] p-2"
+                      aria-label="Cancel adding an exercise"
+                      className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917]"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1505,24 +1889,24 @@ export default function WorkoutPage() {
                 {exercises.length === 0 && !showAddExercise && (
                   <div className="bg-[#FCFBF9] rounded-[26px] p-6 text-center border border-[#1C1917]/[0.06] shadow-xs">
                     <Dumbbell className="w-8 h-8 text-[#6B645A] mx-auto mb-2 opacity-60" />
-                    <p className="font-serif text-lg text-[#1C1917]">No Movements Loaded Yet</p>
+                    <p className="font-serif text-lg text-[#1C1917]">No exercises yet</p>
                     <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
-                      Tap "Load {primarySession.name} →" above or add movements individually.
+                      Load {primarySession.name} above or add exercises one by one.
                     </p>
                     <div className="flex justify-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
-                        className="bg-[#191D1A] text-white rounded-full px-4 py-2 text-xs font-semibold"
+                        className="min-h-11 bg-[#191D1A] text-white rounded-full px-4 py-2 text-xs font-semibold"
                       >
-                        Load Assigned Split
+                        {hasAssignedPlan ? "Load assigned workout" : `Load ${primarySession.name}`}
                       </button>
                       <button
                         type="button"
                         onClick={() => setShowAddExercise(true)}
-                        className="bg-[#EFECE4] text-[#1C1917] rounded-full px-4 py-2 text-xs font-semibold"
+                        className="min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full px-4 py-2 text-xs font-semibold"
                       >
-                        + Add Custom Movement
+                        + Add exercise
                       </button>
                     </div>
                   </div>
@@ -1532,6 +1916,8 @@ export default function WorkoutPage() {
                   {exercises.map((ex) => (
                     <div
                       key={ex.id}
+                      role="group"
+                      aria-label={ex.name}
                       className="bg-[#FCFBF9] rounded-[26px] p-4 border border-[#1C1917]/[0.06] shadow-xs"
                     >
                       {/* Top Row */}
@@ -1553,97 +1939,113 @@ export default function WorkoutPage() {
                           type="button"
                           onClick={() => removeExercise(ex.id)}
                           aria-label={`Remove ${ex.name}`}
-                          className="text-[#6B645A] hover:text-[#B8432F] p-1.5 transition-colors"
+                          className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
 
                       {/* Set Table Header */}
-                      <div className="grid grid-cols-12 gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] mt-4 mb-2 px-1">
-                        <div className="col-span-2 text-center">SET</div>
-                        <div className="col-span-3 text-center">PREV</div>
-                        <div className="col-span-3 text-center">KG</div>
-                        <div className="col-span-2 text-center">REPS</div>
-                        <div className="col-span-2 text-right">DONE</div>
+                      <div
+                        aria-hidden="true"
+                        className="grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1fr)_3.5rem_2.75rem] gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] mt-4 mb-2 px-1"
+                      >
+                        <div className="text-center">SET</div>
+                        <div className="text-center">KG</div>
+                        <div className="text-center">REPS</div>
+                        <div className="text-center">DONE</div>
+                        <div />
                       </div>
 
                       {/* Set Rows */}
                       <div className="space-y-2">
                         {ex.sets.map((set, setIdx) => {
                           const prevText = formatPreviousSet(previousSetFor(lastSetsByExercise.get(exerciseKey(ex.name)), setIdx));
+                          const n = setIdx + 1;
 
                           return (
-                            <div key={set.id} className="grid grid-cols-12 gap-2 items-center">
-                              {/* Set badge */}
-                              <div className="col-span-2 flex justify-center">
-                                <span className="w-6 h-6 rounded-full bg-[#EFECE4] text-[#1C1917] text-xs font-bold flex items-center justify-center">
-                                  {setIdx + 1}
-                                </span>
-                              </div>
+                            <div key={set.id}>
+                              <div className="grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1fr)_3.5rem_2.75rem] gap-2 items-center">
+                                {/* Set badge */}
+                                <div className="flex justify-center">
+                                  <span className="w-6 h-6 rounded-full bg-[#EFECE4] text-[#1C1917] text-xs font-bold flex items-center justify-center">
+                                    {n}
+                                  </span>
+                                </div>
 
-                              {/* Previous reference */}
-                              <div className="col-span-3 text-center text-xs text-[#6B645A] font-mono truncate">
-                                {prevText}
-                              </div>
+                                {/* KG Input or Distance or BW */}
+                                <div>
+                                  {ex.type === "cardio" || set.distance !== undefined ? (
+                                    <div className="min-h-11 bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-1.5 px-2 text-center text-xs font-bold text-[#1C1917] w-full truncate flex items-center justify-center">
+                                      {set.distance ?? ex.distance ?? 0} {set.distanceUnit ?? ex.distanceUnit ?? "km"}
+                                    </div>
+                                  ) : (
+                                    <input
+                                      type="number"
+                                      inputMode="decimal"
+                                      min={0}
+                                      max={WEIGHT_MAX_KG}
+                                      step="any"
+                                      aria-label={`Set ${n} weight in kg`}
+                                      placeholder={set.unit === "bodyweight" ? "BW" : "0"}
+                                      value={set.unit === "bodyweight" ? "" : set.weight || ""}
+                                      disabled={set.unit === "bodyweight"}
+                                      onChange={(e) =>
+                                        updateSet(ex.id, set.id, { weight: clampWeight(e.target.value) })
+                                      }
+                                      className="min-h-11 bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-1.5 px-2 text-center text-xs font-bold text-[#1C1917] w-full outline-none focus:border-[#2D6A4F] disabled:opacity-75 disabled:cursor-not-allowed"
+                                    />
+                                  )}
+                                </div>
 
-                              {/* KG Input or Distance or BW */}
-                              <div className="col-span-3">
-                                {ex.type === "cardio" || set.distance !== undefined ? (
-                                  <div className="bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-1.5 px-2 text-center text-xs font-bold text-[#1C1917] w-full truncate">
-                                    {set.distance ?? ex.distance ?? 0} {set.distanceUnit ?? ex.distanceUnit ?? "km"}
-                                  </div>
-                                ) : (
+                                {/* Reps Input */}
+                                <div>
                                   <input
                                     type="number"
-                                    inputMode="decimal"
+                                    inputMode="numeric"
                                     min={0}
-                                    placeholder={set.unit === "bodyweight" ? "BW" : "0"}
-                                    value={set.unit === "bodyweight" ? "" : set.weight || ""}
-                                    disabled={set.unit === "bodyweight"}
+                                    max={REPS_MAX}
+                                    step={1}
+                                    aria-label={`Set ${n} reps`}
+                                    placeholder="0"
+                                    value={set.reps || ""}
                                     onChange={(e) =>
-                                      updateSet(ex.id, set.id, { weight: Number(e.target.value) })
+                                      updateSet(ex.id, set.id, { reps: clampReps(e.target.value) })
                                     }
-                                    className="bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-1.5 px-2 text-center text-xs font-bold text-[#1C1917] w-full outline-none focus:border-[#2D6A4F] disabled:opacity-75 disabled:cursor-not-allowed"
+                                    className="min-h-11 bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-1.5 px-2 text-center text-xs font-bold text-[#1C1917] w-full outline-none focus:border-[#2D6A4F]"
                                   />
-                                )}
-                              </div>
+                                </div>
 
-                              {/* Reps Input */}
-                              <div className="col-span-2">
-                                <input
-                                  type="number"
-                                  inputMode="numeric"
-                                  min={0}
-                                  placeholder="0"
-                                  value={set.reps || ""}
-                                  onChange={(e) =>
-                                    updateSet(ex.id, set.id, { reps: Number(e.target.value) })
-                                  }
-                                  className="bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-1.5 px-2 text-center text-xs font-bold text-[#1C1917] w-full outline-none focus:border-[#2D6A4F]"
-                                />
-                              </div>
+                                {/* Done toggle */}
+                                <button
+                                  type="button"
+                                  onClick={() => updateSet(ex.id, set.id, { completed: !set.completed })}
+                                  aria-pressed={Boolean(set.completed)}
+                                  aria-label={`Mark set ${n} done`}
+                                  className={cn(
+                                    "min-h-11 w-full rounded-xl flex items-center justify-center gap-0.5 text-xs font-bold transition-all cursor-pointer",
+                                    set.completed
+                                      ? "bg-[#2D6A4F] text-white border border-[#34D399]/40 shadow-xs"
+                                      : "border border-[#1C1917]/20 dark:border-white/25 bg-[#F6F3EC] dark:bg-[#18201C] text-[#57534E] dark:text-[#9CA39E] hover:border-[#2D6A4F] hover:text-[#2D6A4F]"
+                                  )}
+                                >
+                                  {set.completed && <Check className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                                  Done
+                                </button>
 
-                              {/* Done Checkbox */}
-                              <div className="col-span-2 flex justify-end">
-                                {!set.completed ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => updateSet(ex.id, set.id, { completed: true })}
-                                    className="px-2 py-1 min-w-[46px] h-7 rounded-lg border border-[#1C1917]/20 dark:border-white/25 bg-[#F6F3EC] dark:bg-[#18201C] text-xs font-bold tracking-wider uppercase text-[#57534E] dark:text-[#9CA39E] hover:border-[#2D6A4F] dark:hover:border-[#34D399] hover:text-[#2D6A4F] dark:hover:text-[#6EE7B7] flex items-center justify-center gap-1 transition-all cursor-pointer"
-                                  >
-                                    Click
-                                  </button>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => updateSet(ex.id, set.id, { completed: false })}
-                                    className="px-2 py-1 min-w-[46px] h-7 rounded-lg bg-[#2D6A4F] text-white border border-[#34D399]/40 flex items-center justify-center gap-1 text-xs font-bold shadow-xs transition-all cursor-pointer"
-                                  >
-                                    <Check className="w-3 h-3" /> Done
-                                  </button>
-                                )}
+                                {/* Remove set */}
+                                <button
+                                  type="button"
+                                  onClick={() => removeSet(ex.id, set.id)}
+                                  aria-label={`Remove set ${n} of ${ex.name}`}
+                                  className="min-h-11 min-w-11 flex items-center justify-center rounded-xl text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer"
+                                >
+                                  <X className="w-4 h-4" aria-hidden="true" />
+                                </button>
                               </div>
+                              {prevText !== "—" && (
+                                <p className="text-xs text-[#6B645A] font-mono pl-9 mt-0.5">Last time: {prevText}</p>
+                              )}
                             </div>
                           );
                         })}
@@ -1653,102 +2055,17 @@ export default function WorkoutPage() {
                       <button
                         type="button"
                         onClick={() => addSet(ex.id)}
-                        className="w-full bg-[#F6F3EC] hover:bg-[#EFECE4] text-[#57534E] rounded-2xl py-2.5 text-xs font-semibold mt-3 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                        className="w-full min-h-11 bg-[#F6F3EC] hover:bg-[#EFECE4] text-[#57534E] rounded-2xl py-2.5 text-xs font-semibold mt-3 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                       >
-                        ⊕ Add Set to {ex.name}
+                        + Add set
                       </button>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* 4. Cardio & Zone 2 Card */}
-              <div className="bg-[#FCFBF9] rounded-[26px] p-4 border border-[#1C1917]/[0.06] shadow-xs flex items-center justify-between gap-3 mb-5">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-[#E0F2E9] text-[#2D6A4F] flex items-center justify-center shrink-0">
-                    <PersonStanding className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-[#1C1917]">Cardio & Zone 2</h3>
-                    <p className="text-xs text-[#6B645A] truncate">
-                      {cardioLogs.length > 0
-                        ? `${cardioLogs.length} activity logged · ~${totalCardioCals} kcal`
-                        : "Optional 15m post-lift recovery walk"}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowAddCardio(true)}
-                  className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 py-2 text-xs font-semibold shrink-0 transition-all cursor-pointer whitespace-nowrap"
-                >
-                  + Log Cardio
-                </button>
-              </div>
-
-              {/* Primary Save CTA Button */}
-              {hasAnything && (
-                <div className="pt-2">
-                  <div className="flex gap-2.5 mb-2">
-                    <button
-                      type="button"
-                      onClick={handleSummarize}
-                      disabled={summarizing}
-                      className="flex-1 bg-[#FCFBF9] hover:bg-[#F6F3EC] border border-[#1C1917]/[0.08] text-[#1C1917] rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
-                    >
-                      {summarizing ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Sparkles className="w-3.5 h-3.5 text-[#B8432F]" />
-                      )}
-                      <span>{summarizing ? "Reviewing..." : "Review this session"}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowCreateTemplate(true)}
-                      className="bg-[#FCFBF9] hover:bg-[#F6F3EC] border border-[#1C1917]/[0.08] text-[#1C1917] rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                    >
-                      <LayoutTemplate className="w-3.5 h-3.5 text-[#2D6A4F]" />
-                      <span>Save as Template</span>
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleSave}
-                    disabled={saving}
-                    className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-4 px-6 text-sm font-semibold shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50"
-                  >
-                    {saving ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Check className="w-4 h-4" />
-                    )}
-                    <span>
-                      {saving
-                        ? "Saving Session..."
-                        : isEditingSession && todaySession
-                        ? "Save Session Changes ✓"
-                        : "Complete & Analyze Session ✓"}
-                    </span>
-                  </button>
-
-                  {isEditingSession && todaySession && (
-                    <button
-                      type="button"
-                      onClick={() => setIsEditingSession(false)}
-                      className="w-full text-xs font-semibold text-[#57534E] hover:text-[#1C1917] py-2 text-center mt-1 transition-colors cursor-pointer"
-                    >
-                      Cancel & Return to Summary
-                    </button>
-                  )}
-
-                  <p className="text-xs text-[#6B645A] text-center mt-2.5">
-                    Saves your completed movements and cardio to your training history.
-                  </p>
-                </div>
-              )}
+              {renderCardioCard()}
+              {renderFinishBlock()}
             
         </div>
 
@@ -1761,10 +2078,7 @@ export default function WorkoutPage() {
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7]" />
-                  ASSIGNED SPLIT · {assignedRoutine?.daysPerWeek || 4} DAYS/WK
-                </span>
-                <span className="text-xs text-stone-300 font-semibold bg-white/10 px-2 py-0.5 rounded-full">
-                  Choose your effort
+                  {splitBadge}
                 </span>
               </div>
 
@@ -1788,7 +2102,7 @@ export default function WorkoutPage() {
                   {primarySession.name}
                 </h2>
                 <p className="text-xs text-stone-400 mt-1">
-                  {primarySession.muscleSummary} · {primarySession.exercises.length} prescribed movements
+                  {primarySession.muscleSummary} · {plural(primarySession.exercises.length, "exercise")}
                 </p>
               </div>
 
@@ -1807,9 +2121,9 @@ export default function WorkoutPage() {
                     key={tpl.id}
                     type="button"
                     onClick={() => handleLoadTemplate(tpl)}
-                    className="bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3 py-1 text-xs whitespace-nowrap shrink-0 transition-all cursor-pointer"
+                    className="min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3 py-1 text-xs whitespace-nowrap shrink-0 transition-all cursor-pointer"
                   >
-                    <strong className="text-white">{tpl.name}</strong> · {tpl.exercises.length}m
+                    <strong className="text-white">{tpl.name}</strong> · {plural(tpl.exercises.length, "exercise")}
                   </button>
                 ))}
                 {assignedTemplates.length <= 1 &&
@@ -1818,7 +2132,7 @@ export default function WorkoutPage() {
                       key={tpl.id}
                       type="button"
                       onClick={() => handleLoadTemplate(tpl)}
-                      className="bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3 py-1 text-xs whitespace-nowrap shrink-0 transition-all cursor-pointer"
+                      className="min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3 py-1 text-xs whitespace-nowrap shrink-0 transition-all cursor-pointer"
                     >
                       <strong className="text-white">{tpl.name}</strong>
                     </button>
@@ -1826,90 +2140,10 @@ export default function WorkoutPage() {
               </div>
             </div>
 
-            {/* 2. Session Date & Duration 2-Column Row */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
-                    SESSION DATE
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const y = new Date(`${date}T12:00:00`);
-                        y.setDate(y.getDate() - 1);
-                        setDate(localDateString(y));
-                      }}
-                      className="text-xs text-[#57534E] hover:text-[#191D1A] font-bold px-1 cursor-pointer"
-                      title="Previous day"
-                    >
-                      &larr;
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDate(todayString())}
-                      className={cn(
-                        "text-xs font-bold px-2 py-0.5 rounded-full transition-all cursor-pointer",
-                        date === todayString()
-                          ? "bg-[#2D6A4F] text-white"
-                          : "bg-[#EFECE4] text-[#57534E] hover:text-[#191D1A]"
-                      )}
-                    >
-                      Today
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const y = new Date(`${date}T12:00:00`);
-                        y.setDate(y.getDate() + 1);
-                        setDate(localDateString(y));
-                      }}
-                      className="text-xs text-[#57534E] hover:text-[#191D1A] font-bold px-1 cursor-pointer"
-                      title="Next day"
-                    >
-                      &rarr;
-                    </button>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 mt-1.5">
-                  <Calendar className="w-4 h-4 text-[#2D6A4F] shrink-0" />
-                  <input
-                    type="date"
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    className="bg-transparent text-sm font-bold text-[#1C1917] outline-none w-full cursor-pointer"
-                  />
-                </div>
-              </div>
-
-              <div className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs flex flex-col justify-between">
-                <div className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
-                  DURATION
-                </div>
-                <div className="flex items-center justify-between gap-1 mt-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-[#2D6A4F] shrink-0" />
-                    <span className="text-sm font-bold text-[#1C1917]">{duration || 45} min</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setDuration((prev) => Math.max(10, (prev || 45) - 5))}
-                      className="w-7 h-7 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-xs font-bold flex items-center justify-center transition-all cursor-pointer"
-                    >
-                      -
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDuration((prev) => Math.min(240, (prev || 45) + 5))}
-                      className="w-7 h-7 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-xs font-bold flex items-center justify-center transition-all cursor-pointer"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              </div>
+            {/* 2. Session Date & Duration */}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+              {renderDateCard("d")}
+              {renderDurationCard("d")}
             </div>
 
             {/* 3. Weekly Recovery & Volume Telemetry Card */}
@@ -1941,21 +2175,21 @@ export default function WorkoutPage() {
                   STRENGTH MOVEMENTS
                 </span>
                 <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
-                  {exercises.length} Exercises
+                  {plural(exercises.length, "exercise")}
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setShowAddExercise(true)}
-                  className="bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1"
+                  className="min-h-11 bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Add Movement
+                  <Plus className="w-3.5 h-3.5" /> Add exercise
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowVoice(true)}
-                  className="bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                  className="min-h-11 bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Mic className="w-3.5 h-3.5 text-[#B8432F]" /> Voice Log
                 </button>
@@ -1984,7 +2218,8 @@ export default function WorkoutPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddExercise(false)}
-                  className="text-[#6B645A] hover:text-[#1C1917] p-2 cursor-pointer"
+                  aria-label="Cancel adding an exercise"
+                  className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1995,16 +2230,16 @@ export default function WorkoutPage() {
             {exercises.length === 0 && !showAddExercise && (
               <div className="bg-[#FCFBF9] rounded-[26px] p-8 text-center border border-[#1C1917]/[0.06] shadow-xs">
                 <Dumbbell className="w-10 h-10 text-[#6B645A] mx-auto mb-2 opacity-60" />
-                <p className="font-serif text-xl text-[#1C1917]">No Movements Loaded Yet</p>
+                <p className="font-serif text-xl text-[#1C1917]">No exercises yet</p>
                 <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
-                  Tap "Load {primarySession.name} →" on the left or add movements individually.
+                  Load {primarySession.name} on the left or add exercises one by one.
                 </p>
                 <button
                   type="button"
                   onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
                   className="bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full px-5 py-2 text-xs font-semibold transition-all cursor-pointer"
                 >
-                  Load Assigned Split
+                  {hasAssignedPlan ? "Load assigned workout" : `Load ${primarySession.name}`}
                 </button>
               </div>
             )}
@@ -2014,6 +2249,8 @@ export default function WorkoutPage() {
               {exercises.map((ex) => (
                 <div
                   key={ex.id}
+                  role="group"
+                  aria-label={ex.name}
                   className="bg-[#FCFBF9] rounded-[26px] p-5 border border-[#1C1917]/[0.06] shadow-xs"
                 >
                   <div className="flex items-center justify-between gap-3 mb-4">
@@ -2026,99 +2263,108 @@ export default function WorkoutPage() {
                           {ex.name}
                         </h3>
                         <p className="text-xs text-[#6B645A] truncate">
-                          {getExerciseTargetMuscle(ex.name)} · Progressive Hypertrophy
+                          {getExerciseTargetMuscle(ex.name)}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="bg-[#FADCD5] text-[#C94A38] text-xs font-bold px-2 py-0.5 rounded-full">
-                        Record your own best
-                      </span>
                       <button
                         type="button"
                         onClick={() => removeExercise(ex.id)}
                         aria-label={`Remove ${ex.name}`}
-                        className="text-[#6B645A] hover:text-[#B8432F] p-1.5 transition-colors cursor-pointer"
+                        className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
 
-                  {/* Desktop 6-Column Set Table */}
+                  {/* Desktop Set Table */}
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
                         <tr className="border-b border-[#1C1917]/[0.06] text-xs font-bold tracking-wider uppercase text-[#6B645A]">
-                          <th className="py-2 px-2 text-center w-12">SET</th>
-                          <th className="py-2 px-3 text-center">PREVIOUS SET</th>
-                          <th className="py-2 px-3 text-center">WEIGHT (KG)</th>
-                          <th className="py-2 px-3 text-center">REPS</th>
-                          <th className="py-2 px-3 text-center">RPE</th>
-                          <th className="py-2 px-2 text-right w-20">DONE</th>
+                          <th scope="col" className="py-2 px-2 text-center w-12">SET</th>
+                          <th scope="col" className="py-2 px-3 text-center">LAST TIME</th>
+                          <th scope="col" className="py-2 px-3 text-center">WEIGHT (KG)</th>
+                          <th scope="col" className="py-2 px-3 text-center">REPS</th>
+                          <th scope="col" className="py-2 px-2 text-center w-20">DONE</th>
+                          <th scope="col" className="py-2 px-2 w-12"><span className="sr-only">Remove</span></th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#1C1917]/[0.04]">
                         {ex.sets.map((set, setIdx) => {
                           const prevText = formatPreviousSet(previousSetFor(lastSetsByExercise.get(exerciseKey(ex.name)), setIdx));
+                          const n = setIdx + 1;
                           return (
                             <tr key={set.id} className="hover:bg-black/[0.01]">
-                              <td className="py-2.5 px-2 text-center">
+                              <td className="py-1.5 px-2 text-center">
                                 <span className="w-6 h-6 rounded-full bg-[#EFECE4] text-[#1C1917] text-xs font-bold inline-flex items-center justify-center">
-                                  {setIdx + 1}
+                                  {n}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-3 text-center font-mono text-[#6B645A]">
+                              <td className="py-1.5 px-3 text-center font-mono text-[#6B645A]">
                                 {prevText}
                               </td>
-                              <td className="py-2.5 px-3 text-center">
+                              <td className="py-1.5 px-3 text-center">
                                 <input
                                   type="number"
-                                  min="0"
-                                  step="0.5"
-                                  value={set.weight || ""}
+                                  inputMode="decimal"
+                                  min={0}
+                                  max={WEIGHT_MAX_KG}
+                                  step="any"
+                                  aria-label={`Set ${n} weight in kg`}
+                                  value={set.unit === "bodyweight" ? "" : set.weight || ""}
+                                  disabled={set.unit === "bodyweight"}
                                   onChange={(e) =>
-                                    updateSet(ex.id, set.id, { weight: parseFloat(e.target.value) || 0 })
+                                    updateSet(ex.id, set.id, { weight: clampWeight(e.target.value) })
                                   }
-                                  placeholder="0"
-                                  className="w-20 bg-[#F6F3EC] rounded-xl py-1 px-2 text-center font-bold text-[#1C1917] border border-[#1C1917]/[0.06] outline-none"
+                                  placeholder={set.unit === "bodyweight" ? "BW" : "0"}
+                                  className="w-20 min-h-11 bg-[#F6F3EC] rounded-xl py-1 px-2 text-center font-bold text-[#1C1917] border border-[#1C1917]/[0.06] outline-none focus:border-[#2D6A4F] disabled:opacity-75 disabled:cursor-not-allowed"
                                 />
                               </td>
-                              <td className="py-2.5 px-3 text-center">
+                              <td className="py-1.5 px-3 text-center">
                                 <input
                                   type="number"
-                                  min="0"
+                                  inputMode="numeric"
+                                  min={0}
+                                  max={REPS_MAX}
+                                  step={1}
+                                  aria-label={`Set ${n} reps`}
                                   value={set.reps || ""}
                                   onChange={(e) =>
-                                    updateSet(ex.id, set.id, { reps: parseInt(e.target.value) || 0 })
+                                    updateSet(ex.id, set.id, { reps: clampReps(e.target.value) })
                                   }
                                   placeholder="0"
-                                  className="w-16 bg-[#F6F3EC] rounded-xl py-1 px-2 text-center font-bold text-[#1C1917] border border-[#1C1917]/[0.06] outline-none"
+                                  className="w-20 min-h-11 bg-[#F6F3EC] rounded-xl py-1 px-2 text-center font-bold text-[#1C1917] border border-[#1C1917]/[0.06] outline-none focus:border-[#2D6A4F]"
                                 />
                               </td>
-                              <td className="py-2.5 px-3 text-center">
-                                <span className="bg-[#EFECE4] text-[#57534E] text-xs font-semibold px-2 py-0.5 rounded-md">
-                                  —
-                                </span>
+                              <td className="py-1.5 px-2 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => updateSet(ex.id, set.id, { completed: !set.completed })}
+                                  aria-pressed={Boolean(set.completed)}
+                                  aria-label={`Mark set ${n} done`}
+                                  className={cn(
+                                    "min-h-11 min-w-[64px] px-2.5 rounded-xl flex items-center justify-center gap-1 text-xs font-bold transition-all cursor-pointer mx-auto",
+                                    set.completed
+                                      ? "bg-[#2D6A4F] text-white border border-[#34D399]/40 shadow-xs"
+                                      : "border border-[#1C1917]/20 dark:border-white/25 bg-[#F6F3EC] dark:bg-[#18201C] text-[#57534E] dark:text-[#9CA39E] hover:border-[#2D6A4F] hover:text-[#2D6A4F]"
+                                  )}
+                                >
+                                  {set.completed && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                                  Done
+                                </button>
                               </td>
-                              <td className="py-2.5 px-2 text-right">
-                                {!set.completed ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => updateSet(ex.id, set.id, { completed: true })}
-                                    className="px-2.5 py-1.5 min-w-[54px] h-8 rounded-lg border border-[#1C1917]/20 dark:border-white/25 bg-[#F6F3EC] dark:bg-[#18201C] text-xs font-bold tracking-wider uppercase text-[#57534E] dark:text-[#9CA39E] hover:border-[#2D6A4F] dark:hover:border-[#34D399] hover:text-[#2D6A4F] dark:hover:text-[#6EE7B7] flex items-center justify-center gap-1 transition-all cursor-pointer ml-auto"
-                                  >
-                                    Click
-                                  </button>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => updateSet(ex.id, set.id, { completed: false })}
-                                    className="px-2.5 py-1.5 min-w-[54px] h-8 rounded-lg bg-[#2D6A4F] text-white border border-[#34D399]/40 flex items-center justify-center gap-1 text-xs font-bold shadow-xs transition-all cursor-pointer ml-auto"
-                                  >
-                                    <Check className="w-3.5 h-3.5" /> Done
-                                  </button>
-                                )}
+                              <td className="py-1.5 px-2 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => removeSet(ex.id, set.id)}
+                                  aria-label={`Remove set ${n} of ${ex.name}`}
+                                  className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer"
+                                >
+                                  <X className="w-4 h-4" aria-hidden="true" />
+                                </button>
                               </td>
                             </tr>
                           );
@@ -2131,9 +2377,9 @@ export default function WorkoutPage() {
                     <button
                       type="button"
                       onClick={() => addSet(ex.id)}
-                      className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-xs font-semibold px-3 py-1.5 rounded-full inline-flex items-center gap-1 cursor-pointer transition-colors"
+                      className="min-h-11 bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-xs font-semibold px-3 py-1.5 rounded-full inline-flex items-center gap-1 cursor-pointer transition-colors"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Add Set
+                      <Plus className="w-3.5 h-3.5" /> Add set
                     </button>
                     <span className="text-xs text-[#6B645A] bg-[#EFECE4] px-2.5 py-0.5 rounded-full">
                       Suggested rest: 90s
@@ -2143,113 +2389,32 @@ export default function WorkoutPage() {
               ))}
             </div>
 
-              {/* 4. Cardio & Zone 2 Card */}
-              <div className="bg-[#FCFBF9] rounded-[26px] p-4 border border-[#1C1917]/[0.06] shadow-xs flex items-center justify-between gap-3 mb-5">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-[#E0F2E9] text-[#2D6A4F] flex items-center justify-center shrink-0">
-                    <PersonStanding className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-[#1C1917]">Cardio & Zone 2</h3>
-                    <p className="text-xs text-[#6B645A] truncate">
-                      {cardioLogs.length > 0
-                        ? `${cardioLogs.length} activity logged · ~${totalCardioCals} kcal`
-                        : "Optional 15m post-lift recovery walk"}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowAddCardio(true)}
-                  className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 py-2 text-xs font-semibold shrink-0 transition-all cursor-pointer whitespace-nowrap"
-                >
-                  + Log Cardio
-                </button>
-              </div>
-
-              {/* Primary Save CTA Button */}
-              {hasAnything && (
-                <div className="pt-2">
-                  <div className="flex gap-2.5 mb-2">
-                    <button
-                      type="button"
-                      onClick={handleSummarize}
-                      disabled={summarizing}
-                      className="flex-1 bg-[#FCFBF9] hover:bg-[#F6F3EC] border border-[#1C1917]/[0.08] text-[#1C1917] rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
-                    >
-                      {summarizing ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Sparkles className="w-3.5 h-3.5 text-[#B8432F]" />
-                      )}
-                      <span>{summarizing ? "Reviewing..." : "Review this session"}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowCreateTemplate(true)}
-                      className="bg-[#FCFBF9] hover:bg-[#F6F3EC] border border-[#1C1917]/[0.08] text-[#1C1917] rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                    >
-                      <LayoutTemplate className="w-3.5 h-3.5 text-[#2D6A4F]" />
-                      <span>Save as Template</span>
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleSave}
-                    disabled={saving}
-                    className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-4 px-6 text-sm font-semibold shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50"
-                  >
-                    {saving ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Check className="w-4 h-4" />
-                    )}
-                    <span>
-                      {saving
-                        ? "Saving Session..."
-                        : isEditingSession && todaySession
-                        ? "Save Session Changes ✓"
-                        : "Complete & Analyze Session ✓"}
-                    </span>
-                  </button>
-
-                  {isEditingSession && todaySession && (
-                    <button
-                      type="button"
-                      onClick={() => setIsEditingSession(false)}
-                      className="w-full text-xs font-semibold text-[#57534E] hover:text-[#1C1917] py-2 text-center mt-1 transition-colors cursor-pointer"
-                    >
-                      Cancel & Return to Summary
-                    </button>
-                  )}
-
-                  <p className="text-xs text-[#6B645A] text-center mt-2.5">
-                    Saves your completed movements and cardio to your training history.
-                  </p>
-                </div>
-              )}
+              {renderCardioCard()}
+              {renderFinishBlock()}
           </div>
         </div>
 
       </div>
           )}
-        </>
+        </div>
       )}
 
       {/* ── TAB 2: TEMPLATES VIEW (image_7938fd.jpg) ── */}
       {view === "templates" && (
-        <div className="space-y-6 animate-fade-in">
-          {/* Section 1: Assigned Architecture */}
+        <div role="tabpanel" id="train-panel-templates" aria-labelledby="train-tab-templates" className="space-y-6 animate-fade-in">
+          {/* Section 1: Assigned (or suggested) workouts */}
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
-                ASSIGNED ARCHITECTURE · {assignedRoutine?.daysPerWeek || 4} SESSIONS / WK
+                {hasAssignedPlan
+                  ? `YOUR PLAN${assignedRoutine?.daysPerWeek ? ` · ${assignedRoutine.daysPerWeek} SESSIONS / WK` : ""}`
+                  : "SUGGESTED WORKOUTS"}
               </span>
-              <span className="bg-[#D1FAE5] text-[#1B4332] text-xs font-bold px-2.5 py-0.5 rounded-full">
-                {assignedRoutine?.planName ? "UPPER / LOWER" : "STARTER"}
-              </span>
+              {hasAssignedPlan && assignedRoutine?.planName && (
+                <span className="bg-[#D1FAE5] text-[#1B4332] text-xs font-bold px-2.5 py-0.5 rounded-full truncate max-w-[50%]">
+                  {assignedRoutine.planName}
+                </span>
+              )}
             </div>
 
             <div className="space-y-3">
@@ -2283,17 +2448,14 @@ export default function WorkoutPage() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 whitespace-nowrap">
                             <span className="bg-[#D1FAE5] dark:bg-[#142B20] text-[#1B4332] dark:text-[#6EE7B7] border border-transparent dark:border-[#34D399]/20 text-xs font-bold px-2 py-0.5 rounded-full">
-                              ASSIGNED
-                            </span>
-                            <span className="text-xs font-serif italic text-[#57534E]">
-                              45 min · ~340 kcal
+                              {hasAssignedPlan ? "ASSIGNED" : "SUGGESTED"}
                             </span>
                           </div>
                           <h3 className="font-serif font-bold text-[15px] sm:text-lg text-[#1C1917] dark:text-[#F4F1EA] leading-snug mt-1 whitespace-nowrap truncate">
                             {tpl.name}
                           </h3>
                           <p className="text-xs text-[#6B645A] truncate">
-                            {tpl.exercises.length} exercises · {totalSetsCount} sets
+                            {plural(tpl.exercises.length, "exercise")} · {plural(totalSetsCount, "set")}
                           </p>
                         </div>
 
@@ -2302,7 +2464,8 @@ export default function WorkoutPage() {
                           <button
                             type="button"
                             onClick={() => handleLoadTemplate(tpl)}
-                            className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all shadow-xs cursor-pointer active:scale-95"
+                            aria-label={`Load ${tpl.name}`}
+                            className="min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all shadow-xs cursor-pointer active:scale-95"
                           >
                             Load →
                           </button>
@@ -2314,7 +2477,9 @@ export default function WorkoutPage() {
                                 [tpl.id]: !prev[tpl.id],
                               }))
                             }
-                            className="w-6 h-6 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917] transition-colors cursor-pointer"
+                            aria-expanded={isExpanded}
+                            aria-label={`${isExpanded ? "Hide" : "Show"} exercises in ${tpl.name}`}
+                            className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917] transition-colors cursor-pointer"
                           >
                             {isExpanded ? (
                               <ChevronUp className="w-4 h-4" />
@@ -2329,8 +2494,7 @@ export default function WorkoutPage() {
                       {isExpanded && (
                         <div className="bg-[#F6F3EC] rounded-[20px] p-3.5 mt-3.5 space-y-2 border border-[#1C1917]/[0.05] animate-slide-down">
                           <div className="flex items-center justify-between text-xs font-bold text-[#6B645A] tracking-wider uppercase mb-1">
-                            <span>{tpl.exercises.length} SCHEDULED MOVEMENTS</span>
-                            <span>Phase 2 · Wave 1</span>
+                            <span>{plural(tpl.exercises.length, "exercise")}</span>
                           </div>
                           {tpl.exercises.map((ex, exIdx) => (
                             <div
@@ -2346,8 +2510,7 @@ export default function WorkoutPage() {
                                 </span>
                               </div>
                               <div className="text-right shrink-0 font-medium text-[#1C1917]">
-                                {ex.defaultSets} × {ex.defaultReps}{" "}
-                                <span className="text-xs text-[#2D6A4F]">RPE 8</span>
+                                {ex.defaultSets} × {ex.defaultReps}
                               </div>
                             </div>
                           ))}
@@ -2364,7 +2527,7 @@ export default function WorkoutPage() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
-                CURATED SPLITS · BY MUSCLE GROUP
+                STARTER WORKOUTS
               </span>
             </div>
 
@@ -2384,7 +2547,7 @@ export default function WorkoutPage() {
                         loading="lazy"
                       />
                       <span className="absolute top-2 left-2 bg-[#191D1A]/85 backdrop-blur-md text-[#F4F1EA] border border-white/15 px-2.5 py-1 rounded-full text-xs font-bold shadow-xs">
-                        45 min
+                        {plural(preset.exercises.length, "exercise")}
                       </span>
                     </div>
                     <div className="p-3.5 flex-1 flex flex-col justify-between">
@@ -2396,14 +2559,12 @@ export default function WorkoutPage() {
                           {preset.description || "Targeted resistance routine for muscle stimulation."}
                         </p>
                       </div>
-                      <div className="flex items-center justify-between mt-3 pt-2 border-t border-[#1C1917]/[0.05] dark:border-white/[0.06]">
-                        <span className="bg-[#D1FAE5] dark:bg-[#142B20] text-[#1B4332] dark:text-[#6EE7B7] border border-transparent dark:border-[#34D399]/20 text-xs font-bold px-2 py-0.5 rounded-full">
-                          {preset.exercises.length} mvts
-                        </span>
+                      <div className="flex items-center justify-end mt-3 pt-2 border-t border-[#1C1917]/[0.05] dark:border-white/[0.06]">
                         <button
                           type="button"
                           onClick={() => handleLoadTemplate(preset)}
-                          className="bg-[#EFECE4] dark:bg-[#1C221E] hover:bg-[#191D1A] dark:hover:bg-[#2D6A4F] hover:text-white text-[#1C1917] dark:text-[#F4F1EA] rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer border border-transparent dark:border-white/[0.06]"
+                          aria-label={`Load ${preset.name}`}
+                          className="min-h-11 bg-[#EFECE4] dark:bg-[#1C221E] hover:bg-[#191D1A] dark:hover:bg-[#2D6A4F] hover:text-white text-[#1C1917] dark:text-[#F4F1EA] rounded-full px-4 py-1 text-xs font-semibold transition-all cursor-pointer border border-transparent dark:border-white/[0.06]"
                         >
                           Load
                         </button>
@@ -2422,9 +2583,16 @@ export default function WorkoutPage() {
                 PERSONAL WORKOUT TEMPLATES
               </span>
               <span className="text-xs font-semibold text-[#6B645A]">
-                {customTemplates.length} / 8 Slots
+                {loadErrors.templates ? "" : plural(customTemplates.length, "template")}
               </span>
             </div>
+
+            {loadErrors.templates && (
+              <LoadErrorCard
+                message="Couldn't load your templates. Check your connection."
+                onRetry={() => setReloadKey((k) => k + 1)}
+              />
+            )}
 
             {/* Custom Saved Templates */}
             {customTemplates.length > 0 && (
@@ -2437,21 +2605,23 @@ export default function WorkoutPage() {
                     <div className="min-w-0 flex-1">
                       <h4 className="font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA] truncate">{tpl.name}</h4>
                       <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate">
-                        {tpl.exercises.length} exercises · Created by you
+                        {plural(tpl.exercises.length, "exercise")} · Created by you
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => handleDeleteTemplate(tpl.id)}
-                        className="text-[#6B645A] hover:text-[#B8432F] p-1.5 transition-colors cursor-pointer"
+                        aria-label={`Delete template ${tpl.name}`}
+                        className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleLoadTemplate(tpl)}
-                        className="bg-[#191D1A] text-white rounded-full px-3 py-1 text-xs font-semibold cursor-pointer"
+                        aria-label={`Load ${tpl.name}`}
+                        className="min-h-11 bg-[#191D1A] text-white rounded-full px-4 py-1 text-xs font-semibold cursor-pointer"
                       >
                         Load
                       </button>
@@ -2466,16 +2636,16 @@ export default function WorkoutPage() {
               <div className="w-12 h-12 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] text-[#2D6A4F] dark:text-[#6EE7B7] shadow-xs mx-auto flex items-center justify-center mb-3">
                 <Dumbbell className="w-5 h-5 text-[#2D6A4F] dark:text-[#6EE7B7]" />
               </div>
-              <h3 className="font-serif text-xl text-[#1C1917] dark:text-[#F4F1EA]">Create Your Own Split</h3>
+              <h3 className="font-serif text-xl text-[#1C1917] dark:text-[#F4F1EA]">Make your own template</h3>
               <p className="text-xs text-[#57534E] dark:text-[#9CA39E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
-                Compose custom exercise lists, supersets, and load progressions tailored to your equipment.
+                Log or load a workout, then save its exercises as a template you can load again.
               </p>
               <button
                 type="button"
                 onClick={() => setShowCreateTemplate(true)}
                 className="bg-[#191D1A] dark:bg-[#1E4D38] hover:bg-[#2D6A4F] dark:hover:bg-[#27664B] text-white rounded-full px-5 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer border border-transparent dark:border-[#34D399]/30"
               >
-                + Build New Split Template
+                + Save workout as template
               </button>
             </div>
           </div>
@@ -2484,15 +2654,19 @@ export default function WorkoutPage() {
 
       {/* ── TAB 3: HISTORY VIEW (image_7938a1.png) ── */}
       {view === "history" && (
-        <div className="space-y-4 animate-fade-in">
-          {/* 1. Monthly Archive Summary Banner */}
+        <div role="tabpanel" id="train-panel-history" aria-labelledby="train-tab-history" className="space-y-4 animate-fade-in">
+          {loadErrors.sessions ? (
+            <LoadErrorCard
+              message="Couldn't load your workouts. Check your connection."
+              onRetry={() => setReloadKey((k) => k + 1)}
+            />
+          ) : (
+          <>
+          {/* 1. All-time summary banner */}
           <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[26px] p-4 shadow-lg mb-4">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold tracking-[0.14em] uppercase text-stone-400">
-                {historyArchiveMetrics.month} ARCHIVE
-              </span>
-              <span className="bg-[#2D6A4F]/35 text-[#6EE7B7] rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wider uppercase">
-                ACTIVE CADENCE
+                ALL TIME
               </span>
             </div>
             <div className="bg-white/[0.06] rounded-2xl p-3 grid grid-cols-3 gap-2 text-center">
@@ -2501,7 +2675,7 @@ export default function WorkoutPage() {
                   SESSIONS
                 </div>
                 <div className="text-sm sm:text-base font-bold text-white mt-0.5">
-                  {historyArchiveMetrics.totalSessionsCount} Completed
+                  {plural(historyArchiveMetrics.totalSessionsCount, "workout")}
                 </div>
               </div>
               <div>
@@ -2517,7 +2691,7 @@ export default function WorkoutPage() {
                   AVG BURN
                 </div>
                 <div className="text-sm sm:text-base font-bold text-[#B8432F] mt-0.5">
-                  🔥 {historyArchiveMetrics.avgCaloriesBurned}{" "}
+                  {historyArchiveMetrics.avgCaloriesBurned > 0 ? `≈ ${historyArchiveMetrics.avgCaloriesBurned}` : "—"}{" "}
                   <span className="font-serif italic font-normal text-xs text-stone-300">kcal</span>
                 </div>
               </div>
@@ -2534,8 +2708,9 @@ export default function WorkoutPage() {
                     key={filter}
                     type="button"
                     onClick={() => setHistoryFilter(filter)}
+                    aria-pressed={isSelected}
                     className={cn(
-                      "rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer",
+                      "min-h-11 rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer",
                       isSelected
                         ? "bg-[#2D6A4F] text-white shadow-2xs"
                         : "bg-[#EFECE4] text-[#57534E] hover:text-[#1C1917]"
@@ -2558,14 +2733,18 @@ export default function WorkoutPage() {
           {filteredHistory.length === 0 ? (
             <div className="bg-[#FCFBF9] rounded-[26px] p-8 text-center border border-[#1C1917]/[0.06] shadow-xs">
               <Dumbbell className="w-8 h-8 text-[#6B645A] mx-auto mb-2 opacity-60" />
-              <p className="font-serif text-lg text-[#1C1917]">No Sessions Found in Filter</p>
+              <p className="font-serif text-lg text-[#1C1917]">
+                {pastSessions.length === 0 ? "No workouts yet" : "No workouts match this filter"}
+              </p>
               <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
-                Log a workout or select "All Sessions" to view your historical archive.
+                {pastSessions.length === 0
+                  ? "Workouts you finish will show up here."
+                  : "Choose “All Sessions” to see every workout."}
               </p>
               <button
                 type="button"
                 onClick={() => setView("log")}
-                className="bg-[#191D1A] text-white rounded-full px-4 py-2 text-xs font-semibold"
+                className="min-h-11 bg-[#191D1A] text-white rounded-full px-4 py-2 text-xs font-semibold"
               >
                 Log Workout
               </button>
@@ -2597,8 +2776,11 @@ export default function WorkoutPage() {
                     className="bg-[#FCFBF9] rounded-[26px] p-4 border border-[#1C1917]/[0.06] shadow-xs transition-all"
                   >
                     {/* Header Row */}
-                    <div
-                      className="flex items-start justify-between gap-3 cursor-pointer"
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      aria-controls={`history-details-${s.id}`}
+                      className="w-full text-left flex items-start justify-between gap-3 cursor-pointer min-h-11"
                       onClick={() =>
                         setExpandedHistoryIds((prev) => ({
                           ...prev,
@@ -2606,26 +2788,31 @@ export default function WorkoutPage() {
                         }))
                       }
                     >
-                      <div className="flex items-start gap-3 min-w-0 flex-1">
-                        <div className="w-10 h-10 rounded-full bg-[#D1FAE5] text-[#1B4332] flex items-center justify-center shrink-0">
+                      <span className="flex items-start gap-3 min-w-0 flex-1">
+                        <span className="w-10 h-10 rounded-full bg-[#D1FAE5] text-[#1B4332] flex items-center justify-center shrink-0" aria-hidden="true">
                           {meta.category === "Cardio" ? (
                             <Footprints className="w-5 h-5 text-[#2D6A4F]" />
                           ) : (
                             <Dumbbell className="w-5 h-5 text-[#2D6A4F]" />
                           )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="font-serif font-bold text-lg text-[#1C1917] leading-snug">
+                        </span>
+                        <span className="min-w-0 flex-1 block">
+                          <span className="block font-serif font-bold text-lg text-[#1C1917] leading-snug">
                             {meta.title}
-                          </h3>
-                          <p className="text-xs text-[#57534E] truncate">{meta.subtitle}</p>
-                        </div>
-                      </div>
-
-                      <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0">
-                        {formattedDateStr}
+                          </span>
+                          <span className="block text-xs text-[#57534E] truncate">{meta.subtitle}</span>
+                        </span>
                       </span>
-                    </div>
+
+                      <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1">
+                        {formattedDateStr}
+                        {isExpanded ? (
+                          <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                      </span>
+                    </button>
 
                     {/* Telemetry Pills Row */}
                     <div className="flex flex-wrap items-center gap-1.5 mt-3">
@@ -2634,20 +2821,24 @@ export default function WorkoutPage() {
                       </span>
                       {s.exercises.length > 0 && (
                         <span className="bg-[#D1FAE5] text-[#1B4332] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
-                          {s.exercises.length} exercises · {totalSetsCount} sets
+                          {plural(s.exercises.length, "exercise")} · {plural(totalSetsCount, "set")}
                         </span>
                       )}
                       {(s.cardioLogs ?? []).length > 0 && (
                         <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
-                          🏃 {s.cardioLogs!.length} Cardio
+                          {plural(s.cardioLogs!.length, "cardio activity", "cardio activities")}
                         </span>
                       )}
-                      <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
-                        {s.durationMinutes || 45} min
-                      </span>
-                      <span className="bg-[#FADCD5]/80 text-[#C94A38] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
-                        ≈ {cals} kcal
-                      </span>
+                      {s.durationMinutes > 0 && (
+                        <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
+                          {s.durationMinutes} min{(s as any).durationIsDefault ? " (default)" : ""}
+                        </span>
+                      )}
+                      {cals > 0 && (
+                        <span className="bg-[#FADCD5]/80 text-[#C94A38] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
+                          ≈ {cals} kcal
+                        </span>
+                      )}
                     </div>
 
                     {/* Exercise Summary Box */}
@@ -2667,38 +2858,36 @@ export default function WorkoutPage() {
 
                     {/* Expand Details Drawer */}
                     {isExpanded && (
-                      <div className="mt-3 pt-3 border-t border-[#1C1917]/[0.06] space-y-2 animate-slide-down">
+                      <div id={`history-details-${s.id}`} className="mt-3 pt-3 border-t border-[#1C1917]/[0.06] space-y-2 animate-slide-down">
                         {s.exercises.map((ex) => (
                           <div key={ex.id} className="text-xs">
                             <span className="font-semibold text-[#1C1917]">{ex.name}:</span>{" "}
                             <span className="text-[#6B645A]">
-                              {ex.sets.map((st) => `${st.weight || 0}kg × ${st.reps}`).join(", ")}
+                              {ex.sets
+                                .map((st) => (st.unit === "bodyweight" ? `BW × ${st.reps}` : `${st.weight || 0}kg × ${st.reps}`))
+                                .join(", ")}
                             </span>
                           </div>
                         ))}
-                        <div className="pt-2 flex justify-end">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setExercises(s.exercises);
-                              setCardioLogs(s.cardioLogs || []);
-                              setDuration(s.durationMinutes || 45);
-                              setActiveSessionTitle(meta.title);
-                              setIsEditingSession(true);
-                              setView("log");
-                              toast(`Loaded "${meta.title}" into Studio`, "success");
-                            }}
-                            className="bg-[#191D1A] text-white rounded-full px-3.5 py-1 text-xs font-semibold cursor-pointer"
-                          >
-                            Load Session into Studio →
-                          </button>
-                        </div>
+                        {s.exercises.length > 0 && (
+                          <div className="pt-2 flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => handleRepeatSession(s, meta.title)}
+                              className="min-h-11 bg-[#191D1A] text-white rounded-full px-4 py-1 text-xs font-semibold cursor-pointer"
+                            >
+                              Do this workout again →
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
                 );
               })}
             </div>
+          )}
+          </>
           )}
         </div>
       )}
@@ -2707,6 +2896,7 @@ export default function WorkoutPage() {
       {showAddCardio && (
         <AddCardioModal
           bodyWeightKg={bwKg}
+          usingFallbackWeight={usingFallbackWeight}
           onAdd={addCardioLog}
           onClose={() => setShowAddCardio(false)}
         />
@@ -2715,7 +2905,7 @@ export default function WorkoutPage() {
       {/* ── BODY WEIGHT MODAL ── */}
       {showBodyWeightModal && (
         <Sheet
-          title="Log Body Weight"
+          title="Log body weight"
           onClose={() => setShowBodyWeightModal(false)}
           size="sm"
           bodyClassName="space-y-4"
@@ -2724,41 +2914,65 @@ export default function WorkoutPage() {
               <button
                 type="button"
                 onClick={() => setShowBodyWeightModal(false)}
-                className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+                className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleLogBodyWeight}
-                disabled={!newBodyWeight}
-                className="flex-1 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                disabled={parsedNewBodyWeight == null || savingBodyWeight}
+                className="flex-1 min-h-11 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer disabled:bg-[#D6D1C7] disabled:text-[#6B645A] disabled:cursor-not-allowed"
               >
-                Save Weight
+                {savingBodyWeight ? "Saving..." : "Save weight"}
               </button>
             </div>
           )}
         >
           <div>
-            <label className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-1.5">
-              Body Weight (kg)
+            <label
+              htmlFor="train-body-weight"
+              className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-1.5"
+            >
+              Body weight (kg)
             </label>
             <input
+              id="train-body-weight"
               data-autofocus
               type="number"
+              inputMode="decimal"
               step="0.1"
-              placeholder="e.g. 70"
+              min={BODY_WEIGHT_MIN_KG}
+              max={BODY_WEIGHT_MAX_KG}
+              placeholder={bodyWeightEntries[0] ? String(bodyWeightEntries[0].weightKg) : "e.g. 70"}
               value={newBodyWeight}
               onChange={(e) => setNewBodyWeight(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleLogBodyWeight()}
+              aria-invalid={newBodyWeight !== "" && parsedNewBodyWeight == null}
+              aria-describedby="train-body-weight-hint"
               className="w-full bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-2xl py-3 px-4 text-center text-xl font-bold text-[#1C1917] outline-none focus:border-[#2D6A4F]"
             />
+            <p
+              id="train-body-weight-hint"
+              className={cn(
+                "text-xs mt-1.5",
+                newBodyWeight !== "" && parsedNewBodyWeight == null ? "text-[#B8432F] font-semibold" : "text-[#6B645A]"
+              )}
+            >
+              Enter a weight between {BODY_WEIGHT_MIN_KG} and {BODY_WEIGHT_MAX_KG} kg.
+            </p>
           </div>
+
+          {loadErrors.bodyWeight && (
+            <p className="text-xs text-[#B8432F] font-semibold">
+              Couldn&apos;t load your past entries. You can still save a new one.
+            </p>
+          )}
 
           {bodyWeightEntries.slice(0, 3).length > 0 && (
             <div className="space-y-1.5">
               <span className="text-xs font-bold uppercase tracking-wider text-[#6B645A]">
-                Recent Entries
+                Recent entries
               </span>
               {bodyWeightEntries.slice(0, 3).map((e) => (
                 <div
@@ -2774,10 +2988,10 @@ export default function WorkoutPage() {
         </Sheet>
       )}
 
-      {/* ── CREATE SPLIT TEMPLATE MODAL ── */}
+      {/* ── SAVE AS TEMPLATE MODAL ── */}
       {showCreateTemplate && (
         <Sheet
-          title="Build New Split Template"
+          title="Save as template"
           onClose={() => setShowCreateTemplate(false)}
           size="sm"
           bodyClassName="space-y-4"
@@ -2786,40 +3000,147 @@ export default function WorkoutPage() {
               <button
                 type="button"
                 onClick={() => setShowCreateTemplate(false)}
-                className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+                className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
               >
                 Cancel
               </button>
+              {exercises.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={handleBuildNewTemplate}
+                  disabled={!templateName.trim() || savingTemplate}
+                  className="flex-1 min-h-11 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer disabled:bg-[#D6D1C7] disabled:text-[#6B645A] disabled:cursor-not-allowed"
+                >
+                  {savingTemplate ? "Saving..." : "Save template"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCreateTemplate(false);
+                    setView("log");
+                  }}
+                  className="flex-1 min-h-11 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+                >
+                  Go to Log Workout
+                </button>
+              )}
+            </div>
+          )}
+        >
+          {exercises.length > 0 ? (
+            <>
+              <div>
+                <label
+                  htmlFor="train-template-name"
+                  className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-1.5"
+                >
+                  Template name
+                </label>
+                <input
+                  id="train-template-name"
+                  data-autofocus
+                  type="text"
+                  maxLength={60}
+                  enterKeyHint="done"
+                  placeholder="e.g. My Push Day Heavy"
+                  value={templateName}
+                  onChange={(e) => setTemplateName(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleBuildNewTemplate()}
+                  className="w-full bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-2xl py-3 px-4 text-sm font-semibold text-[#1C1917] outline-none focus:border-[#2D6A4F]"
+                />
+              </div>
+              <p className="text-xs text-[#57534E] dark:text-[#9CA39E] leading-relaxed">
+                Saves the {plural(exercises.length, "exercise")} in your current workout to your templates.
+              </p>
+            </>
+          ) : (
+            <p className="text-xs text-[#57534E] dark:text-[#9CA39E] leading-relaxed">
+              Your workout has no exercises yet. Load or add exercises in Log Workout first, then save them as a template.
+            </p>
+          )}
+        </Sheet>
+      )}
+
+      {/* ── FINISH CONFIRM: some sets have reps but aren't ticked ── */}
+      {finishConfirm && (
+        <Sheet
+          title="Some sets aren't ticked"
+          description={untickedMessage(finishConfirm)}
+          onClose={() => setFinishConfirm(null)}
+          size="sm"
+          bodyClassName="space-y-3"
+          footer={(
+            <div className="flex flex-col gap-2">
               <button
                 type="button"
-                onClick={handleBuildNewTemplate}
-                disabled={!templateName.trim() || savingTemplate}
-                className="flex-1 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                data-autofocus
+                onClick={() => void saveWorkout("all-with-reps")}
+                disabled={saving}
+                className="w-full min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer disabled:bg-[#D6D1C7] disabled:text-[#6B645A] disabled:cursor-not-allowed"
               >
-                {savingTemplate ? "Saving..." : "Create Template"}
+                Save all sets with reps
+              </button>
+              {(finishConfirm.ticked > 0 || cardioLogs.length > 0) && (
+                <button
+                  type="button"
+                  onClick={() => void saveWorkout("ticked")}
+                  disabled={saving}
+                  className="w-full min-h-11 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer disabled:bg-[#D6D1C7] disabled:text-[#6B645A] disabled:cursor-not-allowed"
+                >
+                  Save only ticked{finishConfirm.ticked > 0 ? ` (${plural(finishConfirm.ticked, "set")})` : ""}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setFinishConfirm(null)}
+                className="w-full min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+              >
+                Keep editing
               </button>
             </div>
           )}
         >
-          <div>
-            <label className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-1.5">
-              Template Name
-            </label>
-            <input
-              data-autofocus
-              type="text"
-              placeholder="e.g. My Push Day Heavy"
-              value={templateName}
-              onChange={(e) => setTemplateName(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleBuildNewTemplate()}
-              className="w-full bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-2xl py-3 px-4 text-sm font-semibold text-[#1C1917] outline-none focus:border-[#2D6A4F]"
-            />
-          </div>
+          <p className="text-xs text-[#57534E] leading-relaxed">
+            You ticked {finishConfirm.ticked} of {plural(finishConfirm.total, "set")}. Sets with reps typed in can be
+            saved too, or you can save only the ones you ticked.
+          </p>
+        </Sheet>
+      )}
 
-          <p className="text-xs text-[#57534E] dark:text-[#9CA39E] leading-relaxed">
-            {exercises.length > 0
-              ? `Saves the current ${exercises.length} exercises and sets into your library.`
-              : "Creates a starter upper body split template with compound movements."}
+      {/* ── REPLACE CONFIRM: loading over exercises already in the logger ── */}
+      {pendingLoad && (
+        <Sheet
+          title={`Load ${pendingLoad.name}?`}
+          description={`This replaces the ${plural(exercises.length, "exercise")} in your current workout.`}
+          onClose={() => setPendingLoad(null)}
+          size="sm"
+          footer={(
+            <div className="flex gap-2">
+              <button
+                type="button"
+                data-autofocus
+                onClick={() => setPendingLoad(null)}
+                className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+              >
+                Keep my workout
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const apply = pendingLoad.apply;
+                  setPendingLoad(null);
+                  apply();
+                }}
+                className="flex-1 min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+              >
+                Replace
+              </button>
+            </div>
+          )}
+        >
+          <p className="text-xs text-[#57534E] leading-relaxed">
+            Sets you&apos;ve typed or ticked in the current workout will be removed. Saved workouts are not changed.
           </p>
         </Sheet>
       )}
@@ -2832,41 +3153,88 @@ export default function WorkoutPage() {
   );
 }
 
+// ── SMALL SHARED PIECES ─────────────────────────────────────────────────────────
+function LoadErrorCard({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div
+      role="alert"
+      className="bg-[#FCFBF9] rounded-[26px] p-6 text-center border border-[#C94A38]/25 shadow-xs mb-4"
+    >
+      <p className="text-sm font-semibold text-[#1C1917]">{message}</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-3 min-h-11 bg-[#191D1A] text-white rounded-full px-5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+      >
+        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /> Retry
+      </button>
+    </div>
+  );
+}
+
+/** Shown wherever a calorie estimate uses the 70 kg fallback body weight. */
+function FallbackWeightNote({ onAdd }: { onAdd: () => void }) {
+  return (
+    <p className="text-xs text-[#6B645A] mt-2">
+      Calories assume {FALLBACK_BODY_WEIGHT_KG} kg —{" "}
+      <button
+        type="button"
+        onClick={onAdd}
+        className="min-h-11 font-semibold text-[#2D6A4F] underline underline-offset-2 cursor-pointer"
+      >
+        add your weight
+      </button>
+    </p>
+  );
+}
+
 // ── ADD CARDIO MODAL COMPONENT ──────────────────────────────────────────────────
 function AddCardioModal({
   bodyWeightKg,
+  usingFallbackWeight,
   onAdd,
   onClose,
 }: {
   bodyWeightKg: number;
-  onAdd: (log: Omit<CardioLog, "id">) => void;
+  usingFallbackWeight: boolean;
+  onAdd: (log: Omit<CardioLog, "id">) => void | Promise<void>;
   onClose: () => void;
 }) {
   const [activity, setActivity] = useState<CardioActivity>("walking");
   const [duration, setDuration] = useState("20");
   const [distance, setDistance] = useState("");
+  const [adding, setAdding] = useState(false);
+  const addingRef = useRef(false);
 
   const meta = CARDIO_META[activity];
   const durationNum = parseFloat(duration) || 0;
-  const estCals = durationNum > 0 ? calcCardioCals(activity, durationNum, bodyWeightKg) : 0;
+  const durationValid = durationNum > 0 && durationNum <= CARDIO_DURATION_MAX;
+  const estCals = durationValid ? calcCardioCals(activity, durationNum, bodyWeightKg) : 0;
 
-  const handleAdd = () => {
-    if (!duration || durationNum <= 0) return;
+  const handleAdd = async () => {
+    if (!durationValid || addingRef.current) return;
     const log: Omit<CardioLog, "id"> = {
       activity,
-      durationMinutes: durationNum,
+      durationMinutes: Math.round(durationNum),
       caloriesBurned: estCals,
     };
     const parsedDist = parseFloat(distance);
     if (!Number.isNaN(parsedDist) && parsedDist > 0) {
       log.distanceKm = parsedDist;
     }
-    onAdd(log);
+    addingRef.current = true;
+    setAdding(true);
+    try {
+      await onAdd(log);
+    } finally {
+      addingRef.current = false;
+      setAdding(false);
+    }
   };
 
   return (
     <Sheet
-      title="Add Cardio & Zone 2"
+      title="Add cardio"
       onClose={onClose}
       size="sm"
       bodyClassName="space-y-4"
@@ -2875,28 +3243,28 @@ function AddCardioModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+            className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleAdd}
-            disabled={!duration || durationNum <= 0}
-            className="flex-1 bg-[#2D6A4F] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
+            disabled={!durationValid || adding}
+            className="flex-1 min-h-11 bg-[#2D6A4F] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer disabled:bg-[#D6D1C7] disabled:text-[#6B645A] disabled:cursor-not-allowed"
           >
-            Add Cardio
+            {adding ? "Saving..." : "Add cardio"}
           </button>
         </div>
       )}
     >
       {/* Activity picker */}
       <div className="mb-4">
-        <label className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-2">
-          SELECT ACTIVITY
-        </label>
-        <div className="grid grid-cols-2 gap-2">
-          {(Object.keys(CARDIO_META) as CardioActivity[]).slice(0, 6).map((act) => {
+        <span id="cardio-activity-label" className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-2">
+          ACTIVITY
+        </span>
+        <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="cardio-activity-label">
+          {(Object.keys(CARDIO_META) as CardioActivity[]).map((act) => {
             const m = CARDIO_META[act];
             const Icon = m.icon;
             const isSelected = activity === act;
@@ -2905,14 +3273,15 @@ function AddCardioModal({
                 key={act}
                 type="button"
                 onClick={() => setActivity(act)}
+                aria-pressed={isSelected}
                 className={cn(
-                  "flex items-center gap-2 p-2.5 rounded-2xl text-xs font-semibold border transition-all cursor-pointer",
+                  "min-h-11 flex items-center gap-2 p-2.5 rounded-2xl text-xs font-semibold border transition-all cursor-pointer text-left",
                   isSelected
                     ? "bg-[#2D6A4F] text-white border-[#2D6A4F]"
                     : "bg-[#F6F3EC] text-[#1C1917] border-transparent hover:border-[#1C1917]/10"
                 )}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{m.label}</span>
               </button>
             );
@@ -2923,23 +3292,27 @@ function AddCardioModal({
       {/* Duration + Distance */}
       <div className="grid grid-cols-2 gap-3 mb-4">
         <div>
-          <label className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-1">
+          <label htmlFor="cardio-duration" className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-1">
             DURATION (MIN)
           </label>
           <input
+            id="cardio-duration"
             type="number"
             inputMode="numeric"
             min={1}
+            max={CARDIO_DURATION_MAX}
             value={duration}
             onChange={(e) => setDuration(e.target.value)}
-            className="w-full bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-2 px-3 text-sm font-bold text-[#1C1917] outline-none"
+            aria-invalid={duration !== "" && !durationValid}
+            className="w-full min-h-11 bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-2 px-3 text-sm font-bold text-[#1C1917] outline-none"
           />
         </div>
         <div>
-          <label className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-1">
+          <label htmlFor="cardio-distance" className="text-xs font-bold text-[#6B645A] uppercase tracking-wider block mb-1">
             DISTANCE ({meta.unit})
           </label>
           <input
+            id="cardio-distance"
             type="number"
             inputMode="decimal"
             step="0.1"
@@ -2947,16 +3320,28 @@ function AddCardioModal({
             placeholder="optional"
             value={distance}
             onChange={(e) => setDistance(e.target.value)}
-            className="w-full bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-2 px-3 text-sm font-bold text-[#1C1917] outline-none"
+            className="w-full min-h-11 bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-2 px-3 text-sm font-bold text-[#1C1917] outline-none"
           />
         </div>
       </div>
+      {duration !== "" && !durationValid && (
+        <p className="text-xs font-semibold text-[#B8432F] -mt-2 mb-3">
+          Enter between 1 and {CARDIO_DURATION_MAX} minutes.
+        </p>
+      )}
 
       {/* Burn preview */}
       {estCals > 0 && (
-        <div className="bg-[#FADCD5]/70 border border-[#E05A47]/20 rounded-2xl p-2.5 mb-4 flex items-center gap-2 text-xs font-bold text-[#C94A38]">
-          <Flame className="w-4 h-4 text-[#B8432F]" />
-          <span>🔥 ~{estCals} kcal estimated burn</span>
+        <div className="bg-[#FADCD5]/70 border border-[#E05A47]/20 rounded-2xl p-2.5 mb-1 text-xs font-bold text-[#C94A38]">
+          <div className="flex items-center gap-2">
+            <Flame className="w-4 h-4 text-[#B8432F]" aria-hidden="true" />
+            <span>≈ {estCals} kcal (estimated)</span>
+          </div>
+          {usingFallbackWeight && (
+            <p className="font-medium text-[#6B645A] mt-1">
+              Assumes {FALLBACK_BODY_WEIGHT_KG} kg — add your weight for a closer estimate.
+            </p>
+          )}
         </div>
       )}
     </Sheet>
