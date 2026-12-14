@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Pencil, Plus, X } from "lucide-react";
 import { INDIAN_FOOD_DATABASE } from "@/lib/ai/nutrition/database";
-import { dishBreakdown, leanerTip, leanerTipText, perPieceLine } from "@/lib/nutrition/dish-breakdown";
+import { amountLabel, dishBreakdown, leanerTip, leanerTipText, perPieceLine } from "@/lib/nutrition/dish-breakdown";
+import { DishMacroBar, DishMacroText } from "@/components/diet/DishMacroLine";
 import { changeComponentUnit, componentGrams, componentNutrition, componentNutritionIssue, RECIPE_NAMES, recipeNutrition, replaceComponent, summarizeComponents, UNKNOWN_MICROS, type ScanComponent, type Nutrition, type NutrientKey, type ScanSuggestion } from "@/lib/nutrition/scan-review";
 
 const nutrientLabels: Record<NutrientKey, string> = { vitaminAMcg: "Vitamin A (µg)", vitaminCMg: "Vitamin C (mg)", calciumMg: "Calcium (mg)", ironMg: "Iron (mg)", potassiumMg: "Potassium (mg)" };
@@ -64,7 +65,7 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
   const sub = dark ? "text-white/70" : "text-[var(--satat-text-secondary)]";
 
   return (
-    <section aria-label="Review meal components" className={cn("space-y-3", dark ? "text-white" : "text-[var(--satat-text-primary)]")}>
+    <section aria-label="Review meal components" className={cn("space-y-3", dark ? "macro-on-dark text-white" : "text-[var(--satat-text-primary)]")}>
       <div className="flex items-center justify-between gap-3">
         <h4 className={dark ? "text-xs font-bold uppercase tracking-[0.12em] text-white/60" : "font-serif text-xl"}>{dark ? "Plate components detected" : "Your meal"}</h4>
         <span className={cn("text-xs", dark ? "text-white/60" : "text-[var(--satat-text-muted)]")}>Tap to edit</span>
@@ -78,10 +79,10 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
             <button key={row.id} type="button" disabled={isEditing} aria-label={`Edit ${row.name || "food"}`} aria-expanded={editing?.row.id === row.id} aria-controls="scan-food-editor"
               onClick={event => open(event.currentTarget, row, index)}
               className={cn("flex w-full items-start gap-2 border px-3 py-2 text-left", dark ? "min-h-9 rounded-2xl border-white/[0.15] bg-white/[0.08] text-xs hover:border-white/40" : "min-h-11 rounded-2xl border-[var(--satat-border-strong)] bg-[var(--satat-bg)] text-sm hover:border-[var(--satat-sage)]")}>
-              <span className="min-w-0 flex-1 break-words"><span className="font-semibold">{row.name || "Unnamed food"}</span><span className={cn("ml-1", dark ? "text-xs text-white/70" : "text-xs text-[var(--satat-text-secondary)]")}>{row.amount} {row.unit}</span>{needsInfo ? <span className="ml-1.5 text-xs text-[var(--satat-brand)]">Check</span> : row.memoryNote ? <span title={row.memoryNote} className={cn("ml-1.5 text-xs", dark ? "text-white/70" : "text-[var(--satat-sage)]")}>Learned</span> : null}
-                {dish && <span className={cn("block text-xs tabular-nums", sub)}>{dish.proteinG} g protein · {dish.carbsG} g carbs · {dish.fatG} g fat</span>}
+              <span className="min-w-0 flex-1 break-words"><span className="font-semibold">{row.name || "Unnamed food"}</span><span className={cn("ml-1", dark ? "text-xs text-white/70" : "text-xs text-[var(--satat-text-secondary)]")}>{amountLabel(row)}</span>{needsInfo ? <span className="ml-1.5 text-xs text-[var(--satat-brand)]">Check</span> : row.memoryNote ? <span title={row.memoryNote} className={cn("ml-1.5 text-xs", dark ? "text-white/70" : "text-[var(--satat-sage)]")}>Learned</span> : null}
+                {dish && <DishMacroText dish={dish} className="mt-0.5" />}
                 {piece && <span className={cn("block text-xs", sub)}>{piece}</span>}
-                {dish && <span aria-hidden="true" className={cn("mt-1.5 block h-1 rounded-full", dark ? "bg-white/10" : "bg-[var(--satat-border)]")}><span className="block h-1 rounded-full bg-[var(--satat-sage)]" style={{ width: `${Math.max(4, Math.round(dish.share * 100))}%` }} /></span>}</span>
+                {dish && <DishMacroBar dish={dish} trackClassName={dark ? "bg-white/10" : "bg-[var(--satat-border)]"} />}</span>
               {dish && <span className="shrink-0 text-sm font-bold tabular-nums">{dish.calories}<span className={cn("ml-0.5 text-xs font-normal", sub)}>kcal</span></span>}
               <Pencil aria-hidden="true" className={cn("mt-1 h-3 w-3 shrink-0", dark ? "text-white/60" : "text-[var(--satat-text-muted)]")} />
             </button>

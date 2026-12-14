@@ -82,3 +82,17 @@ export function orbitMealLine(meal: { name?: string; calories?: number; proteinG
   const dishes = mealDishes(meal as MealLike);
   return dishes.length ? [head, ...dishes.map(dish => `      – ${dishLine(dish)}`)].join("\n") : head;
 }
+
+/** "150 g", "3 pieces", "1 piece", "0.06 piece" → readable amount; trims float noise. */
+export function amountLabel(dish: Pick<DishMacros, "amount" | "unit">): string {
+  const n = Number(dish.amount);
+  if (!Number.isFinite(n)) return `${dish.amount} ${dish.unit}`.trim();
+  const shown = String(Math.round(n * 100) / 100);
+  return isPiece(dish.unit) ? `${shown} ${n === 1 ? "piece" : "pieces"}` : `${shown} ${dish.unit}`;
+}
+
+/** A counted dish under half a piece is almost certainly a bad amount (e.g. "0.06 piece" idli). */
+export function suspectAmount(dish: Pick<DishMacros, "amount" | "unit">): boolean {
+  const n = Number(dish.amount);
+  return isPiece(dish.unit) && Number.isFinite(n) && n > 0 && n < 0.5;
+}

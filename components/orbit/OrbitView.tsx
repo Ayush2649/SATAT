@@ -40,7 +40,7 @@ import type {
   OrbitActionExecuted,
 } from "@/types/orbit";
 import { classifyOrbitIntent, type OrbitIntent } from "@/lib/orbit/intentClassifier";
-import { measureOrbitViewport, ORBIT_KEYBOARD_THRESHOLD } from "@/lib/orbit/viewport";
+import { measureOrbitViewport, orbitFixedTop, ORBIT_KEYBOARD_THRESHOLD } from "@/lib/orbit/viewport";
 import Link from "next/link";
 import Sheet from "@/components/ui/Sheet";
 import { OrbitHttpError, orbitErrorMessage } from "@/components/orbit/orbitErrors";
@@ -265,7 +265,8 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
           }
           if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
         }
-        setIosViewport({ top: vv.offsetTop + headerHeight, height: availableHeight });
+        // Read the offset after the scroll reset above, and only while the keyboard is open.
+        setIosViewport({ top: orbitFixedTop({ keyboardOpen, offsetTop: vv.offsetTop, headerHeight }), height: availableHeight });
       } else {
         setIosViewport(null);
       }

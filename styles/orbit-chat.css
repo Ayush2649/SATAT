@@ -36,13 +36,14 @@
   position: relative; border: 1px solid var(--border-strong); border-radius: 24px; background: var(--surface);
   box-shadow: 0 6px 24px color-mix(in srgb, var(--satat-anchor-dark) 5%, transparent);
 }
-.orbit-chat-input-shell:focus-within { border-color: var(--satat-sage); }
+.orbit-chat-input-shell:focus-within { border-color: var(--satat-sage); box-shadow: 0 0 0 3px color-mix(in srgb, var(--satat-sage) 28%, transparent); }
 .orbit-chat-input {
   display: block; width: 100%; min-height: 54px; max-height: 120px; padding: 1rem 1rem .5rem;
   border: 0; outline: none; box-shadow: none; resize: none; background: transparent;
   color: var(--text-primary); font: inherit; font-size: 16px; line-height: 1.5;
 }
-.orbit-chat-input:focus, .orbit-chat-input:focus-visible { outline: none; box-shadow: none; }
+/* The rounded shell shows focus (above); beat the global :focus-visible outline so no square box appears inside it. */
+.orbit-chat-input-shell .orbit-chat-input:focus, .orbit-chat-input-shell .orbit-chat-input:focus-visible { outline: none !important; box-shadow: none; }
 .orbit-chat-input::placeholder { color: var(--text-muted); }
 /* The app's legacy dark textarea rule otherwise paints square corners over this shared shell. */
 html.dark .orbit-chat-input { background-color: transparent !important; color: var(--text-primary) !important; }
