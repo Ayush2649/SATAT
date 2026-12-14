@@ -35,6 +35,7 @@ import VoiceMealModal from "@/components/diet/VoiceMealModal";
 import MealScannerModal from "@/components/diet/MealScannerModal";
 import AvailableMicronutrients from "@/components/diet/AvailableMicronutrients";
 import MacroDonutBreakdown from "@/components/diet/MacroDonutBreakdown";
+import MealDishList from "@/components/diet/MealDishList";
 import { resolveDishThumbnail, formatMealTimeAndCategory } from "@/lib/diet/dishMatcher";
 import { cn, todayString, formatDate, localDateString } from "@/lib/utils";
 import {
@@ -1363,6 +1364,7 @@ function MealCard({
               fat={meal.macros.fatG}
               protein={meal.macros.proteinG}
             />
+            <MealDishList meal={meal} />
             <AvailableMicronutrients meal={meal} />
           </div>
 

@@ -7,6 +7,7 @@ import { buildOrbitContext } from "@/lib/orbit/contextEngine";
 import { inferContextRequirements } from "@/lib/orbit/contextRequirement";
 import { resolveTemporalReference } from "@/lib/orbit/temporalResolver";
 import { serializeOrbitContext } from "@/lib/orbit/contextSerializer";
+import { orbitMealLine } from "@/lib/nutrition/dish-breakdown";
 import { TEXT_FALLBACK, TEXT_RECOVERY_FALLBACK, MAX_TOKENS } from "@/lib/ai/models";
 import { parseAriaRequestBody } from "@/lib/orbit/requestSchema";
 import { fitSystemPrompt } from "@/lib/orbit/promptBudget";
@@ -667,7 +668,7 @@ Focus on exercise programming, form, sets/reps, progressive overload, muscle gro
     const remainingCalories = Math.max(0, targetCalories - totals.calories);
 
     const mealLines = todayMeals.length > 0
-      ? todayMeals.map((m: any) => `  • ${m.name}: ${m.macros?.calories ?? m.calories ?? 0} kcal | ${m.macros?.proteinG ?? m.proteinG ?? 0}g P | ${m.macros?.carbsG ?? m.carbsG ?? 0}g C | ${m.macros?.fatG ?? m.fatG ?? 0}g F`).join("\n")
+      ? todayMeals.map((m: any) => orbitMealLine(m)).join("\n")
       : "  (nothing logged yet today)";
 
     const recentMealsList = (orbitContext?.meals?.all || []).slice(0, 10);
@@ -688,7 +689,8 @@ Recent Past-Week Meals: ${pastWeekMealsStr}
 1. State the exact progress clearly: "You're at **${totals.proteinG}g / ${targetProtein}g protein** logged so far today (**${remainingProtein}g remaining**)."
 2. If today's logged protein is 0g (or partial), DO NOT refuse with "I don't see any meals logged so I can't calculate your gap" and DO NOT ask the user what their target is! You already have their exact goal (${targetProtein}g Protein).
 3. Immediately provide a practical 3-meal action plan (e.g., Breakfast, Lunch, Dinner, or Post-workout snack) referencing high-protein Indian/athletic staples ${recentMealNames.length > 0 ? "and their past-week meals " : ""}(e.g. Greek yogurt, paneer, eggs, chicken, soya chunks, whey, lentils) to hit the remaining ${remainingProtein}g protein gap today.
-4. Keep the response encouraging, athletic, and directly actionable.`;
+4. Keep the response encouraging, athletic, and directly actionable.
+5. GETTING LEANER: when the user asks how to cut calories or get leaner, use the per-dish lines (– Dish amount: kcal, P/C/F) above. Name the exact dish and a new amount (e.g. "rice 150 g → 100 g saves ~65 kcal"). Trim calorie-dense, low-protein dishes first (rice, roti, fried items, sweets, added oil); keep protein dishes so the protein goal is still met. Count rotis, idlis, dosas and eggs in pieces. If a meal has no dish lines, say the per-dish split is only available for scanned meals.`;
   }
 
   if (mode === "tasks" || hasTaskFocus) {

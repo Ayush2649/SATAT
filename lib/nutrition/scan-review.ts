@@ -31,6 +31,11 @@ export function exactScanFood(name: string): FoodCompositionItem | undefined {
   const key = clean(name);
   return INDIAN_FOOD_DATABASE.find(food => [food.name, ...food.aliases].some(alias => clean(alias) === key));
 }
+/** Database food counted in pieces (roti, idli, dosa, egg…), also matching a plural name. */
+export function pieceFood(name: string): FoodCompositionItem | undefined {
+  const food = exactScanFood(name) || exactScanFood(name.trim().replace(/e?s$/i, "")) || exactScanFood(name.trim().replace(/s$/i, ""));
+  return food && /^piece$/i.test(food.defaultUnit) && food.gramsPerDefaultUnit > 0 ? food : undefined;
+}
 const oil: Nutrition = { calories: 900, proteinG: 0, carbsG: 0, fatG: 100, fiberG: 0 };
 const validNutrition = (value: Nutrition) => [value.calories, value.proteinG, value.carbsG, value.fatG].every(number => typeof number === "number" && Number.isFinite(number) && number >= 0) && (value.fiberG === undefined || Number.isFinite(value.fiberG) && value.fiberG >= 0);
 const plantain: Nutrition = { calories: 122, proteinG: 1.3, carbsG: 31.89, fatG: 0.37, fiberG: 2.3 };
@@ -67,7 +72,8 @@ export function replaceComponent(row: ScanComponent, name: string): ScanComponen
     micros: { ...UNKNOWN_MICROS }, recipe, unitWeight: undefined, nutrientSource: undefined,
     source: recipe ? "Editable reference recipe · ingredients and cooked yield need checking" : food ? "SATAT reference estimate · photo identity is unverified" : "Nutrition unavailable · choose a reference or enter per-100g values",
     sourceUrl: recipe?.ingredients.some(item => item.name.startsWith("Raw plantain")) ? PLANTAIN_SOURCE : undefined,
-    gramsPerUnit: food?.gramsPerDefaultUnit, confirmed: false, portionSource: "user" };
+    gramsPerUnit: food?.gramsPerDefaultUnit, confirmed: false, portionSource: "user",
+    ...(row.unit === "g" && !row.amount.trim() && pieceFood(name) ? { unit: "piece" } : {}) };
 }
 
 export function componentsFromScan(foods: any[]): ScanComponent[] {
@@ -82,7 +88,10 @@ export function componentsFromScan(foods: any[]): ScanComponent[] {
       COUNT_UNITS.has(normalizeUnit(food.unit || "")) &&
       [food.calories, food.proteinG, food.carbsG, food.fatG].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0)
       ? { unit: food.unit, values: { calories: food.calories / food.quantity, proteinG: food.proteinG / food.quantity, carbsG: food.carbsG / food.quantity, fatG: food.fatG / food.quantity, fiberG: (food.fiberG || 0) / food.quantity } } : undefined;
-    return { id: food.componentId || `scan-${index}`, name: food.name, amount: String(grams ?? food.quantity ?? ""), unit: grams ? "g" : food.unit || "g",
+    // Countable foods are shown in whole pieces; nutrition then follows the reference piece weight.
+    const counted = grams ? pieceFood(food.name) : undefined;
+    const pieces = counted ? Math.max(1, Math.round(grams! / counted.gramsPerDefaultUnit)) : null;
+    return { id: food.componentId || `scan-${index}`, name: food.name, amount: String(pieces ?? grams ?? food.quantity ?? ""), unit: pieces ? "piece" : grams ? "g" : food.unit || "g",
       per100g: known ? { calories: food.calories * 100 / grams, proteinG: food.proteinG * 100 / grams, carbsG: food.carbsG * 100 / grams, fatG: food.fatG * 100 / grams, fiberG: (food.fiberG || 0) * 100 / grams } : perUnit ? null : matched?.per100g || null,
       ...(perUnit ? { perUnit } : {}),
       micros: { ...UNKNOWN_MICROS }, source: food.source === "ai_estimate" ? "AI nutrition estimate · unverified" : known || matched ? "SATAT reference estimate · photo identity is unverified" : "Nutrition unavailable · enter label or prepared-recipe values",
@@ -126,7 +135,7 @@ export function componentGrams(row: ScanComponent): number | null {
     const grams = Number(row.unitWeight.grams);
     return row.unitWeight.grams.trim() && Number.isFinite(grams) && grams > 0 && grams <= 10000 ? amount * grams : null;
   }
-  const matched = exactScanFood(row.name);
+  const matched = exactScanFood(row.name) || pieceFood(row.name);
   return matched ? normalizeQuantityToGrams(matched, amount, row.unit) : null;
 }
 
