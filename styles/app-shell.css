@@ -454,7 +454,7 @@ aside nav button:not([aria-current="page"]):not([data-active="true"]):not([data-
 aside nav a[data-orbit="true"]:not([aria-current="page"]) {
   background-color: rgba(224, 90, 71, 0.12) !important;
   border: 1px solid rgba(224, 90, 71, 0.30) !important;
-  color: #C84331 !important;
+  color: #A8392A !important; /* 4.4:1 on the tinted pill was under AA */
   box-shadow: 0 4px 14px rgba(224, 90, 71, 0.12) !important;
 }
 aside nav a[data-orbit="true"]:not([aria-current="page"]):hover {
@@ -820,3 +820,22 @@ html.dark aside span[class*="rounded-full"] {
 /* Cards that stay dark in light mode: lift muted and coral text to readable contrast */
 .bg-\[\#191D1A\] .text-\[\#6B645A\] { color: #A39C91; }
 .bg-\[\#191D1A\] .text-\[\#B8432F\] { color: #EF7E6E; }
+
+/* Macro colours, matching the macro donut (carbs amber, fat terracotta, protein sage).
+   .macro-on-dark is for surfaces that are dark in both themes (the meal scanner). */
+.macro-text-carbs { color: #B45309; }
+.macro-text-fat { color: #B8432F; }
+.macro-text-protein { color: #2D6A4F; }
+.macro-bar-carbs { background-color: #F59E0B; }
+.macro-bar-fat { background-color: #E05A47; }
+.macro-bar-protein { background-color: #2D6A4F; }
+.macro-chip-carbs { background-color: #FEF3C7; color: #92400E; }
+.macro-chip-fat { background-color: #FADCD5; color: #9A3412; }
+.macro-chip-protein { background-color: #D1FAE5; color: #1B4332; }
+html.dark .macro-text-carbs, .macro-on-dark .macro-text-carbs, .macro-on-dark.macro-text-carbs { color: #FBBF24; }
+html.dark .macro-text-fat, .macro-on-dark .macro-text-fat, .macro-on-dark.macro-text-fat { color: #F28B7B; }
+html.dark .macro-text-protein, .macro-on-dark .macro-text-protein, .macro-on-dark.macro-text-protein { color: #34D399; }
+html.dark .macro-bar-protein, .macro-on-dark .macro-bar-protein { background-color: #34D399; }
+html.dark .macro-chip-carbs { background-color: rgba(245, 158, 11, 0.16); color: #FBBF24; }
+html.dark .macro-chip-fat { background-color: rgba(224, 90, 71, 0.18); color: #F28B7B; }
+html.dark .macro-chip-protein { background-color: rgba(52, 211, 153, 0.16); color: #6EE7B7; }

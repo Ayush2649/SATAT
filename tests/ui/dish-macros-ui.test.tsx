@@ -18,7 +18,9 @@ describe("logged meal: By dish", () => {
     expect(html).toContain("By dish");
     expect(html).toContain("Steamed Rice");
     expect(html).toContain("195 kcal");
-    expect(html).toContain("13 g protein");
+    expect(html).toMatch(/macro-text-protein[^>]*>13 g protein</);
+    expect(html).toContain("2 pieces");
+    expect(html).not.toContain("text-[#44403C]");
     expect(html).toContain("To make this meal leaner:");
     expect(html).toContain("Steamed Rice 150 → 100 g saves ~65 kcal");
   });
@@ -31,7 +33,11 @@ describe("scan review: dish rows", () => {
   it("shows kcal and macros on each dish, the per-piece line, and the leaner tip", () => {
     const html = renderToStaticMarkup(<ScanComponentEditor variant="dark" rows={[rice, egg]} onChange={() => {}} />);
     expect(html).toContain("195<span");
-    expect(html).toContain("4 g protein · 42 g carbs · 0 g fat");
+    expect(html).toMatch(/macro-text-protein[^>]*>4 g protein</);
+    expect(html).toMatch(/macro-text-carbs[^>]*>42 g carbs</);
+    expect(html).toMatch(/macro-text-fat[^>]*>0 g fat</);
+    expect(html).toContain("macro-bar-carbs");
+    expect(html).toContain("2 pieces");
     expect(html).toContain("1 piece ≈ 78 kcal · 6 g protein");
     expect(html).toContain("To make this meal leaner:");
   });

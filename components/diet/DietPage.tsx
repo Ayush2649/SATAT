@@ -36,6 +36,7 @@ import MealScannerModal from "@/components/diet/MealScannerModal";
 import AvailableMicronutrients from "@/components/diet/AvailableMicronutrients";
 import MacroDonutBreakdown from "@/components/diet/MacroDonutBreakdown";
 import MealDishList from "@/components/diet/MealDishList";
+import { mealDishes } from "@/lib/nutrition/dish-breakdown";
 import { resolveDishThumbnail, formatMealTimeAndCategory } from "@/lib/diet/dishMatcher";
 import { cn, todayString, formatDate, localDateString } from "@/lib/utils";
 import {
@@ -547,72 +548,51 @@ export default function DietPage() {
         </div>
       </div>
 
-      {/* ── 2. DATE NAVIGATOR CAPSULE ── */}
-      <div className="bg-[#FCFBF9] rounded-[28px] px-2 py-1 border border-[#1C1917]/[0.06] shadow-2xs flex flex-wrap items-center justify-between gap-x-1 mb-4">
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => changeDate(-1)}
-            type="button"
-            className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] flex items-center justify-center text-[#1C1917] transition-all cursor-pointer"
-            aria-label="Previous day"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            aria-pressed={date === localDateString(new Date(Date.now() - 86400000))}
-            onClick={() => {
-              const y = new Date();
-              y.setDate(y.getDate() - 1);
-              setDate(localDateString(y));
-            }}
-            className={cn(
-              "min-h-11 px-3 rounded-full text-xs font-bold transition-all cursor-pointer",
-              date === localDateString(new Date(Date.now() - 86400000))
-                ? "bg-[#191D1A] text-white"
-                : "bg-[#EFECE4] text-[#57534E] hover:text-[#191D1A]"
+      {/* ── 2. DATE NAVIGATOR: one row at every width ── */}
+      <div className="bg-[#FCFBF9] rounded-[28px] p-1 border border-[#1C1917]/[0.06] shadow-2xs flex items-center gap-1 mb-4">
+        <button
+          onClick={() => changeDate(-1)}
+          type="button"
+          className="w-11 h-11 shrink-0 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] flex items-center justify-center text-[#1C1917] transition-all cursor-pointer"
+          aria-label="Previous day"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+        <label className="min-h-11 min-w-0 flex-1 flex items-center justify-center gap-1.5 rounded-full px-2 text-sm font-bold text-[#1C1917] hover:bg-[#F6F3EC] cursor-pointer transition-all">
+          <Calendar aria-hidden className="w-4 h-4 shrink-0 text-[#2D6A4F]" />
+          <span className="truncate">
+            {isToday ? "Today" : date === localDateString(new Date(Date.now() - 86400000)) ? "Yesterday" : formatDate(date)}
+            {(isToday || date === localDateString(new Date(Date.now() - 86400000))) && (
+              <span className="font-medium text-[#6B645A]"> · {formatDate(date)}</span>
             )}
-          >
-            Yesterday
-          </button>
+          </span>
+          <input
+            type="date"
+            value={date}
+            max={today}
+            aria-label="Pick a day"
+            onChange={(e) => e.target.value && setDate(clampToToday(e.target.value, todayString()))}
+            className="sr-only"
+          />
+        </label>
+        {!isToday && (
           <button
             type="button"
-            aria-pressed={isToday}
             onClick={() => setDate(todayString())}
-            className={cn(
-              "min-h-11 px-3 rounded-full text-xs font-bold transition-all cursor-pointer",
-              isToday
-                ? "bg-[#2D6A4F] text-white"
-                : "bg-[#EFECE4] text-[#57534E] hover:text-[#191D1A]"
-            )}
+            className="min-h-11 shrink-0 px-3 rounded-full text-xs font-bold bg-[#2D6A4F] text-white transition-all cursor-pointer"
           >
             Today
           </button>
-          <button
-            onClick={() => changeDate(1)}
-            type="button"
-            disabled={date >= today}
-            className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] flex items-center justify-center text-[#1C1917] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#EFECE4]"
-            aria-label="Next day"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <label className="min-h-11 flex items-center gap-1.5 bg-[#F6F3EC] hover:bg-[#EFECE4] text-[#1C1917] rounded-full px-3 text-xs font-bold cursor-pointer transition-all">
-            <Calendar className="w-3.5 h-3.5 text-[#2D6A4F]" />
-            <span>{formatDate(date)}</span>
-            <input
-              type="date"
-              value={date}
-              max={today}
-              aria-label="Pick a day"
-              onChange={(e) => e.target.value && setDate(clampToToday(e.target.value, todayString()))}
-              className="sr-only"
-            />
-          </label>
-        </div>
+        )}
+        <button
+          onClick={() => changeDate(1)}
+          type="button"
+          disabled={date >= today}
+          className="w-11 h-11 shrink-0 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] flex items-center justify-center text-[#1C1917] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#EFECE4]"
+          aria-label="Next day"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
       </div>
 
       {/* ── MOBILE VIEW (< 1024px) ── */}
@@ -1240,9 +1220,14 @@ function MealCard({
   const photoUrl = resolveDishThumbnail(meal.name, meal.photoUrl);
   const { timeLabel, categoryLabel } = formatMealTimeAndCategory(meal.createdAt, (meal as any).mealType, meal.name);
   const cleanTitle = meal.name.replace(/^(breakfast|lunch|dinner|snack):\s*/i, "");
-  const itemsList: string[] = (meal as any).items?.length
-    ? (meal as any).items.map((it: any) => (typeof it === "string" ? it : it.name))
-    : cleanTitle.split(/,|\band\b|\bwith\b/i).map((s: string) => s.trim()).filter((s: string) => s.length > 1);
+  const scannedDishes = mealDishes(meal);
+  // Scanned meals list their real dishes; otherwise split the title on "+", "," and "and"
+  // (never "with": "Chutney with Mustard Tempering" is one dish).
+  const itemsList: string[] = scannedDishes.length
+    ? scannedDishes.map(dish => dish.name)
+    : (meal as any).items?.length
+      ? (meal as any).items.map((it: any) => (typeof it === "string" ? it : it.name))
+      : cleanTitle.split(/\s*\+\s*|,|\band\b/i).map((s: string) => s.trim()).filter((s: string) => s.length > 1);
   const kcal = Math.round(Number(meal.macros?.calories) || 0);
   const p = Math.round(Number(meal.macros?.proteinG) || 0);
   const c = Math.round(Number(meal.macros?.carbsG) || 0);
@@ -1275,24 +1260,10 @@ function MealCard({
               {timeLabel} · {plainCategoryLabel(categoryLabel)}
             </span>
             <span className="flex items-start gap-1">
-              <span className={cn("block font-bold text-[#1C1917] leading-snug min-w-0 flex-1", desktop ? "text-base mt-0.5" : "text-[15px]", !expanded && (desktop ? "truncate" : "line-clamp-1"))}>
+              <span className={cn("block font-bold text-[#1C1917] leading-snug min-w-0 flex-1", desktop ? "text-base mt-0.5" : "text-[15px]", desktop ? (!expanded && "truncate") : (expanded ? "line-clamp-2" : "line-clamp-1"))}>
                 {cleanTitle}
               </span>
               <ChevronDown aria-hidden className={cn("w-4 h-4 mt-1 shrink-0 text-[#6B645A] transition-transform duration-200", expanded && "rotate-180")} />
-            </span>
-            <span className="flex flex-wrap items-center gap-1.5 mt-1.5">
-              <span className="bg-[#FADCD5]/70 text-[#B8432F] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
-                {kcal} kcal
-              </span>
-              <span className="bg-[#D1FAE5] text-[#1B4332] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
-                {p}g P
-              </span>
-              <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
-                {c}g C
-              </span>
-              <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
-                {f}g F
-              </span>
             </span>
           </span>
         </button>
@@ -1330,17 +1301,27 @@ function MealCard({
         </div>
       </div>
 
+      {/* Calories and macros, each macro in its own colour */}
+      <div className={cn("flex flex-wrap items-center gap-1 mt-2", desktop && "pl-20")}>
+        <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap tabular-nums">{kcal} kcal</span>
+        <span className="macro-chip-protein rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap tabular-nums">{p}g protein</span>
+        <span className="macro-chip-carbs rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums">{c}g carbs</span>
+        <span className="macro-chip-fat rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums">{f}g fat</span>
+      </div>
+
       {expanded && (
         <div className="bg-[#F6F3EC] rounded-[20px] p-3.5 mt-3.5 border border-[#1C1917]/[0.04] space-y-3 animate-slide-down">
           <div>
             <span className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1">
               What&apos;s in it
             </span>
-            <p className={cn("font-semibold text-[#1C1917] leading-relaxed", desktop ? "text-sm" : "text-xs")}>
-              {cleanTitle}
-            </p>
+            {itemsList.length <= 1 && (
+              <p className={cn("font-semibold text-[#1C1917] leading-relaxed", desktop ? "text-sm" : "text-xs")}>
+                {cleanTitle}
+              </p>
+            )}
             {itemsList.length > 1 && (
-              <div className="flex flex-wrap gap-1.5 mt-2">
+              <div className="flex flex-wrap gap-1.5">
                 {itemsList.map((it, idx) => (
                   <span
                     key={idx}
@@ -1368,21 +1349,22 @@ function MealCard({
             <AvailableMicronutrients meal={meal} />
           </div>
 
-          <div className="pt-2 flex flex-wrap items-center justify-end gap-2 border-t border-[#1C1917]/[0.06]">
+          <div className={cn("pt-3 gap-2 border-t border-[#1C1917]/[0.06]", desktop ? "flex flex-wrap items-center justify-end" : "grid grid-cols-3")}>
             {!desktop && (
               <button
                 type="button"
                 onClick={onSaveForLater}
-                className="h-11 px-4 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+                aria-label={`Save ${cleanTitle} for later`}
+                className="h-11 px-3 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95"
               >
-                <BookmarkPlus className="w-3.5 h-3.5 text-[#2D6A4F]" />
-                <span>Save for later</span>
+                <BookmarkPlus aria-hidden className="w-3.5 h-3.5 text-[#2D6A4F]" />
+                <span>Save</span>
               </button>
             )}
             <button
               type="button"
               onClick={onEdit}
-              className="h-11 px-4 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+              className="h-11 px-3 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95"
             >
               <Pencil className="w-3.5 h-3.5 text-[#2D6A4F]" />
               <span>Edit</span>
@@ -1390,7 +1372,7 @@ function MealCard({
             <button
               type="button"
               onClick={onDelete}
-              className="h-11 px-4 rounded-full bg-[#FADCD5] hover:bg-[#F4C4B8] text-[#B53928] border border-[#E05A47]/25 text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+              className="h-11 px-3 rounded-full bg-[#FADCD5] hover:bg-[#F4C4B8] text-[#B53928] border border-[#E05A47]/25 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete</span>

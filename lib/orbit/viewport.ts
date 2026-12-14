@@ -20,3 +20,15 @@ export function measureOrbitViewport({ baselineHeight, visualHeight, headerHeigh
     keyboardOffset: keyboardOpen ? occlusion : 0,
   };
 }
+
+/**
+ * Top of the fixed Orbit root on iOS. While the keyboard is still animating in, WebKit
+ * reports a transient visual-viewport offset; using it then pushed the whole chat down
+ * and left an empty band above the header (video 2026-12-14). Only follow the offset
+ * once the keyboard is really open.
+ */
+export function orbitFixedTop({ keyboardOpen, offsetTop, headerHeight = 0 }: { keyboardOpen: boolean; offsetTop: number; headerHeight?: number }) {
+  const header = Number.isFinite(headerHeight) ? Math.max(0, headerHeight) : 0;
+  const offset = keyboardOpen && Number.isFinite(offsetTop) ? Math.max(0, offsetTop) : 0;
+  return offset + header;
+}

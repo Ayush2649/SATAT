@@ -1,5 +1,5 @@
 import { INDIAN_FOOD_DATABASE, type FoodCompositionItem } from "@/lib/ai/nutrition/database";
-import { normalizeQuantityToGrams, resolveFoodItem, supportsFoodUnit } from "@/lib/ai/nutrition/calculator";
+import { looksLikePieceCount, normalizeQuantityToGrams, resolveFoodItem, supportsFoodUnit } from "@/lib/ai/nutrition/calculator";
 
 export type NutrientKey = "vitaminAMcg" | "vitaminCMg" | "calciumMg" | "ironMg" | "potassiumMg";
 export type Micros = Record<NutrientKey, number | null>;
@@ -90,9 +90,11 @@ export function componentsFromScan(foods: any[]): ScanComponent[] {
       ? { unit: food.unit, values: { calories: food.calories / food.quantity, proteinG: food.proteinG / food.quantity, carbsG: food.carbsG / food.quantity, fatG: food.fatG / food.quantity, fiberG: (food.fiberG || 0) / food.quantity } } : undefined;
     // Countable foods are shown in whole pieces; nutrition then follows the reference piece weight.
     const counted = grams ? pieceFood(food.name) : undefined;
-    const pieces = counted ? Math.max(1, Math.round(grams! / counted.gramsPerDefaultUnit)) : null;
+    // Older scans could send "3 idli" as 3 g; that number is the count, and its nutrition is unusable.
+    const countSentAsGrams = !!counted && looksLikePieceCount(counted, grams!, "g");
+    const pieces = counted ? (countSentAsGrams ? grams! : Math.max(1, Math.round(grams! / counted.gramsPerDefaultUnit))) : null;
     return { id: food.componentId || `scan-${index}`, name: food.name, amount: String(pieces ?? grams ?? food.quantity ?? ""), unit: pieces ? "piece" : grams ? "g" : food.unit || "g",
-      per100g: known ? { calories: food.calories * 100 / grams, proteinG: food.proteinG * 100 / grams, carbsG: food.carbsG * 100 / grams, fatG: food.fatG * 100 / grams, fiberG: (food.fiberG || 0) * 100 / grams } : perUnit ? null : matched?.per100g || null,
+      per100g: countSentAsGrams ? counted!.per100g : known ? { calories: food.calories * 100 / grams, proteinG: food.proteinG * 100 / grams, carbsG: food.carbsG * 100 / grams, fatG: food.fatG * 100 / grams, fiberG: (food.fiberG || 0) * 100 / grams } : perUnit ? null : matched?.per100g || null,
       ...(perUnit ? { perUnit } : {}),
       micros: { ...UNKNOWN_MICROS }, source: food.source === "ai_estimate" ? "AI nutrition estimate · unverified" : known || matched ? "SATAT reference estimate · photo identity is unverified" : "Nutrition unavailable · enter label or prepared-recipe values",
       reviewNote: food.reviewNote, confirmed: false, portionSource: "photo", gramsPerUnit: matched?.gramsPerDefaultUnit,
@@ -143,6 +145,8 @@ export function componentGrams(row: ScanComponent): number | null {
 export function changeComponentUnit(row: ScanComponent, unit: string): ScanComponent {
   const next = { ...row, unit, confirmed: false, portionSource: "user" as const };
   if (normalizeUnit(row.unit) === normalizeUnit(unit)) return next;
+  // "3 g" of idli switched to pieces means 3 idlis, not 0.06 of one.
+  if (normalizeUnit(unit) === "piece" && looksLikePieceCount(pieceFood(row.name), Number(row.amount), row.unit)) return { ...next, perUnit: undefined };
   // No unmeasured density assumption when switching mass and volume.
   if (row.unit === "ml" || unit === "ml") return { ...next, amount: "", perUnit: undefined };
   const grams = componentGrams(row);

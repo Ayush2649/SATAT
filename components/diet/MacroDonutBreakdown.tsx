@@ -62,19 +62,16 @@ export default function MacroDonutBreakdown({
       key: "carbs",
       pct: carbPct,
       arcColor: "#F59E0B",
-      textColor: variant === "dark" ? "#F59E0B" : "#D97706",
     },
     {
       key: "fat",
       pct: fatPct,
       arcColor: "#E05A47",
-      textColor: variant === "dark" ? "#E05A47" : "#E05A47",
     },
     {
       key: "protein",
       pct: proteinPct,
       arcColor: "#2D6A4F",
-      textColor: variant === "dark" ? "#34D399" : "#2D6A4F",
     },
   ];
 
@@ -171,8 +168,7 @@ export default function MacroDonutBreakdown({
           {/* Column 1: Carbs */}
           <div className="px-1 min-w-0 flex flex-col items-center justify-start">
             <span
-              className="text-xs font-bold whitespace-nowrap block leading-none"
-              style={{ color: segments[0].textColor }}
+              className={cn("text-xs font-bold whitespace-nowrap block leading-none macro-text-carbs", variant === "dark" && "macro-on-dark")}
             >
               {carbPct}%
             </span>
@@ -197,8 +193,7 @@ export default function MacroDonutBreakdown({
           {/* Column 2: Fat */}
           <div className="px-1 min-w-0 flex flex-col items-center justify-start">
             <span
-              className="text-xs font-bold whitespace-nowrap block leading-none"
-              style={{ color: segments[1].textColor }}
+              className={cn("text-xs font-bold whitespace-nowrap block leading-none macro-text-fat", variant === "dark" && "macro-on-dark")}
             >
               {fatPct}%
             </span>
@@ -223,8 +218,7 @@ export default function MacroDonutBreakdown({
           {/* Column 3: Protein */}
           <div className="px-1 min-w-0 flex flex-col items-center justify-start">
             <span
-              className="text-xs font-bold whitespace-nowrap block leading-none"
-              style={{ color: segments[2].textColor }}
+              className={cn("text-xs font-bold whitespace-nowrap block leading-none macro-text-protein", variant === "dark" && "macro-on-dark")}
             >
               {proteinPct}%
             </span>

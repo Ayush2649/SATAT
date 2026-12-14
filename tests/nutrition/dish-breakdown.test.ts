@@ -88,3 +88,16 @@ describe("Orbit sees dishes", () => {
     expect(orbitMealLine({ name: "Toast", calories: 120 })).toBe("  • Toast: 120 kcal | 0g P | 0g C | 0g F");
   });
 });
+
+describe("amount labels", () => {
+  it("pluralises pieces and trims float noise", async () => {
+    const { amountLabel, suspectAmount } = await import("@/lib/nutrition/dish-breakdown");
+    expect(amountLabel({ amount: "3", unit: "piece" })).toBe("3 pieces");
+    expect(amountLabel({ amount: "1", unit: "piece" })).toBe("1 piece");
+    expect(amountLabel({ amount: "150", unit: "g" })).toBe("150 g");
+    expect(amountLabel({ amount: "0.333333", unit: "bowl" })).toBe("0.33 bowl");
+    expect(suspectAmount({ amount: "0.06", unit: "piece" })).toBe(true);
+    expect(suspectAmount({ amount: "2", unit: "piece" })).toBe(false);
+    expect(suspectAmount({ amount: "3", unit: "g" })).toBe(false);
+  });
+});
