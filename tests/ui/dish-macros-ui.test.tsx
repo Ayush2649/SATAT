@@ -1,0 +1,48 @@
+import React from "react";
+import { describe, it, expect } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+// Components use the automatic JSX runtime; vitest here compiles with the classic one.
+(globalThis as any).React = React;
+import MealDishList from "@/components/diet/MealDishList";
+import ScanComponentEditor from "@/components/diet/ScanComponentEditor";
+import { UNKNOWN_MICROS, type ScanComponent } from "@/lib/nutrition/scan-review";
+
+const row = (over: Partial<ScanComponent>): ScanComponent => ({ id: over.name!, name: "x", amount: "100", unit: "g", per100g: null, micros: { ...UNKNOWN_MICROS }, source: "", confirmed: true, portionSource: "photo", ...over });
+const rice = row({ name: "Steamed Rice", amount: "150", per100g: { calories: 130, proteinG: 2.7, carbsG: 28.2, fatG: 0.3 } });
+const egg = row({ name: "Boiled egg", amount: "2", unit: "piece", per100g: { calories: 155, proteinG: 12.6, carbsG: 1.1, fatG: 10.6 } });
+const meal = (calories: number) => ({ macros: { calories, proteinG: 0, carbsG: 0, fatG: 0 }, scanReview: { version: 1 as const, components: [rice, egg], micronutrients: { ...UNKNOWN_MICROS } } });
+
+describe("logged meal: By dish", () => {
+  it("lists each dish with its calories and macros, plus a leaner tip", () => {
+    const html = renderToStaticMarkup(<MealDishList meal={meal(350)} />);
+    expect(html).toContain("By dish");
+    expect(html).toContain("Steamed Rice");
+    expect(html).toContain("195 kcal");
+    expect(html).toContain("13 g protein");
+    expect(html).toContain("To make this meal leaner:");
+    expect(html).toContain("Steamed Rice 150 → 100 g saves ~65 kcal");
+  });
+  it("renders nothing when the meal was edited away from its dishes", () => {
+    expect(renderToStaticMarkup(<MealDishList meal={meal(900)} />)).toBe("");
+  });
+});
+
+describe("scan review: dish rows", () => {
+  it("shows kcal and macros on each dish, the per-piece line, and the leaner tip", () => {
+    const html = renderToStaticMarkup(<ScanComponentEditor variant="dark" rows={[rice, egg]} onChange={() => {}} />);
+    expect(html).toContain("195<span");
+    expect(html).toContain("4 g protein · 42 g carbs · 0 g fat");
+    expect(html).toContain("1 piece ≈ 78 kcal · 6 g protein");
+    expect(html).toContain("To make this meal leaner:");
+  });
+});
+
+describe("edit dish number display", () => {
+  it("tidies long decimals but keeps what you type", async () => {
+    const { tidyNumber } = await import("@/components/diet/ScanComponentEditor");
+    expect(tidyNumber(2.6666666667)).toBe(2.7);
+    expect(tidyNumber(28.666666)).toBe(28.7);
+    expect(tidyNumber(2.65)).toBe(2.65);
+    expect(tidyNumber(130)).toBe(130);
+  });
+});

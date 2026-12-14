@@ -4,11 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Pencil, Plus, X } from "lucide-react";
 import { INDIAN_FOOD_DATABASE } from "@/lib/ai/nutrition/database";
+import { dishBreakdown, leanerTip, leanerTipText, perPieceLine } from "@/lib/nutrition/dish-breakdown";
 import { changeComponentUnit, componentGrams, componentNutrition, componentNutritionIssue, RECIPE_NAMES, recipeNutrition, replaceComponent, summarizeComponents, UNKNOWN_MICROS, type ScanComponent, type Nutrition, type NutrientKey, type ScanSuggestion } from "@/lib/nutrition/scan-review";
 
 const nutrientLabels: Record<NutrientKey, string> = { vitaminAMcg: "Vitamin A (µg)", vitaminCMg: "Vitamin C (mg)", calciumMg: "Calcium (mg)", ironMg: "Iron (mg)", potassiumMg: "Potassium (mg)" };
 const fields: { key: keyof Nutrition; label: string }[] = [{ key: "calories", label: "Calories" }, { key: "proteinG", label: "Protein (g)" }, { key: "carbsG", label: "Carbs (g)" }, { key: "fatG", label: "Fat (g)" }];
 const inputClass = "mt-1 w-full min-w-0 rounded-xl border border-[var(--satat-border-strong)] bg-[var(--satat-surface)] px-3 py-2.5 text-sm text-[var(--satat-text-primary)]";
+
+/** Shows 2.6666666667 as 2.7, but leaves anything typed with up to 2 decimals alone. */
+export const tidyNumber = (value: number) => (/\.\d{3,}/.test(String(value)) ? Math.round(value * 10) / 10 : value);
 
 type EditingFood = { row: ScanComponent; index: number | null; suggestionId?: string };
 
@@ -55,21 +59,31 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
     close();
   };
 
+  const dishById = new Map(dishBreakdown(rows).map(dish => [dish.id, dish]));
+  const tip = leanerTip(Array.from(dishById.values()));
+  const sub = dark ? "text-white/70" : "text-[var(--satat-text-secondary)]";
+
   return (
     <section aria-label="Review meal components" className={cn("space-y-3", dark ? "text-white" : "text-[var(--satat-text-primary)]")}>
       <div className="flex items-center justify-between gap-3">
         <h4 className={dark ? "text-xs font-bold uppercase tracking-[0.12em] text-white/60" : "font-serif text-xl"}>{dark ? "Plate components detected" : "Your meal"}</h4>
         <span className={cn("text-xs", dark ? "text-white/60" : "text-[var(--satat-text-muted)]")}>Tap to edit</span>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2">
         {rows.map((row, index) => {
           const needsInfo = !!row.reviewNote || !summarizeComponents([row]).complete;
+          const dish = dishById.get(row.id);
+          const piece = perPieceLine(row);
           return (
             <button key={row.id} type="button" disabled={isEditing} aria-label={`Edit ${row.name || "food"}`} aria-expanded={editing?.row.id === row.id} aria-controls="scan-food-editor"
               onClick={event => open(event.currentTarget, row, index)}
-              className={cn("inline-flex max-w-full items-center gap-1.5 border px-3 py-2 text-left", dark ? "min-h-9 rounded-full border-white/[0.15] bg-white/[0.08] text-xs hover:border-white/40" : "min-h-11 rounded-2xl border-[var(--satat-border-strong)] bg-[var(--satat-bg)] text-sm hover:border-[var(--satat-sage)]")}>
-              <span className="min-w-0 break-words"><span className="font-semibold">{row.name || "Unnamed food"}</span><span className={cn("ml-1", dark ? "text-xs text-white/70" : "text-xs text-[var(--satat-text-secondary)]")}>{row.amount} {row.unit}</span>{needsInfo ? <span className="ml-1.5 text-xs text-[var(--satat-brand)]">Check</span> : row.memoryNote ? <span title={row.memoryNote} className={cn("ml-1.5 text-xs", dark ? "text-white/70" : "text-[var(--satat-sage)]")}>Learned</span> : null}</span>
-              <Pencil aria-hidden="true" className={cn("h-3 w-3 shrink-0", dark ? "text-white/60" : "text-[var(--satat-text-muted)]")} />
+              className={cn("flex w-full items-start gap-2 border px-3 py-2 text-left", dark ? "min-h-9 rounded-2xl border-white/[0.15] bg-white/[0.08] text-xs hover:border-white/40" : "min-h-11 rounded-2xl border-[var(--satat-border-strong)] bg-[var(--satat-bg)] text-sm hover:border-[var(--satat-sage)]")}>
+              <span className="min-w-0 flex-1 break-words"><span className="font-semibold">{row.name || "Unnamed food"}</span><span className={cn("ml-1", dark ? "text-xs text-white/70" : "text-xs text-[var(--satat-text-secondary)]")}>{row.amount} {row.unit}</span>{needsInfo ? <span className="ml-1.5 text-xs text-[var(--satat-brand)]">Check</span> : row.memoryNote ? <span title={row.memoryNote} className={cn("ml-1.5 text-xs", dark ? "text-white/70" : "text-[var(--satat-sage)]")}>Learned</span> : null}
+                {dish && <span className={cn("block text-xs tabular-nums", sub)}>{dish.proteinG} g protein · {dish.carbsG} g carbs · {dish.fatG} g fat</span>}
+                {piece && <span className={cn("block text-xs", sub)}>{piece}</span>}
+                {dish && <span aria-hidden="true" className={cn("mt-1.5 block h-1 rounded-full", dark ? "bg-white/10" : "bg-[var(--satat-border)]")}><span className="block h-1 rounded-full bg-[var(--satat-sage)]" style={{ width: `${Math.max(4, Math.round(dish.share * 100))}%` }} /></span>}</span>
+              {dish && <span className="shrink-0 text-sm font-bold tabular-nums">{dish.calories}<span className={cn("ml-0.5 text-xs font-normal", sub)}>kcal</span></span>}
+              <Pencil aria-hidden="true" className={cn("mt-1 h-3 w-3 shrink-0", dark ? "text-white/60" : "text-[var(--satat-text-muted)]")} />
             </button>
           );
         })}
@@ -78,6 +92,7 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
           <Plus aria-hidden="true" className="h-4 w-4" /> Add food
         </button>
       </div>
+      {tip && <p role="note" className={cn("rounded-2xl px-3 py-2 text-xs", dark ? "bg-white/[0.06] text-white/85" : "bg-[var(--satat-bg)] text-[var(--satat-text-secondary)]")}><span className="font-semibold">To make this meal leaner:</span> {leanerTipText(tip)}</p>}
       {suggestions.length > 0 && <div className="space-y-2 text-xs" aria-label="Possible missing dishes">
         <p className={dark ? "text-white/75" : "text-[var(--satat-text-secondary)]"}>Anything missing? {suggestions.length} possible {suggestions.length === 1 ? "dish" : "dishes"} to check.</p>
         {suggestions.slice(0, 1).map(item => <div key={item.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--satat-border)] px-3 py-2">
@@ -125,6 +140,7 @@ function FoodForm({ row, index, onChange }: { row: ScanComponent; index: number;
         <label className="text-xs font-medium">Unit<select aria-label={`Food ${index + 1} unit`} value={row.unit} onChange={event => onChange(changeComponentUnit(row, event.target.value))} className={inputClass}>{Array.from(new Set([row.unit, "g", "ml", "piece", "bowl", "serving"])).map(unit => <option key={unit} value={unit}>{unit}</option>)}</select></label>
       </div>
       {row.unit === "g" && <button type="button" onClick={() => update(row.id, { amount: String(Math.max(0, Number(row.amount) || 0) + 50), portionSource: "user" })} className="rounded-full border border-[var(--satat-border-strong)] bg-[var(--satat-surface)] px-3 py-1.5 text-xs">+ 50 g</button>}
+      {/^(piece|pieces)$/.test(row.unit) && <button type="button" onClick={() => update(row.id, { amount: String(Math.max(0, Number(row.amount) || 0) + 1), portionSource: "user" })} className="rounded-full border border-[var(--satat-border-strong)] bg-[var(--satat-surface)] px-3 py-1.5 text-xs">+ 1 piece</button>}
       {countedUnit && !perUnitBasis && <label className="block text-xs font-medium">Weight of 1 {row.unit} (g)
         <input type="number" inputMode="decimal" min="0.1" step="any" aria-label={`Food ${index + 1} weight per unit grams`} value={row.unitWeight?.unit === row.unit ? row.unitWeight.grams : ""}
           onChange={event => update(row.id, { unitWeight: event.target.value.trim() ? { unit: row.unit, grams: event.target.value } : undefined, portionSource: "user" })} className={inputClass} />
@@ -155,7 +171,7 @@ function FoodForm({ row, index, onChange }: { row: ScanComponent; index: number;
           source: "User-entered nutrition · check label and cooked/raw basis", sourceUrl: undefined, micros: { ...UNKNOWN_MICROS }, nutrientSource: undefined,
         })} className={inputClass}><option value="per_100g">Per 100 g prepared food</option>{countedUnit && <option value="per_unit">Per 1 {row.unit}</option>}</select></label>
         <p className="text-xs mt-2">Values {perUnitBasis ? `per 1 ${row.unit}, not the total for all ${row.amount || "your"} ${row.unit}` : "per 100 g prepared food"}. Enter 0 explicitly for absent nutrients. Blank means unknown.</p>
-        <div className="grid grid-cols-2 gap-2 mt-2">{fields.map(field => <label key={field.key} className="text-xs">{field.label}<input aria-label={`Food ${index + 1} ${field.label} per ${perUnitBasis ? `1 ${row.unit}` : "100g"}`} type="number" inputMode="decimal" min="0" step="any" value={labelValues && Number.isFinite(labelValues[field.key]) ? labelValues[field.key] : ""} onChange={event => {
+        <div className="grid grid-cols-2 gap-2 mt-2">{fields.map(field => <label key={field.key} className="text-xs">{field.label}<input aria-label={`Food ${index + 1} ${field.label} per ${perUnitBasis ? `1 ${row.unit}` : "100g"}`} type="number" inputMode="decimal" min="0" step="any" value={labelValues && Number.isFinite(labelValues[field.key]) ? tidyNumber(labelValues[field.key]!) : ""} onChange={event => {
           const values = { ...emptyNutrition, ...labelValues, [field.key]: event.target.value.trim() ? Number(event.target.value) : NaN };
           update(row.id, { per100g: perUnitBasis ? null : values, perUnit: perUnitBasis ? { unit: row.unit, values } : undefined,
             source: "User-entered nutrition · check label and cooked/raw basis", sourceUrl: undefined, micros: { ...UNKNOWN_MICROS }, nutrientSource: undefined });

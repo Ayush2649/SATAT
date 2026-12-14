@@ -4,6 +4,7 @@
  * Only includes the fields required for coaching and omits raw database internals.
  */
 import type { OrbitContext } from '@/types';
+import { dishLine, mealDishes } from '@/lib/nutrition/dish-breakdown';
 
 /** Compute aggregated nutrition totals from an array of MealEntry. */
 function computeNutritionTotals(meals: any[]) {
@@ -26,6 +27,12 @@ function computeNutritionTotals(meals: any[]) {
   return totals;
 }
 
+/** Per-dish lines for scanned meals, so Orbit can say which dish to trim. */
+function dishesField(m: any) {
+  const dishes = mealDishes(m);
+  return dishes.length ? { dishes: dishes.map(dishLine) } : {};
+}
+
 /** Sanitize a meal to essential fields for token efficiency */
 function sanitizeMeal(m: any) {
   if (!m) return null;
@@ -40,6 +47,7 @@ function sanitizeMeal(m: any) {
       fatG: m.macros?.fatG ?? 0,
       ...(m.macros?.fiberG !== undefined ? { fiberG: m.macros.fiberG } : {}),
     },
+    ...dishesField(m),
   };
 }
 
