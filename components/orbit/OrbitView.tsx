@@ -482,7 +482,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
         });
 
         if (!res.ok) {
-          throw new OrbitHttpError(res.status);
+          throw new OrbitHttpError(res.status, res.status === 429 ? (await res.json().catch(() => null))?.error : undefined);
         }
 
         const data = await res.json();
@@ -603,7 +603,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
       });
 
       if (!res.ok) {
-        throw new OrbitHttpError(res.status);
+        throw new OrbitHttpError(res.status, res.status === 429 ? (await res.json().catch(() => null))?.error : undefined);
       }
 
       const data = await res.json();

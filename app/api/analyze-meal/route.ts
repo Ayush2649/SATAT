@@ -1,4 +1,5 @@
 import { includesIngredient } from "@/lib/nutrition/hints";
+import { aiLimitGuard } from "@/lib/ai/usageLimit";
 import { buildScanInventory } from "@/lib/nutrition/scan-review";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -115,6 +116,8 @@ function mergeCandidates(
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const limited = await aiLimitGuard(session, "scan");
+  if (limited) return limited;
 
   const body = await req.json();
   const { imageBase64, mimeType, hint } = body as {

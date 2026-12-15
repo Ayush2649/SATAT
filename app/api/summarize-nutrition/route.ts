@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { aiLimitGuard } from "@/lib/ai/usageLimit";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { callText } from "@/lib/ai/groq";
@@ -9,6 +10,8 @@ export const maxDuration = 30;
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const limited = await aiLimitGuard(session, "summary");
+  if (limited) return limited;
 
   const { meals, goals, totals } = await req.json();
 

@@ -10,6 +10,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+// Request limits have their own tests (tests/ai); these tests send many calls as one user.
+vi.mock("@/lib/ai/usageLimit", () => ({ aiLimitGuard: async () => null }));
 import { POST } from "@/app/api/diet/barcode/route";
 import { NextRequest } from "next/server";
 

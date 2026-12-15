@@ -73,6 +73,7 @@ describe("S7 — Orbit errors say what happened", () => {
   it("maps offline, 429, 401 and server errors", () => {
     expect(orbitErrorMessage(new TypeError("Failed to fetch"), false)).toMatch(/offline/i);
     expect(orbitErrorMessage(new OrbitHttpError(429), true)).toBe("Too many requests — try again in a minute.");
+    expect(orbitErrorMessage(new OrbitHttpError(429, "You've used today's 150 Orbit messages. They reset at midnight."), true)).toBe("You've used today's 150 Orbit messages. They reset at midnight.");
     expect(orbitErrorMessage(new OrbitHttpError(401), true)).toBe("Please sign in again.");
     expect(orbitErrorMessage(new OrbitHttpError(503), true)).toMatch(/trouble/i);
     expect(orbitErrorMessage(new TypeError("Failed to fetch"), true)).toMatch(/couldn't connect/i);

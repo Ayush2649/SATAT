@@ -1522,7 +1522,7 @@ function AddMealModal({
         setFat(String(Math.round(Number(data.fatG))));
 
         setEstimated(true);
-      } else { setEstimateError("Could not estimate this dish. Enter the nutrition manually or try again."); }
+      } else { setEstimateError(data.code === "AI_LIMIT" ? `${data.error} Enter the nutrition manually for now.` : "Could not estimate this dish. Enter the nutrition manually or try again."); }
     } catch {
       if (version === estimateVersion.current) setEstimateError("Could not estimate this dish. Enter the nutrition manually or try again.");
     } finally {

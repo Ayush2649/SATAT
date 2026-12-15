@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { aiLimitGuard } from "@/lib/ai/usageLimit";
 import Groq, { toFile } from "groq-sdk";
 import { z } from "zod";
 import { getServerSession } from "next-auth";
@@ -81,6 +82,8 @@ const CARDIO_ACTIVITIES = new Set([
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const limited = await aiLimitGuard(session, "voice");
+  if (limited) return limited;
 
   let transcript = "";
 
