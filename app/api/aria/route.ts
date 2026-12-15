@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { aiLimitGuard } from "@/lib/ai/usageLimit";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getUserKey } from "@/lib/auth/userKey";
@@ -148,6 +149,8 @@ export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   const tAuth = Date.now();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const limited = await aiLimitGuard(session, "orbit");
+  if (limited) return limited;
 
   const userId = getUserKey(session) || (session.user as any)?.id || session.user?.email || "";
   const userName = session.user?.name?.split(" ")[0] ?? "there";

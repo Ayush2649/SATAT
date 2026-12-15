@@ -12,6 +12,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { aiLimitGuard } from "@/lib/ai/usageLimit";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
@@ -439,6 +440,8 @@ export async function POST(req: NextRequest) {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const limited = await aiLimitGuard(session, "estimate");
+  if (limited) return limited;
 
   try {
     const body = await req.json();

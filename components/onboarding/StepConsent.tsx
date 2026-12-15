@@ -148,7 +148,7 @@ export function StepConsent({
                 I understand the operating scope and agree to Terms
               </span>
               <span className="text-xs text-[#57534E] mt-0.5 block leading-relaxed">
-                I agree to the Satat Terms of Service, Privacy Policy, and safety guidelines.
+                I agree to the Satat <a href="/terms" target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()} className="font-semibold text-[#2D6A4F] underline underline-offset-2">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()} className="font-semibold text-[#2D6A4F] underline underline-offset-2">Privacy Policy</a>, including that meal photos, voice and Orbit messages are processed by AI services.
               </span>
             </div>
           </label>

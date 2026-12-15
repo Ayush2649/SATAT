@@ -40,6 +40,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+// Request limits have their own tests (tests/ai); these tests send many calls as one user.
+vi.mock("@/lib/ai/usageLimit", () => ({ aiLimitGuard: async () => null }));
 import { routeFoodItems, MIN_ESTIMATION_CONFIDENCE } from "@/lib/ai/nutrition/router";
 import {
   estimateNutritionBatch,

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { aiLimitGuard } from "@/lib/ai/usageLimit";
+import { checkAudio } from "@/lib/ai/uploadLimits";
 import Groq, { toFile } from "groq-sdk";
 import { z } from "zod";
 import { getServerSession } from "next-auth";
@@ -81,6 +83,8 @@ const CARDIO_ACTIVITIES = new Set([
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const limited = await aiLimitGuard(session, "voice");
+  if (limited) return limited;
 
   let transcript = "";
 
@@ -88,6 +92,8 @@ export async function POST(req: NextRequest) {
     const form = await req.formData();
     const audio = form.get("audio") as File | null;
     if (!audio) return NextResponse.json({ error: "No audio" }, { status: 400 });
+    const audioProblem = checkAudio(audio);
+    if (audioProblem) return NextResponse.json({ error: audioProblem.error }, { status: audioProblem.status });
 
     // ── 1. Transcribe with Whisper ──
     const buf = Buffer.from(await audio.arrayBuffer());
