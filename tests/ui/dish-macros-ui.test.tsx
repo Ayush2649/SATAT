@@ -52,3 +52,15 @@ describe("edit dish number display", () => {
     expect(tidyNumber(130)).toBe(130);
   });
 });
+
+describe("scan review: dishes to confirm are loud", () => {
+  it("marks the row, says why, and tells the user to tap it", () => {
+    const unclear = { ...rice, id: "idli", name: "Idli", confirmed: false, reviewNote: "Check this dish and its amount; the photo was unclear." };
+    const html = renderToStaticMarkup(<ScanComponentEditor variant="dark" rows={[unclear, egg]} onChange={() => {}} />);
+    expect(html.match(/data-needs-check="true"/g)?.length).toBe(1);
+    expect(html).toContain("Needs check");
+    expect(html).toContain("the photo was unclear");
+    expect(html).toContain("Tap to confirm");
+    expect(html).toContain("Edit Idli, needs your confirmation");
+  });
+});

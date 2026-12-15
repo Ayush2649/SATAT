@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { Pencil, Plus, X } from "lucide-react";
+import { AlertTriangle, Pencil, Plus, X } from "lucide-react";
 import { INDIAN_FOOD_DATABASE } from "@/lib/ai/nutrition/database";
 import { amountLabel, dishBreakdown, leanerTip, leanerTipText, perPieceLine } from "@/lib/nutrition/dish-breakdown";
 import { DishMacroBar, DishMacroText } from "@/components/diet/DishMacroLine";
@@ -76,13 +76,14 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
           const dish = dishById.get(row.id);
           const piece = perPieceLine(row);
           return (
-            <button key={row.id} type="button" disabled={isEditing} aria-label={`Edit ${row.name || "food"}`} aria-expanded={editing?.row.id === row.id} aria-controls="scan-food-editor"
+            <button key={row.id} type="button" disabled={isEditing} aria-label={`Edit ${row.name || "food"}${needsInfo ? ", needs your confirmation" : ""}`} data-needs-check={needsInfo || undefined} aria-expanded={editing?.row.id === row.id} aria-controls="scan-food-editor"
               onClick={event => open(event.currentTarget, row, index)}
-              className={cn("flex w-full items-start gap-2 border px-3 py-2 text-left", dark ? "min-h-9 rounded-2xl border-white/[0.15] bg-white/[0.08] text-xs hover:border-white/40" : "min-h-11 rounded-2xl border-[var(--satat-border-strong)] bg-[var(--satat-bg)] text-sm hover:border-[var(--satat-sage)]")}>
-              <span className="min-w-0 flex-1 break-words"><span className="font-semibold">{row.name || "Unnamed food"}</span><span className={cn("ml-1", dark ? "text-xs text-white/70" : "text-xs text-[var(--satat-text-secondary)]")}>{amountLabel(row)}</span>{needsInfo ? <span className="ml-1.5 text-xs text-[var(--satat-brand)]">Check</span> : row.memoryNote ? <span title={row.memoryNote} className={cn("ml-1.5 text-xs", dark ? "text-white/70" : "text-[var(--satat-sage)]")}>Learned</span> : null}
+              className={cn("flex w-full items-start gap-2 border px-3 py-2 text-left", dark ? "min-h-9 rounded-2xl text-xs" : "min-h-11 rounded-2xl text-sm", needsInfo ? (dark ? "border-2 border-[#FBBF24] bg-[#FBBF24]/[0.12]" : "border-2 border-[#B45309] bg-[#FEF3C7]") : (dark ? "border-white/[0.15] bg-white/[0.08] hover:border-white/40" : "border-[var(--satat-border-strong)] bg-[var(--satat-bg)] hover:border-[var(--satat-sage)]"))}>
+              <span className="min-w-0 flex-1 break-words"><span className="font-semibold">{row.name || "Unnamed food"}</span><span className={cn("ml-1", dark ? "text-xs text-white/70" : "text-xs text-[var(--satat-text-secondary)]")}>{amountLabel(row)}</span>{needsInfo ? <span className={cn("ml-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 align-middle text-xs font-bold", dark ? "bg-[#FBBF24] text-[#1A1410]" : "bg-[#B45309] text-white")}><AlertTriangle aria-hidden="true" className="h-3 w-3" />Needs check</span> : row.memoryNote ? <span title={row.memoryNote} className={cn("ml-1.5 text-xs", dark ? "text-white/70" : "text-[var(--satat-sage)]")}>Learned</span> : null}
                 {dish && <DishMacroText dish={dish} className="mt-0.5" />}
                 {piece && <span className={cn("block text-xs", sub)}>{piece}</span>}
-                {dish && <DishMacroBar dish={dish} trackClassName={dark ? "bg-white/10" : "bg-[var(--satat-border)]"} />}</span>
+                {dish && <DishMacroBar dish={dish} trackClassName={dark ? "bg-white/10" : "bg-[var(--satat-border)]"} />}
+                {needsInfo && <span className={cn("mt-1.5 block text-xs font-medium", dark ? "text-[#FDE68A]" : "text-[#78350F]")}>{row.reviewNote || "Nutrition is missing for this dish."} <span className="font-bold underline underline-offset-2">Tap to confirm.</span></span>}</span>
               {dish && <span className="shrink-0 text-sm font-bold tabular-nums">{dish.calories}<span className={cn("ml-0.5 text-xs font-normal", sub)}>kcal</span></span>}
               <Pencil aria-hidden="true" className={cn("mt-1 h-3 w-3 shrink-0", dark ? "text-white/60" : "text-[var(--satat-text-muted)]")} />
             </button>
@@ -108,14 +109,14 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
             <h4 className="font-semibold text-sm">{editing.index === null ? "Add a food" : "Edit dish"}</h4>
             <button type="button" aria-label="Close food editor" onClick={close} className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--satat-surface-inset)]"><X className="h-4 w-4" /></button>
           </div>
-          {editing.row.reviewNote && <p role="status" className="text-xs text-[var(--satat-brand)]">{editing.row.reviewNote}</p>}
+          {editing.row.reviewNote && <p role="status" className="flex items-start gap-2 rounded-xl border border-[#B45309]/40 bg-[#FEF3C7] px-3 py-2 text-xs font-medium text-[#78350F]"><AlertTriangle aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{editing.row.reviewNote} Fix the name or amount if needed, then tap Confirm dish.</span></p>}
           {editing.row.memoryNote && <p className="text-xs text-[var(--satat-text-secondary)]">{editing.row.memoryNote}</p>}
           <FoodForm row={editing.row} index={editing.index ?? rows.length} onChange={row => setEditing({ ...editing, row })} />
           <div className="flex items-center justify-between gap-3">
-            {editing.index !== null ? <button type="button" className="text-xs text-[var(--satat-brand)] underline" onClick={() => { onChange(rows.filter(row => row.id !== editing.row.id)); close(); }}>Remove dish</button> : <span />}
+            {editing.index !== null ? <button type="button" className="min-h-11 text-xs text-[#B8432F] underline" onClick={() => { onChange(rows.filter(row => row.id !== editing.row.id)); close(); }}>Remove dish</button> : <span />}
             <div className="flex gap-2">
               <button type="button" onClick={close} className="min-h-11 px-3 text-sm">Cancel</button>
-              <button type="button" onClick={save} disabled={!summarizeComponents([editing.row]).complete} className="min-h-11 rounded-full bg-[var(--satat-sage)] px-4 text-sm font-semibold text-white disabled:opacity-40">{editing.index === null ? "Add food" : "Save changes"}</button>
+              <button type="button" onClick={save} disabled={!summarizeComponents([editing.row]).complete} className="min-h-11 rounded-full bg-[#2D6A4F] px-4 text-sm font-semibold text-white disabled:opacity-40">{editing.index === null ? "Add food" : editing.row.reviewNote ? "Confirm dish" : "Save changes"}</button>
             </div>
           </div>
         </div>
