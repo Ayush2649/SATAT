@@ -861,6 +861,13 @@ export default function WorkoutPage() {
           bodyWeightKg: bwKg,
         }),
       });
+      if (res.status === 429) {
+        const limit = await res.json().catch(() => null);
+        if (limit?.code === "AI_LIMIT" && limit.error) {
+          toast(`${limit.error} Your workout is still here.`, "info");
+          return;
+        }
+      }
       if (!res.ok) throw new Error(`summarize-workout ${res.status}`);
       const data = await res.json();
       if (data.summary) {
