@@ -1,7 +1,7 @@
 "use client";
 
 import ScanComponentEditor from "@/components/diet/ScanComponentEditor";
-import { componentsForSave, componentsFromScan, restoreScanDraft, summarizeComponents, type ScanComponent, type ScanSuggestion } from "@/lib/nutrition/scan-review";
+import { checkBannerText, componentsForSave, componentsFromScan, dishesToCheck, logButtonText, restoreScanDraft, summarizeComponents, type ScanComponent, type ScanSuggestion } from "@/lib/nutrition/scan-review";
 import { includesIngredient } from "@/lib/nutrition/hints";
 import Sheet from "@/components/ui/Sheet";
 import React, { useState, useRef, useEffect } from "react";
@@ -10,6 +10,7 @@ import {
   X,
   Camera,
   AlertCircle,
+  AlertTriangle,
   Loader2,
   Sparkles,
   Plus,
@@ -433,6 +434,18 @@ export default function MealScannerModal({
   const componentSummary = summarizeComponents(components);
   const { calories: currentCalories, proteinG: currentProtein, carbsG: currentCarbs, fatG: currentFat } = componentSummary.totals;
   const needsInventoryReview = suggestions.length > 0 || components.some(row => !!row.reviewNote);
+  const toCheck = dishesToCheck(components);
+  const checkBanner = checkBannerText(toCheck);
+  const reviewRef = useRef<HTMLDivElement>(null);
+  /** Takes the user straight to the next thing that blocks logging, instead of a greyed-out button. */
+  const goToNextCheck = () => {
+    const root = reviewRef.current;
+    const target = root?.querySelector<HTMLButtonElement>('[data-needs-check="true"]') ?? root?.querySelector<HTMLButtonElement>('[aria-label="Possible missing dishes"] button');
+    if (!target) return;
+    target.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (target.dataset.needsCheck) target.click(); else target.focus();
+  };
+  const blockedOnReview = !editingFood && !saving && (toCheck.length > 0 || suggestions.length > 0);
   const componentNames = Array.from(new Set(components.map(row => row.name.trim()).filter(Boolean)));
   const scanTitle = components.some(row => row.portionSource === "user") || !result?.name || result.name === "Saved meal review" ? "Your meal" : componentNames.length === 1 ? componentNames[0] : result.name;
   const detectedDishName = components.map(row => row.name.trim()).filter(Boolean).join(" + ") || "Meal estimate";
@@ -538,7 +551,7 @@ export default function MealScannerModal({
                 <div className="rounded-[26px] overflow-hidden relative aspect-[4/3] bg-[var(--satat-bg)] border border-[var(--satat-border)] group">
                   <NextImage src={preview} alt="User plate scan" fill unoptimized className={showFullPhoto ? "object-contain" : "object-cover"} />
                   {!scanning && <button type="button" aria-label={showFullPhoto ? "Fill meal photo frame" : "Show full meal photo"} onClick={() => setShowFullPhoto(value => !value)} className="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--satat-anchor-dark)]/[0.85] text-white shadow-sm">{showFullPhoto ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>}
-                  {result && !scanning && !isNoFoodDetected && <div className="absolute bottom-3 left-3 rounded-full bg-[var(--satat-anchor-dark)]/90 px-3 py-1.5 text-xs font-medium text-white">Portions estimated · review below</div>}
+                  {result && !scanning && !isNoFoodDetected && <div className="absolute bottom-3 left-3 rounded-full bg-[rgba(20,24,21,0.85)] px-3 py-1.5 text-xs font-medium text-white">Portions estimated · review below</div>}
 
                   <div className="absolute top-3.5 left-3.5 w-6 h-6 border-t-2 border-l-2 border-[#E05A47] rounded-tl-lg pointer-events-none" />
                   <div className="absolute top-3.5 right-3.5 w-6 h-6 border-t-2 border-r-2 border-[#E05A47] rounded-tr-lg pointer-events-none" />
@@ -711,15 +724,15 @@ export default function MealScannerModal({
                       <h3 className="mt-1 font-serif text-xl leading-snug break-words">{scanTitle}</h3>
                     </header>
                     <div role="status">
-                      {(!componentSummary.complete || needsInventoryReview) && <p role="status" className="mb-2 text-xs font-semibold text-white">Partial estimate · check marked and missing dishes</p>}
+                      {checkBanner ? <div role="alert" className="mb-3 flex items-start gap-2.5 rounded-2xl border-2 border-[#FBBF24] bg-[#FBBF24]/[0.14] px-3 py-2.5 text-white"><AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#FBBF24]" /><div className="min-w-0 text-xs"><p className="text-sm font-bold">{checkBanner.title}</p><p className="mt-0.5 text-[#FDE68A]">Please confirm the amount and macros for <span className="font-semibold text-white">{checkBanner.names}</span>. Tap each highlighted dish below.</p></div></div> : (!componentSummary.complete || needsInventoryReview) && <p role="status" className="mb-2 text-xs font-semibold text-white">Partial estimate · check the possible missing dish below</p>}
                       <MacroDonutBreakdown variant="dark" calories={currentCalories} carbs={currentCarbs} fat={currentFat} protein={currentProtein} />
-                      {(!componentSummary.complete || needsInventoryReview) && <p className="mt-2 text-xs text-white/80">Check marked dishes and possible missing foods before logging.</p>}
+                      
                     </div>
-                    <div className="border-t border-white/10 pt-3">
+                    <div ref={reviewRef} className="border-t border-white/10 pt-3">
                       <ScanComponentEditor variant="dark" suggestions={suggestions} onSuggestionsChange={setSuggestions} rows={components} onChange={rows => { setComponents(rows); setError(""); }} onEditingChange={setEditingFood} />
                     </div>
                     <p className="text-xs text-white/60">{componentSummary.complete && !suggestions.length ? "Estimated nutrition · portions and cooking oil may vary." : "Partial total · some nutrition is missing."}</p>
-                    <button type="button" onClick={handleLogPlateMeal} disabled={saving || !componentSummary.complete || needsInventoryReview || editingFood || currentCalories <= 0} className="w-full rounded-full bg-[var(--satat-brand)] text-white py-3.5 text-sm font-semibold disabled:opacity-50">{saving ? "Saving meal…" : logLabel}</button>
+                    {blockedOnReview ? <button type="button" onClick={goToNextCheck} className="w-full rounded-full bg-[#FBBF24] text-[#1A1410] py-3.5 text-sm font-bold inline-flex items-center justify-center gap-2"><AlertTriangle aria-hidden="true" className="h-4 w-4" />{logButtonText({ toCheck: toCheck.length, suggestions: suggestions.length, logLabel })}</button> : <button type="button" onClick={handleLogPlateMeal} disabled={saving || !componentSummary.complete || needsInventoryReview || editingFood || currentCalories <= 0} className="w-full rounded-full bg-[var(--satat-brand)] text-white py-3.5 text-sm font-semibold disabled:opacity-50">{saving ? "Saving meal…" : logLabel}</button>}
                   </section>
                   <div className="flex justify-center gap-2 text-xs text-[var(--satat-text-secondary)]">
                     <button type="button" onClick={resetPlateState} className="min-h-11 px-4 rounded-full font-semibold underline underline-offset-2 cursor-pointer">Scan again</button>

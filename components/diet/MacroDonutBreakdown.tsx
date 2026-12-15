@@ -144,7 +144,7 @@ export default function MacroDonutBreakdown({
           >
             {safeCalories.toLocaleString()}
           </span>
-          <span className="text-xs text-[#6B645A] mt-0.5 font-medium leading-none">
+          <span className={cn("text-xs mt-0.5 font-medium leading-none", variant === "dark" ? "text-white/70" : "text-[#6B645A]")}>
             {variant === "dark" ? "kcal" : "cal"}
           </span>
         </div>

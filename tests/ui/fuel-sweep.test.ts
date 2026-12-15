@@ -225,3 +225,13 @@ describe("Fuel: saved meals and goals (D12, D13, D17)", () => {
     expect(diet).toContain("goalsSavePending.current");
   });
 });
+
+describe("Fuel: scanner asks loudly for dishes to confirm", () => {
+  it("shows a named banner and a Log button that jumps to the next dish to check", () => {
+    const src = read("components/diet/MealScannerModal.tsx");
+    expect(src).toContain("checkBannerText(toCheck)");
+    expect(src).toContain('role="alert"');
+    expect(src).toContain("onClick={goToNextCheck}");
+    expect(src).toContain("logButtonText({ toCheck: toCheck.length");
+  });
+});

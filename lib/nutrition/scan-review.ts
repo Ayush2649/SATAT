@@ -253,3 +253,22 @@ export function restoreScanDraft(rows: ScanComponent[], version: number): ScanCo
     ? { ...row, confirmed: false, reviewNote: "Check this saved dish and remove any duplicate before logging." }
     : row);
 }
+
+/** Dishes the user still has to look at before the meal can be logged. */
+export function dishesToCheck(rows: ScanComponent[]): ScanComponent[] {
+  return rows.filter(row => !!row.reviewNote || !summarizeComponents([row]).complete);
+}
+
+const plural = (n: number) => `${n} ${n === 1 ? "dish" : "dishes"}`;
+const joinNames = (names: string[]) => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+
+export function checkBannerText(rows: ScanComponent[]): { title: string; names: string } | null {
+  if (!rows.length) return null;
+  return { title: `Confirm ${plural(rows.length)} before logging`, names: joinNames(rows.map(row => row.name.trim() || "Unnamed food")) };
+}
+
+export function logButtonText({ toCheck, suggestions, logLabel }: { toCheck: number; suggestions: number; logLabel: string }): string {
+  if (toCheck > 0) return `Confirm ${plural(toCheck)} to log`;
+  if (suggestions > 0) return "Answer the missing-dish check to log";
+  return logLabel;
+}
