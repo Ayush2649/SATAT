@@ -1,5 +1,6 @@
 import { includesIngredient } from "@/lib/nutrition/hints";
 import { aiLimitGuard } from "@/lib/ai/usageLimit";
+import { checkMealImage } from "@/lib/ai/uploadLimits";
 import { buildScanInventory } from "@/lib/nutrition/scan-review";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -126,9 +127,8 @@ export async function POST(req: NextRequest) {
     hint?: string;
   };
 
-  if (!imageBase64 || !mimeType) {
-    return NextResponse.json({ error: "imageBase64 and mimeType are required" }, { status: 400 });
-  }
+  const uploadProblem = checkMealImage({ imageBase64, mimeType, hint });
+  if (uploadProblem) return NextResponse.json({ error: uploadProblem.error }, { status: uploadProblem.status });
 
   const userId = (session?.user as any)?.id || session?.user?.email || "anonymous";
 
