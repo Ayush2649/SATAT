@@ -36,6 +36,9 @@ export default function LandingNav() {
           <a href="#proof" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors py-1">
             Proof
           </a>
+          <Link href="/pricing" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors py-1">
+            Pricing
+          </Link>
         </div>
 
         {/* Right: Actions */}

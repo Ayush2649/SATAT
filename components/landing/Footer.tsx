@@ -39,6 +39,9 @@ export default function Footer() {
             <a href="#proof" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Proof
             </a>
+            <Link href="/pricing" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+              Pricing
+            </Link>
             <Link href="/privacy" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Privacy
             </Link>
