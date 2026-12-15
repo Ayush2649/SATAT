@@ -26,7 +26,7 @@ export default function Footer() {
           </div>
 
           {/* Right: Navigation links */}
-          <div className="flex items-center gap-6 font-medium text-xs shrink-0">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 font-medium text-xs">
             <a href="#rhythm" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Timeline
             </a>
@@ -39,6 +39,12 @@ export default function Footer() {
             <a href="#proof" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Proof
             </a>
+            <Link href="/privacy" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+              Terms
+            </Link>
             <button
               type="button"
               onClick={() => handleStartOrSignIn("/dashboard")}

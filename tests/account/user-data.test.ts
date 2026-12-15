@@ -44,7 +44,7 @@ describe("account data: delete", () => {
   it("covers every collection the Firestore rules know about", async () => {
     const fs = await import("node:fs");
     const rules = fs.readFileSync("firestore.rules", "utf8");
-    const ruleCollections = [...rules.matchAll(/match \/([a-zA-Z_]+)\/\{/g)].map(m => m[1]).filter(n => n !== "databases");
+    const ruleCollections = Array.from(rules.matchAll(/match \/([a-zA-Z_]+)\/\{/g), m => m[1]).filter(n => n !== "databases");
     for (const name of ruleCollections) expect([...OWNED_BY_FIELD, ...KEYED_BY_USER_ID], name).toContain(name);
   });
 });
