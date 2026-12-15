@@ -11,21 +11,9 @@ import { getUserKey, type SessionLike } from "@/lib/auth/userKey";
  * one account costs roughly ₹12 (Free) or ₹85 (Pro) a month in AI fees
  * (estimate, December 2026 prices). perDay and perMinute only stop bursts.
  */
-export type AiFeature = "scan" | "orbit" | "voice" | "estimate" | "summary";
-export type Plan = "free" | "pro";
-
-export const AI_LIMITS: Record<AiFeature, { perMinute: number; perDay: number; label: string }> = {
-  scan: { perMinute: 4, perDay: 30, label: "meal scans" },
-  orbit: { perMinute: 12, perDay: 150, label: "Orbit messages" },
-  voice: { perMinute: 6, perDay: 40, label: "voice logs" },
-  estimate: { perMinute: 10, perDay: 60, label: "meal estimates" },
-  summary: { perMinute: 6, perDay: 30, label: "summaries" },
-};
-
-export const MONTHLY_LIMITS: Record<Plan, Record<AiFeature, number>> = {
-  free: { scan: 30, orbit: 30, voice: 15, estimate: 20, summary: 4 },
-  pro: { scan: 180, orbit: 240, voice: 90, estimate: 120, summary: 40 },
-};
+// The numbers live in a pure module so the pricing page can show them too.
+import { AI_LIMITS, MONTHLY_LIMITS, type AiFeature, type Plan } from "@/lib/ai/planLimits";
+export { AI_LIMITS, MONTHLY_LIMITS, type AiFeature, type Plan };
 
 /**
  * Until payments exist, everyone is Free. AI_PRO_USERS (server env, comma

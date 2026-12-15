@@ -94,6 +94,8 @@ export default function AccountPrivacySettings() {
         <Link href="/privacy" className="font-semibold text-[#2D6A4F] dark:text-[#34D399] underline underline-offset-2">Privacy Policy</Link>
         {" · "}
         <Link href="/terms" className="font-semibold text-[#2D6A4F] dark:text-[#34D399] underline underline-offset-2">Terms</Link>
+        {" · "}
+        <Link href="/pricing" className="font-semibold text-[#2D6A4F] dark:text-[#34D399] underline underline-offset-2">Plans and AI limits</Link>
       </p>
 
       <div className="pt-3 flex flex-col gap-3 border-t border-[#1C1917]/[0.05] dark:border-white/[0.06]">
