@@ -51,6 +51,10 @@ describe("Add task sheet in dark mode", () => {
     expect(board).toContain('tabular-nums text-[#1C1917] dark:text-[#F4F1EA]" aria-hidden="true"');
   });
   it("the due date field drops the phone's default date box", () => {
-    expect(board).toContain('className="w-full appearance-none bg-transparent text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-1.5');
+    expect(board).toContain('className="date-field-left block w-full min-w-0 min-h-11 p-0 appearance-none bg-transparent text-left');
+  });
+  it("the due date starts at the left edge under its label on iPhone", () => {
+    expect(css).toContain(".date-field-left::-webkit-date-and-time-value { text-align: left; margin: 0; }");
+    expect(css).toContain(".date-field-left::-webkit-datetime-edit { padding: 0; }");
   });
 });

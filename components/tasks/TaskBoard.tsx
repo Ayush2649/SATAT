@@ -2633,7 +2633,7 @@ function TaskComposerModal({
               min={minDate}
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full appearance-none bg-transparent text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-1.5 focus:outline-none"
+              className="date-field-left block w-full min-w-0 min-h-11 p-0 appearance-none bg-transparent text-left text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-0.5 focus:outline-none"
             />
           </div>
 
