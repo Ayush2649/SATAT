@@ -1,5 +1,6 @@
 "use client";
 
+import { notifyAiLimit } from "@/lib/ai/limitPrompt";
 import ScanComponentEditor from "@/components/diet/ScanComponentEditor";
 import { checkBannerText, componentsForSave, componentsFromScan, dishesToCheck, logButtonText, restoreScanDraft, summarizeComponents, type ScanComponent, type ScanSuggestion } from "@/lib/nutrition/scan-review";
 import { includesIngredient } from "@/lib/nutrition/hints";
@@ -384,6 +385,7 @@ export default function MealScannerModal({
           hint: (hintOverride ?? hint).trim() || undefined,
         }),
       });
+      notifyAiLimit(res);
 
       clearTimeout(stageTimer);
 

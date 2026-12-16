@@ -1,4 +1,5 @@
 "use client";
+import { notifyAiLimit } from "@/lib/ai/limitPrompt";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "@/components/ui/Toast";
 import { DEFAULT_MACRO_GOALS, validMealMacros } from "@/lib/nutrition/goals";
@@ -1518,6 +1519,7 @@ function AddMealModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ dishName: dishName.trim() }),
       });
+      notifyAiLimit(res);
       const data = await res.json();
       if (version !== estimateVersion.current) return;
       if (!data.error) {

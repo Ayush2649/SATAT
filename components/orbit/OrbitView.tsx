@@ -1,5 +1,6 @@
 "use client";
 
+import { notifyAiLimit } from "@/lib/ai/limitPrompt";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { getUserKey } from "@/lib/auth/userKey";
@@ -481,6 +482,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
             taskContext,
           }),
         });
+        notifyAiLimit(res);
 
         if (!res.ok) {
           throw new OrbitHttpError(res.status, res.status === 429 ? (await res.json().catch(() => null))?.error : undefined);
@@ -604,6 +606,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
           taskContext,
         }),
       });
+        notifyAiLimit(res);
 
       if (!res.ok) {
         throw new OrbitHttpError(res.status, res.status === 429 ? (await res.json().catch(() => null))?.error : undefined);

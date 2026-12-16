@@ -1,5 +1,6 @@
 "use client";
 
+import { notifyAiLimit } from "@/lib/ai/limitPrompt";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useFirebaseAuth } from "@/components/FirebaseAuthProvider";
@@ -866,6 +867,7 @@ export default function WorkoutPage() {
           bodyWeightKg: bwKg,
         }),
       });
+      notifyAiLimit(res);
       if (res.status === 429) {
         const limit = await res.json().catch(() => null);
         if (limit?.code === "AI_LIMIT" && limit.error) {
