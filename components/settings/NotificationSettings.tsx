@@ -101,37 +101,6 @@ function useIOSPWAStatus() {
   return status;
 }
 
-// ── Toggle ────────────────────────────────────────────────────────────────────
-// The button is a 44px hit area; the visible track sits inside it.
-function Toggle({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-label={label}
-      aria-checked={checked}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className="min-h-11 min-w-11 -my-2 -mr-1.5 px-1.5 shrink-0 inline-flex items-center justify-center cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-    >
-      <span
-        aria-hidden
-        className={cn(
-          "relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200",
-          checked ? "bg-[#2D6A4F] dark:bg-[#34D399]" : "bg-[#6B645A] dark:bg-[#6E7872]"
-        )}
-      >
-        <span
-          className={cn(
-            "pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-md transform transition-transform duration-200",
-            checked ? "translate-x-5" : "translate-x-0"
-          )}
-        />
-      </span>
-    </button>
-  );
-}
-
 // ── Time Picker Row ───────────────────────────────────────────────────────────
 // Typing/scrubbing only changes the draft; it is saved on blur or after a short
 // pause. Empty or partial values are never saved.
@@ -202,9 +171,6 @@ function SectionCard({
   iconBg,
   title,
   subtitle,
-  enabled,
-  onToggle,
-  disabled,
   children,
   gridLayout = false,
 }: {
@@ -213,9 +179,6 @@ function SectionCard({
   iconBg: string;
   title: string;
   subtitle: string;
-  enabled: boolean;
-  onToggle: (v: boolean) => void;
-  disabled?: boolean;
   children?: React.ReactNode;
   gridLayout?: boolean;
 }) {
@@ -230,7 +193,6 @@ function SectionCard({
           <p className="text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA]">{title}</p>
           <p className="text-xs mt-0.5 truncate text-[#6B645A] dark:text-[#9CA39E]">{subtitle}</p>
         </div>
-        <Toggle checked={enabled} onChange={onToggle} label={title} disabled={disabled} />
       </div>
 
       {/* Time rows — 2x2 grid layout where applicable */}
@@ -359,7 +321,7 @@ export default function NotificationSettings() {
             const res = await fetch("/api/push/subscribe", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ subscription: sub }),
+              body: JSON.stringify({ subscription: sub, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
             });
             if (res.status === 422) {
               setUnsupportedMsg("Notifications aren't supported in this browser");
@@ -515,21 +477,21 @@ export default function NotificationSettings() {
         </div>
       )}
 
-      {/* ── Reminder settings (always shown so user can pre-configure) ── */}
+      {/* ── Reminder times. Reminders are always on; the server skips ones already done. ── */}
+      <p className="text-xs px-1 leading-relaxed" style={{ color: "var(--text-2)" }}>
+        You only get a reminder for something you haven&apos;t logged yet. Choose the times that suit you.
+      </p>
       <SectionCard
         icon={Utensils}
         iconColor="text-emerald-400"
         iconBg="bg-emerald-500/10"
         title="Meal Reminders"
         subtitle="Reminders to log breakfast, lunch & dinner"
-        enabled={prefs.mealReminders}
-        onToggle={v => update({ mealReminders: v })}
-        disabled={controlsDisabled}
         gridLayout={true}
       >
-        <TimeRow label="Breakfast" value={prefs.breakfastTime} onCommit={v => update({ breakfastTime: v })} disabled={controlsDisabled || !prefs.mealReminders} />
-        <TimeRow label="Lunch"     value={prefs.lunchTime}     onCommit={v => update({ lunchTime: v })}     disabled={controlsDisabled || !prefs.mealReminders} />
-        <TimeRow label="Dinner"    value={prefs.dinnerTime}    onCommit={v => update({ dinnerTime: v })}    disabled={controlsDisabled || !prefs.mealReminders} />
+        <TimeRow label="Breakfast" value={prefs.breakfastTime} onCommit={v => update({ breakfastTime: v })} disabled={controlsDisabled} />
+        <TimeRow label="Lunch"     value={prefs.lunchTime}     onCommit={v => update({ lunchTime: v })}     disabled={controlsDisabled} />
+        <TimeRow label="Dinner"    value={prefs.dinnerTime}    onCommit={v => update({ dinnerTime: v })}    disabled={controlsDisabled} />
       </SectionCard>
 
       <SectionCard
@@ -538,11 +500,8 @@ export default function NotificationSettings() {
         iconBg="bg-blue-500/10"
         title="Workout Reminder"
         subtitle="Daily nudge to log your training session"
-        enabled={prefs.workoutReminders}
-        onToggle={v => update({ workoutReminders: v })}
-        disabled={controlsDisabled}
       >
-        <TimeRow label="Remind me at" value={prefs.workoutTime} onCommit={v => update({ workoutTime: v })} disabled={controlsDisabled || !prefs.workoutReminders} />
+        <TimeRow label="Remind me at" value={prefs.workoutTime} onCommit={v => update({ workoutTime: v })} disabled={controlsDisabled} />
       </SectionCard>
 
       <SectionCard
@@ -550,12 +509,9 @@ export default function NotificationSettings() {
         iconColor="text-violet-400"
         iconBg="bg-violet-500/10"
         title="Task Reminder"
-        subtitle="End-of-day nudge for pending tasks"
-        enabled={prefs.taskReminders}
-        onToggle={v => update({ taskReminders: v })}
-        disabled={controlsDisabled}
+        subtitle="End-of-day nudge when tasks are still pending"
       >
-        <TimeRow label="Remind me at" value={prefs.taskReminderTime} onCommit={v => update({ taskReminderTime: v })} disabled={controlsDisabled || !prefs.taskReminders} />
+        <TimeRow label="Remind me at" value={prefs.taskReminderTime} onCommit={v => update({ taskReminderTime: v })} disabled={controlsDisabled} />
       </SectionCard>
 
       <div role="status" aria-live="polite" className="flex items-center justify-center gap-1.5 min-h-[2rem]">

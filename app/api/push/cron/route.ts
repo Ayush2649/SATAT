@@ -5,6 +5,7 @@ import { adminDb } from "@/lib/firebaseAdmin";
 import { getUserKey } from "@/lib/auth/userKey";
 import { validatePushEndpoint } from "@/lib/push/allowlist";
 import type { NotificationPrefs } from "@/types";
+import { dateInTz, decideReminder, effectivePrefs, type DayData, type ReminderKey } from "@/lib/push/reminderRules";
 
 function initVapid() {
   const pubKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -25,18 +26,18 @@ function initVapid() {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /** Returns current HH:MM in a given IANA timezone */
-function nowHHMM(tz: string): string {
+function nowHHMM(tz: string, now: Date): string {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: tz,
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-  }).format(new Date());
+  }).format(now);
 }
 
-/** Check if a reminder time matches the current minute in the user's timezone */
-function matchesNow(time: string, tz: string): boolean {
-  return nowHHMM(tz) === time;
+/** Check if a reminder time matches the minute this run started in, in the user's timezone */
+function matchesNow(time: string, tz: string, now: Date): boolean {
+  return nowHHMM(tz, now) === time;
 }
 
 interface StoredSubscriptionDoc {
@@ -146,6 +147,7 @@ export async function GET(req: NextRequest) {
   let failed = 0;
   let removed = 0;
   let skipped = 0;
+  let notNeeded = 0;
 
   const now = new Date();
   const currentMinute = now.toISOString().slice(0, 16); // e.g. "2026-10-05T10:45"
@@ -179,16 +181,34 @@ export async function GET(req: NextRequest) {
     });
 
     // For each user, check which reminders are due right now
-    for (const [userId, subs] of Array.from(subsByUser.entries())) {
-      const prefs = prefsMap.get(userId);
-      if (!prefs) continue;
+    const handleUser = async (userId: string, subs: StoredSubscriptionDoc[]) => {
+      // Every kind of reminder is always on; a user with no saved settings gets the defaults.
+      const prefs = effectivePrefs(prefsMap.get(userId));
+      const tz = prefs.timezone;
 
-      const tz = prefs.timezone || "UTC";
+      // Today's data for this user, read once per kind and only when a reminder is due.
+      const today = dateInTz(now, tz);
+      const dayCache = new Map<string, Promise<any[] | null>>();
+      const readDay = (col: "meals" | "workouts" | "tasks") => {
+        if (!dayCache.has(col)) {
+          const base = adminDb.collection(col).where("userId", "==", userId);
+          const q = col === "tasks" ? base.where("status", "==", "pending") : base.where("date", "==", today);
+          dayCache.set(col, q.get().then((snap) => snap.docs.map((d) => d.data()), () => null));
+        }
+        return dayCache.get(col)!;
+      };
+      const dayDataFor = async (key: ReminderKey): Promise<DayData | null> => {
+        const col = key === "workout" ? "workouts" : key === "tasks" ? "tasks" : "meals";
+        let rows: any[] | null = null;
+        try { rows = await readDay(col); } catch { rows = null; }
+        if (!rows) return null; // could not read: the reminder is sent
+        return { meals: col === "meals" ? rows : [], workouts: col === "workouts" ? rows : [], tasks: col === "tasks" ? rows : [], today, tz };
+      };
 
       const reminders: Array<{
         enabled: boolean;
         time: string;
-        key: string;
+        key: ReminderKey;
         url: string;
         actions: PushAction[];
       }> = [
@@ -200,8 +220,13 @@ export async function GET(req: NextRequest) {
       ];
 
       for (const r of reminders) {
-        if (!r.enabled || !matchesNow(r.time, tz)) continue;
-        const { title, body } = pick(r.key);
+        if (!r.enabled || !matchesNow(r.time, tz, now)) continue;
+        // Skip a reminder for something already done today.
+        const decision = decideReminder(r.key, await dayDataFor(r.key));
+        if (!decision.send) { notNeeded++; continue; }
+        const picked = pick(r.key);
+        const title = picked.title;
+        const body = decision.body ?? picked.body;
 
         // Send to EVERY subscription of the user whose reminder is due, one by one;
         // one failure must not stop the others.
@@ -304,6 +329,15 @@ export async function GET(req: NextRequest) {
           }
         }
       }
+    };
+
+    // Users are handled a few at a time: the whole run has to fit in one minute, and
+    // one user's bad data must not stop the others.
+    const users = Array.from(subsByUser.entries());
+    const BATCH = 20;
+    for (let i = 0; i < users.length; i += BATCH) {
+      const results = await Promise.allSettled(users.slice(i, i + BATCH).map(([userId, subs]) => handleUser(userId, subs)));
+      for (const r of results) if (r.status === "rejected") { failed++; console.error("[push/cron] A user's reminders failed"); }
     }
   } catch (err) {
     console.error("Cron error:", err);
@@ -317,6 +351,7 @@ export async function GET(req: NextRequest) {
     failed,
     removed,
     skipped,
+    notNeeded,
     time: now.toISOString(),
   });
 }

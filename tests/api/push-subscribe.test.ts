@@ -362,3 +362,36 @@ describe("DELETE /api/push/subscribe", () => {
     expect(res.status).toBe(422);
   });
 });
+
+describe("POST /api/push/subscribe saves the device timezone", () => {
+  const post = (body: unknown) =>
+    POST(new NextRequest("http://localhost/api/push/subscribe", { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json" } }));
+  const subscription = { endpoint: "https://fcm.googleapis.com/fcm/send/some-device-token", keys: { p256dh: "p256dh-key-0123456789", auth: "auth-key-0123456789" } };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(getServerSession).mockResolvedValue({ user: { id: "user-tz", email: "tz@example.com" } } as any);
+    mockDocSet.mockResolvedValue(undefined);
+  });
+
+  it("merges a valid timezone into the user's reminder settings", async () => {
+    const res = await post({ subscription, timezone: "Asia/Kolkata" });
+    expect(res.status).toBe(200);
+    expect(mockDocSet).toHaveBeenCalledWith({ timezone: "Asia/Kolkata" }, { merge: true });
+  });
+
+  it("ignores a missing or made-up timezone and still subscribes", async () => {
+    for (const timezone of [undefined, "Mars/Olympus", 7]) {
+      mockDocSet.mockClear();
+      const res = await post({ subscription, timezone });
+      expect(res.status).toBe(200);
+      expect(mockDocSet).toHaveBeenCalledTimes(1);
+      expect(mockDocSet.mock.calls[0][1]).toBeUndefined();
+    }
+  });
+
+  it("still subscribes when saving the timezone fails", async () => {
+    mockDocSet.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("down"));
+    expect((await post({ subscription, timezone: "Asia/Kolkata" })).status).toBe(200);
+  });
+});

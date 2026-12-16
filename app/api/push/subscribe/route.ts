@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { getUserKey } from "@/lib/auth/userKey";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { validatePushEndpoint } from "@/lib/push/allowlist";
+import { cleanTimezone } from "@/lib/push/enable";
 
 const PushEndpointSchema = z
   .string()
@@ -75,6 +76,17 @@ export async function POST(req: NextRequest) {
     createdAt: Date.now(),
     updatedAt: Date.now(),
   });
+
+  // Reminder times are in the user's own timezone; remember it so reminders
+  // work even if they never open Settings. Failing here must not undo the subscription.
+  const timezone = cleanTimezone(rawBody?.timezone);
+  if (timezone) {
+    try {
+      await adminDb.collection("notificationPrefs").doc(userId).set({ timezone }, { merge: true });
+    } catch {
+      console.warn("[push/subscribe] Could not save timezone");
+    }
+  }
 
   return NextResponse.json({ ok: true });
 }
