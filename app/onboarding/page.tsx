@@ -1,7 +1,8 @@
 // app/onboarding/page.tsx
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
+import React, { Suspense, useEffect, useRef } from "react";
+import { stepSlideDirection } from "@/lib/onboarding/motion";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useOnboardingWizard } from "@/components/onboarding/useOnboardingWizard";
@@ -75,6 +76,13 @@ function OnboardingContent() {
 
   const isReveal = state.currentStep === "step_9_reveal";
   const { position, total } = getStepPosition(state.currentStep, state.formValues, isUpdateMode);
+  // Which way the next step slides in: forward from the right, back from the left.
+  const lastPositionRef = useRef(position);
+  const slideDirRef = useRef<1 | -1>(1);
+  if (lastPositionRef.current !== position) {
+    slideDirRef.current = stepSlideDirection(lastPositionRef.current, position);
+    lastPositionRef.current = position;
+  }
   // Back is hidden on the first step, and on the reveal screen outside update mode
   // (completion has already been saved there).
   const showBack =
@@ -123,7 +131,9 @@ function OnboardingContent() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#F6F3EC] text-[#1C1917] flex flex-col justify-between px-5 py-5 sm:py-8 relative overflow-x-hidden selection:bg-[#C94A38]/15 selection:text-[#B8432F]">
+    <div className="min-h-[100dvh] bg-[#F6F3EC] text-[#1C1917] flex flex-col justify-between px-5 pb-5 pt-[max(1.25rem,calc(env(safe-area-inset-top)+0.5rem))] sm:py-8 relative overflow-x-hidden selection:bg-[#C94A38]/15 selection:text-[#B8432F]">
+      {/* Keeps scrolled content from showing through the phone's status bar. */}
+      <div className="onboarding-statusbar-scrim fixed top-0 inset-x-0 z-30 bg-[#F6F3EC] pointer-events-none" style={{ height: "env(safe-area-inset-top, 0px)" }} aria-hidden="true" />
       {/* Top Soft Botanical Sage Radial Wash */}
       <div
         className="absolute top-0 inset-x-0 h-48 pointer-events-none z-0"
@@ -144,7 +154,7 @@ function OnboardingContent() {
                 type="button"
                 onClick={handleBack}
                 aria-label="Back to previous step"
-                className="w-11 h-11 rounded-full bg-white/70 hover:bg-white border border-[#1C1917]/[0.06] text-[#1C1917] flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer"
+                className="w-11 h-11 rounded-full bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 border border-[#1C1917]/[0.06] dark:border-white/10 text-[#1C1917] flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer"
               >
                 <ArrowLeft className="w-5 h-5 text-[#1C1917]" />
               </button>
@@ -216,7 +226,7 @@ function OnboardingContent() {
               return (
                 <div
                   key={idx}
-                  className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${segmentBg}`}
+                  className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${segmentBg} ${isCurrent ? "ob-seg-current" : ""}`}
                 />
               );
             })}
@@ -224,7 +234,13 @@ function OnboardingContent() {
         </div>
 
         {/* Main Step Container (Open Canvas — No Outer Box Card) */}
-        <main ref={mainRef} className="w-full flex-1 flex flex-col justify-between">
+        {/* Keyed by step so each step animates in. */}
+        <main
+          key={state.currentStep}
+          ref={mainRef}
+          className="ob-step w-full flex-1 flex flex-col justify-between"
+          style={{ ["--ob-dir" as string]: slideDirRef.current } as React.CSSProperties}
+        >
           {state.currentStep === "step_0_consent" && (
             <StepConsent
               formValues={state.formValues}

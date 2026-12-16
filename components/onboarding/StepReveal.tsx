@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useCountUp } from "./useCountUp";
 import { useSession } from "next-auth/react";
 import {
   Dumbbell,
@@ -60,6 +61,12 @@ export function StepReveal({
 
   const rhythm = completedResult?.systemRhythm;
   const routine = completedResult?.starterRoutine;
+
+  // The plan's numbers count up once as the screen appears.
+  const shownCalories = useCountUp(rhythm?.targetCalories);
+  const shownProtein = useCountUp(rhythm?.proteinGrams);
+  const shownCarbs = useCountUp(rhythm?.carbGrams);
+  const shownFat = useCountUp(rhythm?.fatGrams);
 
   const hasCalculatedMacros =
     rhythm?.nutritionStatus === "calculated" && Boolean(rhythm.targetCalories);
@@ -127,7 +134,7 @@ export function StepReveal({
               {/* Big Calorie Readout */}
               <div className="mt-3">
                 <div className="font-serif text-4xl sm:text-5xl text-white font-normal leading-tight">
-                  {rhythm?.targetCalories?.toLocaleString()}{" "}
+                  <span className="tabular-nums" aria-label={rhythm?.targetCalories?.toLocaleString()}>{(shownCalories ?? rhythm?.targetCalories)?.toLocaleString()}</span>{" "}
                   <span className="italic text-[#6EE7B7] text-2xl">kcal</span>
                 </div>
                 <p className="text-xs text-stone-400 mt-0.5">
@@ -149,7 +156,7 @@ export function StepReveal({
                   </div>
                   <div className="text-right">
                     <span className="font-mono font-bold text-sm text-white">
-                      {rhythm?.proteinGrams ? `${rhythm.proteinGrams}g` : "—"}
+                      {rhythm?.proteinGrams ? `${shownProtein ?? rhythm.proteinGrams}g` : "—"}
                     </span>
                     <span className="text-xs text-[#6EE7B7] block font-mono">25% target</span>
                   </div>
@@ -166,7 +173,7 @@ export function StepReveal({
                   </div>
                   <div className="text-right">
                     <span className="font-mono font-bold text-sm text-white">
-                      {rhythm?.carbGrams ? `${rhythm.carbGrams}g` : "—"}
+                      {rhythm?.carbGrams ? `${shownCarbs ?? rhythm.carbGrams}g` : "—"}
                     </span>
                     <span className="text-xs text-[#D97706] block font-mono">45% target</span>
                   </div>
@@ -183,7 +190,7 @@ export function StepReveal({
                   </div>
                   <div className="text-right">
                     <span className="font-mono font-bold text-sm text-white">
-                      {rhythm?.fatGrams ? `${rhythm.fatGrams}g` : "—"}
+                      {rhythm?.fatGrams ? `${shownFat ?? rhythm.fatGrams}g` : "—"}
                     </span>
                     <span className="text-xs text-[#B8432F] block font-mono">30% target</span>
                   </div>
