@@ -10,6 +10,8 @@ interface ConsistencyHeatmapProps {
   tasks?: Task[];
   allMeals?: MealEntry[];
   streakDays?: number;
+  /** All-time best streak remembered on this device (history beyond what is loaded). */
+  bestEver?: number;
   /** History failed to load: show "–" instead of zeros. */
   unavailable?: boolean;
 }
@@ -43,6 +45,7 @@ export default function ConsistencyHeatmap({
   tasks = [],
   allMeals = [],
   streakDays = 0,
+  bestEver = 0,
   unavailable = false,
 }: ConsistencyHeatmapProps) {
   const [viewMode, setViewMode] = useState<"month" | "year">("month");
@@ -108,7 +111,7 @@ export default function ConsistencyHeatmap({
       .filter((ds) => dailyHabitMap[ds].habitsCount > 0)
       .sort();
 
-    if (activeDates.length === 0) return Math.max(streakDays, 0);
+    if (activeDates.length === 0) return Math.max(streakDays, bestEver, 0);
 
     let maxS = 0;
     let currentS = 0;
@@ -132,8 +135,8 @@ export default function ConsistencyHeatmap({
       if (currentS > maxS) maxS = currentS;
     });
 
-    return Math.max(streakDays, maxS);
-  }, [dailyHabitMap, streakDays]);
+    return Math.max(streakDays, maxS, bestEver);
+  }, [dailyHabitMap, streakDays, bestEver]);
 
   // 2. Month View Data (100% truthful to real month and database)
   const monthData = useMemo(() => {

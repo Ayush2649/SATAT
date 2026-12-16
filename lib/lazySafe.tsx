@@ -15,8 +15,22 @@ export function safeLoader<P>(loader: Loader<P>, Fallback: ComponentType<any>): 
  * A screen that is downloaded only when first shown. If the download fails
  * (offline, or the app was updated underneath an open tab) the fallback shows.
  */
-export function lazySafe<P>(loader: Loader<P>, Fallback: ComponentType<any> = () => null) {
-  return dynamic(safeLoader(loader, Fallback), { ssr: false });
+export function lazySafe<P>(loader: Loader<P>, Fallback?: ComponentType<any>) {
+  // A dialog (one with a fallback) shows "Opening…" while it downloads; a silent screen shows nothing.
+  // next/dynamic needs its options written out as an object literal at each call.
+  if (Fallback) return dynamic(safeLoader(loader, Fallback), { ssr: false, loading: OpeningOverlay });
+  return dynamic(safeLoader(loader, () => null), { ssr: false });
+}
+
+/** Shown at once when a dialog is tapped before its code has arrived. */
+export function OpeningOverlay() {
+  return (
+    <div role="status" aria-live="polite" className="fixed inset-0 z-[100] flex items-center justify-center" style={{ background: "rgba(0,0,0,0.35)" }}>
+      <span className="rounded-full px-5 py-3 text-sm font-medium shadow-lg" style={{ background: "var(--surface-1, #fff)", color: "var(--text-1, #111)" }}>
+        Opening…
+      </span>
+    </div>
+  );
 }
 
 /** Fallback for an on-demand dialog that could not be downloaded. */
