@@ -4,6 +4,9 @@ import { DEFAULT_MACRO_GOALS } from "@/lib/nutrition/goals";
 import { useRituals } from "@/lib/useRituals";
 import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { useSession } from "next-auth/react";
+import { longestRun, readBestStreak, rememberBestStreak } from "@/lib/bestStreak";
+import { fullHistoryBest } from "@/lib/bestStreakBackfill";
+import { greetingName, readCachedName, rememberName } from "@/lib/greetingName";
 import { useFirebaseAuth } from "@/components/FirebaseAuthProvider";
 import Link from "next/link";
 import {
@@ -83,12 +86,18 @@ type RhythmItem =
   | { type: "task"; id: string; title: string; description?: string; status: string; priority?: any; dueDate?: string };
 
 export default function HomeView() {
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
   const { firebaseUser, isReady } = useFirebaseAuth();
   const { toast } = useToast();
   const userId = firebaseUser?.uid ?? (session?.user as any)?.id as string | undefined;
   // No made-up fallback name: without a name the greeting is just "Good afternoon".
-  const firstName = session?.user?.name?.trim().split(" ")[0] || "";
+  // The name is remembered per user so the greeting does not appear without it while the session loads.
+  const [cachedName, setCachedName] = useState("");
+  useEffect(() => { if (userId) setCachedName(readCachedName(userId)); }, [userId]);
+  const firstName = greetingName({ status: sessionStatus, sessionName: session?.user?.name, cached: cachedName });
+  useEffect(() => {
+    if (userId && sessionStatus === "authenticated" && firstName) rememberName(userId, firstName);
+  }, [userId, sessionStatus, firstName]);
 
   const [meals, setMeals] = useState<MealEntry[]>([]);
   const [goals, setGoals] = useState<MacroGoals | null>(null);
@@ -273,6 +282,29 @@ export default function HomeView() {
   // Real consecutive active streak days ("–" if any history read failed)
   const activeStreakDays = useMemo(() => computeStreak(activeDatesSet), [activeDatesSet]);
   const streakLabel = unknown.history ? UNKNOWN : `${activeStreakDays}d`;
+
+  // All-time best streak. Home loads only recent meals, so the best is remembered on the
+  // device and compared once with the full history, a few seconds after the page is up.
+  const [bestEver, setBestEver] = useState(0);
+  const windowBest = useMemo(() => longestRun(activeDatesSet), [activeDatesSet]);
+  useEffect(() => {
+    if (!userId || loading) return;
+    const stored = readBestStreak(userId);
+    const best = Math.max(stored.best, windowBest);
+    if (best > stored.best) rememberBestStreak(userId, best, false);
+    setBestEver(best);
+    if (stored.checked || unknown.history) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      fullHistoryBest(userId, Array.from(activeDatesSet))
+        .then((n) => {
+          rememberBestStreak(userId, n, true);
+          if (!cancelled) setBestEver((b) => Math.max(b, n));
+        })
+        .catch(() => { /* tried again on the next visit */ });
+    }, 3000);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [userId, loading, windowBest, activeDatesSet, unknown.history]);
 
   // Real totals computed strictly from displayedMeals for selectedDate
   const totals = useMemo(() => {
@@ -872,7 +904,7 @@ export default function HomeView() {
         {/* Section 5 & 6: Weekly Momentum & Streak Consistency (Always Visible) */}
         <div className="space-y-4 pt-2">
           <ProgressTrendChart sessions={sessions} tasks={tasks} allMeals={allMeals} goals={goals} unavailable={unknown.history} />
-          <ConsistencyHeatmap sessions={sessions} tasks={tasks} allMeals={allMeals} streakDays={activeStreakDays} unavailable={unknown.history} />
+          <ConsistencyHeatmap sessions={sessions} tasks={tasks} allMeals={allMeals} streakDays={activeStreakDays} bestEver={bestEver} unavailable={unknown.history} />
         </div>
       </div>
 
@@ -1305,7 +1337,7 @@ export default function HomeView() {
           {/* 4. Momentum & Habit Compounding */}
           <div className="space-y-4">
             <ProgressTrendChart sessions={sessions} tasks={tasks} allMeals={allMeals} goals={goals} unavailable={unknown.history} />
-            <ConsistencyHeatmap sessions={sessions} tasks={tasks} allMeals={allMeals} streakDays={activeStreakDays} unavailable={unknown.history} />
+            <ConsistencyHeatmap sessions={sessions} tasks={tasks} allMeals={allMeals} streakDays={activeStreakDays} bestEver={bestEver} unavailable={unknown.history} />
           </div>
         </div>
 
