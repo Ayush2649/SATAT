@@ -74,7 +74,7 @@ export default async function SettingsPage() {
           </div>
 
           {/* Plan and this month's AI allowance */}
-          <PlanSettings summary={planSummary} />
+          <PlanSettings summary={planSummary} access={planSummary.access} />
 
           {/* Card 2: Interface Appearance Card (3-column visual theme selector) */}
           <div className="space-y-2">

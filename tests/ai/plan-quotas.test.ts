@@ -99,10 +99,12 @@ describe("wiring", () => {
     expect(read("app/dashboard/layout.tsx")).toContain("<UpgradePrompt />");
     const settings = read("app/dashboard/settings/page.tsx");
     expect(settings).toContain("const planSummary = await getPlanSummary(session);");
-    expect(settings).toContain("<PlanSettings summary={planSummary} />");
+    expect(settings).toContain("<PlanSettings summary={planSummary} access={planSummary.access} />");
   });
   it("the plan is never taken from the browser", () => {
-    expect(read("lib/ai/planSummaryServer.ts")).toContain("const plan = userPlan(session);");
+    const server = read("lib/ai/planSummaryServer.ts");
+    expect(server).toContain('const plan = userPlan(session) === "pro" || access?.plan === "pro" ? "pro" : "free";');
+    expect(server).toContain("access = await getProStatus(key, now);");
     expect(read("components/settings/PlanSettings.tsx")).not.toContain('"use client"');
   });
 });

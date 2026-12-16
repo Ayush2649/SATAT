@@ -124,6 +124,15 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Plan and payment records: only the server may read or change them.
+    match /billing/{userId} {
+      allow read, write: if false;
+    }
+
+    match /payments/{orderId} {
+      allow read, write: if false;
+    }
+
     // ── 12. Catch-All Deny ─────────────────────────────────────────────────────
     // Any collection or document path not explicitly allowed above is denied.
     match /{document=**} {
