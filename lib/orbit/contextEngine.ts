@@ -92,7 +92,23 @@ export async function buildOrbitContext(requirements?: ContextRequirements): Pro
   const results: Partial<OrbitContext> = {};
   const fetches: Promise<any>[] = [];
 
-  const userPreferences = await getUserPreferences(userId).catch(() => null);
+  // Start every list this message needs before waiting for preferences (needed only
+  // for the timezone), so the reads overlap instead of queuing behind one another.
+  const early = <T,>(wanted: boolean, start: () => Promise<T>): Promise<T> | null => {
+    if (!wanted) return null;
+    const p = start();
+    p.catch(() => {}); // the real handler is attached below; this only prevents an unhandled rejection meanwhile
+    return p;
+  };
+  const mealsEarly = early(req.domains.includes("meals") || req.domains.includes("nutrition"), () => getAllMeals(userId));
+  const workoutsEarly = early(req.domains.includes("workouts"), () => getWorkoutSessions(userId));
+  const tasksEarly = early(req.domains.includes("tasks"), () => getAllTasks(userId));
+  const habitsEarly = early(req.domains.includes("habits"), () => Promise.all([getAllHabits(userId), stepDaysFor(userId)]));
+
+  const userPreferences = await getUserPreferences(userId).catch((err) => {
+    console.warn("[contextEngine] Failed to fetch preferences:", err?.message);
+    return null;
+  });
   const userTimezone = userPreferences?.timezone || "Asia/Kolkata";
   results.preferences = userPreferences ?? undefined;
 
@@ -138,7 +154,7 @@ export async function buildOrbitContext(requirements?: ContextRequirements): Pro
   // Preferences
   if (req.domains.includes("preferences")) {
     fetches.push(
-      getUserPreferences(userId)
+      Promise.resolve(userPreferences)
         .then((p) => {
           results.preferences = p ?? undefined;
         })
@@ -152,7 +168,7 @@ export async function buildOrbitContext(requirements?: ContextRequirements): Pro
   // Meals (and nutrition) – apply temporal filter
   if (req.domains.includes("meals") || req.domains.includes("nutrition")) {
     fetches.push(
-      getAllMeals(userId)
+      mealsEarly!
         .then((all) => {
           const meals = all ?? [];
           const today = new Date().toLocaleDateString("en-CA");
@@ -182,7 +198,7 @@ export async function buildOrbitContext(requirements?: ContextRequirements): Pro
   // Workouts
   if (req.domains.includes("workouts")) {
     fetches.push(
-      getWorkoutSessions(userId)
+      workoutsEarly!
         .then((all) => {
           const workouts = all ?? [];
           const today = new Date().toLocaleDateString("en-CA");
@@ -212,7 +228,7 @@ export async function buildOrbitContext(requirements?: ContextRequirements): Pro
   // Tasks
   if (req.domains.includes("tasks")) {
     fetches.push(
-      getAllTasks(userId)
+      tasksEarly!
         .then((all) => {
           const tasks = all ?? [];
           const today = new Date().toLocaleDateString("en-CA");
@@ -266,7 +282,7 @@ export async function buildOrbitContext(requirements?: ContextRequirements): Pro
   // Habits
   if (req.domains.includes("habits")) {
     fetches.push(
-      Promise.all([getAllHabits(userId), stepDaysFor(userId)])
+      habitsEarly!
         .then(([all, stepDays]) => {
           const habits = mergeStepsIntoHabits(all ?? [], stepDays);
           const today = new Date().toLocaleDateString("en-CA");

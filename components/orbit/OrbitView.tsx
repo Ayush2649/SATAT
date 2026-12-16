@@ -43,6 +43,7 @@ import { classifyOrbitIntent, type OrbitIntent } from "@/lib/orbit/intentClassif
 import { measureOrbitViewport, orbitFixedTop, ORBIT_KEYBOARD_THRESHOLD } from "@/lib/orbit/viewport";
 import Link from "next/link";
 import Sheet from "@/components/ui/Sheet";
+import { clearReadCache } from "@/lib/readCache";
 import { OrbitHttpError, orbitErrorMessage } from "@/components/orbit/orbitErrors";
 
 const MAX_INPUT_LENGTH = 4000;
@@ -520,6 +521,8 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
         setError(orbitErrorMessage(err));
         setOrbitState("error");
       } finally {
+        // Orbit may have changed data even when the reply was lost or cancelled.
+        clearReadCache();
         if (requestRef.current === controller) setLoading(false);
       }
     },
@@ -640,6 +643,8 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
       setError(orbitErrorMessage(err));
       setOrbitState("error");
     } finally {
+      // Orbit may have changed data even when the reply was lost or cancelled.
+      clearReadCache();
       if (requestRef.current === controller) setLoading(false);
     }
   }, [loading, userId, messages, focusMode, persistMessages, activeContext, dispatchMutationRefreshEvents]);

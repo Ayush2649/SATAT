@@ -245,6 +245,9 @@ export default function TaskBoard() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [allTasks, setAllTasks] = useState<Task[]>([]);
+  // The latest list, for code that runs after an await.
+  const allTasksRef = useRef<Task[]>([]);
+  allTasksRef.current = allTasks;
   // Starts true: until auth is ready and the first read finishes we show the
   // skeleton, never a premature "No tasks scheduled".
   const [loading, setLoading] = useState(true);
@@ -467,15 +470,12 @@ export default function TaskBoard() {
       toast("Couldn't add the task. Check your connection and try again.", "error");
       return false;
     }
+    // The saved task is already in hand, so the list is updated in place
+    // instead of downloading every task again.
     setAllTasks((prev) => [created, ...prev]);
+    setTaskContext(computeTaskContext([created, ...allTasksRef.current], projects, todayString()), userId);
     setShowAddTask(false);
     toast("Task added!", "success");
-    getAllTasks(userId)
-      .then((all) => {
-        setAllTasks(withoutPendingDeletes(all));
-        setTaskContext(computeTaskContext(all, projects, todayString()), userId);
-      })
-      .catch(console.error);
     return true;
   };
 

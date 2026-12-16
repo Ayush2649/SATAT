@@ -4,10 +4,11 @@ import { authOptions } from "@/lib/auth";
 import { getUserKey } from "@/lib/auth/userKey";
 import { readOnboardingComplete } from "@/lib/onboarding/serverStatus";
 import Navigation from "@/components/Navigation";
-import ProductTour from "@/components/ui/ProductTour";
+import ProductTour from "@/components/ui/LazyProductTour";
 import AriaChatbot from "@/components/ui/AriaChatbot";
 import NotificationScheduler from "@/components/NotificationScheduler";
 import ReminderPrompt from "@/components/ReminderPrompt";
+import ServerIdentity from "@/components/ServerIdentity";
 import PageBackground from "@/components/ui/PageBackground";
 import { FirebaseAuthGate } from "@/components/FirebaseAuthProvider";
 
@@ -32,6 +33,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="min-h-[100dvh] h-[100dvh] flex flex-col relative overflow-hidden" style={{ background: "var(--surface-1)" }}>
       <PageBackground />
+      <ServerIdentity uid={userId} />
       <NotificationScheduler />
       <div className="flex flex-1 min-h-0 overflow-hidden relative z-10">
         <Navigation />

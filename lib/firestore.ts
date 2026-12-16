@@ -4,10 +4,11 @@ import {
   getDocs, getDoc, query, where, setDoc, deleteField,
 } from "firebase/firestore";
 import { db } from "./firebase";
+import { cachedRead, invalidateReads } from "./readCache";
 import type { Task, Project, WorkoutSession, BodyWeightEntry, MealEntry, MacroGoals, WorkoutTemplate, NotificationPrefs, MealTemplate, UserProfileDocument } from "@/types";
 
 // ── Projects ───────────────────────────────────────────────────────────────────
-export async function getProjects(userId: string): Promise<Project[]> {
+async function getProjectsDirect(userId: string): Promise<Project[]> {
   const q = query(collection(db, "projects"), where("userId", "==", userId));
   const snap = await getDocs(q);
   return snap.docs
@@ -15,13 +16,13 @@ export async function getProjects(userId: string): Promise<Project[]> {
     .sort((a, b) => a.createdAt - b.createdAt);
 }
 
-export async function createProject(userId: string, name: string, color: string): Promise<Project> {
+async function createProjectDirect(userId: string, name: string, color: string): Promise<Project> {
   const data = { name, color, userId, createdAt: Date.now() };
   const ref = await addDoc(collection(db, "projects"), data);
   return { id: ref.id, ...data };
 }
 
-export async function ensureStarterProject(userId: string): Promise<Project> {
+async function ensureStarterProjectDirect(userId: string): Promise<Project> {
   const existing = await getProjects(userId);
   if (existing.length > 0) {
     return existing[0];
@@ -42,12 +43,12 @@ export async function ensureStarterProject(userId: string): Promise<Project> {
   return { id: defaultDocRef.id, ...data };
 }
 
-export async function deleteProject(projectId: string) {
+async function deleteProjectDirect(projectId: string) {
   await deleteDoc(doc(db, "projects", projectId));
 }
 
 // ── Tasks ──────────────────────────────────────────────────────────────────────
-export async function getAllTasks(userId: string): Promise<Task[]> {
+async function getAllTasksDirect(userId: string): Promise<Task[]> {
   const q = query(collection(db, "tasks"), where("userId", "==", userId));
   const snap = await getDocs(q);
   return snap.docs
@@ -55,7 +56,7 @@ export async function getAllTasks(userId: string): Promise<Task[]> {
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
-export async function getTasks(userId: string, projectId: string): Promise<Task[]> {
+async function getTasksDirect(userId: string, projectId: string): Promise<Task[]> {
   const q = query(
     collection(db, "tasks"),
     where("userId", "==", userId),
@@ -67,7 +68,7 @@ export async function getTasks(userId: string, projectId: string): Promise<Task[
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
-export async function createTask(task: Omit<Task, "id">): Promise<Task> {
+async function createTaskDirect(task: Omit<Task, "id">): Promise<Task> {
   const ref = await addDoc(collection(db, "tasks"), task);
   return { id: ref.id, ...task };
 }
@@ -76,7 +77,7 @@ export async function createTask(task: Omit<Task, "id">): Promise<Task> {
  * Fields passed as `undefined` are removed from the document. Firestore rejects
  * raw `undefined` values, which previously made un-completing a task fail.
  */
-export async function updateTask(taskId: string, updates: Partial<Task>) {
+async function updateTaskDirect(taskId: string, updates: Partial<Task>) {
   const payload: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(updates)) {
     payload[key] = value === undefined ? deleteField() : value;
@@ -84,12 +85,12 @@ export async function updateTask(taskId: string, updates: Partial<Task>) {
   await updateDoc(doc(db, "tasks", taskId), payload);
 }
 
-export async function deleteTask(taskId: string) {
+async function deleteTaskDirect(taskId: string) {
   await deleteDoc(doc(db, "tasks", taskId));
 }
 
 // ── Workouts ───────────────────────────────────────────────────────────────────
-export async function getWorkoutSessions(userId: string): Promise<WorkoutSession[]> {
+async function getWorkoutSessionsDirect(userId: string): Promise<WorkoutSession[]> {
   const q = query(collection(db, "workouts"), where("userId", "==", userId));
   const snap = await getDocs(q);
   return snap.docs
@@ -97,17 +98,17 @@ export async function getWorkoutSessions(userId: string): Promise<WorkoutSession
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
-export async function saveWorkoutSession(session: Omit<WorkoutSession, "id">): Promise<WorkoutSession> {
+async function saveWorkoutSessionDirect(session: Omit<WorkoutSession, "id">): Promise<WorkoutSession> {
   const ref = await addDoc(collection(db, "workouts"), session);
   return { id: ref.id, ...session };
 }
 
-export async function updateWorkoutSession(sessionId: string, updates: Partial<WorkoutSession>) {
+async function updateWorkoutSessionDirect(sessionId: string, updates: Partial<WorkoutSession>) {
   await updateDoc(doc(db, "workouts", sessionId), updates);
 }
 
 // ── Body Weight ────────────────────────────────────────────────────────────────
-export async function getBodyWeightEntries(userId: string): Promise<BodyWeightEntry[]> {
+async function getBodyWeightEntriesDirect(userId: string): Promise<BodyWeightEntry[]> {
   const q = query(collection(db, "bodyweight"), where("userId", "==", userId));
   const snap = await getDocs(q);
   return snap.docs
@@ -115,16 +116,49 @@ export async function getBodyWeightEntries(userId: string): Promise<BodyWeightEn
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
-export async function logBodyWeight(entry: Omit<BodyWeightEntry, "id">): Promise<BodyWeightEntry> {
+async function logBodyWeightDirect(entry: Omit<BodyWeightEntry, "id">): Promise<BodyWeightEntry> {
   const ref = await addDoc(collection(db, "bodyweight"), entry);
   return { id: ref.id, ...entry };
 }
 
 // ── Meals ──────────────────────────────────────────────────────────────────────
-export async function getAllMeals(userId: string): Promise<MealEntry[]> {
+async function getAllMealsDirect(userId: string): Promise<MealEntry[]> {
   const q = query(collection(db, "meals"), where("userId", "==", userId));
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({ id: d.id, ...d.data() } as MealEntry));
+}
+
+// How far back Home looks: a year of history for the charts, plus a margin.
+const HISTORY_DAYS = 400;
+
+/** The first day Home loads history for, as a local YYYY-MM-DD. */
+export function historyStartDate(now: Date = new Date()): string {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - HISTORY_DAYS);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+// The limited query needs a database index (firestore.indexes.json). Until it is
+// deployed Firestore refuses the query; remember that so it is not tried on every load.
+// Tried again after a while, so an open tab picks the index up once it is deployed.
+const INDEX_RETRY_MS = 10 * 60_000;
+let mealsIndexMissingAt = 0;
+export function __resetIndexMemory(): void { mealsIndexMissingAt = 0; }
+
+/** Meals dated on or after `since`. Falls back to all meals while the index is missing. */
+async function getMealsSinceDirect(userId: string, since: string): Promise<MealEntry[]> {
+  if (!mealsIndexMissingAt || Date.now() - mealsIndexMissingAt > INDEX_RETRY_MS) {
+    try {
+      const q = query(collection(db, "meals"), where("userId", "==", userId), where("date", ">=", since));
+      const snap = await getDocs(q);
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() } as MealEntry));
+    } catch (err) {
+      if ((err as { code?: string })?.code !== "failed-precondition") throw err;
+      mealsIndexMissingAt = Date.now();
+    }
+  }
+  const all = await getAllMealsDirect(userId);
+  return all.filter((m) => typeof m.date === "string" && m.date >= since);
 }
 
 // ── Habits ─────────────────────────────────────────────────────────────────────
@@ -134,7 +168,7 @@ export async function getAllHabits(userId: string): Promise<any[]> {
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
-export async function getMeals(userId: string, date: string): Promise<MealEntry[]> {
+async function getMealsDirect(userId: string, date: string): Promise<MealEntry[]> {
   const q = query(
     collection(db, "meals"),
     where("userId", "==", userId),
@@ -146,25 +180,25 @@ export async function getMeals(userId: string, date: string): Promise<MealEntry[
     .sort((a, b) => a.createdAt - b.createdAt);
 }
 
-export async function addMeal(meal: Omit<MealEntry, "id">): Promise<MealEntry> {
+async function addMealDirect(meal: Omit<MealEntry, "id">): Promise<MealEntry> {
   if (!validMealMacros(meal.macros)) throw new Error("Meal nutrition must be finite and nonnegative, with positive calories.");
   const ref = await addDoc(collection(db, "meals"), meal);
   return { id: ref.id, ...meal };
 }
 
-export async function updateMeal(mealId: string, updates: Partial<MealEntry>) {
+async function updateMealDirect(mealId: string, updates: Partial<MealEntry>) {
   if (updates.macros && !validMealMacros(updates.macros)) {
     throw new Error("Meal nutrition must be finite and nonnegative, with positive calories.");
   }
   await updateDoc(doc(db, "meals", mealId), updates);
 }
 
-export async function deleteMeal(mealId: string) {
+async function deleteMealDirect(mealId: string) {
   await deleteDoc(doc(db, "meals", mealId));
 }
 
 // ── Meal Templates (saved meals) ─────────────────────────────────────────────
-export async function getMealTemplates(userId: string): Promise<MealTemplate[]> {
+async function getMealTemplatesDirect(userId: string): Promise<MealTemplate[]> {
   const q = query(collection(db, "mealTemplates"), where("userId", "==", userId));
   const snap = await getDocs(q);
   return snap.docs
@@ -172,33 +206,33 @@ export async function getMealTemplates(userId: string): Promise<MealTemplate[]> 
     .sort((a, b) => (b.lastUsedAt ?? b.createdAt) - (a.lastUsedAt ?? a.createdAt));
 }
 
-export async function saveMealTemplate(template: Omit<MealTemplate, "id">): Promise<MealTemplate> {
+async function saveMealTemplateDirect(template: Omit<MealTemplate, "id">): Promise<MealTemplate> {
   const ref = await addDoc(collection(db, "mealTemplates"), template);
   return { id: ref.id, ...template };
 }
 
-export async function updateMealTemplate(id: string, updates: Partial<MealTemplate>) {
+async function updateMealTemplateDirect(id: string, updates: Partial<MealTemplate>) {
   await updateDoc(doc(db, "mealTemplates", id), updates);
 }
 
-export async function deleteMealTemplate(id: string) {
+async function deleteMealTemplateDirect(id: string) {
   await deleteDoc(doc(db, "mealTemplates", id));
 }
 
 // ── Macro Goals ────────────────────────────────────────────────────────────────
-export async function getMacroGoals(userId: string): Promise<MacroGoals | null> {
+async function getMacroGoalsDirect(userId: string): Promise<MacroGoals | null> {
   const docRef = doc(db, "macroGoals", userId);
   const snap = await getDoc(docRef);
   if (!snap.exists()) return null;
   return snap.data() as MacroGoals;
 }
 
-export async function saveMacroGoals(userId: string, goals: MacroGoals) {
+async function saveMacroGoalsDirect(userId: string, goals: MacroGoals) {
   await setDoc(doc(db, "macroGoals", userId), goals);
 }
 
 // ── Workout Templates ──────────────────────────────────────────────────────────
-export async function getWorkoutTemplates(userId: string): Promise<WorkoutTemplate[]> {
+async function getWorkoutTemplatesDirect(userId: string): Promise<WorkoutTemplate[]> {
   const q = query(collection(db, "workoutTemplates"), where("userId", "==", userId));
   const snap = await getDocs(q);
   return snap.docs
@@ -206,12 +240,12 @@ export async function getWorkoutTemplates(userId: string): Promise<WorkoutTempla
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
-export async function saveWorkoutTemplate(template: Omit<WorkoutTemplate, "id">): Promise<WorkoutTemplate> {
+async function saveWorkoutTemplateDirect(template: Omit<WorkoutTemplate, "id">): Promise<WorkoutTemplate> {
   const ref = await addDoc(collection(db, "workoutTemplates"), template);
   return { id: ref.id, ...template };
 }
 
-export async function deleteWorkoutTemplate(templateId: string): Promise<void> {
+async function deleteWorkoutTemplateDirect(templateId: string): Promise<void> {
   await deleteDoc(doc(db, "workoutTemplates", templateId));
 }
 
@@ -232,3 +266,51 @@ export async function getUserProfile(userId: string): Promise<UserProfileDocumen
   if (!snap.exists()) return null;
   return snap.data() as UserProfileDocument;
 }
+
+// ── Shared reads ──────────────────────────────────────────────────────────────
+// Every list is read through a short-lived cache (lib/readCache.ts), so switching
+// tabs or two components asking at once does not download it again. Every function
+// that changes data clears its collection, even when the change fails part-way.
+function reads<A extends string[], R>(collectionName: string, name: string, fn: (...args: A) => Promise<R>) {
+  return (...args: A): Promise<R> => cachedRead(`${collectionName}:${name}:${args.join("|")}`, () => fn(...args));
+}
+function writes<A extends unknown[], R>(collections: string[], fn: (...args: A) => Promise<R>) {
+  return async (...args: A): Promise<R> => {
+    try {
+      return await fn(...args);
+    } finally {
+      collections.forEach(invalidateReads);
+    }
+  };
+}
+
+export const getProjects = reads("projects", "getProjects", getProjectsDirect);
+export const getAllTasks = reads("tasks", "getAllTasks", getAllTasksDirect);
+export const getTasks = reads("tasks", "getTasks", getTasksDirect);
+export const getWorkoutSessions = reads("workouts", "getWorkoutSessions", getWorkoutSessionsDirect);
+export const getBodyWeightEntries = reads("bodyweight", "getBodyWeightEntries", getBodyWeightEntriesDirect);
+export const getAllMeals = reads("meals", "getAllMeals", getAllMealsDirect);
+export const getMeals = reads("meals", "getMeals", getMealsDirect);
+export const getMealsSince = reads("meals", "getMealsSince", getMealsSinceDirect);
+export const getMealTemplates = reads("mealTemplates", "getMealTemplates", getMealTemplatesDirect);
+export const getMacroGoals = reads("macroGoals", "getMacroGoals", getMacroGoalsDirect);
+export const getWorkoutTemplates = reads("workoutTemplates", "getWorkoutTemplates", getWorkoutTemplatesDirect);
+
+export const createProject = writes(["projects"], createProjectDirect);
+export const ensureStarterProject = writes(["projects"], ensureStarterProjectDirect);
+export const deleteProject = writes(["projects", "tasks"], deleteProjectDirect);
+export const createTask = writes(["tasks"], createTaskDirect);
+export const updateTask = writes(["tasks"], updateTaskDirect);
+export const deleteTask = writes(["tasks"], deleteTaskDirect);
+export const saveWorkoutSession = writes(["workouts"], saveWorkoutSessionDirect);
+export const updateWorkoutSession = writes(["workouts"], updateWorkoutSessionDirect);
+export const logBodyWeight = writes(["bodyweight"], logBodyWeightDirect);
+export const addMeal = writes(["meals"], addMealDirect);
+export const updateMeal = writes(["meals"], updateMealDirect);
+export const deleteMeal = writes(["meals"], deleteMealDirect);
+export const saveMealTemplate = writes(["mealTemplates"], saveMealTemplateDirect);
+export const updateMealTemplate = writes(["mealTemplates"], updateMealTemplateDirect);
+export const deleteMealTemplate = writes(["mealTemplates"], deleteMealTemplateDirect);
+export const saveMacroGoals = writes(["macroGoals"], saveMacroGoalsDirect);
+export const saveWorkoutTemplate = writes(["workoutTemplates"], saveWorkoutTemplateDirect);
+export const deleteWorkoutTemplate = writes(["workoutTemplates"], deleteWorkoutTemplateDirect);

@@ -93,7 +93,8 @@ import { runUndoable, flushUndoables } from "@/lib/undoableAction";
 import { setWorkoutContext, getWorkoutContext } from "@/lib/orbitContext";
 import { useToast } from "@/components/ui/Toast";
 import Sheet from "@/components/ui/Sheet";
-import VoiceLogModal from "@/components/workout/VoiceLogModal";
+import { lazySafe, LoadFailedSheet } from "@/lib/lazySafe";
+import { preloadWhenIdle } from "@/lib/preload";
 import type {
   WorkoutSession,
   ExerciseLog,
@@ -190,7 +191,11 @@ function normalizeSessionExercises(rawList: any[]): ExerciseLog[] {
   });
 }
 
+// Opened on demand, so it is not part of the page's first download.
+const VoiceLogModal = lazySafe(() => import("@/components/workout/VoiceLogModal"), LoadFailedSheet);
+
 export default function WorkoutPage() {
+  useEffect(() => preloadWhenIdle(() => import("@/components/workout/VoiceLogModal")), []);
   const { data: session } = useSession();
   const { firebaseUser, isReady } = useFirebaseAuth();
   const userId = firebaseUser?.uid ?? (session?.user as any)?.id ?? session?.user?.email ?? "";
