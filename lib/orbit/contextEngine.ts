@@ -54,6 +54,12 @@ export function mergeStepsIntoHabits(habits: any[], stepDays: DaySteps[]): any[]
  * Build a set of YYYY-MM-DD date strings for the given UTC date range.
  * Using UTC timeZone formatting prevents double timezone shifting and off-by-one errors.
  */
+/** Newest record first, whatever order the database returned: by day, then by when it was saved. */
+export function newestFirst<T extends { date?: string; dueDate?: string; createdAt?: number }>(records: T[]): T[] {
+  const dayOf = (r: T) => r.date ?? r.dueDate ?? "";
+  return [...records].sort((a, b) => dayOf(b).localeCompare(dayOf(a)) || (b.createdAt ?? 0) - (a.createdAt ?? 0));
+}
+
 function dateSetInRange(start: Date, end: Date): Set<string> {
   const set = new Set<string>();
   const dayMs = 86400000;
@@ -174,7 +180,7 @@ export async function buildOrbitContext(requirements?: ContextRequirements): Pro
           const today = new Date().toLocaleDateString("en-CA");
           let filtered: any[] = [];
           if (req.temporalScope === "recent") {
-            filtered = meals.slice(-5).reverse();
+            filtered = newestFirst(meals).slice(0, 5);
           } else if (req.temporalScope && req.temporalScope !== "none") {
             const range = resolveTemporalReference(req.temporalScope, userTimezone, new Date());
             const dateSet = dateSetInRange(range.start, range.end);
@@ -186,7 +192,7 @@ export async function buildOrbitContext(requirements?: ContextRequirements): Pro
             const dateSet = dateSetInRange(range.start, range.end);
             filtered = meals.filter((m) => dateSet.has(m.date) || m.date === today);
           }
-          results.meals = { all: meals, today: filtered, recent: meals.slice(-5).reverse() } as any;
+          results.meals = { all: meals, today: filtered, recent: newestFirst(meals).slice(0, 5) } as any;
         })
         .catch((err) => {
           console.warn("[contextEngine] Failed to fetch meals:", err?.message);
@@ -204,7 +210,7 @@ export async function buildOrbitContext(requirements?: ContextRequirements): Pro
           const today = new Date().toLocaleDateString("en-CA");
           let filtered: any[] = [];
           if (req.temporalScope === "recent") {
-            filtered = workouts.slice(-5).reverse();
+            filtered = newestFirst(workouts).slice(0, 5);
           } else if (req.temporalScope && req.temporalScope !== "none") {
             const range = resolveTemporalReference(req.temporalScope, userTimezone, new Date());
             const dateSet = dateSetInRange(range.start, range.end);
@@ -234,7 +240,7 @@ export async function buildOrbitContext(requirements?: ContextRequirements): Pro
           const today = new Date().toLocaleDateString("en-CA");
           let filtered: any[] = [];
           if (req.temporalScope === "recent") {
-            filtered = tasks.slice(-5).reverse();
+            filtered = newestFirst(tasks).slice(0, 5);
           } else if (req.temporalScope && req.temporalScope !== "none") {
             const range = resolveTemporalReference(req.temporalScope, userTimezone, new Date());
             const dateSet = dateSetInRange(range.start, range.end);

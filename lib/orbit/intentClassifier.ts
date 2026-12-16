@@ -1,3 +1,4 @@
+import { detectPastPeriod, asksForLatestRecord } from "@/lib/orbit/periodPhrases";
 // lib/orbit/intentClassifier.ts
 
 export type OrbitIntent =
@@ -157,8 +158,10 @@ export function classifyOrbitIntentDetailed(message: string): ClassifiedIntent {
   }
 
   // Also check temporal single-day keywords combined with data domains
-  const hasSingleDayTemporal = /\b(today|yesterday|last\s+night|this\s+morning)\b/i.test(lower);
-  const hasDomainKeyword = /\b(eat|ate|food|meal|workout|exercise|training|task|habit|calorie|protein|weight)\b/i.test(lower);
+  const hasSingleDayTemporal = /\b(today|yesterday|last\s+night|this\s+morning)\b/i.test(lower)
+    // "5 days ago", "last Monday", "December 12", "last 10 days", "my last workout"
+    || detectPastPeriod(lower) !== undefined || asksForLatestRecord(lower);
+  const hasDomainKeyword = /\b(eat|ate|eaten|food|meals?|workouts?|exercises?|training|train|trained|lift|lifted|gym|sessions?|tasks?|habits?|calories?|protein|weight|did\s+i\s+do)\b/i.test(lower);
   if (hasSingleDayTemporal && hasDomainKeyword) {
     return { intent: "PERSONAL_CONTEXT", confidence: "high" };
   }

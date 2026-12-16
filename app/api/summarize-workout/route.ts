@@ -19,7 +19,14 @@ export async function POST(req: NextRequest) {
   const limited = await aiLimitGuard(session, "summary");
   if (limited) return limited;
 
-  const { exercises, cardioLogs, durationMinutes, bodyWeightKg } = await req.json();
+  const { exercises, cardioLogs, durationMinutes, bodyWeightKg, progress } = await req.json();
+
+  // The comparison with last time, worked out from the user's own log (lib/workouts/progress).
+  const progressLines: string[] = (Array.isArray(progress) ? progress : [])
+    .filter((l: unknown): l is string => typeof l === "string")
+    .slice(0, 20)
+    .map((l: string) => l.replace(/\s+/g, " ").trim().slice(0, 400))
+    .filter(Boolean);
 
   const weight = bodyWeightKg ?? 70;
 
@@ -51,23 +58,28 @@ export async function POST(req: NextRequest) {
   const hasStrength = (exercises ?? []).length > 0;
   const hasCardio   = cardioWithCalories.length > 0;
 
-  // Prompt unchanged from original
-  const prompt = `You are a professional fitness coach. Analyze this workout and provide a concise, motivating summary.
+  const prompt = `You are a strength coach reviewing one athlete's session against their own last session. Be analytical: every claim must quote a number from the data below.
 
 Athlete body weight: ${bodyWeightKg ? `${bodyWeightKg} kg` : "not provided"}
 Workout duration: ${durationMinutes} minutes
-${hasStrength ? `\nStrength exercises:\n${exerciseText}` : ""}
+${hasStrength ? `\nStrength exercises today:\n${exerciseText}` : ""}
 ${hasCardio ? `\nCardio performed:\n${cardioText}\nTotal cardio calories burned: ~${totalCardioCals} kcal` : ""}
+${progressLines.length > 0 ? `\nCOMPARISON WITH THE LAST TIME EACH EXERCISE WAS DONE (exact, taken from the athlete's log):\n${progressLines.join("\n")}` : "\nNo earlier session to compare with: this is the baseline. Say so, and do not mention any past numbers."}
 
-Provide a structured summary with:
-1. **Overall Performance** – how was this session overall (1-2 sentences)
-2. **What You Did Well** – specific strengths (2-3 bullet points)
+Rules:
+- Past numbers may come ONLY from the comparison above. Never invent a previous weight, rep count, date or percentage.
+- Say plainly where they improved, where they stayed level and where they dropped, with the before and after numbers and the change.
+- Address the athlete as "you".
+
+Write exactly these sections:
+1. **Overall Performance** – 1-2 sentences naming the biggest change since last time, with its numbers (e.g. "100 kg × 12 last Monday to 100 kg × 15 today, 3 more reps").
+2. **What You Did Well** – 2-3 bullet points, each quoting a before → after comparison or a number from today.
 3. **Intensity Level** – rate as exactly one of: Low / Moderate / High / Very High — brief explanation
-4. **Areas to Improve** – actionable suggestions (2-3 bullet points)
-5. **Next Session Tip** – one specific recommendation for next time
+4. **Areas to Improve** – 2-3 bullet points on lifts that stalled or dropped, or the weakest part of today, and why it matters.
+5. **Next Session Tip** – exact targets to grow further: for each main lift the weight × reps to attempt next time, following progressive overload (add reps up to 12, then add the smallest weight step and rebuild reps).
 ${hasCardio ? "6. **Cardio Insight** – brief comment on the cardio work and its fitness impact" : ""}
 
-Keep it encouraging, specific, and under 280 words.`;
+Keep it specific and under 300 words.`;
 
   try {
     const result = await callText({
