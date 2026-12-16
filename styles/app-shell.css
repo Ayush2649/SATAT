@@ -720,6 +720,18 @@ html.dark .text-\[\#1B4332\] {
 }
 
 /* Amber/Gold Pastels (Best Streak) */
+/* Mint pills and banners (onboarding "Optional", resting-energy note, "Your plan is ready") */
+html.dark .bg-\[\#B7F0D0\],
+html.dark .bg-\[\#B7F0D0\]\/80 {
+  background-color: rgba(45, 106, 79, 0.30) !important;
+  color: #A7F3D0 !important;
+  border: 1px solid rgba(110, 231, 183, 0.22) !important;
+}
+html.dark .bg-\[\#B7F0D0\] *,
+html.dark .bg-\[\#B7F0D0\]\/80 * {
+  color: #A7F3D0 !important;
+}
+
 /* Amber selected cards and badges (e.g. Medium priority) in Dark Mode */
 html.dark .bg-\[\#FEF3C7\] {
   background-color: rgba(245, 158, 11, 0.16) !important;

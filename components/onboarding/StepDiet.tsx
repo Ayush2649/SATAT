@@ -145,7 +145,7 @@ export function StepDiet({
                   className={`absolute inset-0 pointer-events-none ${
                     isSelected
                       ? "bg-gradient-to-r from-[#191D1A]/95 via-[#191D1A]/90 to-[#191D1A]/70"
-                      : "bg-gradient-to-r from-[#FCFBF9]/95 via-[#FCFBF9]/90 to-[#FCFBF9]/75"
+                      : "bg-gradient-to-r from-[#FCFBF9]/95 via-[#FCFBF9]/90 to-[#FCFBF9]/75 dark:from-[#141916]/95 dark:via-[#141916]/90 dark:to-[#141916]/75"
                   }`}
                 />
 
@@ -160,7 +160,7 @@ export function StepDiet({
                   />
                   <div
                     className={`w-5 h-5 rounded-full flex items-center justify-center absolute bottom-1 right-1 shadow-xs ${
-                      isSelected ? "bg-[#191D1A] text-[#6EE7B7]" : "bg-white text-[#1C1917]"
+                      isSelected ? "bg-[#191D1A] text-[#6EE7B7]" : "bg-white text-[#1C1917] dark:bg-[#191D1A] dark:text-[#F4F1EA]"
                     }`}
                   >
                     <Icon className="w-3 h-3" />

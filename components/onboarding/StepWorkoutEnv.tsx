@@ -104,7 +104,7 @@ export function StepWorkoutEnv({
                   />
                   <div
                     className={`w-7 h-7 rounded-full flex items-center justify-center absolute bottom-1.5 left-1.5 shadow-sm ${
-                      isSelected ? "bg-[#191D1A]/90 text-[#6EE7B7]" : "bg-white/90 text-[#1C1917]"
+                      isSelected ? "bg-[#191D1A]/90 text-[#6EE7B7]" : "bg-white/90 text-[#1C1917] dark:bg-[#191D1A]/90 dark:text-[#F4F1EA]"
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />

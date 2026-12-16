@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { CheckSquare, Dumbbell, Utensils, Sparkles, ArrowRight, X, Camera, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { OrbitMark } from "@/components/orbit/OrbitMark";
@@ -10,7 +10,6 @@ export default function ProductTour() {
   const [visible, setVisible]   = useState(false);
   const [step, setStep]         = useState(0);
   const [dir, setDir]           = useState<1 | -1>(1); // animation direction
-  const [animating, setAnimating] = useState(false);
 
   useEffect(() => {
     const isSeen = TOUR_KEYS.some(k => {
@@ -34,12 +33,26 @@ export default function ProductTour() {
   const goTo = (next: number, direction: 1 | -1 = 1) => {
     setDir(direction);
     setStep(next);
-    setAnimating(true);
-    requestAnimationFrame(() => requestAnimationFrame(() => setAnimating(false)));
   };
 
   const next = () => step < 4 ? goTo(step + 1, 1) : dismiss();
   const back = () => step > 0 && goTo(step - 1, -1);
+
+  // Swipe left / right to move between steps on a phone.
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const move = swipeDirection(t.clientX - start.x, t.clientY - start.y);
+    if (move === 1 && step < 4) goTo(step + 1, 1);
+    if (move === -1) back();
+  };
 
   // Dialog behaviour: Escape closes, focus moves into the dialog and stays there.
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -63,37 +76,29 @@ export default function ProductTour() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-3 sm:p-4">
       {/* Backdrop tap does nothing: closing is a deliberate choice (X or Escape). */}
-      <div className="absolute inset-0 bg-black/55" aria-hidden="true" />
+      <div className="tour-backdrop absolute inset-0 bg-black/55" aria-hidden="true" />
 
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={`Introduction to SATAT, step ${step + 1} of 5`}
-        className="relative w-full overflow-y-auto overflow-x-hidden border max-h-[calc(100dvh-2rem)]"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        className="tour-panel relative w-full overflow-y-auto overflow-x-hidden border max-h-[calc(100dvh-2rem)]"
         style={{
           background: "var(--surface-0)",
           borderColor: "var(--border)",
           boxShadow: "var(--shadow-dialog)",
-          maxWidth: step === 0 ? 400 : step === 4 ? 460 : 420,
-          borderRadius: "var(--radius-panel)",
-          transition: "max-width 0.16s ease",
+          maxWidth: 440,
+          borderRadius: 28,
         }}
       >
         {/* ── Step content ── */}
-        <div
-          style={{
-            transition: animating
-              ? "opacity 0.18s ease, transform 0.18s ease"
-              : "opacity 0.22s ease, transform 0.22s cubic-bezier(0.34,1.2,0.64,1)",
-            opacity: animating ? 0 : 1,
-            transform: animating
-              ? `translateX(${dir * 40}px) scale(0.97)`
-              : "translateX(0) scale(1)",
-          }}
-        >
+        {/* Keyed by step so each step slides in from the side it was reached from. */}
+        <div key={step} className="tour-step" style={{ ["--tour-dir" as string]: dir } as React.CSSProperties}>
           {step === 0 && <Step0 onNext={next} onDismiss={dismiss} />}
           {step === 1 && <Step1 onNext={next} onBack={back} onDismiss={dismiss} />}
           {step === 2 && <Step2 onNext={next} onBack={back} onDismiss={dismiss} />}
@@ -106,17 +111,22 @@ export default function ProductTour() {
           className="absolute bottom-0 left-0 right-0 flex items-center justify-between px-6 py-4"
           style={{ pointerEvents: "none" }}
         >
-          <div className="flex gap-1.5" aria-hidden="true">
-            {[0,1,2,3,4].map(i => (
-              <div key={i}
-                className="rounded-full transition-all duration-300"
-                style={{
-                  width: i === step ? 20 : 6,
-                  height: 6,
-                  backgroundColor: i === step ? "var(--accent)" : "var(--border)",
-                }}
-              />
-            ))}
+          <div className="flex items-center gap-2.5" aria-hidden="true">
+            <div className="flex gap-1.5">
+              {[0,1,2,3,4].map(i => (
+                <div key={i}
+                  className="rounded-full"
+                  style={{
+                    width: i === step ? 22 : 6,
+                    height: 6,
+                    backgroundColor: i <= step ? "var(--accent)" : "var(--border)",
+                    opacity: i < step ? 0.45 : 1,
+                    transition: "width 0.35s cubic-bezier(0.22,1,0.36,1), background-color 0.3s ease, opacity 0.3s ease",
+                  }}
+                />
+              ))}
+            </div>
+            <span className="text-xs font-medium tabular-nums" style={{ color: "var(--text-3)" }}>{step + 1} of 5</span>
           </div>
         </div>
       </div>
@@ -124,17 +134,23 @@ export default function ProductTour() {
   );
 }
 
+/** 1 = next, -1 = back, 0 = not a sideways swipe (too short, or mostly vertical). */
+export function swipeDirection(dx: number, dy: number): 1 | -1 | 0 {
+  if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.5) return 0;
+  return dx < 0 ? 1 : -1;
+}
+
 /* ── Shared footer nav ─────────────────────────────────────────────── */
 function Nav({ onBack, onNext, isLast }: { onBack?: () => void; onNext: () => void; isLast?: boolean }) {
   return (
     <div className={cn("flex items-center justify-between px-6 pb-6 pt-2")}>
-      <div className="w-24" /> {/* spacer for dots */}
+      <div className="w-28" /> {/* spacer for dots */}
       <div className="flex items-center gap-2 ml-auto">
         {onBack && (
           <button type="button" onClick={onBack} className="btn-ghost text-sm min-h-11 px-4">Back</button>
         )}
         <button type="button" onClick={onNext} data-tour-primary
-          className="btn-primary inline-flex items-center gap-1.5 text-sm min-h-11 px-5">
+          className="btn-primary inline-flex items-center gap-1.5 text-sm min-h-11 px-5 whitespace-nowrap">
           {isLast ? "Get started" : "Next"}
           {!isLast && <ArrowRight className="w-3.5 h-3.5" />}
         </button>
@@ -152,16 +168,16 @@ function Step0({ onNext, onDismiss }: { onNext: () => void; onDismiss: () => voi
       </button>
 
       {/* Hero area */}
-      <div className="pt-10 pb-5 px-6 text-center border-b" style={{ borderColor: "var(--border)" }}>
-        <div className="w-12 h-12 rounded-lg flex items-center justify-center mx-auto mb-4" style={{ background: "var(--accent-soft)" }}>
-          <Sparkles className="w-6 h-6" style={{ color: "var(--accent)" }} />
+      <div className="tour-hero pt-11 pb-6 px-6 text-center border-b" style={{ borderColor: "var(--border)" }}>
+        <div className="tour-float tour-item w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "var(--accent-soft)" }}>
+          <Sparkles className="w-7 h-7" style={{ color: "var(--accent)" }} />
         </div>
 
-        <h2 id="product-tour-title" className="text-xl font-semibold mb-2 leading-tight" style={{ color: "var(--text-1)" }}>
-          Explore SATAT
+        <h2 id="product-tour-title" className="tour-item font-serif text-[28px] font-normal mb-2 leading-tight" style={{ color: "var(--text-1)", ["--i" as string]: 1 } as React.CSSProperties}>
+          Welcome to SATAT
         </h2>
-        <p className="text-sm leading-relaxed max-w-[300px] mx-auto" style={{ color: "var(--text-2)" }}>
-          Plan tasks, record workouts, and keep track of meals in one place.
+        <p className="tour-item text-sm leading-relaxed max-w-[300px] mx-auto" style={{ color: "var(--text-2)", ["--i" as string]: 2 } as React.CSSProperties}>
+          Plan your day, record your training and keep track of meals, all in one calm place. Here is a one-minute look around.
         </p>
       </div>
 
@@ -170,8 +186,9 @@ function Step0({ onNext, onDismiss }: { onNext: () => void; onDismiss: () => voi
           { icon: CheckSquare, label: "Plan" },
           { icon: Dumbbell, label: "Train" },
           { icon: Utensils, label: "Fuel" },
-        ].map(({ icon: Icon, label }) => (
-          <div key={label} className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5" style={{ background: "var(--surface-2)" }}>
+          { icon: OrbitMark, label: "Orbit" },
+        ].map(({ icon: Icon, label }, i) => (
+          <div key={label} className="tour-item flex items-center gap-1.5 rounded-full px-3 py-1.5" style={{ background: "var(--surface-2)", ["--i" as string]: i + 3 } as React.CSSProperties}>
             <Icon className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} />
             <span className="text-xs font-medium" style={{ color: "var(--text-2)" }}>{label}</span>
           </div>
@@ -200,7 +217,7 @@ function Step1({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
       {/* Top violet strip */}
       <div className="px-6 pt-5 pb-4 border-b" style={{ background: "var(--surface-2)", borderColor: "var(--border)" }}>
         <span className="text-xs font-semibold" style={{ color: "var(--accent)" }}>Plan</span>
-        <h2 className="text-lg font-semibold mt-2 leading-tight" style={{ color: "var(--text-1)" }}>Keep today&apos;s work visible</h2>
+        <h2 className="font-serif text-2xl font-normal mt-1 leading-tight" style={{ color: "var(--text-1)" }}>Keep today&apos;s work visible</h2>
       </div>
 
       {/* Side-by-side layout */}
@@ -209,11 +226,12 @@ function Step1({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
         <div className="flex-1 p-5 space-y-2">
           {tasks.map((t, i) => (
             <div key={i}
-              className="flex items-center gap-2.5 p-2.5 rounded-xl border transition-all"
+              className="tour-item flex items-center gap-2.5 p-2.5 rounded-xl border"
               style={{
                 borderColor: t.done ? "var(--accent-glow)" : "var(--border)",
                 background: t.done ? "var(--accent-soft)" : "var(--surface-0)",
-              }}
+                ["--i" as string]: i,
+              } as React.CSSProperties}
               >
               <div className="w-4 h-4 rounded-full flex-shrink-0 border-2 flex items-center justify-center"
                 style={t.done ? { background: "var(--accent)", borderColor: "var(--accent)" } : { borderColor: "var(--border)" }}>
@@ -236,7 +254,7 @@ function Step1({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
               <span>Progress</span><span style={{ color: "var(--accent)" }}>2/4 done</span>
             </div>
             <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--surface-3)" }}>
-              <div className="h-full rounded-full" style={{ width: "50%", background: "var(--accent)" }} />
+              <div className="tour-bar h-full rounded-full" style={{ width: "50%", background: "var(--accent)", ["--i" as string]: 4 } as React.CSSProperties} />
             </div>
           </div>
         </div>
@@ -280,19 +298,19 @@ function Step2({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
           </div>
           <div>
             <span className="text-xs font-semibold" style={{ color: "var(--accent)" }}>Train</span>
-            <h2 className="text-lg font-semibold leading-tight" style={{ color: "var(--text-1)" }}>Every session, recorded.</h2>
+            <h2 className="font-serif text-2xl font-normal leading-tight" style={{ color: "var(--text-1)" }}>Every session, recorded.</h2>
           </div>
         </div>
 
         {/* Exercise cards — stacked with depth effect */}
         <div className="space-y-2">
           {exs.map((ex, i) => (
-            <div key={i} className="rounded-lg p-3 border flex items-center gap-3"
-              style={{ background: "var(--surface-2)", borderColor: "var(--border)", transform: `translateX(${i * 4}px)`, opacity: 1 - i * 0.08 }}>
+            <div key={i} className="tour-item rounded-2xl p-3 border flex items-center gap-3"
+              style={{ background: "var(--surface-2)", borderColor: "var(--border)", ["--i" as string]: i } as React.CSSProperties}>
               <div className="flex-1">
                 <p className="text-sm font-semibold" style={{ color: "var(--text-1)" }}>{ex.name}</p>
                 <div className="mt-1.5 h-1 rounded-full overflow-hidden w-full" style={{ background: "var(--surface-3)" }}>
-                  <div className="h-full rounded-full" style={{ width: `${ex.pct}%`, background: "var(--accent)" }} />
+                  <div className="tour-bar h-full rounded-full" style={{ width: `${ex.pct}%`, background: "var(--accent)", ["--i" as string]: i + 1 } as React.CSSProperties} />
                 </div>
               </div>
               <span className="text-xs font-semibold px-2 py-1 rounded-md" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>{ex.sets}</span>
@@ -303,7 +321,7 @@ function Step2({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
       </div>
 
       {/* AI summary teaser */}
-      <div className="mx-6 mb-5 border rounded-lg p-3 flex items-center gap-2.5" style={{ background: "var(--surface-2)", borderColor: "var(--border)" }}>
+      <div className="tour-item mx-6 mb-5 border rounded-2xl p-3 flex items-center gap-2.5" style={{ background: "var(--surface-2)", borderColor: "var(--border)", ["--i" as string]: 4 } as React.CSSProperties}>
         <Sparkles className="w-4 h-4 flex-shrink-0" style={{ color: "var(--accent)" }} />
         <p className="text-xs font-medium" style={{ color: "var(--text-2)" }}>Review training volume, calories, and session notes after your workout.</p>
       </div>
@@ -328,8 +346,9 @@ function Step3({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
     return (
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: "rotate(-90deg)" }}>
         <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--surface-3)" strokeWidth={stroke} />
-        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={stroke}
-          strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - pct / 100)} />
+        <circle className="tour-ring" cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={stroke}
+          strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - pct / 100)}
+          style={{ ["--tour-circ" as string]: circ } as React.CSSProperties} />
       </svg>
     );
   }
@@ -342,7 +361,7 @@ function Step3({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
 
       {/* Emerald top + big calorie ring */}
       <div className="pt-5 pb-6 px-6 text-center border-b" style={{ background: "var(--surface-2)", borderColor: "var(--border)" }}>
-        <span className="text-xs font-semibold inline-block mb-3" style={{ color: "var(--accent)" }}>Fuel</span>
+        <span className="text-xs font-semibold block mb-3" style={{ color: "var(--accent)" }}>Fuel</span>
 
         {/* Big center ring */}
         <div className="relative inline-flex items-center justify-center mb-2">
@@ -357,8 +376,8 @@ function Step3({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
 
       {/* Macro mini rings row */}
       <div className="flex justify-around px-5 py-4 border-b" style={{ borderColor: "var(--border)" }}>
-        {macros.slice(1).map((m) => (
-          <div key={m.label} className="flex flex-col items-center gap-1">
+        {macros.slice(1).map((m, i) => (
+          <div key={m.label} className="tour-item flex flex-col items-center gap-1" style={{ ["--i" as string]: i + 2 } as React.CSSProperties}>
             <div className="relative">
               <Ring color={m.color} pct={m.pct} size={52} stroke={5} />
               <div className="absolute inset-0 flex items-center justify-center">
@@ -401,7 +420,7 @@ function Step4({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
           <Sparkles className="w-4 h-4" style={{ color: "var(--accent)" }} />
           <span className="text-xs font-semibold" style={{ color: "var(--accent)" }}>Insights and tools</span>
         </div>
-        <h2 className="text-xl font-semibold leading-tight mb-1" style={{ color: "var(--text-1)" }}>Support for daily routines</h2>
+        <h2 className="font-serif text-2xl font-normal leading-tight mb-1" style={{ color: "var(--text-1)" }}>Support for daily routines</h2>
         <p className="text-sm mb-4" style={{ color: "var(--text-3)" }}>Use summaries and estimates where they help.</p>
 
         <div className="space-y-2">
@@ -409,11 +428,12 @@ function Step4({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () =
             const Icon = c.icon;
             return (
               <div key={i}
-                className="rounded-lg border p-3 flex items-start gap-3"
+                className="tour-item rounded-2xl border p-3 flex items-start gap-3"
                 style={{
                   background: "var(--surface-2)",
                   borderColor: "var(--border)",
-                }}
+                  ["--i" as string]: i + 1,
+                } as React.CSSProperties}
               >
                 <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
                   style={{ background: "var(--accent-soft)" }}>

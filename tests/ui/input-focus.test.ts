@@ -58,3 +58,10 @@ describe("Add task sheet in dark mode", () => {
     expect(css).toContain(".date-field-left::-webkit-datetime-edit { padding: 0; }");
   });
 });
+
+describe("headings the app focuses for screen readers", () => {
+  it("get no focus box (the orange border on onboarding titles)", () => {
+    expect(css).toMatch(/:is\(h1, h2, h3, h4, main, section, \[role="dialog"\], \[role="alert"\], \[role="status"\]\)\[tabindex="-1"\]:focus-visible \{\n  outline: none !important;/);
+    expect(css.indexOf('[tabindex="-1"]:focus-visible {')).toBeGreaterThan(css.lastIndexOf("outline: 2px solid var(--brand"));
+  });
+});
