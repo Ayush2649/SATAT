@@ -597,6 +597,12 @@ button:disabled { cursor: not-allowed; }
 }
 /* ── end text fields ── */
 
+/* iPhone centres the value of a date field inside its own box, which leaves it out of
+   line with the label above. Start it at the left edge like the rest of the card. */
+.date-field-left { text-align: left; }
+.date-field-left::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.date-field-left::-webkit-datetime-edit { padding: 0; }
+
 /* Skeleton loading */
 .skeleton {
   background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
