@@ -12,6 +12,8 @@ import { orbitMealLine } from "@/lib/nutrition/dish-breakdown";
 import { TEXT_FALLBACK, TEXT_RECOVERY_FALLBACK, MAX_TOKENS } from "@/lib/ai/models";
 import { parseAriaRequestBody } from "@/lib/orbit/requestSchema";
 import { fitSystemPrompt } from "@/lib/orbit/promptBudget";
+import { describePeriod, asksForLatestRecord } from "@/lib/orbit/periodPhrases";
+import { formatPeriodTasks } from "@/lib/orbit/periodRecords";
 import {
   classifyOrbitIntentDetailed,
   getSimpleConversationReply,
@@ -32,7 +34,9 @@ function formatDetailedWorkoutSessions(workouts: any[]): string {
     return "No workout sessions recorded in this period.";
   }
   return workouts.map((s: any) => {
-    const title = s.summary || s.routineTitle || 'Workout';
+    // The session's name, never its AI review (that would paste a whole report into every line).
+    const shortSummary = typeof s.summary === 'string' && s.summary.length <= 60 && !s.summary.includes('\n') ? s.summary : '';
+    const title = s.name || s.title || s.routineTitle || shortSummary || 'Workout';
     const durPart = s.durationMinutes > 0 ? `${s.durationMinutes}m` : '';
     const calPart = s.caloriesBurned ? `~${s.caloriesBurned} kcal` : '';
     const metaParts = [durPart, calPart].filter(Boolean).join(', ');
@@ -469,6 +473,9 @@ Format: use **bold** for key points and - for bullet lists. Keep responses under
 You are deeply familiar with Indian food, Indian lifestyle, Indian portion sizes, and Indian fitness culture.
 NEVER say you don't know today's date — you always know it.`;
 
+  // A specific past day or span the user named ("5 days ago", "last Monday", "last 10 days").
+  const namedPeriodLabel = requirements.temporalScope ? describePeriod(requirements.temporalScope, userTimezone, now) : null;
+
   // Entity Continuity & State Modification Context
   system += `\n\n=== CONVERSATIONAL CONTINUITY STATE ===
 Active Meal Slot: ${currentActiveContext.activeMealSlot || "None"}
@@ -572,6 +579,11 @@ ${goals ? `• Macro targets: ${goals.calories} kcal, ${goals.proteinG}g protein
 4. If records exist for only some categories, analyze the logged categories and state that the remaining categories were untracked.
 5. If there is genuinely NO data across all categories, state so briefly and honestly in 2-3 sentences. Do NOT output a lengthy generic tutorial.`;
 
+    // Task names, so Orbit can say which tasks, not just how many.
+    if (orbitContext?.tasks) {
+      system += `\n\n=== TASKS IN THIS PERIOD ===\n${formatPeriodTasks(tasks, userTimezone)}\nName tasks only from this list. Never invent a task title.`;
+    }
+
     if (!isCategorySpecific) {
       system += `\n\nFor this overall weekly assessment, strictly format your response using this structure:
 ### Weekly Review
@@ -651,8 +663,14 @@ Focus on exercise programming, form, sets/reps, progressive overload, muscle gro
     const targetCalories = goals.calories > 0 ? goals.calories : 2000;
     const targetProtein = goals.proteinG > 0 ? goals.proteinG : 135;
 
-    const todayMeals = (orbitContext?.meals?.today && orbitContext.meals.today.length > 0)
-      ? orbitContext.meals.today
+    // When the question names another day or span, meals.today holds that period's meals;
+    // today's totals must still come from today's own meals.
+    const todayIso = now.toLocaleDateString("en-CA", { timeZone: userTimezone });
+    const todaysLogged = namedPeriodLabel
+      ? (orbitContext?.meals?.all ?? []).filter((m: any) => m.date === todayIso)
+      : orbitContext?.meals?.today ?? [];
+    const todayMeals = todaysLogged.length > 0
+      ? todaysLogged
       : (dietContext?.meals || []);
 
     const totals = todayMeals.reduce(
@@ -738,6 +756,41 @@ Daily Rituals Invariant:
 1. Never claim you don't see any pending tasks when tasks are listed above! Reference their actual tasks by title (e.g. ${allPendingTasks.length > 0 ? `"${allPendingTasks[0].title}"` : "their workspace"}).
 2. Prioritize their pending tasks by urgency and impact. Recommend concrete 90-minute or 45-minute Deep Work focus blocks with scheduled breaks.
 3. Keep advice pragmatic, athletic, and actionable.`;
+  }
+
+  // "My last workout", "my latest meal": exactly one record, the newest. Spelled out because
+  // a list of recent sessions gets blended into one answer otherwise.
+  if (requirements.temporalScope === "recent" && asksForLatestRecord(latestUserMessage) && orbitContext) {
+    const latest: string[] = [];
+    const lastWorkout = orbitContext.workouts?.today?.[0];
+    const lastMeal = orbitContext.meals?.today?.[0];
+    if (orbitContext.workouts) latest.push(`Most recent workout:\n${lastWorkout ? formatDetailedWorkoutSessions([lastWorkout]) : "No workouts logged yet."}`);
+    if (orbitContext.meals) latest.push(`Most recent meal:\n${lastMeal ? formatDailyNutritionSummary([lastMeal]) : "No meals logged yet."}`);
+    if (latest.length > 0) {
+      system += `\n\n[THE USER IS ASKING ABOUT THEIR MOST RECENT RECORD]
+${latest.join("\n\n")}
+
+Rules for this answer:
+1. "Last", "latest" or "previous" means the single record above. Give its date and only what is on its line.
+2. Every other session or meal in your context is a different, older record. Never add its exercises, sets or foods to this one.`;
+    }
+  }
+
+  if (namedPeriodLabel && orbitContext) {
+    const parts: string[] = [];
+    if (orbitContext.workouts) parts.push(`Workouts:\n${formatDetailedWorkoutSessions(orbitContext.workouts.today ?? [])}`);
+    if (orbitContext.meals) parts.push(`Meals:\n${formatDailyNutritionSummary(orbitContext.meals.today ?? [])}`);
+    if (orbitContext.tasks) parts.push(`Tasks:\n${formatPeriodTasks(orbitContext.tasks.today ?? [], userTimezone)}`);
+    if (parts.length > 0) {
+      system += `\n\n[THE USER IS ASKING ABOUT: ${namedPeriodLabel}]
+=== EVERYTHING LOGGED IN THAT PERIOD ===
+${parts.join("\n\n")}
+
+Rules for this answer:
+1. Answer from the records above and quote their dates. They are the complete log for that period.
+2. If a category above shows nothing, say nothing was logged then. Do not guess.
+3. These records are from that period, not from today, unless the dates say so.`;
+    }
   }
 
   if (!hasWorkoutFocus && !hasDietFocus && !hasTaskFocus && mode !== "workout" && mode !== "diet" && mode !== "tasks" && classifiedIntent.intent !== "HISTORICAL_ANALYSIS") {

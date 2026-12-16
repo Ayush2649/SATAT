@@ -1,5 +1,6 @@
 // lib/orbit/contextRequirement.ts
 
+import { detectPastPeriod, asksForLatestRecord } from "@/lib/orbit/periodPhrases";
 import { classifyOrbitIntent } from "./intentClassifier";
 
 /**
@@ -17,7 +18,8 @@ export type ContextDomain =
   | "dailyPlan";
 
 /** Temporal scope for data retrieval */
-export type TemporalScope = "today" | "yesterday" | "recent" | "none" | "last7Days" | "thisWeek" | "lastWeek" | "twoWeeksAgo";
+/** The named scopes, or a specific day / span from lib/orbit/periodPhrases ("date:…", "range:…"). */
+export type TemporalScope = "today" | "yesterday" | "recent" | "none" | "last7Days" | "thisWeek" | "lastWeek" | "twoWeeksAgo" | `date:${string}` | `range:${string}`;
 
 export interface ContextRequirements {
   domains: ContextDomain[];
@@ -40,7 +42,7 @@ const OVERALL_WEEKLY_REVIEW_PATTERNS = [
  * Demand‑driven inference of required context domains and temporal scope.
  * Purely deterministic, lightweight, and zero external network calls.
  */
-export function inferContextRequirements(message: string): ContextRequirements {
+export function inferContextRequirements(message: string, timezone = "Asia/Kolkata", now: Date = new Date()): ContextRequirements {
   const lower = message.toLowerCase();
   const intent = classifyOrbitIntent(message);
 
@@ -68,8 +70,12 @@ export function inferContextRequirements(message: string): ContextRequirements {
   if (/\b(habits?)\b/.test(lower)) domains.push("habits");
   if (/\b(daily plan|schedules?)\b/.test(lower)) domains.push("dailyPlan");
 
-  // 2. Temporal scope detection
-  if (/\btoday\b/.test(lower)) {
+  // 2. Temporal scope detection. A named past day or span ("5 days ago", "last Monday",
+  // "December 12", "last 10 days") wins over the broader words below.
+  const namedPeriod = detectPastPeriod(message, timezone, now) as TemporalScope | undefined;
+  if (namedPeriod) {
+    temporal = namedPeriod;
+  } else if (/\btoday\b/.test(lower)) {
     temporal = "today";
   } else if (/\byesterday\b/.test(lower) || /\blast night\b/.test(lower) || /\blast afternoon\b/.test(lower)) {
     temporal = "yesterday";
@@ -83,7 +89,7 @@ export function inferContextRequirements(message: string): ContextRequirements {
     temporal = "last7Days";
   } else if (/\btwo\s+weeks\s+ago\b/.test(lower)) {
     temporal = "twoWeeksAgo";
-  } else if (/\brecent\b/.test(lower) || /\b2\s+days\s+ago\b/.test(lower)) {
+  } else if (/\brecent\b/.test(lower) || asksForLatestRecord(message)) {
     temporal = "recent";
   } else if (/\b(how\s+consistent\s+(was\s+i|have\s+i\s+been)|consistency)\b/.test(lower)) {
     temporal = "last7Days";

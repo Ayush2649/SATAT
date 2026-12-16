@@ -332,56 +332,42 @@ export function parseCoachReport(
 
   const lines = clean.split("\n").map((l) => l.trim()).filter(Boolean);
 
-  // Match headers
+  // Each heading starts a section; the heading words themselves are dropped,
+  // whether or not the report numbered them. Bullets stay on their own lines.
+  const N = String.raw`^(?:\d+[.)]\s*)?`;
+  const END = String.raw`\b\s*[–—:-]?\s*`;
+  const HEADINGS: [RegExp, number][] = [
+    [new RegExp(`${N}(?:overall performance|what you did well|volume highlight|progress since last time)${END}`, "i"), 1],
+    // The intensity verdict is already the badge on the card.
+    [new RegExp(`${N}(?:intensity level)${END}`, "i"), 0],
+    [new RegExp(`${N}(?:areas to improve|load progression)${END}`, "i"), 2],
+    [new RegExp(`${N}(?:next session tip|cardio insight)${END}`, "i"), 3],
+  ];
+  const sections: Record<number, string[]> = { 1: [], 2: [], 3: [] };
+  const add = (section: number, text: string) => {
+    const clean = text.replace(/^[•\-]\s*/, "").trim();
+    if (clean && sections[section]) sections[section].push(clean);
+  };
   let currentSection = 0;
   for (const line of lines) {
-    const lineLower = line.toLowerCase();
-    if (
-      lineLower.includes("what you did well") ||
-      lineLower.includes("overall performance") ||
-      lineLower.includes("volume highlight") ||
-      lineLower.startsWith("1.") ||
-      lineLower.startsWith("2.")
-    ) {
-      currentSection = 1;
-      const content = line.replace(/^[0-9]\.\s*[^–—:-]+[–—:-]\s*/i, "").trim();
-      if (content && content.length > 15) volumeHighlight += (volumeHighlight ? " " : "") + content;
+    const heading = HEADINGS.find(([re]) => re.test(line));
+    if (heading) {
+      currentSection = heading[1];
+      add(currentSection, line.replace(heading[0], ""));
       continue;
     }
-    if (
-      lineLower.includes("areas to improve") ||
-      lineLower.includes("intensity level") ||
-      lineLower.includes("load progression") ||
-      lineLower.startsWith("3.") ||
-      lineLower.startsWith("4.")
-    ) {
-      currentSection = 2;
-      const content = line.replace(/^[0-9]\.\s*[^–—:-]+[–—:-]\s*/i, "").trim();
-      if (content && content.length > 15) loadProgression += (loadProgression ? " " : "") + content;
+    // A numbered line with a heading this parser does not know: place it by its number.
+    const numbered = line.match(/^([1-6])\.\s*[^–—:-]+[–—:-]\s*(.*)$/);
+    if (numbered) {
+      currentSection = Number(numbered[1]) <= 2 ? 1 : Number(numbered[1]) <= 4 ? 2 : 3;
+      add(currentSection, numbered[2]);
       continue;
     }
-    if (
-      lineLower.includes("next session tip") ||
-      lineLower.includes("cardio insight") ||
-      lineLower.startsWith("5.") ||
-      lineLower.startsWith("6.")
-    ) {
-      currentSection = 3;
-      const content = line.replace(/^[0-9]\.\s*[^–—:-]+[–—:-]\s*/i, "").trim();
-      if (content && content.length > 15) nextSessionTip += (nextSessionTip ? " " : "") + content;
-      continue;
-    }
-
-    // Append to current section
-    const cleanLine = line.replace(/^[•\-\*]\s*/, "");
-    if (currentSection === 1) {
-      volumeHighlight += (volumeHighlight ? " " : "") + cleanLine;
-    } else if (currentSection === 2) {
-      loadProgression += (loadProgression ? " " : "") + cleanLine;
-    } else if (currentSection === 3) {
-      nextSessionTip += (nextSessionTip ? " " : "") + cleanLine;
-    }
+    add(currentSection, line);
   }
+  volumeHighlight = sections[1].join("\n");
+  loadProgression = sections[2].join("\n");
+  nextSessionTip = sections[3].join("\n");
 
   // Fallbacks if sections were not cleanly identified
   // Fall back to the report's own lines, never to made-up text.

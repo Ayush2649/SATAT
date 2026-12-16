@@ -67,6 +67,20 @@ export function resolveTemporalReference(
   const { year, month, day } = getYMD(now, tz);
   const lower = phrase.toLowerCase().trim();
 
+  // A named day or span from lib/orbit/periodPhrases: "date:2026-12-11", "range:2026-12-07..2026-12-16"
+  const iso = (s: string) => { const [y, m, d] = s.split('-').map(Number); return { year: y, month: m, day: d }; };
+  const oneDay = lower.match(/^date:(\d{4}-\d{2}-\d{2})$/);
+  if (oneDay) {
+    const { start, end } = dayRange(iso(oneDay[1]));
+    return { label: oneDay[1], start, end, timezone: tz };
+  }
+  const span = lower.match(/^range:(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})$/);
+  if (span) {
+    const { start } = dayRange(iso(span[1]));
+    const { end } = dayRange(iso(span[2]));
+    if (end > start) return { label: `${span[1]} to ${span[2]}`, start, end, timezone: tz };
+  }
+
   // today
   if (lower === 'today') {
     const { start, end } = dayRange({ year, month, day });

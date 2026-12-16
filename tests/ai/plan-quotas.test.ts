@@ -87,13 +87,19 @@ describe("wiring", () => {
   it("every AI request in the app reports a limit", () => {
     const sites: Record<string, number> = {
       "components/diet/AddMealModal.tsx": 1, "components/diet/DietPage.tsx": 1, "components/diet/MealScannerModal.tsx": 1,
-      "components/diet/VoiceMealModal.tsx": 1, "components/orbit/OrbitView.tsx": 2, "components/workout/VoiceLogModal.tsx": 1, "components/workout/WorkoutPage.tsx": 1,
+      "components/diet/VoiceMealModal.tsx": 1, "components/orbit/OrbitView.tsx": 2, "components/workout/VoiceLogModal.tsx": 1,
     };
     for (const [file, n] of Object.entries(sites)) {
       const src = read(file);
       expect(src.split("notifyAiLimit(res);").length - 1, file).toBe(n);
       expect(src, file).toContain('import { notifyAiLimit } from "@/lib/ai/limitPrompt";');
     }
+  });
+  it("the automatic workout review reports a limit inside the summary card, without a pop-up", () => {
+    const src = read("components/workout/WorkoutPage.tsx");
+    expect(src).not.toContain("notifyAiLimit");
+    expect(src).toContain("setReviewNote({ sessionId: session.id, text: limit.error, upgrade: Boolean(limit.upgrade) });");
+    expect(src).toContain('<a href="/pricing"');
   });
   it("the prompt is mounted in the dashboard and Settings shows the plan from the server", () => {
     expect(read("app/dashboard/layout.tsx")).toContain("<UpgradePrompt />");

@@ -1,6 +1,6 @@
 "use client";
 
-import { notifyAiLimit } from "@/lib/ai/limitPrompt";
+import { compareWithLastTime, type ExerciseProgress } from "@/lib/workouts/progress";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useFirebaseAuth } from "@/components/FirebaseAuthProvider";
@@ -301,10 +301,13 @@ export default function WorkoutPage() {
   const [expandedHistoryIds, setExpandedHistoryIds] = useState<Record<string, boolean>>({});
 
   // Analysis expand toggle in Session Intelligence
-  const [showFullAnalysis, setShowFullAnalysis] = useState(false);
+  // The review is shown in full; it can be folded away.
+  const [showFullAnalysis, setShowFullAnalysis] = useState(true);
 
   // AI & Save
-  const [summarizing, setSummarizing] = useState(false);
+  // The saved session Orbit is writing a review for, and why a review is missing (monthly limit).
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const [reviewNote, setReviewNote] = useState<{ sessionId: string; text: string; upgrade: boolean } | null>(null);
   const [summaryResult, setSummaryResult] = useState<string>("");
   const [caloriesBurned, setCaloriesBurned] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
@@ -852,50 +855,45 @@ export default function WorkoutPage() {
     });
   };
 
-  // ── AI Summary Analysis ──
-  const handleSummarize = async () => {
-    if (!hasAnything) return;
-    setSummarizing(true);
+  // ── Orbit's review ──
+  // Written by itself as soon as a workout is saved; nobody has to ask for it.
+  // The comparison with last time is worked out here from the log, so the
+  // review's numbers are the user's real ones.
+  const handleSummarize = async (session: WorkoutSession, history: WorkoutSession[]) => {
+    const sessionExercises = session.exercises ?? [];
+    if (sessionExercises.length === 0 && (session.cardioLogs ?? []).length === 0) return;
+    setReviewingId(session.id);
+    setReviewNote(null);
     try {
       const res = await fetch("/api/summarize-workout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          exercises,
-          cardioLogs,
-          durationMinutes: duration || DEFAULT_DURATION,
+          exercises: sessionExercises,
+          cardioLogs: session.cardioLogs ?? [],
+          durationMinutes: session.durationMinutes || DEFAULT_DURATION,
           bodyWeightKg: bwKg,
+          progress: compareWithLastTime(session, history, todayString()).map((p) => `${p.name}: ${p.line}`),
         }),
       });
-      notifyAiLimit(res);
       if (res.status === 429) {
+        // Nobody tapped anything, so no pop-up: a quiet line in the summary card instead.
         const limit = await res.json().catch(() => null);
         if (limit?.code === "AI_LIMIT" && limit.error) {
-          toast(`${limit.error} Your workout is still here.`, "info");
+          setReviewNote({ sessionId: session.id, text: limit.error, upgrade: Boolean(limit.upgrade) });
           return;
         }
       }
       if (!res.ok) throw new Error(`summarize-workout ${res.status}`);
       const data = await res.json();
-      if (data.summary) {
-        setSummaryResult(data.summary);
-        setCaloriesBurned(data.caloriesBurned ?? null);
-        if (data.cardioWithCalories?.length) {
-          setCardioLogs((prev) =>
-            prev.map((c) => {
-              const updated = data.cardioWithCalories.find((u: any) => u.id === c.id);
-              return updated ? { ...c, caloriesBurned: updated.caloriesBurned } : c;
-            })
-          );
-        }
-        toast("Your session review is ready", "success");
-      } else {
-        toast("Couldn't write a review this time. Your workout is still here.", "info");
-      }
-    } catch {
-      toast("Couldn't get a review right now. Your workout is still here.", "warning");
+      if (!data.summary) return;
+      await updateWorkoutSession(session.id, { summary: data.summary });
+      setPastSessions((prev) => prev.map((s) => (s.id === session.id ? { ...s, summary: data.summary } : s)));
+    } catch (err) {
+      // The workout is saved and the progress numbers still show; only the written review is missing.
+      console.error("Workout review failed:", err);
     } finally {
-      setSummarizing(false);
+      setReviewingId((id) => (id === session.id ? null : id));
     }
   };
 
@@ -999,6 +997,12 @@ export default function WorkoutPage() {
       if (cardioLogs.length > 0) session_data.cardioLogs = cardioLogs;
       if (bodyWeight) session_data.bodyWeightKg = parseFloat(bodyWeight);
       if (summaryResult) session_data.summary = summaryResult;
+      // What was actually done, to tell whether an edit changed it.
+      const workOf = (s: { exercises?: ExerciseLog[]; cardioLogs?: CardioLog[] }) =>
+        JSON.stringify([
+          (s.exercises ?? []).map((e) => [e.name, (e.sets ?? []).map((x) => [Number(x.reps) || 0, Number(x.weight) || 0, x.unit])]),
+          (s.cardioLogs ?? []).map((c) => [c.activity, c.durationMinutes, c.distanceKm ?? 0]),
+        ]);
 
       let saved: WorkoutSession;
       let updatedSessions: WorkoutSession[];
@@ -1007,7 +1011,17 @@ export default function WorkoutPage() {
       const targetId = editingSessionId && pastSessions.some((s) => s.id === editingSessionId)
         ? editingSessionId
         : null;
+      let needsReview = true;
       if (targetId) {
+        const before = pastSessions.find((s) => s.id === targetId);
+        if (before?.summary && workOf(before) === workOf(session_data)) {
+          // Same work as before: the review already written still fits.
+          session_data.summary = before.summary;
+          needsReview = false;
+        } else {
+          // The numbers changed, so the old review no longer matches them.
+          session_data.summary = "";
+        }
         await updateWorkoutSession(targetId, session_data);
         saved = { ...session_data, id: targetId };
         updatedSessions = pastSessions.map((s) => (s.id === targetId ? saved : s));
@@ -1034,6 +1048,7 @@ export default function WorkoutPage() {
       setEditingSessionId(null);
       setActiveSessionTitle("");
       toast("Workout saved", "success");
+      if (needsReview) void handleSummarize(saved, updatedSessions);
     } catch (err) {
       console.error("Failed to save workout session:", err);
       // Sets stay in the logger (and the on-device draft) so nothing is lost.
@@ -1295,20 +1310,6 @@ export default function WorkoutPage() {
         <div className="flex gap-2.5 mb-2">
           <button
             type="button"
-            onClick={handleSummarize}
-            disabled={summarizing}
-            className="flex-1 min-h-11 bg-[#FCFBF9] hover:bg-[#F6F3EC] border border-[#1C1917]/[0.08] text-[#1C1917] rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
-          >
-            {summarizing ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-            ) : (
-              <Sparkles className="w-3.5 h-3.5 text-[#B8432F]" aria-hidden="true" />
-            )}
-            <span>{summarizing ? "Reviewing..." : "Review this workout"}</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => setShowCreateTemplate(true)}
             className="min-h-11 bg-[#FCFBF9] hover:bg-[#F6F3EC] border border-[#1C1917]/[0.08] text-[#1C1917] rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
           >
@@ -1480,6 +1481,9 @@ export default function WorkoutPage() {
                   0
                 );
                 const coachIntel = parseCoachReport(todaySession.summary, todaySession);
+                const progress: ExerciseProgress[] = compareWithLastTime(todaySession, pastSessions, todayString());
+                const reviewing = reviewingId === todaySession.id;
+                const note = reviewNote?.sessionId === todaySession.id ? reviewNote : null;
 
                 return (
                   <>
@@ -1684,16 +1688,72 @@ export default function WorkoutPage() {
                       </div>
 
                       <div className="space-y-3">
+                        {/* Progress since last time: worked out from the log, always shown */}
+                        {progress.length > 0 && (
+                        <div className="bg-[#FCFBF9] dark:bg-[#101412] border border-[#1C1917]/[0.08] dark:border-white/[0.08] rounded-[20px] p-4">
+                          <div className="text-xs font-bold tracking-wider uppercase text-[#1C1917] dark:text-[#F4F1EA] flex items-center gap-1.5">
+                            <TrendingUp className="w-3.5 h-3.5 text-[#2D6A4F] dark:text-[#34D399]" aria-hidden="true" />
+                            PROGRESS SINCE LAST TIME
+                          </div>
+                          <ul className="mt-2.5 space-y-3">
+                            {progress.map((p) => (
+                              <li key={p.name} className="text-xs leading-relaxed">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="font-semibold text-[#1C1917] dark:text-[#F4F1EA]">{p.name}</span>
+                                  <span
+                                    className={cn(
+                                      "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold",
+                                      p.trend === "up" && "bg-[#B7F0D0] text-[#1B4332]",
+                                      p.trend === "down" && "bg-[#FADCD5] dark:bg-[#341B18] text-[#B8432F] dark:text-[#F87171]",
+                                      (p.trend === "same" || p.trend === "new") && "bg-[#F6F3EC] dark:bg-[#181E1A] text-[#57534E] dark:text-[#9CA39E]"
+                                    )}
+                                  >
+                                    {p.trend === "new"
+                                      ? "First time"
+                                      : p.trend === "same"
+                                        ? "Level"
+                                        : `${p.trend === "up" ? "▲" : "▼"} ${Math.abs(p.strengthPct ?? p.volumePct ?? 0)}%`}
+                                  </span>
+                                </div>
+                                <p className="text-[#57534E] dark:text-[#9CA39E] mt-1">{p.line}</p>
+                                <p className="text-[#2D6A4F] dark:text-[#34D399] font-medium mt-0.5">{p.next}</p>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        )}
+
+                        {reviewing && (
+                          <p role="status" className="flex items-center gap-2 text-xs text-[#57534E] dark:text-[#9CA39E] px-1">
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                            Orbit is writing your review…
+                          </p>
+                        )}
+                        {note && (
+                          <p className="text-xs text-[#57534E] dark:text-[#9CA39E] px-1">
+                            {note.text} Your progress numbers above are always worked out for you.
+                            {note.upgrade && (
+                              <>
+                                {" "}
+                                <a href="/pricing" className="font-semibold text-[#2D6A4F] dark:text-[#34D399] underline underline-offset-2">
+                                  See Pro
+                                </a>
+                              </>
+                            )}
+                          </p>
+                        )}
+
                         {/* Sub-Card 1: Mint Sage Highlight */}
                         {coachIntel.volumeHighlight && (
                         <div className="bg-[#F2F9F5] dark:bg-[#13221B] border border-[#2D6A4F]/20 dark:border-[#34D399]/25 text-[#1C1917] dark:text-[#E6F4ED] rounded-[20px] p-4">
                           <div className="text-xs font-bold tracking-wider uppercase text-[#2D6A4F] dark:text-[#34D399] flex items-center gap-1.5">
                             <Check className="w-3.5 h-3.5 text-[#2D6A4F] dark:text-[#34D399]" />
-                            VOLUME HIGHLIGHT
+                            WHAT YOU DID WELL
                           </div>
                           <p
                             className={cn(
                               "text-xs text-[#1C1917] dark:text-[#E6F4ED] leading-relaxed mt-1.5",
+                              "whitespace-pre-line",
                               !showFullAnalysis && "line-clamp-3"
                             )}
                           >
@@ -1707,11 +1767,12 @@ export default function WorkoutPage() {
                         <div className="bg-[#F6F3EC] dark:bg-[#181E1A] border border-[#1C1917]/[0.06] dark:border-white/[0.08] rounded-[20px] p-4">
                           <div className="text-xs font-bold tracking-wider uppercase text-[#1C1917] dark:text-[#F4F1EA] flex items-center gap-1.5">
                             <TrendingUp className="w-3.5 h-3.5 text-[#1C1917] dark:text-[#34D399]" />
-                            LOAD PROGRESSION
+                            WHERE TO IMPROVE
                           </div>
                           <p
                             className={cn(
                               "text-xs text-[#57534E] dark:text-[#9CA39E] leading-relaxed mt-1.5",
+                              "whitespace-pre-line",
                               !showFullAnalysis && "line-clamp-3"
                             )}
                           >
@@ -1725,9 +1786,9 @@ export default function WorkoutPage() {
                         <div className="bg-[#191D1A] dark:bg-[#101412] text-[#FCFBF9] rounded-[20px] p-4 shadow-md border border-transparent dark:border-white/[0.08]">
                           <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F] flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5 text-[#B8432F]" />
-                            NEXT SESSION TIP
+                            HOW TO GROW NEXT
                           </div>
-                          <p className="text-xs text-stone-200 dark:text-stone-300 leading-relaxed mt-1.5">
+                          <p className="text-xs text-stone-200 dark:text-stone-300 leading-relaxed mt-1.5 whitespace-pre-line">
                             {coachIntel.nextSessionTip}
                           </p>
                         </div>
@@ -1741,7 +1802,7 @@ export default function WorkoutPage() {
                         onClick={() => setShowFullAnalysis(!showFullAnalysis)}
                         className="w-full mt-3 pt-2.5 border-t border-[#1C1917]/[0.06] text-center text-xs font-semibold text-[#2D6A4F] hover:text-[#191D1A] flex items-center justify-center gap-1 transition-colors cursor-pointer"
                       >
-                        {showFullAnalysis ? "Show less ⌃" : "Show full analysis ⌄"}
+                        {showFullAnalysis ? "Show less ⌃" : "Show full review ⌄"}
                       </button>
                       )}
                     </div>
