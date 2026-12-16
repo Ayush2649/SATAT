@@ -13,7 +13,42 @@ import {
   getBodyWeightEntries,
   getAllHabits,
 } from './serverContext';
+import * as serverContext from './serverContext';
+import type { DaySteps } from '@/lib/health/steps';
 import type { ContextRequirements } from './contextRequirement';
+
+/** Step days for the prompt. A failed read costs Orbit the step count, never the reply. */
+async function stepDaysFor(userId: string): Promise<DaySteps[]> {
+  try {
+    return (await serverContext.getHealthActivity(userId)) ?? [];
+  } catch (err: any) {
+    console.warn("[contextEngine] Failed to fetch steps:", err?.message);
+    return [];
+  }
+}
+
+/**
+ * Steps live in healthActivity, not in habits. Each habits entry takes its day's
+ * step count from there (an old habits.steps value is dropped), and a day with
+ * steps but no habits entry gets one, so Orbit sees the same number as Home.
+ */
+export function mergeStepsIntoHabits(habits: any[], stepDays: DaySteps[]): any[] {
+  const byDate = new Map(stepDays.filter((d) => d.source).map((d) => [d.date, d]));
+  const seen = new Set<string>();
+  const merged = habits.map((h) => {
+    const { steps: _old, stepsSource: _oldSource, ...rest } = h ?? {};
+    const day = byDate.get(rest.date);
+    if (!day || seen.has(rest.date)) return rest;
+    seen.add(rest.date);
+    return { ...rest, steps: day.steps, stepsSource: day.source };
+  });
+  for (const day of stepDays) {
+    if (!day.source || seen.has(day.date)) continue;
+    seen.add(day.date);
+    merged.push({ id: `steps_${day.date}`, name: "Steps", date: day.date, steps: day.steps, stepsSource: day.source });
+  }
+  return merged.sort((a, b) => String(a.date ?? "").localeCompare(String(b.date ?? "")));
+}
 
 /**
  * Build a set of YYYY-MM-DD date strings for the given UTC date range.
@@ -231,9 +266,9 @@ export async function buildOrbitContext(requirements?: ContextRequirements): Pro
   // Habits
   if (req.domains.includes("habits")) {
     fetches.push(
-      getAllHabits(userId)
-        .then((all) => {
-          const habits = all ?? [];
+      Promise.all([getAllHabits(userId), stepDaysFor(userId)])
+        .then(([all, stepDays]) => {
+          const habits = mergeStepsIntoHabits(all ?? [], stepDays);
           const today = new Date().toLocaleDateString("en-CA");
           let filtered: any[] = [];
           if (req.temporalScope === "recent") {

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback, useId, useRef } from "react";
-import { Copy, Check, RefreshCw, Send, Loader2, Apple, Smartphone, ChevronDown, ChevronUp, AlertCircle } from "lucide-react";
+import { Copy, Check, RefreshCw, Send, Loader2, Apple, Smartphone, Watch, ChevronDown, ChevronUp, AlertCircle } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
 import { useToast } from "@/components/ui/Toast";
 
@@ -28,51 +28,54 @@ export async function testSyncLink(token: string, fetchImpl: typeof fetch = fetc
   }
 }
 
-function Step({ n, text }: { n: number; text: string }) {
+/** The shared shortcut's iCloud link, or null when it isn't set or isn't an iCloud shortcut link. */
+export function shortcutUrl(
+  env: Record<string, string | undefined> = { NEXT_PUBLIC_STEPS_SHORTCUT_URL: process.env.NEXT_PUBLIC_STEPS_SHORTCUT_URL },
+): string | null {
+  const raw = (env.NEXT_PUBLIC_STEPS_SHORTCUT_URL ?? "").trim();
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" || url.hostname !== "www.icloud.com" || !url.pathname.startsWith("/shortcuts/")) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+export const ANDROID_NOTE = "Automatic sync on Android is coming with the SATAT app. For now, add your steps on Home.";
+
+/** "Last synced: 16 Dec, 6,240 steps", from the newest day a watch sent. */
+export function lastSyncLabel(last: { date: string; steps: number } | null): string {
+  if (!last) return "Not synced yet";
+  const [, m, d] = last.date.split("-").map(Number);
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `Last synced: ${d} ${months[m - 1] ?? ""}, ${last.steps.toLocaleString("en-IN")} steps`;
+}
+
+function B({ children }: { children: React.ReactNode }) {
+  return <span className="font-semibold" style={{ color: "var(--text-1)" }}>{children}</span>;
+}
+
+function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-2.5">
       <span
         className="w-5 h-5 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0 mt-0.5"
-        style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
+        style={{ background: "var(--accent-soft)", color: "var(--text-1)" }}
       >
         {n}
       </span>
-      <p className="text-xs leading-relaxed" style={{ color: "var(--text-2)" }} dangerouslySetInnerHTML={{ __html: text }} />
+      <p className="text-xs leading-relaxed" style={{ color: "var(--text-2)" }}>{children}</p>
     </div>
   );
 }
 
-function PlatformGuide({ platform }: { platform: "apple" | "mi" }) {
-  const [open, setOpen] = useState(false);
+function Collapsible({
+  icon: Icon, label, hint, defaultOpen = false, children,
+}: { icon: typeof Apple; label: string; hint: string; defaultOpen?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
-
-  const appleSteps = [
-    `On your iPhone, install <span class="font-semibold" style="color: var(--text-1)">Health Auto Export</span> from the App Store (it's free with a one-time purchase for REST API).`,
-    `Open the app → tap <span class="font-semibold" style="color: var(--text-1)">Automations</span> → <span class="font-semibold" style="color: var(--text-1)">+ New Automation</span>.`,
-    `Choose <span class="font-semibold" style="color: var(--text-1)">REST API</span> as the export type.`,
-    `Paste your sync link into the <span class="font-semibold" style="color: var(--text-1)">URL</span> field. Method: <span class="font-semibold" style="color: var(--text-1)">POST</span>. Format: <span class="font-semibold" style="color: var(--text-1)">JSON</span>.`,
-    `Under <span class="font-semibold" style="color: var(--text-1)">Data</span>, enable: <span class="font-semibold" style="color: var(--text-1)">Workouts</span>, <span class="font-semibold" style="color: var(--text-1)">Body Mass</span>, <span class="font-semibold" style="color: var(--text-1)">Steps</span>.`,
-    `Set the <span class="font-semibold" style="color: var(--text-1)">Key Mapping</span> → workouts array key: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">workouts</span>, body mass key: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">bodyWeightKg</span>, steps key: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">steps</span>.`,
-    `Set schedule to <span class="font-semibold" style="color: var(--text-1)">Every Hour</span> (or Daily). Tap <span class="font-semibold" style="color: var(--text-1)">Save</span>.`,
-    `Tap <span class="font-semibold" style="color: var(--text-1)">Run Now</span> once to send your data. Your workouts, weight and steps will appear on the Train and Fuel pages.`,
-  ];
-
-  const miSteps = [
-    `<span class="font-semibold" style="color: var(--text-1)">iPhone users:</span> Mi Fitness on iPhone syncs directly to <span class="font-semibold" style="color: var(--text-1)">Apple Health</span> — skip to the Apple Watch guide above. Health Auto Export reads from Apple Health, so it picks up your Mi Watch data automatically.`,
-    `<span class="font-semibold" style="color: var(--text-1)">Android users:</span> Install <span class="font-semibold" style="color: var(--text-1)">Health Connect</span> from the Play Store (free, by Google).`,
-    `Open <span class="font-semibold" style="color: var(--text-1)">Mi Fitness</span> → Profile → Settings → <span class="font-semibold" style="color: var(--text-1)">Health Connect</span> → Enable sync. Allow all permissions (workouts, body weight, steps).`,
-    `Install <span class="font-semibold" style="color: var(--text-1)">MacroDroid</span> (free) from the Play Store — the easiest way to send data to a webhook on Android.`,
-    `MacroDroid → <span class="font-semibold" style="color: var(--text-1)">Macros</span> → + → Trigger: <span class="font-semibold" style="color: var(--text-1)">Timer</span> → Repeat every 1 hour.`,
-    `Add Action → <span class="font-semibold" style="color: var(--text-1)">Networking</span> → <span class="font-semibold" style="color: var(--text-1)">HTTP Request</span>. Method: POST. URL: paste your sync link.`,
-    `Headers: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">Content-Type: application/json</span>. Body: <span class="font-mono text-xs px-1 rounded" style="background: var(--surface-3); color: var(--text-1); border: 1px solid var(--border)">{"steps":STEPS,"bodyWeightKg":WEIGHT}</span> — replace STEPS and WEIGHT with MacroDroid's Health Connect variables so your real numbers are sent.`,
-    `Save and run once manually. Your steps and weight will appear on the Train and Fuel pages.`,
-  ];
-
-  const steps = platform === "apple" ? appleSteps : miSteps;
-  const label = platform === "apple" ? "Apple Watch / iPhone" : "Mi Watch / Android";
-  const Icon = platform === "apple" ? Apple : Smartphone;
-  const color = platform === "apple" ? "var(--text-1)" : "var(--status-success)";
-
   return (
     <div className="rounded-xl overflow-hidden" style={{ border: "1px solid var(--border)" }}>
       <button
@@ -83,32 +86,93 @@ function PlatformGuide({ platform }: { platform: "apple" | "mi" }) {
         className="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-left transition-colors"
         style={{ background: open ? "var(--surface-2)" : "var(--surface-1)" }}
       >
-        <div
-          className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-          style={{ background: "var(--surface-3)" }}
-        >
-          <Icon className="w-4 h-4" style={{ color }} />
+        <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "var(--surface-3)" }}>
+          <Icon aria-hidden="true" className="w-4 h-4" style={{ color: "var(--text-1)" }} />
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs font-bold" style={{ color: "var(--text-1)" }}>{label}</p>
-          <p className="text-xs mt-0.5" style={{ color: "var(--text-3)" }}>
-            {open ? "Tap to collapse" : `${steps.length}-step setup guide`}
-          </p>
+          <p className="text-xs mt-0.5" style={{ color: "var(--text-3)" }}>{open ? "Tap to collapse" : hint}</p>
         </div>
         {open
-          ? <ChevronUp className="w-4 h-4 flex-shrink-0" style={{ color: "var(--text-3)" }} />
-          : <ChevronDown className="w-4 h-4 flex-shrink-0" style={{ color: "var(--text-3)" }} />
-        }
+          ? <ChevronUp aria-hidden="true" className="w-4 h-4 flex-shrink-0" style={{ color: "var(--text-3)" }} />
+          : <ChevronDown aria-hidden="true" className="w-4 h-4 flex-shrink-0" style={{ color: "var(--text-3)" }} />}
       </button>
-
       {open && (
         <div id={panelId} className="px-4 pb-4 pt-2 space-y-3" style={{ background: "var(--surface-1)" }}>
-          {steps.map((text, i) => (
-            <Step key={i} n={i + 1} text={text} />
-          ))}
+          {children}
         </div>
       )}
     </div>
+  );
+}
+
+/** The actions that make up the shortcut, for building it by hand. */
+function BuildSteps() {
+  return (
+    <>
+      <Step n={1}>Open <B>Shortcuts</B>, tap <B>+</B> and name it <B>SATAT Sync</B>.</Step>
+      <Step n={2}>Add <B>Text</B> and paste your sync link into it.</Step>
+      <Step n={3}>Add <B>Date</B> (Current Date), then <B>Format Date</B> with the custom format <B>yyyy-MM-dd</B>.</Step>
+      <Step n={4}>Add <B>Find Health Samples</B>: Type is <B>Steps</B>, Start Date <B>is today</B>.</Step>
+      <Step n={5}>Add <B>Calculate Statistics</B> set to <B>Sum</B>, then <B>Round Number</B>.</Step>
+      <Step n={6}>Add <B>Get Contents of URL</B>: URL is the Text from step 2, Method <B>POST</B>, Request Body <B>JSON</B>.</Step>
+      <Step n={7}>In that JSON add <B>date</B> (Text, the formatted date) and <B>steps</B> (Number, the rounded number).</Step>
+      <Step n={8}>Tap <B>Done</B>, run it once and allow Health access.</Step>
+    </>
+  );
+}
+
+/** iPhone setup: any watch that writes to Apple Health is covered. Exported for tests. */
+export function IphoneGuide({ shortcutLink }: { shortcutLink: string | null }) {
+  return (
+    <div className="space-y-3">
+      <Step n={1}>Copy your sync link above.</Step>
+      <Step n={2}>
+        {shortcutLink
+          ? <>Tap <B>Add the SATAT shortcut</B> and paste the link when asked.</>
+          : <>Build the shortcut in Apple&apos;s <B>Shortcuts</B> app using the list below.</>}
+      </Step>
+      {shortcutLink && (
+        <a
+          href={shortcutLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-primary text-xs min-h-11 px-4 inline-flex items-center gap-1.5"
+        >
+          Add the SATAT shortcut
+        </a>
+      )}
+      <Step n={3}>
+        Run it once and allow Health access. Then in Shortcuts, open <B>Automation</B>, add <B>App</B>, pick an app
+        you open every day, choose <B>Is Opened</B> and <B>Run Immediately</B>, then choose <B>SATAT Sync</B>.
+      </Step>
+      <p className="text-xs leading-relaxed" style={{ color: "var(--text-3)" }}>
+        iPhone can&apos;t read Health while it&apos;s locked, so a timed automation is skipped on a locked phone.
+        Running it when you open an app avoids that. You can also press and hold the shortcut and choose
+        <B> Add to Home Screen</B> to sync with one tap.
+      </p>
+      <p className="text-xs leading-relaxed" style={{ color: "var(--text-3)" }}>
+        It sends today&apos;s step count from Apple Health, so any watch that shows up in the Health app works.
+      </p>
+      {!shortcutLink && (
+        <div className="rounded-xl px-3 py-3 space-y-3" style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>
+          <p className="text-xs font-bold" style={{ color: "var(--text-1)" }}>Build the shortcut yourself</p>
+          <BuildSteps />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function WorkoutsGuide() {
+  return (
+    <>
+      <Step n={1}>Install <B>Health Auto Export</B> from the App Store. Its REST API feature is a one-time purchase.</Step>
+      <Step n={2}>Open it, tap <B>Automations</B>, then <B>New Automation</B>, and choose <B>REST API</B>.</Step>
+      <Step n={3}>Paste your sync link into <B>URL</B>. Method <B>POST</B>, format <B>JSON</B>.</Step>
+      <Step n={4}>Under <B>Data</B>, turn on <B>Workouts</B>.</Step>
+      <Step n={5}>Set the schedule to <B>Every Hour</B> or <B>Daily</B>, save, and tap <B>Run Now</B> once. Your cardio workouts appear on the Train page.</Step>
+    </>
   );
 }
 
@@ -124,6 +188,7 @@ export default function HealthSyncSettings() {
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; msg: string } | null>(null);
   const busyRef = useRef(false);
+  const [lastSync, setLastSync] = useState<{ date: string; steps: number } | null | undefined>(undefined);
 
   const loadToken = useCallback(async () => {
     setLoading(true);
@@ -144,6 +209,20 @@ export default function HealthSyncSettings() {
     setOrigin(window.location.origin);
     loadToken();
   }, [loadToken]);
+
+  // When a watch last sent steps. A failed read just hides the line.
+  useEffect(() => {
+    let stale = false;
+    fetch("/api/health/activity?lastSync=1", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (stale || !d) return;
+        const last = d.lastSync;
+        setLastSync(last && typeof last.date === "string" && typeof last.steps === "number" ? last : null);
+      })
+      .catch(() => {});
+    return () => { stale = true; };
+  }, []);
 
   const ingestUrl = token ? `${origin}/api/health/ingest?token=${token}` : "";
 
@@ -206,8 +285,8 @@ export default function HealthSyncSettings() {
       <div className="rounded-2xl px-4 py-4" style={{ background: "var(--surface-1)", border: "1px solid var(--border)" }}>
         <p className="text-sm font-bold" style={{ color: "var(--text-1)" }}>Sync your watch &amp; health data</p>
         <p className="text-xs mt-1 leading-relaxed" style={{ color: "var(--text-3)" }}>
-          Push workouts, body weight and steps into SATAT from any device that can send data to a web address —
-          they&apos;ll auto-appear on your Workout and Diet pages. This is your private sync link; keep it secret.
+          Send steps, weight and workouts from your phone&apos;s health app into SATAT.
+          This is your private sync link; keep it secret.
         </p>
       </div>
 
@@ -269,6 +348,10 @@ export default function HealthSyncSettings() {
               Test link checks the link works. It doesn&apos;t add any data.
             </p>
 
+            {lastSync !== undefined && (
+              <p className="text-xs mt-2 font-semibold" style={{ color: "var(--text-2)" }}>{lastSyncLabel(lastSync)}</p>
+            )}
+
             {testResult && (
               <p
                 role={testResult.ok ? "status" : "alert"}
@@ -286,8 +369,21 @@ export default function HealthSyncSettings() {
         <p className="text-xs font-bold uppercase tracking-wider px-1" style={{ color: "var(--text-3)" }}>
           Connect your watch
         </p>
-        <PlatformGuide platform="apple" />
-        <PlatformGuide platform="mi" />
+        <Collapsible icon={Apple} label="iPhone (any watch)" hint="3-step setup" defaultOpen>
+          <IphoneGuide shortcutLink={shortcutUrl()} />
+        </Collapsible>
+        <Collapsible icon={Watch} label="Workouts from Apple Watch (optional)" hint="5-step setup with Health Auto Export">
+          <WorkoutsGuide />
+        </Collapsible>
+        <div className="rounded-xl px-4 py-3 flex items-start gap-3" style={{ background: "var(--surface-1)", border: "1px solid var(--border)" }}>
+          <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "var(--surface-3)" }}>
+            <Smartphone aria-hidden="true" className="w-4 h-4" style={{ color: "var(--text-1)" }} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-bold" style={{ color: "var(--text-1)" }}>Android</p>
+            <p className="text-xs mt-0.5 leading-relaxed" style={{ color: "var(--text-2)" }}>{ANDROID_NOTE}</p>
+          </div>
+        </div>
       </div>
 
       {confirmRegenerate && (

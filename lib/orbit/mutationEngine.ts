@@ -10,6 +10,8 @@
  */
 
 import { adminDb } from "@/lib/firebaseAdmin";
+import { cleanDate } from "@/lib/health/steps";
+import { addManualSteps } from "@/lib/health/stepsStore";
 import type { MealEntry, MealMacros, WorkoutSession, Task } from "@/types";
 import type {
   OrbitEntityContext,
@@ -1606,6 +1608,8 @@ export async function log_ritual_entry(params: LogRitualParams): Promise<{
   reflection?: string;
   currentTotalMl?: number;
   currentTotalSteps?: number;
+  /** True when the day's steps come from a watch, so nothing was added. */
+  stepsFromWatch?: boolean;
   status: "success";
   activeContext: OrbitEntityContext;
 }> {
@@ -1624,22 +1628,33 @@ export async function log_ritual_entry(params: LogRitualParams): Promise<{
   const existing = existingDoc ? (existingDoc.data() as any) : {};
 
   const updatedWater = (existing.waterMl || 0) + (amountMl || 0);
-  const updatedSteps = steps !== undefined ? (existing.steps || 0) + steps : existing.steps;
   const updatedReflection = reflection || existing.reflection;
 
-  const docData = {
-    userId,
-    date: todayStr,
-    waterMl: updatedWater,
-    steps: updatedSteps || 0,
-    reflection: updatedReflection || "",
-    updatedAt: Date.now(),
-  };
+  // Steps live in one place (healthActivity), shared with watch sync and Home.
+  let currentTotalSteps: number | undefined;
+  let stepsFromWatch = false;
+  const stepDelta = typeof steps === "number" && Number.isFinite(steps) ? Math.round(steps) : 0;
+  if (stepDelta > 0) {
+    const saved = await addManualSteps(userId, cleanDate(todayStr), stepDelta);
+    currentTotalSteps = saved.day.steps;
+    stepsFromWatch = !saved.ok;
+  }
 
-  if (existingDoc) {
-    await adminDb.collection("habits").doc(existingDoc.id).update(docData);
-  } else {
-    await adminDb.collection("habits").add(docData);
+  // A steps-only log has nothing to store in habits.
+  if (ritualType !== "steps") {
+    const docData = {
+      userId,
+      date: todayStr,
+      waterMl: updatedWater,
+      reflection: updatedReflection || "",
+      updatedAt: Date.now(),
+    };
+
+    if (existingDoc) {
+      await adminDb.collection("habits").doc(existingDoc.id).update(docData);
+    } else {
+      await adminDb.collection("habits").add(docData);
+    }
   }
 
   const activeHabitType =
@@ -1653,12 +1668,52 @@ export async function log_ritual_entry(params: LogRitualParams): Promise<{
     steps,
     reflection,
     currentTotalMl: updatedWater,
-    currentTotalSteps: updatedSteps,
+    currentTotalSteps,
+    stepsFromWatch,
     status: "success",
     activeContext: {
       activeHabitType,
     },
   };
+}
+
+/**
+ * A reply that must replace the model's own text. The model answers before the
+ * change is saved, so on a watch day it would say "Logged N steps" when nothing
+ * was added. Returns null when the model's reply can stand.
+ */
+export function forcedReply(
+  results: Array<{ actionExecuted?: { type?: string; status?: string; details?: any } | null; executedNote?: string }>,
+): string | null {
+  const notes = results
+    .filter((r) => r.actionExecuted?.status === "success" && r.actionExecuted.details?.stepsFromWatch === true && r.executedNote)
+    .map((r) => r.executedNote as string);
+  return notes.length ? notes.join(" ") : null;
+}
+
+/** The one-line reply for a logged ritual. Never claims steps were logged on a watch day. */
+export function ritualNote(res: {
+  ritualType: string;
+  amountMl?: number;
+  steps?: number;
+  currentTotalMl?: number;
+  currentTotalSteps?: number;
+  stepsFromWatch?: boolean;
+}): string {
+  const n = (v?: number) => (v ?? 0).toLocaleString("en-IN");
+  const watch = `Your steps today come from your watch (${n(res.currentTotalSteps)} so far), so I didn't add to them.`;
+  if (res.ritualType === "hydration") return `Logged ${res.amountMl}ml of water (Total: ${res.currentTotalMl}ml).`;
+  if (res.ritualType === "steps") {
+    if (res.stepsFromWatch) return watch;
+    if (res.currentTotalSteps === undefined) return "I couldn't read a step count to log.";
+    return `Logged ${n(res.steps)} steps (Total: ${n(res.currentTotalSteps)}).`;
+  }
+  if (res.ritualType === "hydration_and_steps") {
+    if (res.stepsFromWatch) return `Logged ${res.amountMl}ml water. ${watch}`;
+    return `Logged ${res.amountMl}ml water and ${n(res.steps)} steps.`;
+  }
+  if (res.ritualType === "journal") return "Saved evening reflection to daily journal.";
+  return "Logged daily ritual.";
 }
 
 // ── 5. Sprints & Study Milestones CRUD Handlers ───────────────────────────────
@@ -2037,11 +2092,7 @@ export async function executeMutation(
           reflection: mutationIntent.params.reflection,
         });
         nextContext = { ...nextContext, ...res.activeContext };
-        let note = "Logged daily ritual.";
-        if (res.ritualType === "hydration") note = `Logged ${res.amountMl}ml of water (Total: ${res.currentTotalMl}ml).`;
-        else if (res.ritualType === "steps") note = `Logged ${res.steps?.toLocaleString()} steps (Total: ${res.currentTotalSteps?.toLocaleString()}).`;
-        else if (res.ritualType === "hydration_and_steps") note = `Logged ${res.amountMl}ml water and ${res.steps?.toLocaleString()} steps.`;
-        else if (res.ritualType === "journal") note = "Saved evening reflection to daily journal.";
+        const note = ritualNote(res);
 
         return {
           actionExecuted: {

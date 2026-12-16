@@ -18,6 +18,7 @@ import {
 } from "@/lib/firestore";
 import ProgressTrendChart from "@/components/dashboard/ProgressTrendChart";
 import ConsistencyHeatmap from "@/components/dashboard/ConsistencyHeatmap";
+import StepsCard from "@/components/dashboard/StepsCard";
 import { TodayPageSkeleton } from "@/components/ui/PageSkeletons";
 import { useToast } from "@/components/ui/Toast";
 import { cn, todayString, localDateString } from "@/lib/utils";
@@ -675,6 +676,9 @@ export default function HomeView() {
             </Link>
           </div>
         </div>
+
+        {/* Steps for the selected day (watch sync or typed in) */}
+        <StepsCard date={selectedDate} isToday={isSelectedDateToday} />
 
         {/* Section 3: Daily note (computed from the user's log only) */}
         {note && (
@@ -1335,6 +1339,9 @@ export default function HomeView() {
               </Link>
             </div>
           </div>
+
+          {/* Steps for the selected day (watch sync or typed in) */}
+          <StepsCard date={selectedDate} isToday={isSelectedDateToday} />
 
           {/* 2. Daily Rituals 2×2 Photo-Backed Grid */}
           <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">

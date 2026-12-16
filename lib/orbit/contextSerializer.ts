@@ -1,3 +1,4 @@
+import { STEP_GOAL } from "@/lib/health/steps";
 // lib/orbit/contextSerializer.ts
 /**
  * Serialize OrbitContext into a concise, structured object for LLM consumption.
@@ -99,7 +100,23 @@ function sanitizeHabit(h: any) {
     name: h.name,
     date: h.date,
     ...(h.completed !== undefined ? { completed: h.completed } : {}),
+    ...(typeof h.steps === "number" && h.stepsSource ? { steps: h.steps, stepsSource: h.stepsSource } : {}),
   };
+}
+
+/**
+ * The step counts Orbit may quote, as a prompt section. The same numbers Home shows.
+ * Newest first, at most 7 days.
+ */
+export function formatStepsBlock(habits: any[]): string {
+  const days = (habits ?? [])
+    .filter((h) => h && typeof h.steps === "number" && h.stepsSource && h.date)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .slice(0, 7);
+  const lines = days.length
+    ? days.map((h) => `${h.date}: ${h.steps.toLocaleString("en-IN")} steps (${h.stepsSource === "watch" ? "from the user's watch" : "typed in by the user"})`)
+    : ["No steps are recorded for this period."];
+  return `=== STEPS (daily goal ${STEP_GOAL.toLocaleString("en-IN")}) ===\n${lines.join("\n")}\nQuote these numbers exactly. Watch days cannot be added to by hand.`;
 }
 
 /** Build a minimal, token-efficient context object from the full OrbitContext. */
