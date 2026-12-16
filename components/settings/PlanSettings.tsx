@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Crown } from "lucide-react";
 import type { PlanSummary } from "@/lib/ai/planSummary";
+import { formatUntil, type ProStatus } from "@/lib/billing/passes";
 
 /** The account's plan and how much of this month's AI allowance is used. */
-export default function PlanSettings({ summary }: { summary: PlanSummary }) {
+export default function PlanSettings({ summary, access = null }: { summary: PlanSummary; access?: ProStatus | null }) {
   const isPro = summary.plan === "pro";
+  const until = access?.plan === "pro" && access.proUntil ? formatUntil(access.proUntil) : null;
   return (
     <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -15,9 +17,15 @@ export default function PlanSettings({ summary }: { summary: PlanSummary }) {
         <span className={`text-xs font-bold px-3 py-1 rounded-full ${isPro
           ? "bg-[#2D6A4F] text-white"
           : "bg-[#EFECE4] dark:bg-[#1C221E] text-[#44403C] dark:text-[#D6D3CC] border border-[#1C1917]/[0.05] dark:border-white/[0.08]"}`}>
-          {summary.planName}
+          {access?.onTrial ? "Pro trial" : summary.planName}
         </span>
       </div>
+
+      {until && (
+        <p className="text-xs text-[#57534E] dark:text-[#9CA39E]">
+          {access?.onTrial ? `Your free trial ends on ${until}. Nothing will be charged.` : `Pro is on until ${until}. It does not renew by itself.`}
+        </p>
+      )}
 
       <ul className="space-y-3">
         {summary.features.map(f => {
@@ -45,7 +53,7 @@ export default function PlanSettings({ summary }: { summary: PlanSummary }) {
         <Link href="/pricing" className={`inline-flex min-h-11 items-center justify-center rounded-full px-4 text-xs font-bold ${isPro
           ? "text-[#2D6A4F] dark:text-[#34D399] border border-[#2D6A4F]/30 hover:bg-[#2D6A4F]/10"
           : "bg-[#2D6A4F] text-white hover:bg-[#23533D]"}`}>
-          {isPro ? "View plans" : "See Pro"}
+          {until ? (access?.onTrial ? "Get Pro" : "Add more time") : isPro ? "View plans" : "See Pro"}
         </Link>
       </div>
     </div>

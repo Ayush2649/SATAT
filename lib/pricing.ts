@@ -33,7 +33,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     tagline: "For logging every day with AI",
     price: inr(PRO_MONTHLY_INR),
     period: "a month",
-    note: "Cancel any time",
+    note: "30 days of Pro. No auto-renewal",
     badge: "Most popular",
     featured: true,
   },
@@ -111,11 +111,11 @@ export const PRICING_FAQ: { q: string; a: string }[] = [
     a: "Only that AI feature pauses until the reset. Logging meals, workouts and bodyweight by hand always works.",
   },
   {
-    q: "Can I cancel Pro?",
-    a: "Yes, any time once Pro launches. Pro stays on until the end of the period you paid for, then you move to Free. Your data stays.",
+    q: "Does Pro renew automatically?",
+    a: "No. You pay once for 30 days or one year. When it ends you move to Free unless you buy again, and your data stays. Buying early adds the new time to what you have left.",
   },
   {
-    q: "Is Pro available now?",
-    a: "Not yet. Everything in Free works today, and Pro will come with a 7-day free trial when it launches.",
+    q: "How does the free trial work?",
+    a: "One tap gives you 7 days of Pro, once per account, with no payment details. Afterwards you choose a pass or stay on Free. If the Pro buttons say Pro is coming soon, payments aren't open yet and Free works fully in the meantime.",
   },
 ];

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { getUserKey, type SessionLike } from "@/lib/auth/userKey";
+import { billingPlan } from "@/lib/billing/store";
 
 /**
  * Per-user caps on the paid AI routes, so one account (or a script) cannot
@@ -16,7 +17,7 @@ import { AI_LIMITS, MONTHLY_LIMITS, type AiFeature, type Plan } from "@/lib/ai/p
 export { AI_LIMITS, MONTHLY_LIMITS, type AiFeature, type Plan };
 
 /**
- * Until payments exist, everyone is Free. AI_PRO_USERS (server env, comma
+ * Everyone is Free unless they hold a paid pass or trial (see resolvePlan). AI_PRO_USERS (server env, comma
  * separated user ids or emails) lifts named accounts, such as the owner's, to
  * Pro. Never read the plan from anything the client can write.
  */
@@ -26,6 +27,12 @@ export function userPlan(session: SessionLike, env: Record<string, string | unde
   const user = ((session as { user?: { id?: string | null; email?: string | null } | null }).user ?? session) as { id?: string | null; email?: string | null };
   const ids = [user.id, user.email].filter((v): v is string => !!v).map(v => v.toLowerCase());
   return ids.some(v => allow.includes(v)) ? "pro" : "free";
+}
+
+/** The plan an account is really on: listed by the owner, or holding a running pass or trial. */
+export async function resolvePlan(session: SessionLike, now = Date.now()): Promise<Plan> {
+  if (userPlan(session) === "pro") return "pro";
+  return billingPlan(getUserKey(session), now);
 }
 
 export interface UsageRecord {
@@ -139,8 +146,8 @@ export async function checkAiUsage(userKey: string, feature: AiFeature, now = Da
 
 /** Returns a 429 response when the user is over their limit, otherwise null. */
 export async function aiLimitGuard(session: SessionLike, feature: AiFeature): Promise<NextResponse | null> {
-  const plan = userPlan(session);
   const now = Date.now();
+  const plan = await resolvePlan(session, now);
   const decision = await checkAiUsage(getUserKey(session) ?? "anonymous", feature, now, plan);
   if (decision.allowed) return null;
   return NextResponse.json(
