@@ -7,6 +7,7 @@ import Navigation from "@/components/Navigation";
 import ProductTour from "@/components/ui/ProductTour";
 import AriaChatbot from "@/components/ui/AriaChatbot";
 import NotificationScheduler from "@/components/NotificationScheduler";
+import ReminderPrompt from "@/components/ReminderPrompt";
 import PageBackground from "@/components/ui/PageBackground";
 import { FirebaseAuthGate } from "@/components/FirebaseAuthProvider";
 
@@ -43,6 +44,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </main>
       </div>
       <ProductTour />
+      <ReminderPrompt />
       <AriaChatbot />
     </div>
   );

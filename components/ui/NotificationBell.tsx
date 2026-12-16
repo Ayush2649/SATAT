@@ -74,7 +74,7 @@ export default function NotificationBell({ className }: { className?: string }) 
               const res = await fetch("/api/push/subscribe", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ subscription: sub }),
+                body: JSON.stringify({ subscription: sub, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
               });
               if (res.status === 422) {
                 setState("unsupported");
