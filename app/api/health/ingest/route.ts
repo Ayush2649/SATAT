@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebaseAdmin";
+import { cleanDate, parseWatchSteps } from "@/lib/health/steps";
+import { saveWatchSteps } from "@/lib/health/stepsStore";
 
 export const runtime = "nodejs";
 
@@ -18,7 +20,6 @@ const ACTIVITY_MAP: Record<string, string> = {
 const CARDIO = new Set(Object.values(ACTIVITY_MAP));
 
 const genId = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
-const todayISO = () => new Date().toISOString().slice(0, 10);
 
 // Normalise a HAE v2 payload ({ data: { metrics[], workouts[] } }) into our flat format.
 function normaliseHAE(raw: any): { workouts: any[]; bodyWeightKg?: number; steps?: number; date?: string } {
@@ -122,7 +123,7 @@ export async function POST(req: NextRequest) {
 
     const session: any = {
       userId,
-      date: String(w.date ?? body.date ?? todayISO()).slice(0, 10),
+      date: cleanDate(w.date ?? body.date),
       exercises: [],
       cardioLogs: [cardio],
       durationMinutes,
@@ -140,7 +141,7 @@ export async function POST(req: NextRequest) {
   if (body.bodyWeightKg != null && !Number.isNaN(Number(body.bodyWeightKg))) {
     const weightNum = Number(body.bodyWeightKg);
     if (weightNum >= 20 && weightNum <= 500) {
-      const date = String(body.date ?? todayISO()).slice(0, 10);
+      const date = cleanDate(body.date);
       const data = { userId, date, weightKg: Math.round(weightNum * 10) / 10, createdAt: Date.now(), source: "watch" };
       const dup = await adminDb.collection("bodyweight")
         .where("userId", "==", userId).where("date", "==", date).limit(1).get();
@@ -151,16 +152,10 @@ export async function POST(req: NextRequest) {
   }
 
   // ── Steps → daily activity (upsert by user+date, bounded between 0 and 200,000) ──
-  if (body.steps != null && !Number.isNaN(Number(body.steps))) {
-    const stepsNum = Math.round(Number(body.steps));
-    if (stepsNum >= 0 && stepsNum <= 200000) {
-      const date = String(body.date ?? todayISO()).slice(0, 10);
-      await adminDb.collection("healthActivity").doc(`${userId}_${date}`).set(
-        { userId, date, steps: stepsNum, source: "watch", updatedAt: Date.now() },
-        { merge: true },
-      );
-      result.steps = 1;
-    }
+  const stepsNum = parseWatchSteps(body.steps);
+  if (stepsNum !== null) {
+    // Not saved when it would wipe or lower what the day already holds.
+    if (await saveWatchSteps(userId, cleanDate(body.date), stepsNum)) result.steps = 1;
   }
 
   return NextResponse.json({ ok: true, ...result }, {

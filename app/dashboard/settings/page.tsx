@@ -106,7 +106,7 @@ export default async function SettingsPage() {
           </div>
 
           {/* Card 5: Connected Devices & Health Sync Card */}
-          <div className="space-y-2">
+          <div id="health-sync" className="space-y-2 scroll-mt-24">
             <div className="flex items-center gap-2 px-1">
               <Watch className="w-4 h-4 text-[#2D6A4F] dark:text-[#34D399]" />
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA39E]">

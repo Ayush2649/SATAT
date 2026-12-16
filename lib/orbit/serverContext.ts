@@ -1,5 +1,7 @@
 // lib/orbit/serverContext.ts
 import { adminDb } from '@/lib/firebaseAdmin';
+import { listDaySteps } from '@/lib/health/stepsStore';
+import type { DaySteps } from '@/lib/health/steps';
 import type { MealEntry, WorkoutSession, Task, BodyWeightEntry } from '@/types';
 
 /**
@@ -64,6 +66,12 @@ export async function fetchUserHabits(userId: string): Promise<any[]> {
     .where('userId', '==', userId.trim())
     .get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+/** Every stored step day for a user (watch sync or typed in), oldest first. */
+export async function getHealthActivity(userId: string): Promise<DaySteps[]> {
+  if (!userId || typeof userId !== 'string' || !userId.trim()) return [];
+  return listDaySteps(userId.trim());
 }
 
 // Aliases matching existing domain interface names

@@ -7,7 +7,7 @@ import { callTextWithFallback } from "@/lib/ai/groq";
 import { buildOrbitContext } from "@/lib/orbit/contextEngine";
 import { inferContextRequirements } from "@/lib/orbit/contextRequirement";
 import { resolveTemporalReference } from "@/lib/orbit/temporalResolver";
-import { serializeOrbitContext } from "@/lib/orbit/contextSerializer";
+import { serializeOrbitContext, formatStepsBlock } from "@/lib/orbit/contextSerializer";
 import { orbitMealLine } from "@/lib/nutrition/dish-breakdown";
 import { TEXT_FALLBACK, TEXT_RECOVERY_FALLBACK, MAX_TOKENS } from "@/lib/ai/models";
 import { parseAriaRequestBody } from "@/lib/orbit/requestSchema";
@@ -24,8 +24,7 @@ import {
   ClarificationResult,
   ParsedMutation,
   parseStructuredLlmResponse,
-  extractJsonSnippet,
-} from "@/lib/orbit/mutationEngine";
+  extractJsonSnippet, forcedReply } from "@/lib/orbit/mutationEngine";
 import type { OrbitEntityContext, OrbitActionExecuted, OrbitSuggestedAction } from "@/types/orbit";
 
 function formatDetailedWorkoutSessions(workouts: any[]): string {
@@ -824,6 +823,11 @@ STRICT ENTITY EXTRACTION & DATE RULES:
   const CONTEXT_TRIM_THRESHOLD = 10_000;
 
   // The action schema must survive trimming, so only the context block is cut.
+  // Steps (watch or typed in) whenever the habits data was loaded for this turn.
+  if (orbitContext?.habits) {
+    system += `\n\n${formatStepsBlock(orbitContext.habits.today)}`;
+  }
+
   const contextBlock = system;
   if (contextBlock.length + actionDirectives.length > CONTEXT_TRIM_THRESHOLD) {
     console.warn(`[aria] System prompt exceeded ${CONTEXT_TRIM_THRESHOLD} chars (${contextBlock.length + actionDirectives.length}). Trimming context, keeping action schema.`);
@@ -895,6 +899,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
         ? structuredMutations
         : (parsedMutations as ParsedMutation[]);
 
+    const mutationResults: Array<{ actionExecuted?: any; executedNote?: string }> = [];
     if (mutationsToExecute.length > 0 && userId) {
       for (const mutation of mutationsToExecute) {
         if (mutation.type === "CLARIFICATION_NEEDED") continue;
@@ -904,6 +909,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
           currentActiveContext,
           effectiveDate
         );
+        mutationResults.push(mutResult);
         if (mutResult.actionExecuted) {
           executedActions.push(mutResult.actionExecuted);
         }
@@ -975,6 +981,10 @@ STRICT ENTITY EXTRACTION & DATE RULES:
         } catch {}
       }
     }
+
+    // Steps that were not added (the day is watch-synced) must not be reported as logged.
+    const forced = forcedReply(mutationResults);
+    if (forced) responseMessage = forced;
 
     // Contextual suggestion generation
     if (!responseSuggestedActions || responseSuggestedActions.length === 0) {
