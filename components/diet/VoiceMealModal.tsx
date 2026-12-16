@@ -1,5 +1,6 @@
 "use client";
 
+import { notifyAiLimit } from "@/lib/ai/limitPrompt";
 import { useState, useEffect, useRef } from "react";
 import Sheet from "@/components/ui/Sheet";
 import {
@@ -70,6 +71,7 @@ export default function VoiceMealModal({
       const fd = new FormData();
       fd.append("audio", blob, `meal.${audioExt(blob.type)}`);
       const res = await fetch("/api/voice-meal", { method: "POST", body: fd, signal: controller.signal });
+      notifyAiLimit(res);
       const data = await res.json();
       if (controller.signal.aborted || cancelledRef.current) return;
       if (data.error) {

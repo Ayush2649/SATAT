@@ -144,7 +144,16 @@ export async function aiLimitGuard(session: SessionLike, feature: AiFeature): Pr
   const decision = await checkAiUsage(getUserKey(session) ?? "anonymous", feature, now, plan);
   if (decision.allowed) return null;
   return NextResponse.json(
-    { error: limitMessage(feature, decision.reason, decision.retryAfterSeconds, now, plan), code: "AI_LIMIT", retryAfterSeconds: decision.retryAfterSeconds },
+    {
+      error: limitMessage(feature, decision.reason, decision.retryAfterSeconds, now, plan),
+      code: "AI_LIMIT",
+      retryAfterSeconds: decision.retryAfterSeconds,
+      feature,
+      reason: decision.reason,
+      plan,
+      // Only a Free account that has used its month is offered Pro; bursts and daily caps just wait.
+      upgrade: plan === "free" && decision.reason === "month",
+    },
     { status: 429, headers: { "Retry-After": String(decision.retryAfterSeconds) } },
   );
 }

@@ -8,11 +8,15 @@ import OnboardingSetupSettings from "@/components/settings/OnboardingSetupSettin
 import AppearanceSettings from "@/components/settings/AppearanceSettings";
 import AccountPrivacySettings from "@/components/settings/AccountPrivacySettings";
 import ProfileAvatar from "@/components/settings/ProfileAvatar";
+import PlanSettings from "@/components/settings/PlanSettings";
+import { getPlanSummary } from "@/lib/ai/planSummaryServer";
 import { Bell, Watch, Sliders, Palette, Shield } from "lucide-react";
 
 export default async function SettingsPage() {
   const session = await getServerSession(authOptions);
   const userId = getUserKey(session);
+
+  const planSummary = await getPlanSummary(session);
 
   const isDev = process.env.NODE_ENV === "development";
   const isExplicitAllowed = process.env.ALLOW_DEV_RESET === "true";
@@ -68,6 +72,9 @@ export default async function SettingsPage() {
               </div>
             </div>
           </div>
+
+          {/* Plan and this month's AI allowance */}
+          <PlanSettings summary={planSummary} />
 
           {/* Card 2: Interface Appearance Card (3-column visual theme selector) */}
           <div className="space-y-2">

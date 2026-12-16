@@ -5,6 +5,7 @@ import { getUserKey } from "@/lib/auth/userKey";
 import { readOnboardingComplete } from "@/lib/onboarding/serverStatus";
 import Navigation from "@/components/Navigation";
 import ProductTour from "@/components/ui/LazyProductTour";
+import UpgradePrompt from "@/components/ui/UpgradePrompt";
 import AriaChatbot from "@/components/ui/AriaChatbot";
 import NotificationScheduler from "@/components/NotificationScheduler";
 import ReminderPrompt from "@/components/ReminderPrompt";
@@ -46,6 +47,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </main>
       </div>
       <ProductTour />
+      <UpgradePrompt />
       <ReminderPrompt />
       <AriaChatbot />
     </div>

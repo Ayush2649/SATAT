@@ -1,3 +1,4 @@
+import { notifyAiLimit } from "@/lib/ai/limitPrompt";
 import React, { useState, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { Loader2, Sparkles } from 'lucide-react';
@@ -34,6 +35,7 @@ export default function AddMealModal({ userId, date, onSave, onSaveTemplate, onC
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ dishName: dishName.trim() }),
       });
+      notifyAiLimit(res);
       const data = await res.json();
       if (!data.error) {
         setCalories(String(data.calories));

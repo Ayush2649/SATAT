@@ -1,5 +1,6 @@
 "use client";
 
+import { notifyAiLimit } from "@/lib/ai/limitPrompt";
 import { useState, useEffect } from "react";
 import Sheet from "@/components/ui/Sheet";
 import {
@@ -93,6 +94,7 @@ export default function VoiceLogModal({
       const fd = new FormData();
       fd.append("audio", blob, `workout.${audioExt(blob.type)}`);
       const res = await fetch("/api/voice-workout", { method: "POST", body: fd });
+      notifyAiLimit(res);
       const data = await res.json();
       if (data.error) {
         setError(data.error);
