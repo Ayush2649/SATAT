@@ -630,6 +630,13 @@ html.dark select {
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
+/* A borderless field inside a card keeps the card's colour: no darker box behind it. */
+html.dark input[class*="bg-transparent"]:not([type="checkbox"]):not([type="radio"]),
+html.dark textarea[class*="bg-transparent"],
+html.dark select[class*="bg-transparent"] {
+  background-color: transparent !important;
+}
+
 html.dark input::placeholder,
 html.dark textarea::placeholder {
   color: #8A948E !important;
@@ -713,6 +720,13 @@ html.dark .text-\[\#1B4332\] {
 }
 
 /* Amber/Gold Pastels (Best Streak) */
+/* Amber selected cards and badges (e.g. Medium priority) in Dark Mode */
+html.dark .bg-\[\#FEF3C7\] {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+  color: #FCD34D !important;
+  border: 1px solid rgba(245, 158, 11, 0.35) !important;
+}
+
 html.dark .bg-\[\#FEF9E7\] {
   background-color: #241E14 !important;
   border-color: rgba(245, 158, 11, 0.25) !important;

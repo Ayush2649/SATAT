@@ -2633,7 +2633,7 @@ function TaskComposerModal({
               min={minDate}
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full bg-transparent text-xs font-bold text-[#1C1917] mt-1.5 focus:outline-none"
+              className="w-full appearance-none bg-transparent text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-1.5 focus:outline-none"
             />
           </div>
 
@@ -2648,7 +2648,7 @@ function TaskComposerModal({
               </p>
             </div>
 
-            <div className="flex items-center gap-0.5 bg-white rounded-full shadow-2xs border border-[#1C1917]/[0.06]">
+            <div className="flex items-center gap-0.5 bg-white dark:bg-white/[0.08] rounded-full shadow-2xs border border-[#1C1917]/[0.06] dark:border-white/[0.12]">
               <button
                 type="button"
                 aria-label="Decrease focus target"
@@ -2658,7 +2658,7 @@ function TaskComposerModal({
               >
                 -
               </button>
-              <span className="text-xs font-bold px-0.5 tabular-nums" aria-hidden="true">
+              <span className="text-xs font-bold px-0.5 tabular-nums text-[#1C1917] dark:text-[#F4F1EA]" aria-hidden="true">
                 {focusBlocks}
               </span>
               <button
