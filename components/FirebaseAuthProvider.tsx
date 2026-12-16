@@ -1,12 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import { useSession } from "next-auth/react";
 import { onAuthStateChanged, signInWithCustomToken, signOut, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { createFirebaseSessionSync } from "@/lib/auth/firebase-session";
 import { setOrbitContextOwner } from "@/lib/orbitContext";
 import { getUserKey } from "@/lib/auth/userKey";
+import { getServerUid, resolveIdentity, setServerUid, subscribeServerUid } from "@/lib/auth/serverIdentity";
 import { Loader2 } from "lucide-react";
 
 export type FirebaseAuthStatus = "idle" | "loading" | "authenticated" | "unauthenticated" | "error";
@@ -45,10 +46,16 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
   const [isReady, setIsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const expectedUid = sessionStatus === "authenticated" && session ? getUserKey(session) : null;
+  // On a dashboard page the server has already verified who this is, so the sync
+  // can start without waiting for the client session check to say the same thing.
+  const serverUid = useSyncExternalStore(subscribeServerUid, getServerUid, () => null);
+  const sessionUid = sessionStatus === "authenticated" && session ? getUserKey(session) : null;
+  const { expectedUid, phase } = resolveIdentity({ sessionStatus, sessionUid, serverUid });
   const syncRef = useRef<ReturnType<typeof createFirebaseSessionSync<User>> | null>(null);
   if (!syncRef.current) syncRef.current = createFirebaseSessionSync<User>({
     currentUser: () => auth.currentUser,
+    // Capped: a browser store that never answers must not hold the app on the loading screen.
+    ready: () => Promise.race([auth.authStateReady(), new Promise((resolve) => setTimeout(resolve, 5000))]),
     signOut: () => signOut(auth),
     signIn: async token => (await signInWithCustomToken(auth, token)).user,
     fetchToken: async signal => {
@@ -68,19 +75,21 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
   });
 
   useEffect(() => onAuthStateChanged(auth, user => setFirebaseUser(user)), []);
+  // The server hint only covers the first wait. Once the session check has answered it is retired.
+  useEffect(() => { if (sessionStatus !== "loading") setServerUid(null); }, [sessionStatus]);
   useEffect(() => {
     setOrbitContextOwner(expectedUid);
-    if (sessionStatus === "loading") {
+    if (phase === "loading") {
       syncRef.current!.cancel(); setIsReady(false); setStatus("loading");
       return;
     }
-    if (sessionStatus === "authenticated" && !expectedUid) {
+    if (phase === "authenticated" && !expectedUid) {
       syncRef.current!.cancel(); setFirebaseUser(null); setStatus("error"); setError("No user identity found in session"); setIsReady(true);
       return;
     }
     void syncRef.current!.sync(expectedUid);
     return () => syncRef.current!.cancel();
-  }, [expectedUid, sessionStatus]);
+  }, [expectedUid, phase]);
 
   const syncToken = useCallback(async () => {
     if (expectedUid) await syncRef.current!.sync(expectedUid);

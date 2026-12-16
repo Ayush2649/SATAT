@@ -46,3 +46,55 @@ describe("Latest NextAuth identity wins pending Firebase operations", () => {
     expect(f.signIn).not.toHaveBeenCalled(); expect(f.publish).toHaveBeenLastCalledWith("unauthenticated", null);
   });
 });
+
+describe("A saved Firebase sign-in is reused on reload", () => {
+  function restoring(saved: { uid: string } | null) {
+    let user: { uid: string } | null = null;
+    const ready = deferred<void>();
+    const publish = vi.fn();
+    const fetchToken = vi.fn(async (_s: AbortSignal): Promise<string | null> => "A");
+    const signIn = vi.fn(async (token: string) => (user = { uid: token }));
+    const signOut = vi.fn(async () => { user = null; });
+    const sync = createFirebaseSessionSync({ currentUser: () => user, signOut, fetchToken, signIn, publish, ready: () => ready.promise });
+    return { ...sync, fetchToken, signIn, signOut, publish, restore: () => { user = saved; ready.resolve(); } };
+  }
+  it("waits for the saved sign-in and then asks the server for nothing", async () => {
+    const f = restoring({ uid: "A" });
+    const done = f.sync("A"); await flush();
+    expect(f.fetchToken).not.toHaveBeenCalled();
+    expect(f.publish).not.toHaveBeenCalledWith("authenticated", expect.anything());
+    f.restore(); await done;
+    expect(f.fetchToken).not.toHaveBeenCalled();
+    expect(f.signIn).not.toHaveBeenCalled();
+    expect(f.publish).toHaveBeenLastCalledWith("authenticated", { uid: "A" });
+  });
+  it("signs out a saved sign-in that belongs to another account, then signs in fresh", async () => {
+    const f = restoring({ uid: "OTHER" });
+    const done = f.sync("A"); f.restore(); await done;
+    expect(f.signOut).toHaveBeenCalledTimes(1);
+    expect(f.signIn).toHaveBeenCalledWith("A");
+    expect(f.publish).toHaveBeenLastCalledWith("authenticated", { uid: "A" });
+  });
+  it("with nothing saved, fetches a token as before", async () => {
+    const f = restoring(null);
+    const done = f.sync("A"); f.restore(); await done;
+    expect(f.fetchToken).toHaveBeenCalledTimes(1);
+  });
+  it("still signs in when restoring the saved sign-in fails", async () => {
+    let user: { uid: string } | null = null;
+    const publish = vi.fn();
+    const sync = createFirebaseSessionSync({
+      currentUser: () => user, signOut: async () => { user = null; }, fetchToken: async () => "A",
+      signIn: async (t: string) => (user = { uid: t }), publish, ready: () => Promise.reject(new Error("idb blocked")),
+    });
+    await sync.sync("A");
+    expect(publish).toHaveBeenLastCalledWith("authenticated", { uid: "A" });
+  });
+  it("a logout that arrives while restoring signs the saved user out", async () => {
+    const f = restoring({ uid: "A" });
+    const a = f.sync("A"); await flush();
+    const out = f.sync(null); f.restore(); await Promise.all([a, out]);
+    expect(f.signOut).toHaveBeenCalled();
+    expect(f.publish).toHaveBeenLastCalledWith("unauthenticated", null);
+  });
+});

@@ -13,7 +13,7 @@ import {
 import { setDietContext, setWorkoutContext, setTaskContext } from "@/lib/orbitContext";
 import {
   getAllTasks, getMeals, getMacroGoals,
-  getWorkoutSessions, getBodyWeightEntries, getAllMeals, getUserProfile,
+  getWorkoutSessions, getBodyWeightEntries, getMealsSince, historyStartDate, getUserProfile,
   updateTask,
 } from "@/lib/firestore";
 import ProgressTrendChart from "@/components/dashboard/ProgressTrendChart";
@@ -144,7 +144,7 @@ export default function HomeView() {
       getAllTasks(userId),
       getWorkoutSessions(userId),
       getBodyWeightEntries(userId),
-      getAllMeals(userId),
+      getMealsSince(userId, historyStartDate()),
       getUserProfile(userId),
     ])
       .then((results) => {

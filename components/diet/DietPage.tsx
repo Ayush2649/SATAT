@@ -31,8 +31,8 @@ import {
   Pencil,
   Calendar,
 } from "lucide-react";
-import VoiceMealModal from "@/components/diet/VoiceMealModal";
-import MealScannerModal from "@/components/diet/MealScannerModal";
+import { lazySafe, LoadFailedSheet } from "@/lib/lazySafe";
+import { preloadWhenIdle } from "@/lib/preload";
 import AvailableMicronutrients from "@/components/diet/AvailableMicronutrients";
 import MacroDonutBreakdown from "@/components/diet/MacroDonutBreakdown";
 import MealDishList from "@/components/diet/MealDishList";
@@ -81,7 +81,12 @@ import {
 const defaultGoals: MacroGoals = DEFAULT_MACRO_GOALS;
 
 // ── Main Component ────────────────────────────────────────────────────────────
+// Opened on demand, so they are not part of the page's first download.
+const MealScannerModal = lazySafe(() => import("@/components/diet/MealScannerModal"), LoadFailedSheet);
+const VoiceMealModal = lazySafe(() => import("@/components/diet/VoiceMealModal"), LoadFailedSheet);
+
 export default function DietPage() {
+  useEffect(() => preloadWhenIdle(() => import("@/components/diet/MealScannerModal"), () => import("@/components/diet/VoiceMealModal")), []);
   const searchParams = useSearchParams();
   const router = useRouter();
   const { toast } = useToast();

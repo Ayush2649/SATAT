@@ -7,6 +7,8 @@ export function createFirebaseSessionSync<User extends SessionUser>(operations: 
   fetchToken: (signal: AbortSignal) => Promise<string | null>;
   signIn: (token: string) => Promise<User>;
   publish: (state: SyncState, user: User | null, error?: string) => void;
+  /** Resolves once the SDK has restored any sign-in saved on this device. */
+  ready?: () => Promise<unknown>;
 }) {
   let revision = 0;
   let controller: AbortController | null = null;
@@ -20,6 +22,10 @@ export function createFirebaseSessionSync<User extends SessionUser>(operations: 
     const current = () => revision === requestRevision && !signal.aborted;
     operations.publish("loading", null);
     queue = queue.catch(() => {}).then(async () => {
+      if (!current()) return;
+      // Wait for the saved sign-in before deciding: on a reload currentUser is
+      // empty for a moment, and minting a new token then costs three round trips.
+      if (operations.ready) { try { await operations.ready(); } catch { /* fall through to a fresh sign-in */ } }
       if (!current()) return;
       try {
         if (!expectedUid) {
