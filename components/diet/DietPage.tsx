@@ -915,12 +915,12 @@ export default function DietPage() {
                 </div>
                 <div>
                   <div className="text-xs font-bold uppercase text-[#6B645A]">WATER & DAILY HABITS</div>
-                  <div className="text-xs font-bold text-[#1C1917]">No water logged</div>
+                  <div className="text-xs font-bold text-[#1C1917]">Water is on your Today page</div>
                 </div>
               </div>
               <div className="bg-[#EFECE4] text-[#2D6A4F] rounded-full px-2.5 py-1 text-xs font-bold flex items-center gap-1">
                 <Check className="w-3 h-3 stroke-[3]" />
-                <span>Track water in your daily rituals</span>
+                <span>Add a glass from Today, or ask Orbit</span>
               </div>
             </div>
           </div>

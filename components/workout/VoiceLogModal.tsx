@@ -78,6 +78,7 @@ export default function VoiceLogModal({
   const [parsed, setParsed] = useState<ParsedExercise[]>([]);
   const [parsedCardio, setParsedCardio] = useState<ParsedCardio[]>([]);
   const [error, setError] = useState("");
+  const [skipped, setSkipped] = useState<string[]>([]);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -104,6 +105,7 @@ export default function VoiceLogModal({
       setTranscript(data.transcript || "");
       setParsed(Array.isArray(data.exercises) ? data.exercises : []);
       setParsedCardio(Array.isArray(data.cardio) ? data.cardio : []);
+      setSkipped(Array.isArray(data.skipped) ? data.skipped.filter((x: unknown) => typeof x === "string").slice(0, 6) : []);
       setPhase("review");
     } catch {
       setError("Something went wrong processing your recording. Try again.");
@@ -133,6 +135,7 @@ export default function VoiceLogModal({
     setTranscript("");
     setParsed([]);
     setParsedCardio([]);
+    setSkipped([]);
     setError("");
     setPhase("idle");
   };
@@ -284,6 +287,17 @@ export default function VoiceLogModal({
                   <p className="font-serif italic text-sm text-[#1C1917] leading-relaxed">
                     “{transcript}”
                   </p>
+                </div>
+              )}
+
+              {skipped.length > 0 && (
+                <div role="status" className="bg-[#FDF3D8] rounded-2xl p-3 border border-[#B7791F]/20">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#7A4F0B] mb-1">Not added</p>
+                  <ul className="space-y-1">
+                    {skipped.map(line => (
+                      <li key={line} className="text-xs text-[#5C3B07] leading-relaxed">{line}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
 

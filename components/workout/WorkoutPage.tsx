@@ -1940,16 +1940,16 @@ export default function WorkoutPage() {
                     <input
                       autoFocus
                       type="text"
-                      placeholder="Movement name (e.g. Incline Dumbbell Press)"
+                      placeholder="Exercise name"
                       value={newExerciseName}
                       onChange={(e) => setNewExerciseName(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && addExercise()}
-                      className="bg-[#F6F3EC] rounded-xl px-3 py-2 text-xs font-semibold text-[#1C1917] flex-1 outline-none border border-[#1C1917]/[0.06]"
+                      className="bg-[#F6F3EC] rounded-xl px-3 py-2 text-xs font-semibold text-[#1C1917] flex-1 min-w-0 outline-none border border-[#1C1917]/[0.06]"
                     />
                     <button
                       type="button"
                       onClick={addExercise}
-                      className="bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-xl px-4 py-2 text-xs font-semibold transition-all"
+                      className="shrink-0 min-h-11 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-xl px-4 py-2 text-xs font-semibold transition-all"
                     >
                       Add
                     </button>
@@ -1957,7 +1957,7 @@ export default function WorkoutPage() {
                       type="button"
                       onClick={() => setShowAddExercise(false)}
                       aria-label="Cancel adding an exercise"
-                      className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917]"
+                      className="shrink-0 min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917]"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -2280,16 +2280,16 @@ export default function WorkoutPage() {
                 <input
                   autoFocus
                   type="text"
-                  placeholder="Movement name (e.g. Incline Dumbbell Press)"
+                  placeholder="Exercise name"
                   value={newExerciseName}
                   onChange={(e) => setNewExerciseName(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && addExercise()}
-                  className="bg-[#F6F3EC] rounded-xl px-3 py-2 text-xs font-semibold text-[#1C1917] flex-1 outline-none border border-[#1C1917]/[0.06]"
+                  className="bg-[#F6F3EC] rounded-xl px-3 py-2 text-xs font-semibold text-[#1C1917] flex-1 min-w-0 outline-none border border-[#1C1917]/[0.06]"
                 />
                 <button
                   type="button"
                   onClick={addExercise}
-                  className="bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer"
+                  className="shrink-0 min-h-11 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer"
                 >
                   Add
                 </button>
@@ -2297,7 +2297,7 @@ export default function WorkoutPage() {
                   type="button"
                   onClick={() => setShowAddExercise(false)}
                   aria-label="Cancel adding an exercise"
-                  className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917] cursor-pointer"
+                  className="shrink-0 min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
