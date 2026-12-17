@@ -1,8 +1,9 @@
 import React from "react";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import fs from "node:fs";
 (globalThis as any).React = React;
+vi.mock("next-auth/react", () => ({ useSession: () => ({ data: null, status: "unauthenticated" }) }));
 import PrivacyPage from "@/app/privacy/page";
 import TermsPage from "@/app/terms/page";
 

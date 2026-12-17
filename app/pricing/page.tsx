@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Logo from "@/components/Logo";
+import { BackToAppLink, PublicPageHeader } from "@/components/PublicPageNav";
 import PricingCards from "@/components/pricing/PricingCards";
 import ComparisonTable from "@/components/pricing/ComparisonTable";
 import { PRICING_FAQ } from "@/lib/pricing";
@@ -14,9 +14,7 @@ export default function PricingPage() {
   return (
     <main className="min-h-dvh bg-[#F6F3EC] dark:bg-[#0A0D0B] text-[#1C1917] dark:text-[#F4F1EA]">
       <div className="mx-auto max-w-5xl px-5 py-10 sm:py-14">
-        <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-serif text-lg font-semibold">
-          <Logo size={20} className="rounded" /> satat.
-        </Link>
+        <PublicPageHeader />
 
         <h1 className="mt-8 font-serif text-3xl sm:text-5xl tracking-tight">Pick your plan</h1>
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#44403C] dark:text-[#D6D3CC]">
@@ -41,7 +39,7 @@ export default function PricingPage() {
         <nav aria-label="More" className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#1C1917]/10 dark:border-white/10 pt-6 text-sm font-semibold">
           <Link href="/privacy" className="min-h-11 inline-flex items-center underline underline-offset-4">Privacy Policy</Link>
           <Link href="/terms" className="min-h-11 inline-flex items-center underline underline-offset-4">Terms of Service</Link>
-          <Link href="/" className="min-h-11 inline-flex items-center underline underline-offset-4">Back to SATAT</Link>
+          <BackToAppLink />
         </nav>
       </div>
     </main>
