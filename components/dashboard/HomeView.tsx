@@ -22,6 +22,7 @@ import {
 import ProgressTrendChart from "@/components/dashboard/ProgressTrendChart";
 import ConsistencyHeatmap from "@/components/dashboard/ConsistencyHeatmap";
 import StepsCard from "@/components/dashboard/StepsCard";
+import WaterCard from "@/components/dashboard/WaterCard";
 import { TodayPageSkeleton } from "@/components/ui/PageSkeletons";
 import { useToast } from "@/components/ui/Toast";
 import { cn, todayString, localDateString } from "@/lib/utils";
@@ -712,6 +713,9 @@ export default function HomeView() {
         {/* Steps for the selected day (watch sync or typed in) */}
         <StepsCard date={selectedDate} isToday={isSelectedDateToday} />
 
+        {/* Water for the selected day (tap to add, or ask Orbit) */}
+        <WaterCard date={selectedDate} isToday={isSelectedDateToday} />
+
         {/* Section 3: Daily note (computed from the user's log only) */}
         {note && (
         <div className="bg-[#EFECE4]/85 dark:bg-[#161C18] border border-[#1C1917]/[0.05] dark:border-white/[0.08] rounded-[26px] p-4 flex items-center gap-3.5 shadow-2xs">
@@ -1374,6 +1378,9 @@ export default function HomeView() {
 
           {/* Steps for the selected day (watch sync or typed in) */}
           <StepsCard date={selectedDate} isToday={isSelectedDateToday} />
+
+          {/* Water for the selected day (tap to add, or ask Orbit) */}
+          <WaterCard date={selectedDate} isToday={isSelectedDateToday} />
 
           {/* 2. Daily Rituals 2×2 Photo-Backed Grid */}
           <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">

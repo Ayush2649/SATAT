@@ -51,6 +51,7 @@ import { taskHistoryStats } from "@/lib/tasks/historyStats";
 import { plural } from "@/lib/plural";
 import { flushUndoables } from "@/lib/undoableAction";
 import { useFocusTimer } from "@/lib/useFocusTimer";
+import { alertFocusComplete } from "@/lib/focus/alert";
 import { useToast } from "@/components/ui/Toast";
 import { setTaskContext, computeTaskContext } from "@/lib/orbitContext";
 import { PlanPageSkeleton } from "@/components/ui/PageSkeletons";
@@ -286,8 +287,14 @@ export default function TaskBoard() {
   // ── Feature B: Circadian Deep Work Flow Instrument State ──
   const { targetMinutes, secondsRemaining, isTimerRunning,
     selectDuration: handleSelectDuration, toggle: toggleFlowTimer, reset: resetFlowTimer, start: startFlowTimer,
-  } = useFocusTimer(userId, () => toast("Focus block completed.", "success"));
+  } = useFocusTimer(userId, () => {
+    toast("Focus block completed.", "success");
+    void alertFocusComplete(focusAlertRef.current.minutes, focusAlertRef.current.title);
+  });
   const [activeFocusTask, setActiveFocusTask] = useState<{ id: string; title: string; project: string } | null>(null);
+  // Read when the timer ends, so the alert names the task and length that were running.
+  const focusAlertRef = useRef<{ minutes: number; title: string | null }>({ minutes: 25, title: null });
+  focusAlertRef.current = { minutes: targetMinutes, title: activeFocusTask?.title ?? null };
 
   const startFocusOnTask = (task: Task) => {
     const proj = projects.find((p) => p.id === task.projectId);

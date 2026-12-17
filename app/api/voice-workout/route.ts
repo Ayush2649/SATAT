@@ -2,38 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { aiLimitGuard } from "@/lib/ai/usageLimit";
 import { checkAudio } from "@/lib/ai/uploadLimits";
 import Groq, { toFile } from "groq-sdk";
-import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { callJsonStrict } from "@/lib/ai/groq";
+import { VoiceWorkoutLooseSchema, normaliseVoiceWorkout } from "@/lib/workouts/voiceParse";
 import { TRANSCRIPTION_MODEL, MODELS, MAX_TOKENS } from "@/lib/ai/models";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
-
-// ── Zod schemas ────────────────────────────────────────────────────────────────
-
-const SetSchema = z.object({
-  reps:   z.number().int().nonnegative(),
-  weight: z.number().optional(),
-  unit:   z.enum(["kg", "lbs", "bodyweight"]),
-});
-
-const ExerciseSchema = z.object({
-  name: z.string().min(1),
-  sets: z.array(SetSchema).min(1),
-});
-
-const CardioSchema = z.object({
-  activity:        z.enum(["walking","running","cycling","hiking","mountain_climbing","swimming","jump_rope","elliptical","stair_climbing","rowing"]),
-  durationMinutes: z.number().positive(),
-  distanceKm:      z.number().positive().optional(),
-});
-
-const VoiceWorkoutSchema = z.object({
-  exercises: z.array(ExerciseSchema),
-  cardio:    z.array(CardioSchema),
-});
 
 // ── Audio client ──────────────────────────────────────────────────────────────
 
@@ -62,7 +38,7 @@ STRENGTH rules:
 
 CARDIO rules:
 - activity must be EXACTLY one of: walking, running, cycling, hiking, mountain_climbing, swimming, jump_rope, elliptical, stair_climbing, rowing.
-- durationMinutes: number of minutes (convert hours to minutes).
+- durationMinutes: number of minutes (convert hours to minutes). If no duration was said, omit durationMinutes; never guess one.
 - distanceKm: optional number — convert miles to km (1 mile = 1.61 km).
 - "ran 5k in 30 minutes" → {"activity":"running","durationMinutes":30,"distanceKm":5}.
 - "cycled for an hour" → {"activity":"cycling","durationMinutes":60}.
@@ -72,11 +48,6 @@ Ignore filler words. If a section has nothing, return an empty array for it.
 Return EXACTLY this JSON:
 {"exercises":[{"name":"Bench Press","sets":[{"reps":10,"weight":60,"unit":"kg"}]}],"cardio":[{"activity":"running","durationMinutes":30,"distanceKm":5}]}`;
 }
-
-const CARDIO_ACTIVITIES = new Set([
-  "walking", "running", "cycling", "hiking", "mountain_climbing",
-  "swimming", "jump_rope", "elliptical", "stair_climbing", "rowing",
-]);
 
 // ── Route ─────────────────────────────────────────────────────────────────────
 
@@ -121,47 +92,19 @@ export async function POST(req: NextRequest) {
       messages:   [{ role: "user", content: buildParsePrompt(transcript) }],
       maxTokens:  MAX_TOKENS.voiceWorkout,
       temperature: 0,
-      schema:     VoiceWorkoutSchema,
+      schema:     VoiceWorkoutLooseSchema,
       schemaName: "voice-workout",
       feature:    "voiceWorkout",
     });
 
-    // ── 3. Normalise / sanitise (same logic as before) ──
-    const exercises = result.data.exercises
-      .filter((e) => e.name.trim())
-      .map((e) => {
-        const sets = e.sets.map((s) => {
-          const unit = s.unit === "lbs" || s.unit === "bodyweight" ? s.unit : "kg";
-          const out: { reps: number; unit: string; weight?: number } = {
-            reps: Math.max(0, Math.round(s.reps)),
-            unit,
-          };
-          if (unit !== "bodyweight" && s.weight != null && !Number.isNaN(s.weight)) {
-            out.weight = s.weight;
-          }
-          return out;
-        });
-        return { name: e.name.trim(), sets };
-      });
+    // ── 3. Clean up: unusable entries are dropped and reported, never guessed ──
+    const { exercises, cardio, skipped } = normaliseVoiceWorkout(result.data);
 
-    const cardio = result.data.cardio
-      .filter((c) => CARDIO_ACTIVITIES.has(c.activity) && c.durationMinutes > 0)
-      .map((c) => {
-        const entry: { activity: string; durationMinutes: number; distanceKm?: number } = {
-          activity: c.activity,
-          durationMinutes: Math.round(c.durationMinutes),
-        };
-        if (c.distanceKm != null && c.distanceKm > 0) {
-          entry.distanceKm = Math.round(c.distanceKm * 100) / 100;
-        }
-        return entry;
-      });
-
-    return NextResponse.json({ transcript, exercises, cardio });
+    return NextResponse.json({ transcript, exercises, cardio, skipped });
   } catch (err: any) {
     console.error("[voice-workout] error:", err?.code, err?.message);
     return NextResponse.json(
-      { error: err.message ?? "Failed to process audio", transcript },
+      { error: "We couldn't turn that recording into a workout. Please try again, saying the exercise, sets, reps and weight.", transcript },
       { status: 500 },
     );
   }

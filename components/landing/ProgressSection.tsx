@@ -370,11 +370,11 @@ export default function ProgressSection() {
         </div>
 
         {/* Dynamic Context Card for Active Scenario */}
-        <div className="mt-4 p-3 rounded-2xl bg-[#F6F3EC]/80 dark:bg-[#101512] border border-[#1C1917]/[0.05] dark:border-white/[0.06] flex items-center justify-between gap-3 text-left">
+        <div className="mt-4 p-3 rounded-2xl bg-[#F6F3EC]/80 dark:bg-[#101512] border border-[#1C1917]/[0.05] dark:border-white/[0.06] flex flex-col-reverse items-start gap-2 text-left">
           <p className="text-xs text-[#57534E] dark:text-[#9CA39E] leading-relaxed m-0 font-normal">
             {activeScenario.explanation}
           </p>
-          <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-[#2D6A4F] dark:text-[#6EE7B7] bg-[#E6F2EC] dark:bg-[#132A1F] px-2.5 py-1 rounded-full border border-[#2D6A4F]/15 dark:border-[#34D399]/20">
+          <span className="max-w-full text-xs font-bold uppercase tracking-wider text-[#2D6A4F] dark:text-[#6EE7B7] bg-[#E6F2EC] dark:bg-[#132A1F] px-2.5 py-1 rounded-full border border-[#2D6A4F]/15 dark:border-[#34D399]/20">
             {activeScenario.badge}
           </span>
         </div>

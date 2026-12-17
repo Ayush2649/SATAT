@@ -340,7 +340,7 @@ export default function MealScanShowcase() {
             href="/onboarding"
             onClick={(e) => {
               e.preventDefault();
-              handleStartOrSignIn("/dashboard");
+              handleStartOrSignIn("/dashboard/diet?action=scan");
             }}
             className="mt-5 inline-flex items-center justify-center px-6 py-3 rounded-full border border-[#2D6A4F] dark:border-[#34D399] text-sm font-semibold text-[#2D6A4F] dark:text-[#34D399] bg-transparent hover:bg-[#2D6A4F] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0A0D0B] transition-colors active:scale-95 cursor-pointer"
           >
@@ -438,7 +438,7 @@ export default function MealScanShowcase() {
                 href="/onboarding"
                 onClick={(e) => {
                   e.preventDefault();
-                  handleStartOrSignIn("/dashboard");
+                  handleStartOrSignIn("/dashboard/diet?action=scan");
                 }}
                 className="mt-6 inline-flex items-center justify-center px-6 py-3 rounded-full border border-[#2D6A4F] dark:border-[#34D399] text-sm font-semibold text-[#2D6A4F] dark:text-[#34D399] bg-transparent [@media(hover:hover)]:hover:bg-[#2D6A4F] [@media(hover:hover)]:hover:text-white dark:[@media(hover:hover)]:hover:bg-[#34D399] dark:[@media(hover:hover)]:hover:text-[#0A0D0B] transition-colors active:scale-95 cursor-pointer"
               >

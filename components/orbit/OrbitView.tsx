@@ -857,7 +857,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
               onBlur={handleInputBlur}
               maxLength={MAX_INPUT_LENGTH}
               enterKeyHint="send"
-              placeholder="Ask Orbit about training, diet, or focus..."
+              placeholder="Ask Orbit anything"
               aria-label={isDesktop ? "Ask Orbit desktop" : "Ask Orbit"}
               className="orbit-chat-input"
             />

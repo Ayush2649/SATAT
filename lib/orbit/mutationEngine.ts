@@ -425,11 +425,32 @@ export function estimateMacrosForDish(rawName: string, portion?: string): MealMa
     return { calories: 160, proteinG: 5, carbsG: 28, fatG: 3 };
   }
 
+  // 19. Halwa and similar ghee-and-sugar sweets (one bowl / serving)
+  if (/\b(halwa|halva|kheer|payasam|gulab\s+jamun|jalebi|rasgulla|ladoo|laddu|barfi)\b/i.test(text)) {
+    return { calories: 300, proteinG: 5, carbsG: 40, fatG: 14 };
+  }
+
   // Default balanced dish estimate
   return { calories: 250, proteinG: 10, carbsG: 30, fatG: 8 };
 }
 
 // ── 1. Fuel Studio CRUD Handlers (Meals & Macros) ──────────────────────────────
+
+const MEAL_SLOTS = ["breakfast", "lunch", "dinner", "snack"];
+
+/**
+ * The model often sends a macros object filled with zeros when it has no numbers.
+ * Those are placeholders, not a claim that the meal has 0 kcal, so they are ignored.
+ */
+function givenMacros(m: any): Record<string, any> | undefined {
+  return m && typeof m === "object" && Number(m.calories) > 0 ? m : undefined;
+}
+
+/** "Lunch: dal and rice" moved to breakfast becomes "Breakfast: dal and rice". */
+function renameForSlot(name: string, slot: string): string {
+  const m = /^(breakfast|lunch|dinner|snack)\s*:\s*/i.exec(name || "");
+  return m ? `${slot.charAt(0).toUpperCase() + slot.slice(1)}: ${name.slice(m[0].length)}` : name;
+}
 
 export async function upsert_diet_entry(params: UpsertDietParams): Promise<{
   mealId: string;
@@ -439,6 +460,7 @@ export async function upsert_diet_entry(params: UpsertDietParams): Promise<{
 }> {
   const { userId, date, mealType, items } = params;
   if (!userId) throw new Error("Missing required userId for upsert_diet_entry");
+  const given = givenMacros(params.macros);
 
   const targetDate = date || new Date().toLocaleDateString("en-CA");
   const normalizedSlot = (mealType || "lunch").toLowerCase();
@@ -499,11 +521,11 @@ export async function upsert_diet_entry(params: UpsertDietParams): Promise<{
     const addition = sanitizedAddition || itemNames.join(", ");
     const updatedName = `${existingMeal.name}, ${addition}`;
     const updatedMacros: MealMacros = {
-      calories: safeMacro((existingMeal.macros?.calories || 0) + (params.macros?.calories ?? addedCalories)),
-      proteinG: safeMacro((existingMeal.macros?.proteinG || 0) + (params.macros?.proteinG ?? addedProtein)),
-      carbsG: safeMacro((existingMeal.macros?.carbsG || 0) + (params.macros?.carbsG ?? addedCarbs)),
-      fatG: safeMacro((existingMeal.macros?.fatG || 0) + (params.macros?.fatG ?? addedFat)),
-      fiberG: safeMacro((existingMeal.macros?.fiberG || 0) + (params.macros?.fiberG ?? addedFiber)),
+      calories: safeMacro((existingMeal.macros?.calories || 0) + (given?.calories ?? addedCalories)),
+      proteinG: safeMacro((existingMeal.macros?.proteinG || 0) + (given?.proteinG ?? addedProtein)),
+      carbsG: safeMacro((existingMeal.macros?.carbsG || 0) + (given?.carbsG ?? addedCarbs)),
+      fatG: safeMacro((existingMeal.macros?.fatG || 0) + (given?.fatG ?? addedFat)),
+      fiberG: safeMacro((existingMeal.macros?.fiberG || 0) + (given?.fiberG ?? addedFiber)),
     };
 
     await adminDb.collection("meals").doc(existingMeal.id).update({
@@ -536,11 +558,11 @@ export async function upsert_diet_entry(params: UpsertDietParams): Promise<{
       ? `${slotTitle}: ${sanitizedMealName}`
       : `${slotTitle}: ${itemNames.join(", ")}`;
     const newMacros: MealMacros = {
-      calories: safeMacro(params.macros?.calories ?? addedCalories),
-      proteinG: safeMacro((params.macros?.proteinG ?? (params.macros as any)?.protein) ?? addedProtein),
-      carbsG: safeMacro((params.macros?.carbsG ?? (params.macros as any)?.carbs) ?? addedCarbs),
-      fatG: safeMacro((params.macros?.fatG ?? (params.macros as any)?.fat ?? (params.macros as any)?.fats) ?? addedFat),
-      fiberG: safeMacro((params.macros?.fiberG ?? (params.macros as any)?.fiber) ?? addedFiber),
+      calories: safeMacro(given?.calories ?? addedCalories),
+      proteinG: safeMacro((given?.proteinG ?? given?.protein) ?? addedProtein),
+      carbsG: safeMacro((given?.carbsG ?? given?.carbs) ?? addedCarbs),
+      fatG: safeMacro((given?.fatG ?? given?.fat ?? given?.fats) ?? addedFat),
+      fiberG: safeMacro((given?.fiberG ?? given?.fiber) ?? addedFiber),
     };
 
     const docData: any = {
@@ -591,17 +613,16 @@ export async function modify_diet_entry(params: ModifyDietParams): Promise<{
 
     const meals: any[] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     const slot = (targetId || "").toLowerCase();
-    if (slot && ["breakfast", "lunch", "dinner", "snack"].includes(slot)) {
-      const match = meals.find((m) => (m.name || "").toLowerCase().includes(slot));
-      if (match) {
-        targetId = match.id;
-        existingData = match;
-      }
-    } else if (meals.length > 0) {
-      const latest = meals.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
-      targetId = latest.id;
-      existingData = latest;
-    }
+    const newestFirst = [...meals].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    // A named slot finds the meal in that slot. When nothing is there, the slot was the
+    // destination ("log that in breakfast, not lunch"), so the newest meal is the one meant.
+    const match =
+      (MEAL_SLOTS.includes(slot)
+        ? newestFirst.find((m) => (m.mealType || "").toLowerCase() === slot) ??
+          newestFirst.find((m) => (m.name || "").toLowerCase().includes(slot))
+        : undefined) ?? newestFirst[0];
+    targetId = match?.id;
+    existingData = match ?? null;
   }
 
   if (!targetId) {
@@ -612,20 +633,30 @@ export async function modify_diet_entry(params: ModifyDietParams): Promise<{
 
   const patch: Record<string, any> = {};
   if (updates.name) patch.name = updates.name;
+  const newSlot = String((updates as any).mealType || "").toLowerCase();
+  if (MEAL_SLOTS.includes(newSlot) && newSlot !== (existingData?.mealType || "").toLowerCase()) {
+    patch.mealType = newSlot;
+    patch.name = renameForSlot(patch.name ?? existingData?.name ?? "", newSlot) || patch.name;
+    if (!patch.name) delete patch.name;
+  }
   if (updates.macros) {
+    // With calories given, the whole set is taken as sent (a real 0 g is allowed).
+    // Without them, zeros are placeholders: only positive numbers replace what is saved.
+    const full = !!givenMacros(updates.macros);
+    const pick = (next: any, saved: any) => (full ? next ?? saved : Number(next) > 0 ? next : saved);
     patch.macros = {
       ...(existingData?.macros || {}),
-      calories: safeMacro(updates.macros.calories ?? existingData?.macros?.calories),
-      proteinG: safeMacro(updates.macros.proteinG ?? existingData?.macros?.proteinG),
-      carbsG: safeMacro(updates.macros.carbsG ?? existingData?.macros?.carbsG),
-      fatG: safeMacro(updates.macros.fatG ?? existingData?.macros?.fatG),
+      calories: safeMacro(pick(updates.macros.calories, existingData?.macros?.calories)),
+      proteinG: safeMacro(pick(updates.macros.proteinG, existingData?.macros?.proteinG)),
+      carbsG: safeMacro(pick(updates.macros.carbsG, existingData?.macros?.carbsG)),
+      fatG: safeMacro(pick(updates.macros.fatG, existingData?.macros?.fatG)),
       ...(updates.macros.fiberG !== undefined || existingData?.macros?.fiberG !== undefined
         ? { fiberG: safeMacro(updates.macros.fiberG ?? existingData?.macros?.fiberG) }
         : {}),
     };
   }
 
-  await adminDb.collection("meals").doc(targetId).update(patch);
+  if (Object.keys(patch).length) await adminDb.collection("meals").doc(targetId).update(patch);
   return { mealId: targetId, status: "success" };
 }
 
