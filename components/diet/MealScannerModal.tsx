@@ -25,6 +25,8 @@ import { mealTimestampFor, shortDayLabel } from "@/lib/nutrition/fuel-ui";
 import MacroDonutBreakdown from "@/components/diet/MacroDonutBreakdown";
 import { resolveDishThumbnail } from "@/lib/diet/dishMatcher";
 import type { MealEntry } from "@/types";
+import { cardClass } from "@/components/ui/Card";
+import { buttonClass } from "@/components/ui/Button";
 
 export type MealScannerModalProps = {
   userId: string;
@@ -512,7 +514,7 @@ export default function MealScannerModal({
               {/* STATE 1: INITIAL EMPTY CAPTURE STATE */}
               {!preview && !result && (
                 <div
-                className="rounded-[26px] border-2 border-dashed border-[#1C1917]/15 bg-[#F6F3EC] p-7 text-center relative overflow-hidden aspect-[4/3] flex flex-col items-center justify-center transition-all group shadow-2xs"
+                className="rounded-[24px] border-2 border-dashed border-[#1C1917]/15 bg-[#F6F3EC] p-7 text-center relative overflow-hidden aspect-[4/3] flex flex-col items-center justify-center transition-all group shadow-2xs"
                 >
                   <div className="absolute top-3.5 left-3.5 w-6 h-6 border-t-2 border-l-2 border-[#2D6A4F]/50 rounded-tl-lg pointer-events-none group-hover:border-[#E05A47]" />
                   <div className="absolute top-3.5 right-3.5 w-6 h-6 border-t-2 border-r-2 border-[#2D6A4F]/50 rounded-tr-lg pointer-events-none group-hover:border-[#E05A47]" />
@@ -533,14 +535,14 @@ export default function MealScannerModal({
                     <button
                       type="button"
                       onClick={() => cameraRef.current?.click()}
-                      className="min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 text-xs font-semibold shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
+                      className={cn(buttonClass({ variant: "accent" }), "px-4 gap-1.5")}
                     >
                       <Camera className="w-3.5 h-3.5" /> Take photo
                     </button>
                     <button
                       type="button"
                       onClick={() => fileRef.current?.click()}
-                      className="min-h-11 bg-[#191D1A] hover:bg-black text-white rounded-full px-4 text-xs font-semibold shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
+                      className={cn(buttonClass({ variant: "ink" }), "px-4 gap-1.5")}
                     >
                       Choose from gallery
                     </button>
@@ -550,7 +552,7 @@ export default function MealScannerModal({
 
               {/* STATE 2 & 3: PHOTO SELECTED */}
               {preview && (
-                <div className="rounded-[26px] overflow-hidden relative aspect-[4/3] bg-[var(--satat-bg)] border border-[var(--satat-border)] group">
+                <div className="rounded-[24px] overflow-hidden relative aspect-[4/3] bg-[var(--satat-bg)] border border-[var(--satat-border)] group">
                   <NextImage src={preview} alt="User plate scan" fill unoptimized className={showFullPhoto ? "object-contain" : "object-cover"} />
                   {!scanning && <button type="button" aria-label={showFullPhoto ? "Fill meal photo frame" : "Show full meal photo"} onClick={() => setShowFullPhoto(value => !value)} className="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--satat-anchor-dark)]/[0.85] text-white shadow-sm">{showFullPhoto ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>}
                   {result && !scanning && !isNoFoodDetected && <div className="absolute bottom-3 left-3 rounded-full bg-[rgba(20,24,21,0.85)] px-3 py-1.5 text-xs font-medium text-white">Portions estimated · review below</div>}
@@ -584,7 +586,7 @@ export default function MealScannerModal({
                         onClose();
                         onSwitchToManual?.();
                       }}
-                      className="min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full px-4 font-semibold text-xs cursor-pointer"
+                      className={cn(buttonClass({ variant: "soft" }), "px-4")}
                     >
                       Type meal
                     </button>
@@ -594,7 +596,7 @@ export default function MealScannerModal({
                         onClose();
                         onSwitchToVoice?.();
                       }}
-                      className="min-h-11 bg-[#2D6A4F] text-white rounded-full px-4 font-semibold text-xs cursor-pointer"
+                      className={cn(buttonClass(), "px-4")}
                     >
                       Speak meal
                     </button>
@@ -609,7 +611,7 @@ export default function MealScannerModal({
                         <button
                           type="button"
                           onClick={handleReanalyzeWithHint}
-                          className="min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 text-xs font-semibold cursor-pointer"
+                          className={cn(buttonClass({ variant: "accent" }), "px-4")}
                         >
                           Try again
                         </button>
@@ -627,7 +629,7 @@ export default function MealScannerModal({
               ) : null}
 
               {!result && (
-              <div className="bg-[#FCFBF9] dark:bg-[#1C221E] rounded-[24px] p-4 border border-[#1C1917]/[0.06] dark:border-white/10 shadow-2xs">
+              <div className={cn(cardClass({ size: "md" }), "p-4")}>
                 <label className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block mb-1.5">
                   NOTE (OPTIONAL): OIL, GHEE, HOW IT WAS COOKED
                 </label>
@@ -652,7 +654,7 @@ export default function MealScannerModal({
                     <button
                       type="button"
                       onClick={handleReanalyzeWithHint}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-lg px-2.5 py-1 text-xs font-bold shadow-xs flex items-center gap-1 transition-all cursor-pointer active:scale-95"
+                      className="press absolute right-1.5 top-1/2 -translate-y-1/2 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-lg px-2.5 py-1 text-xs font-bold shadow-xs flex items-center gap-1 cursor-pointer"
                       aria-label="Apply Hint and re-analyze"
                     >
                       <span>Apply Hint</span>
@@ -703,14 +705,14 @@ export default function MealScannerModal({
                       type="button"
                       onClick={handleReanalyzeWithHint}
                       disabled={!hint.trim()}
-                      className="min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 text-xs font-semibold cursor-pointer transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#C94A38]"
+                      className={cn(buttonClass({ variant: "accent" }), "px-4")}
                     >
                       Analyze with hint
                     </button>
                     <button
                       type="button"
                       onClick={() => fileRef.current?.click()}
-                      className="min-h-11 bg-[#191D1A] hover:bg-black text-white rounded-full px-4 text-xs font-semibold cursor-pointer transition-all active:scale-95"
+                      className={cn(buttonClass({ variant: "ink" }), "px-4")}
                     >
                       Choose another photo
                     </button>
@@ -741,7 +743,7 @@ export default function MealScannerModal({
                     <button type="button" className="min-h-11 px-4 rounded-full font-semibold underline underline-offset-2 cursor-pointer" onClick={() => { handleClose(); onSwitchToManual?.({ name: detectedDishName, macros: { calories: currentCalories, proteinG: currentProtein, carbsG: currentCarbs, fatG: currentFat }, incomplete: !componentSummary.complete || needsInventoryReview }); }}>Enter manually</button>
                   </div>
                   <details className="text-xs text-[var(--satat-text-muted)]"><summary className="cursor-pointer text-center min-h-11 flex items-center justify-center">Add a note for the scan</summary>
-              <div className="bg-[#FCFBF9] dark:bg-[#1C221E] rounded-[24px] p-4 border border-[#1C1917]/[0.06] dark:border-white/10 shadow-2xs">
+              <div className={cn(cardClass({ size: "md" }), "p-4")}>
                 <label className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block mb-1.5">
                   NOTE (OPTIONAL): OIL, GHEE, HOW IT WAS COOKED
                 </label>
@@ -766,7 +768,7 @@ export default function MealScannerModal({
                     <button
                       type="button"
                       onClick={handleReanalyzeWithHint}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-lg px-2.5 py-1 text-xs font-bold shadow-xs flex items-center gap-1 transition-all cursor-pointer active:scale-95"
+                      className="press absolute right-1.5 top-1/2 -translate-y-1/2 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-lg px-2.5 py-1 text-xs font-bold shadow-xs flex items-center gap-1 cursor-pointer"
                       aria-label="Apply Hint and re-analyze"
                     >
                       <span>Apply Hint</span>
