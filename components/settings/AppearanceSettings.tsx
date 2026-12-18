@@ -3,6 +3,8 @@
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Moon, Sun, Laptop } from "lucide-react";
+import { cardClass } from "@/components/ui/Card";
+import { cn } from "@/lib/utils";
 
 const OPTIONS = [
   { id: "light", label: "Light", icon: Sun },
@@ -20,7 +22,7 @@ export default function AppearanceSettings() {
 
   if (!mounted) {
     return (
-      <div role="status" aria-label="Loading appearance options" className="rounded-2xl p-4 flex gap-2 animate-pulse bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.06] dark:border-white/[0.07]">
+      <div role="status" aria-label="Loading appearance options" className={cn(cardClass({ size: "sm" }), "p-4 flex gap-2 animate-pulse")}>
         <div className="h-11 flex-1 bg-black/5 dark:bg-white/5 rounded-xl" />
         <div className="h-11 flex-1 bg-black/5 dark:bg-white/5 rounded-xl" />
         <div className="h-11 flex-1 bg-black/5 dark:bg-white/5 rounded-xl" />
@@ -29,7 +31,7 @@ export default function AppearanceSettings() {
   }
 
   return (
-    <div className="rounded-2xl p-4 sm:p-5 bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-sm">
+    <div className={cn(cardClass({ size: "sm" }), "p-4 sm:p-5")}>
       <p className="text-xs mb-3 text-[#57534E] dark:text-[#9CA39E]">
         Choose light or dark, or follow your device&apos;s setting.
       </p>

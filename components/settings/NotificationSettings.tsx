@@ -14,6 +14,7 @@ import { getUserKey } from "@/lib/auth/userKey";
 import { useToast } from "@/components/ui/Toast";
 import { DEFAULT_NOTIFICATION_PREFS } from "@/types";
 import type { NotificationPrefs } from "@/types";
+import { cardClass } from "@/components/ui/Card";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function urlBase64ToUint8Array(base64String: string): ArrayBuffer {
@@ -183,7 +184,7 @@ function SectionCard({
   gridLayout?: boolean;
 }) {
   return (
-    <div className="rounded-[22px] overflow-hidden bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs">
+    <div className={cn(cardClass({ size: "sm" }), "overflow-hidden")}>
       {/* Header row */}
       <div className="flex items-center gap-3 px-4 py-3.5">
         <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0", iconBg)}>
@@ -209,7 +210,7 @@ function SectionCard({
 function IOSInstallGuide() {
   return (
     <div
-      className="rounded-2xl px-4 py-4 space-y-3"
+      className="rounded-[20px] px-4 py-4 space-y-3"
       style={{ background: "var(--accent-soft)", border: "1px solid var(--accent-glow)" }}
     >
       <div className="flex items-start gap-3">
@@ -412,7 +413,7 @@ export default function NotificationSettings() {
     <div className="space-y-4">
       {/* ── Load failure: never show defaults as if they were the user's settings ── */}
       {loadState === "error" && (
-        <div role="alert" className="rounded-2xl px-4 py-3 flex flex-wrap items-center gap-3 text-xs text-[#B8432F] bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.06] dark:border-white/[0.08]">
+        <div role="alert" className={cn(cardClass({ size: "sm" }), "px-4 py-3 flex flex-wrap items-center gap-3 text-xs text-[#B8432F]")}>
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span className="flex-1 min-w-[160px] font-semibold">Couldn&apos;t load your reminder settings. Check your connection.</span>
           <button type="button" onClick={loadPrefs} className="btn-secondary text-xs min-h-11 px-4 inline-flex items-center gap-1.5">
@@ -428,7 +429,7 @@ export default function NotificationSettings() {
       {unsupportedMsg && (
         <div
           role="alert"
-          className="rounded-2xl px-4 py-3 flex items-center gap-3 text-xs text-[#B8432F]"
+          className="rounded-[20px] px-4 py-3 flex items-center gap-3 text-xs text-[#B8432F]"
           style={{
             background: "rgba(239,68,68,0.08)",
             border: "1px solid rgba(239,68,68,0.2)",
@@ -442,7 +443,7 @@ export default function NotificationSettings() {
       {/* ── Non-iOS or installed PWA: permission banner ── */}
       {!needsIOSInstall && !isGranted && (
         <div
-          className="rounded-2xl px-4 py-4 flex items-start gap-3"
+          className="rounded-[20px] px-4 py-4 flex items-start gap-3"
           style={{
             background: isDenied ? "color-mix(in srgb, var(--status-danger) 8%, transparent)" : "var(--accent-soft)",
             border: `1px solid ${isDenied ? "color-mix(in srgb, var(--status-danger) 18%, transparent)" : "var(--accent-glow)"}`,
@@ -467,7 +468,7 @@ export default function NotificationSettings() {
               <button
                 type="button"
                 onClick={requestPermission}
-                className="mt-3 min-h-11 px-4 py-2 rounded-xl text-xs font-bold text-white transition-all active:scale-95"
+                className="press mt-3 min-h-11 px-4 py-2 rounded-full text-xs font-bold text-white"
                 style={{ background: "var(--accent)", color: "var(--on-accent)" }}
               >
                 Allow notifications
@@ -525,7 +526,7 @@ export default function NotificationSettings() {
       {/* ── Test notification ── */}
       {isGranted && (
         <div
-          className="rounded-2xl px-4 py-4 flex items-center justify-between gap-3"
+          className="rounded-[20px] px-4 py-4 flex items-center justify-between gap-3"
           style={{ background: "var(--surface-1)", border: "1px solid var(--border)" }}
         >
           <div>
@@ -549,7 +550,7 @@ export default function NotificationSettings() {
             type="button"
             onClick={sendTestNotification}
             disabled={sendingTest}
-            className="min-h-11 shrink-0 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 disabled:opacity-50"
+            className="press min-h-11 shrink-0 flex items-center gap-2 px-3 py-2 rounded-full text-xs font-bold disabled:opacity-50"
             style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
           >
             {sendingTest ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send style={{ width: 13, height: 13 }} />}

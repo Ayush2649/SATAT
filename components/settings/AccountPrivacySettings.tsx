@@ -7,8 +7,11 @@ import { useRef, useState } from "react";
 import Sheet from "@/components/ui/Sheet";
 import { useToast } from "@/components/ui/Toast";
 import { getClientAuth } from "@/lib/firebase";
+import { cardClass } from "@/components/ui/Card";
+import { buttonClass } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 
-const outlineButton = "min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
+const outlineButton = "min-h-11 inline-flex items-center justify-center gap-2 press px-4 rounded-full text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
 
 export default function AccountPrivacySettings() {
   const { toast } = useToast();
@@ -77,7 +80,7 @@ export default function AccountPrivacySettings() {
   const closeDelete = () => { if (!deleting) { setDeleteOpen(false); setDeleteText(""); setDeleteError(""); } };
 
   return (
-    <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-5 sm:p-6 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs space-y-4">
+    <div className={cn(cardClass({ size: "md" }), "p-5 sm:p-6 space-y-4")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-[#2D6A4F] dark:text-[#34D399]" />
@@ -130,7 +133,7 @@ export default function AccountPrivacySettings() {
           footer={
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setConfirmOpen(false)} disabled={signingOut} className="btn-secondary text-xs min-h-11 px-4">Cancel</button>
-              <button type="button" onClick={handleSignOut} disabled={signingOut} aria-busy={signingOut} className="min-h-11 px-4 rounded-xl text-xs font-bold text-white bg-[#C94A38] hover:bg-[#B23D2D] inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+              <button type="button" onClick={handleSignOut} disabled={signingOut} aria-busy={signingOut} className={cn(buttonClass({ variant: "accent" }), "px-4 gap-1.5")}>
                 {signingOut ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <LogOut className="w-3.5 h-3.5" />}
                 {signingOut ? "Signing out…" : "Sign out"}
               </button>
@@ -149,7 +152,7 @@ export default function AccountPrivacySettings() {
           footer={
             <div className="flex justify-end gap-2">
               <button type="button" onClick={closeDelete} disabled={deleting} className="btn-secondary text-xs min-h-11 px-4">Cancel</button>
-              <button type="button" onClick={handleDelete} disabled={deleting || deleteText.trim() !== "DELETE"} aria-busy={deleting} className="min-h-11 px-4 rounded-xl text-xs font-bold text-white bg-[#B8432F] hover:bg-[#9F3826] inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+              <button type="button" onClick={handleDelete} disabled={deleting || deleteText.trim() !== "DELETE"} aria-busy={deleting} className={cn(buttonClass({ variant: "accent" }), "px-4 gap-1.5")}>
                 {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                 {deleting ? "Deleting…" : "Delete forever"}
               </button>

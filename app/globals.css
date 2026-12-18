@@ -206,9 +206,28 @@ button:disabled { cursor: not-allowed; }
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 px-4 font-medium text-sm transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
     min-height: 44px; /* touch targets */
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-pill);
     line-height: 1.25;
-    transition-timing-function: ease;
+    font-weight: 700;
+    /* Same press feel as the kit Button (styles/motion.css). */
+    transition: transform 420ms var(--spring-bouncy), background-color 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease;
+    touch-action: manipulation;
+  }
+  .btn-primary:active:not(:disabled),
+  .btn-brand:active:not(:disabled),
+  .btn-accent:active:not(:disabled),
+  .btn-secondary:active:not(:disabled),
+  .btn-tertiary:active:not(:disabled),
+  .btn-danger:active:not(:disabled),
+  .btn-destructive:active:not(:disabled),
+  .btn-ghost:active:not(:disabled),
+  .btn-icon:active:not(:disabled) {
+    transform: scale(0.96);
+    transition-duration: 90ms, 160ms, 160ms, 160ms, 160ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-primary, .btn-brand, .btn-accent, .btn-secondary, .btn-tertiary, .btn-danger, .btn-destructive, .btn-ghost, .btn-icon { transition: background-color 160ms ease, color 160ms ease; }
+    .btn-primary:active, .btn-brand:active, .btn-accent:active, .btn-secondary:active, .btn-tertiary:active, .btn-danger:active, .btn-destructive:active, .btn-ghost:active, .btn-icon:active { transform: none !important; }
   }
   .btn-primary,
   .btn-brand {
@@ -283,7 +302,8 @@ button:disabled { cursor: not-allowed; }
     width: 40px;
     height: 40px;
     padding: 0;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-pill);
+    transition: transform 420ms var(--spring-bouncy), background-color 160ms ease, color 160ms ease;
     color: var(--text-secondary);
   }
   .btn-icon:hover { background: var(--surface-raised); color: var(--text-primary); }

@@ -2,13 +2,15 @@ import Link from "next/link";
 import { Crown } from "lucide-react";
 import type { PlanSummary } from "@/lib/ai/planSummary";
 import { formatUntil, type ProStatus } from "@/lib/billing/passes";
+import { cardClass } from "@/components/ui/Card";
+import { cn } from "@/lib/utils";
 
 /** The account's plan and how much of this month's AI allowance is used. */
 export default function PlanSettings({ summary, access = null }: { summary: PlanSummary; access?: ProStatus | null }) {
   const isPro = summary.plan === "pro";
   const until = access?.plan === "pro" && access.proUntil ? formatUntil(access.proUntil) : null;
   return (
-    <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs space-y-4">
+    <div className={cn(cardClass({ size: "md" }), "p-5 space-y-4")}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Crown className="w-4 h-4 text-[#2D6A4F] dark:text-[#34D399]" aria-hidden />
