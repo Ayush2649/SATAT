@@ -261,7 +261,7 @@ export default function VoiceMealModal({
                 <p className="text-xs font-bold uppercase tracking-wider text-[#6B645A] mb-1">
                   TRANSCRIPT HEARD
                 </p>
-                <p className="font-serif italic text-sm text-[#1C1917] leading-relaxed">
+                <p className="hang-quote font-serif italic text-sm text-[#1C1917] leading-relaxed">
                   “{transcript}”
                 </p>
               </div>

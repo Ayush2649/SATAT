@@ -209,6 +209,7 @@ button:disabled { cursor: not-allowed; }
     border-radius: var(--radius-pill);
     line-height: 1.25;
     font-weight: 700;
+    white-space: nowrap; /* a button label never breaks onto two lines */
     /* Same press feel as the kit Button (styles/motion.css). */
     transition: transform 420ms var(--spring-bouncy), background-color 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease;
     touch-action: manipulation;
@@ -1018,3 +1019,31 @@ html[data-keyboard="open"] .app-shell-content {
 html[data-keyboard="open"] .sheet-safe-bottom {
   padding-bottom: 0.75rem !important;
 }
+
+/* Zeros in code, links and tokens carry a slash so 0 never reads as O. */
+code, pre, kbd, samp, .slashed-zero { font-variant-numeric: slashed-zero; }
+
+/* An opening quote mark hangs in the margin so the text edge stays straight. */
+.hang-quote { text-indent: -0.42em; hanging-punctuation: first; }
+@supports (hanging-punctuation: first) { .hang-quote { text-indent: 0; } }
+
+/* Eased scrims: a straight fade to transparent shows a hard band where it ends.
+   These follow an ease curve so the edge disappears. Set --scrim-rgb / --scrim-a. */
+.scrim-up, .scrim-down {
+  --scrim-rgb: 0 0 0; --scrim-a: 0.85; --scrim-dir: to top;
+  background-image: linear-gradient(var(--scrim-dir),
+    rgb(var(--scrim-rgb) / var(--scrim-a)) 0%,
+    rgb(var(--scrim-rgb) / calc(var(--scrim-a) * 0.738)) 19%,
+    rgb(var(--scrim-rgb) / calc(var(--scrim-a) * 0.541)) 34%,
+    rgb(var(--scrim-rgb) / calc(var(--scrim-a) * 0.382)) 47%,
+    rgb(var(--scrim-rgb) / calc(var(--scrim-a) * 0.278)) 56.5%,
+    rgb(var(--scrim-rgb) / calc(var(--scrim-a) * 0.194)) 65%,
+    rgb(var(--scrim-rgb) / calc(var(--scrim-a) * 0.126)) 73%,
+    rgb(var(--scrim-rgb) / calc(var(--scrim-a) * 0.075)) 80.2%,
+    rgb(var(--scrim-rgb) / calc(var(--scrim-a) * 0.042)) 86.1%,
+    rgb(var(--scrim-rgb) / calc(var(--scrim-a) * 0.021)) 91%,
+    rgb(var(--scrim-rgb) / calc(var(--scrim-a) * 0.008)) 95.2%,
+    rgb(var(--scrim-rgb) / calc(var(--scrim-a) * 0.002)) 98.2%,
+    rgb(var(--scrim-rgb) / 0) 100%);
+}
+.scrim-down { --scrim-dir: to bottom; }

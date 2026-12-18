@@ -2167,10 +2167,10 @@ export default function WorkoutPage() {
                 <img
                   src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=600&q=75"
                   alt="Dumbbell workout studio"
-                  className="w-full h-full object-cover"
+                  className="reveal-mask w-full h-full object-cover"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent flex items-end p-3.5">
+                <div className="absolute inset-0 scrim-up flex items-end p-3.5">
                   <span className="bg-[#C94A38] text-white text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md shadow-xs">
                     YOUR NEXT WORKOUT
                   </span>

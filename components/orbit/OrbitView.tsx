@@ -879,9 +879,9 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
               <div className="orbit-chat-send-group">
                 {!isReady && <span className="orbit-chat-connecting" role="status">Connecting…</span>}
                 {loading ? (
-                  <button type="button" onClick={handleStop} aria-label="Stop reply" className="orbit-chat-send"><Square className="w-4 h-4" fill="currentColor" /></button>
+                  <button type="button" onClick={handleStop} aria-label="Stop reply" className="orbit-chat-send"><Square className="icon-in w-4 h-4" fill="currentColor" /></button>
                 ) : (
-                  <button type="submit" disabled={!input.trim() || !isReady} aria-label="Send message" className="orbit-chat-send"><ArrowUp className="w-5 h-5" /></button>
+                  <button type="submit" disabled={!input.trim() || !isReady} aria-label="Send message" className="orbit-chat-send"><ArrowUp className="icon-in w-5 h-5" /></button>
                 )}
               </div>
             </div>

@@ -38,7 +38,7 @@ export default function PlanSettings({ summary, access = null }: { summary: Plan
               <div className="flex items-baseline justify-between gap-3 text-xs">
                 <span className="font-semibold text-[#1C1917] dark:text-[#F4F1EA]">{f.label.charAt(0).toUpperCase() + f.label.slice(1)}</span>
                 <span className={`tabular-nums ${out ? "font-bold text-[#B8432F] dark:text-[#F0A090]" : "text-[#57534E] dark:text-[#9CA39E]"}`}>
-                  {f.used} of {f.limit} used
+                  {out ? `Limit reached · ${f.used} of ${f.limit}` : `${f.used} of ${f.limit} used`}
                 </span>
               </div>
               <div className="mt-1.5 h-1.5 rounded-full bg-[#1C1917]/[0.08] dark:bg-white/[0.08] overflow-hidden"

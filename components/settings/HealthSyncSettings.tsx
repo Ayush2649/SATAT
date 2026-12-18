@@ -308,7 +308,7 @@ export default function HealthSyncSettings() {
           <>
             <div className="mt-2 flex items-center gap-2">
               <code
-                className="flex-1 min-w-0 truncate text-xs px-3 py-2.5 rounded-xl font-mono"
+                className="flex-1 min-w-0 truncate text-xs px-3 py-2.5 rounded-xl font-mono slashed-zero"
                 style={{ background: "var(--surface-3)", color: "var(--text-2)", border: "1px solid var(--border)" }}
               >
                 {ingestUrl}
@@ -320,7 +320,7 @@ export default function HealthSyncSettings() {
                 style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
                 aria-label="Copy sync link"
               >
-                {copied === "url" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                {copied === "url" ? <Check key="done" className="icon-in w-4 h-4" /> : <Copy key="copy" className="icon-in w-4 h-4" />}
               </button>
             </div>
 

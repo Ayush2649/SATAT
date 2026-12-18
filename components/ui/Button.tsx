@@ -14,7 +14,7 @@ export type ButtonVariant = "primary" | "accent" | "ink" | "soft" | "quiet" | "g
 export type ButtonSize = "sm" | "md";
 
 const BASE =
-  "press inline-flex items-center justify-center gap-1.5 rounded-full font-bold select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed aria-disabled:opacity-50";
+  "press relative inline-flex items-center justify-center gap-1.5 rounded-full font-bold whitespace-nowrap select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed aria-disabled:opacity-50";
 
 const SIZES: Record<ButtonSize, string> = {
   sm: "min-h-11 px-4 text-xs",
@@ -45,6 +45,8 @@ interface CommonProps {
   loading?: boolean;
   /** Light vibration on tap (Android). */
   haptics?: HapticKind | boolean;
+  /** Change this to a new non-zero value when the action succeeds; the button pulses once. */
+  pulse?: number;
   className?: string;
   children?: React.ReactNode;
 }
@@ -54,7 +56,7 @@ type AsLink = CommonProps & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 
 export type ButtonProps = AsButton | AsLink;
 
 const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(function Button(props, ref) {
-  const { variant = "primary", size = "sm", loading = false, haptics, className, children, ...rest } = props;
+  const { variant = "primary", size = "sm", loading = false, haptics, pulse, className, children, ...rest } = props;
   const classes = cn(buttonClass({ variant, size }), className);
   const buzz = () => {
     if (haptics) haptic(haptics === true ? "tap" : haptics);
@@ -94,6 +96,7 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
     >
       {loading && <Loader2 aria-hidden="true" className="w-3.5 h-3.5 animate-spin" />}
       {children}
+      {pulse ? <span key={pulse} aria-hidden="true" className="confirm-pulse" /> : null}
     </button>
   );
 });

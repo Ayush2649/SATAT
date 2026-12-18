@@ -60,7 +60,7 @@ export default function AddMealModal({ userId, date, onSave, onSaveTemplate, onC
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-md">
+      <div className="bg-white dark:bg-[#141916] rounded-lg shadow-lg p-6 w-full max-w-md">
         <h2 className="text-lg font-medium mb-4">Add Meal (Placeholder)</h2>
         <button className="btn-primary" onClick={handleSave}>Save</button>
         <button className="ml-2 btn-secondary" onClick={onClose}>Cancel</button>

@@ -81,7 +81,24 @@
 /* Progress bars fill with a soft spring. */
 .fill-spring { transition: width 700ms var(--spring-soft); }
 
+/* Pulse to confirm: a ghost of the button swells and fades when its action lands. */
+@keyframes confirm-pulse { from { opacity: 0.45; transform: scale(1); } to { opacity: 0; transform: scale(1.22, 1.5); } }
+.confirm-pulse {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: currentColor; animation: confirm-pulse 560ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* Swapped icons (send/stop, copy/copied) blur and scale in instead of blinking. */
+@keyframes icon-in { from { opacity: 0; transform: scale(0.5); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
+.icon-in { animation: icon-in 260ms var(--spring-snappy) both; }
+
+/* Pictures are uncovered from the top instead of fading in. */
+@keyframes reveal-mask { from { clip-path: inset(0 0 100% 0); transform: scale(1.06); } to { clip-path: inset(0); transform: none; } }
+.reveal-mask { animation: reveal-mask 720ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
 @media (prefers-reduced-motion: reduce) {
+  .confirm-pulse { display: none; }
+  .icon-in, .reveal-mask { animation: none; }
   .press,
   .press:active:not(:disabled):not([aria-disabled="true"]) { transform: none; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease; }
   .rise-in,

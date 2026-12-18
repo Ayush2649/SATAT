@@ -91,7 +91,7 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
               onError={(e) => { e.currentTarget.style.display = "none"; }}
               className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-45 group-hover:scale-105 transition-all duration-300 pointer-events-none"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#141715] via-[#141715]/60 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 scrim-up [--scrim-rgb:20_23_21] [--scrim-a:1] pointer-events-none" />
             <div className="relative z-10 w-7 h-7 rounded-lg bg-white/[0.12] backdrop-blur-xs flex items-center justify-center text-white">
               <Utensils className="w-3.5 h-3.5" />
             </div>
@@ -113,7 +113,7 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
               onError={(e) => { e.currentTarget.style.display = "none"; }}
               className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-45 group-hover:scale-105 transition-all duration-300 pointer-events-none"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#141715] via-[#141715]/60 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 scrim-up [--scrim-rgb:20_23_21] [--scrim-a:1] pointer-events-none" />
             <div className="relative z-10 w-7 h-7 rounded-lg bg-[#2D6A4F]/60 backdrop-blur-xs flex items-center justify-center text-[#6EE7B7]">
               <Dumbbell className="w-3.5 h-3.5" />
             </div>
@@ -135,7 +135,7 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
               onError={(e) => { e.currentTarget.style.display = "none"; }}
               className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-45 group-hover:scale-105 transition-all duration-300 pointer-events-none"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#141715] via-[#141715]/60 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 scrim-up [--scrim-rgb:20_23_21] [--scrim-a:1] pointer-events-none" />
             <div className="relative z-10 w-7 h-7 rounded-lg bg-[#C94A38]/40 backdrop-blur-xs flex items-center justify-center text-[#FADCD5]">
               <CheckSquare className="w-3.5 h-3.5" />
             </div>

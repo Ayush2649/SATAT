@@ -525,7 +525,7 @@ export default function Navigation() {
             <span className="font-bold tracking-tight text-[#1C1917]">SATAT</span>
             {getSectionName() && (
               <>
-                <span className="text-[#6B645A] font-light">/</span>
+                <span className="text-[#6B645A]">/</span>
                 <span className="font-semibold text-[#1C1917]">{getSectionName()}</span>
               </>
             )}
@@ -658,7 +658,7 @@ export default function Navigation() {
               <span className="font-bold tracking-tight text-[var(--text-primary)]">SATAT</span>
               {getMobileSection() && (
                 <>
-                  <span className="text-[#6B645A] font-light">/</span>
+                  <span className="text-[#6B645A]">/</span>
                   <span className="font-semibold text-[var(--text-primary)]">{getMobileSection()}</span>
                 </>
               )}
