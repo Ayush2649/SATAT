@@ -67,9 +67,11 @@ const MUTED = "text-xs text-[#57534E] dark:text-[#9CA39E]";
 
 /** The card itself, with no data fetching. Exported for tests. */
 export function WaterCardView({
-  state, isToday, isFuture = false, busy = false, onChange, onRetry,
+  state, isToday, isFuture = false, busy = false, confirmed, onChange, onRetry,
 }: {
   state: WaterState; isToday: boolean; isFuture?: boolean; busy?: boolean;
+  /** The last change that was saved; its button pulses once. */
+  confirmed?: { ml: number; n: number };
   onChange: (changeMl: number) => void; onRetry: () => void;
 }) {
   const header = (
@@ -142,10 +144,10 @@ export function WaterCardView({
           : left > 0 ? `${formatWater(left)} to go.` : "Goal reached."}
       </p>
       <div className="flex flex-wrap gap-2 mt-3">
-        <Button haptics="success" disabled={busy} onClick={() => onChange(WATER_STEP_ML)}>
+        <Button haptics="success" disabled={busy} pulse={confirmed?.ml === WATER_STEP_ML ? confirmed.n : 0} onClick={() => onChange(WATER_STEP_ML)}>
           <Plus aria-hidden="true" className="w-3.5 h-3.5" /> {WATER_STEP_ML} ml
         </Button>
-        <Button variant="quiet" disabled={busy} onClick={() => onChange(WATER_STEP_ML * 2)}>
+        <Button variant="quiet" disabled={busy} pulse={confirmed?.ml === WATER_STEP_ML * 2 ? confirmed.n : 0} onClick={() => onChange(WATER_STEP_ML * 2)}>
           <Plus aria-hidden="true" className="w-3.5 h-3.5" /> {WATER_STEP_ML * 2} ml
         </Button>
         {ml > 0 && (
@@ -164,6 +166,7 @@ export default function WaterCard({ date, isToday }: { date: string; isToday: bo
   const [reloadKey, setReloadKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
+  const [confirmed, setConfirmed] = useState<{ ml: number; n: number }>();
   const loadedDate = useRef<string | null>(null);
 
   useEffect(() => {
@@ -195,17 +198,21 @@ export default function WaterCard({ date, isToday }: { date: string; isToday: bo
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
+    // Show the new total at once; the server's answer replaces it, or a failure puts the old one back.
+    const before = state;
+    if (before.status === "ready") setState({ ...before, ml: Math.max(0, before.ml + changeMl) });
     const result = await changeWater(date, changeMl);
     busyRef.current = false;
     setBusy(false);
-    if (!result.ok) { toast(result.msg, "error"); return; }
+    if (!result.ok) { setState(before); toast(result.msg, "error"); return; }
     setState({ status: "ready", ml: result.ml, goal: result.goal });
+    setConfirmed((c) => ({ ml: changeMl, n: (c?.n ?? 0) + 1 }));
     window.dispatchEvent(new Event(WATER_UPDATED));
   };
 
   return (
     <WaterCardView
-      state={state} isToday={isToday} isFuture={date > todayString()} busy={busy}
+      state={state} isToday={isToday} isFuture={date > todayString()} busy={busy} confirmed={confirmed}
       onChange={change} onRetry={() => setReloadKey((k) => k + 1)}
     />
   );

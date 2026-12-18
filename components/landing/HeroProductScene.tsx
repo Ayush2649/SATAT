@@ -45,10 +45,7 @@ export default function HeroProductScene() {
 
           {/* Subtle bottom gradient for badge legibility */}
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16"
-            style={{
-              background: "linear-gradient(to top, rgba(25,29,26,0.55), transparent)",
-            }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 scrim-up [--scrim-rgb:25_29_26] [--scrim-a:0.55]"
           />
 
           {/* Floating Telemetry Pill Inside the Oatmeal Card */}

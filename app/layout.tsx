@@ -60,7 +60,7 @@ const inter = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL || "https://satat.app"),
   title: "SATAT – Continuous, Sustainable Wellness",
-  description: "Personal wellness, nutrition, and training system.",
+  description: "Log meals with a photo or your voice, track workouts and plan your day. SATAT keeps nutrition, training and tasks in one calm place.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -91,24 +91,15 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "SATAT – Continuous, Sustainable Wellness",
-    description: "Personal wellness, nutrition, and training system.",
+    description: "Log meals with a photo or your voice, track workouts and plan your day. SATAT keeps nutrition, training and tasks in one calm place.",
     siteName: "SATAT",
-    images: [
-      {
-        url: "/satat-icon-512.png",
-        width: 512,
-        height: 512,
-        alt: "SATAT",
-      },
-    ],
     locale: "en_US",
     type: "website",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "SATAT – Continuous, Sustainable Wellness",
-    description: "Personal wellness, nutrition, and training system.",
-    images: ["/satat-icon-512.png"],
+    description: "Log meals with a photo or your voice, track workouts and plan your day. SATAT keeps nutrition, training and tasks in one calm place.",
   },
 };
 

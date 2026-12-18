@@ -42,7 +42,7 @@ export default function ThemeSwitcher() {
       type="button"
       title={`Theme: ${current.replace(/-/g, " ")}. Click to change.`}
       aria-label={`Change theme. Current theme: ${current.replace(/-/g, " ")}`}
-      className="w-8 h-8 inline-flex items-center justify-center rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-white/5"
+      className="w-8 h-8 inline-flex items-center justify-center rounded-lg transition-colors hover:bg-[#EFECE4] dark:hover:bg-white/5"
       style={{ color: "var(--text-3)" }}
     >
       <Palette className="w-4 h-4" aria-hidden="true" />

@@ -155,3 +155,17 @@ describe("Sheet", () => {
     expect(src).toContain("sheet-panel");
   });
 });
+
+describe("Button confirm pulse", () => {
+  it("shows no pulse until an action is confirmed", () => {
+    expect(renderToStaticMarkup(<Button>Save</Button>)).not.toContain("confirm-pulse");
+    expect(renderToStaticMarkup(<Button pulse={0}>Save</Button>)).not.toContain("confirm-pulse");
+  });
+  it("pulses once the action is confirmed, hidden from screen readers", () => {
+    const html = renderToStaticMarkup(<Button pulse={1}>Save</Button>);
+    expect(html).toContain(`<span aria-hidden="true" class="confirm-pulse"></span>`);
+  });
+  it("never lets its label wrap", () => {
+    expect(renderToStaticMarkup(<Button>Save</Button>)).toContain("whitespace-nowrap");
+  });
+});

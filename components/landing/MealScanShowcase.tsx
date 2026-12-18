@@ -473,7 +473,7 @@ export default function MealScanShowcase() {
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
               />
-              <div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-black/60 to-transparent pointer-events-none" />
+              <div className="absolute top-0 inset-x-0 h-16 scrim-down [--scrim-a:0.6] pointer-events-none" />
               {/* Dynamic island */}
               <div className="absolute top-3 inset-x-0 mx-auto w-24 h-5 bg-black rounded-full z-10 flex items-center justify-end pr-2">
                 <div className="w-2.5 h-2.5 rounded-full bg-[#111] border border-white/10" />
@@ -495,7 +495,7 @@ export default function MealScanShowcase() {
                     <div className="w-6 h-6 border-b-2 border-r-2 border-white/80" />
                   </div>
                 </div>
-                <div className="absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-black/85 to-transparent" />
+                <div className="absolute bottom-0 inset-x-0 h-28 scrim-up" />
                 <div className="absolute bottom-4 inset-x-0 flex flex-col items-center gap-2">
                   <div className="flex items-center gap-2.5 text-xs tracking-widest text-white/75 font-semibold uppercase select-none">
                     <span>VIDEO</span>

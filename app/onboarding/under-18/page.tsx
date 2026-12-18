@@ -11,7 +11,7 @@ export default function Under18TerminalPage() {
   const router = useRouter();
   return (
     <div
-      className="min-h-screen flex items-center justify-center p-4 sm:p-6"
+      className="min-h-[100svh] flex items-center justify-center p-4 sm:p-6"
       style={{ background: "var(--surface-1)" }}
     >
       <div
