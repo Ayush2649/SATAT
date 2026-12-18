@@ -24,7 +24,8 @@ const SIZES: Record<ButtonSize, string> = {
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-[#2D6A4F] text-white hover:bg-[#24573F]",
   accent: "bg-[#C94A38] text-white hover:bg-[#B23D2D]",
-  ink: "bg-[#191D1A] text-[#FCFBF9] hover:bg-[#262B27] dark:bg-[#F4F1EA] dark:text-[#191D1A] dark:hover:bg-white",
+  // Dark mode: a near-black pill vanishes on dark cards, so ink turns green there.
+  ink: "bg-[#191D1A] text-[#FCFBF9] hover:bg-[#262B27] dark:bg-[#2D6A4F] dark:hover:bg-[#24573F]",
   soft: "bg-[#EFECE4] text-[#1C1917] hover:bg-[#E2DDD2] dark:bg-[#1E2621] dark:text-[#F4F1EA] dark:hover:bg-[#26322B]",
   quiet:
     "border border-[#1C1917]/15 dark:border-white/15 text-[#1C1917] dark:text-[#F4F1EA] hover:bg-[#1C1917]/[0.04] dark:hover:bg-white/[0.06]",
