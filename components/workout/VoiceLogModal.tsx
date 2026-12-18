@@ -195,7 +195,7 @@ export default function VoiceLogModal({
                 onClick={startRecording}
                 aria-label="Start recording"
                 type="button"
-                className="w-20 h-20 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center mx-auto shadow-lg transition-transform active:scale-95 cursor-pointer"
+                className="press w-20 h-20 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center mx-auto shadow-lg cursor-pointer"
               >
                 <Mic className="w-8 h-8" aria-hidden="true" />
               </button>
@@ -235,7 +235,7 @@ export default function VoiceLogModal({
                 <button
                   onClick={stopRecording}
                   type="button"
-                  className="w-16 h-16 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center shadow-lg transition-transform active:scale-95 cursor-pointer"
+                  className="press w-16 h-16 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center shadow-lg cursor-pointer"
                   aria-label="Stop recording"
                 >
                   <Square className="w-6 h-6 fill-current" />
@@ -388,7 +388,7 @@ export default function VoiceLogModal({
                     <button
                       onClick={handleAdd}
                       type="button"
-                      className="bg-[#C94A38] hover:bg-[#B23D2D] text-white flex-1 py-3 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-md active:scale-98 transition-all cursor-pointer"
+                      className="press bg-[#C94A38] hover:bg-[#B23D2D] text-white flex-1 py-3 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
                     >
                       <Check className="w-4 h-4" /> Add to workout
                     </button>

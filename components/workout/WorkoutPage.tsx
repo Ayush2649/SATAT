@@ -106,6 +106,8 @@ import type {
   CardioActivity,
   WorkoutTemplate,
 } from "@/types";
+import { cardClass } from "@/components/ui/Card";
+import { buttonClass } from "@/components/ui/Button";
 
 // ── Cardio configuration ───────────────────────────────────────────────────────
 const CARDIO_META: Record<
@@ -1160,7 +1162,7 @@ export default function WorkoutPage() {
   };
 
   const renderDateCard = (idSuffix: string) => (
-    <div className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs">
+    <div className={cn(cardClass({ size: "md" }), "p-3.5")}>
       <div className="flex items-center justify-between gap-2">
         <label
           htmlFor={`train-date-${idSuffix}`}
@@ -1183,7 +1185,7 @@ export default function WorkoutPage() {
           type="button"
           onClick={() => shiftDate(-1)}
           aria-label="Previous day"
-          className="min-h-11 min-w-11 flex items-center justify-center rounded-full text-[#57534E] hover:text-[#191D1A] hover:bg-[#EFECE4] font-bold cursor-pointer"
+          className="press min-h-11 min-w-11 flex items-center justify-center rounded-full text-[#57534E] hover:text-[#191D1A] hover:bg-[#EFECE4] font-bold cursor-pointer"
         >
           &larr;
         </button>
@@ -1201,7 +1203,7 @@ export default function WorkoutPage() {
           onClick={() => shiftDate(1)}
           disabled={date >= today}
           aria-label="Next day"
-          className="min-h-11 min-w-11 flex items-center justify-center rounded-full text-[#57534E] hover:text-[#191D1A] hover:bg-[#EFECE4] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+          className="press min-h-11 min-w-11 flex items-center justify-center rounded-full text-[#57534E] hover:text-[#191D1A] hover:bg-[#EFECE4] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
         >
           &rarr;
         </button>
@@ -1210,7 +1212,7 @@ export default function WorkoutPage() {
   );
 
   const renderDurationCard = (idSuffix: string) => (
-    <div className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs flex flex-col justify-between">
+    <div className={cn(cardClass({ size: "md" }), "p-3.5 flex flex-col justify-between")}>
       <div id={`train-duration-${idSuffix}`} className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
         DURATION
       </div>
@@ -1224,7 +1226,7 @@ export default function WorkoutPage() {
           onClick={() => changeDuration(-5)}
           disabled={duration <= DURATION_MIN}
           aria-label="5 minutes less"
-          className="min-h-11 min-w-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-sm font-bold flex items-center justify-center transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="press min-h-11 min-w-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-sm font-bold flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           −
         </button>
@@ -1240,7 +1242,7 @@ export default function WorkoutPage() {
           onClick={() => changeDuration(5)}
           disabled={duration >= DURATION_MAX}
           aria-label="5 minutes more"
-          className="min-h-11 min-w-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-sm font-bold flex items-center justify-center transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="press min-h-11 min-w-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-sm font-bold flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           +
         </button>
@@ -1249,7 +1251,7 @@ export default function WorkoutPage() {
   );
 
   const renderCardioCard = () => (
-    <div className="bg-[#FCFBF9] rounded-[26px] p-4 border border-[#1C1917]/[0.06] shadow-xs mb-5">
+    <div className={cn(cardClass({ size: "md" }), "p-4 mb-5")}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-full bg-[#E0F2E9] text-[#2D6A4F] flex items-center justify-center shrink-0">
@@ -1267,7 +1269,7 @@ export default function WorkoutPage() {
         <button
           type="button"
           onClick={() => setShowAddCardio(true)}
-          className="min-h-11 bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 py-2 text-xs font-semibold shrink-0 transition-all cursor-pointer whitespace-nowrap"
+          className={cn(buttonClass({ variant: "soft" }), "px-3.5 shrink-0 whitespace-nowrap")}
         >
           + Log cardio
         </button>
@@ -1288,7 +1290,7 @@ export default function WorkoutPage() {
                   type="button"
                   onClick={() => removeCardioLog(c.id)}
                   aria-label={`Remove ${label}, ${c.durationMinutes} min`}
-                  className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer shrink-0"
+                  className="press min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] cursor-pointer shrink-0"
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -1322,7 +1324,7 @@ export default function WorkoutPage() {
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-4 px-6 text-sm font-semibold shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:bg-[#D6D1C7] disabled:text-[#6B645A] disabled:cursor-not-allowed"
+          className={cn(buttonClass({ variant: "accent", size: "md" }), "w-full gap-2 min-h-14")}
         >
           {saving ? (
             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -1373,7 +1375,7 @@ export default function WorkoutPage() {
           onClick={() => setShowBodyWeightModal(true)}
           type="button"
           aria-label={latestBodyWeight ? `Body weight ${latestBodyWeight} kg. Log body weight` : "Log body weight"}
-          className="min-h-11 bg-[#EFECE4] hover:bg-[#E4E0D6] border border-[#1C1917]/[0.06] rounded-full px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1917] transition-all cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
+          className={cn(buttonClass({ variant: "soft" }), "border border-[#1C1917]/[0.06] px-3 gap-1.5 whitespace-nowrap shrink-0")}
         >
           <span aria-hidden="true">⚖️</span>
           <span>
@@ -1406,7 +1408,7 @@ export default function WorkoutPage() {
           <button
             type="button"
             onClick={() => setReloadKey((k) => k + 1)}
-            className="min-h-11 shrink-0 bg-[#191D1A] text-white rounded-full px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className={cn(buttonClass({ variant: "ink" }), "shrink-0 px-4 gap-1.5")}
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /> Retry
           </button>
@@ -1488,7 +1490,7 @@ export default function WorkoutPage() {
                 return (
                   <>
                     {/* 1. Completed Session Hero Card */}
-                    <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[28px] p-4 sm:p-5 shadow-xl">
+                    <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-[#FCFBF9] p-4 sm:p-5")}>
                       <div className="flex items-center justify-between gap-2">
                         <span className="h-7 px-2.5 sm:px-3 bg-[#2D6A4F]/35 border border-[#6EE7B7]/25 text-[#6EE7B7] rounded-full text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 leading-none">
                           <Check className="w-3 h-3 text-[#6EE7B7] shrink-0" />
@@ -1498,14 +1500,14 @@ export default function WorkoutPage() {
                           <button
                             onClick={() => setShowAddCardio(true)}
                             type="button"
-                            className="min-h-11 px-3 bg-[#2D6A4F]/25 hover:bg-[#2D6A4F]/35 text-[#6EE7B7] border border-[#6EE7B7]/20 rounded-full text-xs font-semibold leading-none transition-all inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+                            className="press min-h-11 px-3 bg-[#2D6A4F]/25 hover:bg-[#2D6A4F]/35 text-[#6EE7B7] border border-[#6EE7B7]/20 rounded-full text-xs font-semibold leading-none inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             + Cardio
                           </button>
                           <button
                             onClick={handleStartEditingToday}
                             type="button"
-                            className="min-h-11 px-3 bg-white/10 hover:bg-white/15 text-stone-200 border border-white/10 rounded-full text-xs font-medium leading-none transition-all inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+                            className="press min-h-11 px-3 bg-white/10 hover:bg-white/15 text-stone-200 border border-white/10 rounded-full text-xs font-medium leading-none inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             Edit workout
                           </button>
@@ -1575,7 +1577,7 @@ export default function WorkoutPage() {
 
                     {/* 2. Movement Breakdown Card */}
                     {sessionExercises.length > 0 && (
-                      <div className="bg-[#FCFBF9] rounded-[28px] p-5 border border-[#1C1917]/[0.06] shadow-xs">
+                      <div className={cn(cardClass({ size: "lg" }), "p-5")}>
                         <div className="flex items-center justify-between mb-3.5">
                           <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                             MOVEMENT BREAKDOWN
@@ -1629,7 +1631,7 @@ export default function WorkoutPage() {
 
                     {/* Cardio logs in Completed Session (if any) */}
                     {(todaySession.cardioLogs ?? []).length > 0 && (
-                      <div className="bg-[#FCFBF9] rounded-[28px] p-5 border border-[#1C1917]/[0.06] shadow-xs">
+                      <div className={cn(cardClass({ size: "lg" }), "p-5")}>
                         <div className="flex items-center justify-between mb-3.5">
                           <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                             CARDIO & ZONE 2
@@ -1670,7 +1672,7 @@ export default function WorkoutPage() {
                     )}
 
                     {/* 3. Editorial "Session Intelligence" (Orbit Biomechanical Synthesis) Card */}
-                    <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
+                    <div className={cn(cardClass({ size: "lg" }), "p-5")}>
                       <div className="flex items-start justify-between gap-2 mb-4">
                         <div>
                           <div className="text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F] dark:text-[#34D399]">
@@ -1690,7 +1692,7 @@ export default function WorkoutPage() {
                       <div className="space-y-3">
                         {/* Progress since last time: worked out from the log, always shown */}
                         {progress.length > 0 && (
-                        <div className="bg-[#FCFBF9] dark:bg-[#101412] border border-[#1C1917]/[0.08] dark:border-white/[0.08] rounded-[20px] p-4">
+                        <div className={cn(cardClass({ size: "sm" }), "dark:bg-[#101412] p-4")}>
                           <div className="text-xs font-bold tracking-wider uppercase text-[#1C1917] dark:text-[#F4F1EA] flex items-center gap-1.5">
                             <TrendingUp className="w-3.5 h-3.5 text-[#2D6A4F] dark:text-[#34D399]" aria-hidden="true" />
                             PROGRESS SINCE LAST TIME
@@ -1783,7 +1785,7 @@ export default function WorkoutPage() {
 
                         {/* Sub-Card 3: Deep Botanical Espresso Next Session Tip */}
                         {coachIntel.nextSessionTip && (
-                        <div className="bg-[#191D1A] dark:bg-[#101412] text-[#FCFBF9] rounded-[20px] p-4 shadow-md border border-transparent dark:border-white/[0.08]">
+                        <div className={cn(cardClass({ tone: "ink", size: "sm" }), "dark:bg-[#101412] text-[#FCFBF9] p-4 border-transparent")}>
                           <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F] flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5 text-[#B8432F]" />
                             HOW TO GROW NEXT
@@ -1833,7 +1835,7 @@ export default function WorkoutPage() {
                   </button>
                 </div>
               ) : (
-                <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[28px] p-5 shadow-[0_18px_38px_-12px_rgba(25,29,26,0.28)] mb-4">
+                <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-[#FCFBF9] p-5 mb-4")}>
                   <div className="flex items-center justify-between gap-2 mb-4">
                     <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7] shrink-0" />
@@ -1868,7 +1870,7 @@ export default function WorkoutPage() {
                   <button
                     type="button"
                     onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
-                    className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98]"
+                    className={cn(buttonClass({ variant: "accent" }), "w-full gap-2")}
                   >
                     Load {primarySession.name} →
                   </button>
@@ -1880,7 +1882,7 @@ export default function WorkoutPage() {
                         key={tpl.id}
                         type="button"
                         onClick={() => handleLoadTemplate(tpl)}
-                        className="min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0 transition-all"
+                        className="press min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0"
                       >
                         <strong className="text-white">{tpl.name}</strong> · {plural(tpl.exercises.length, "exercise")}
                       </button>
@@ -1891,7 +1893,7 @@ export default function WorkoutPage() {
                           key={tpl.id}
                           type="button"
                           onClick={() => handleLoadTemplate(tpl)}
-                          className="min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0 transition-all"
+                          className="press min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0"
                         >
                           <strong className="text-white">{tpl.name}</strong>
                         </button>
@@ -1921,14 +1923,14 @@ export default function WorkoutPage() {
                     <button
                       type="button"
                       onClick={() => setShowAddExercise(true)}
-                      className="min-h-11 bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 py-1 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
+                      className={cn(buttonClass({ variant: "soft" }), "px-3.5 whitespace-nowrap shrink-0")}
                     >
                       + Add
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowVoice(true)}
-                      className="min-h-11 bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 py-1 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                      className={cn(buttonClass({ variant: "soft" }), "px-3.5 gap-1 whitespace-nowrap shrink-0")}
                     >
                       <Mic className="w-3 h-3 text-[#B8432F]" /> Voice
                     </button>
@@ -1936,7 +1938,7 @@ export default function WorkoutPage() {
                 </div>
 
                 {showAddExercise && (
-                  <div className="bg-[#FCFBF9] p-3.5 rounded-[22px] border border-[#1C1917]/[0.08] shadow-xs flex items-center gap-2 mb-3 animate-slide-down">
+                  <div className={cn(cardClass({ size: "sm" }), "p-3.5 flex items-center gap-2 mb-3 animate-slide-down")}>
                     <input
                       autoFocus
                       type="text"
@@ -1949,7 +1951,7 @@ export default function WorkoutPage() {
                     <button
                       type="button"
                       onClick={addExercise}
-                      className="shrink-0 min-h-11 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-xl px-4 py-2 text-xs font-semibold transition-all"
+                      className={cn(buttonClass({ variant: "ink" }), "shrink-0")}
                     >
                       Add
                     </button>
@@ -1957,7 +1959,7 @@ export default function WorkoutPage() {
                       type="button"
                       onClick={() => setShowAddExercise(false)}
                       aria-label="Cancel adding an exercise"
-                      className="shrink-0 min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917]"
+                      className="press shrink-0 min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917]"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1965,7 +1967,7 @@ export default function WorkoutPage() {
                 )}
 
                 {exercises.length === 0 && !showAddExercise && (
-                  <div className="bg-[#FCFBF9] rounded-[26px] p-6 text-center border border-[#1C1917]/[0.06] shadow-xs">
+                  <div className={cn(cardClass({ size: "md" }), "p-6 text-center")}>
                     <Dumbbell className="w-8 h-8 text-[#6B645A] mx-auto mb-2 opacity-60" />
                     <p className="font-serif text-lg text-[#1C1917]">No exercises yet</p>
                     <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
@@ -1975,14 +1977,14 @@ export default function WorkoutPage() {
                       <button
                         type="button"
                         onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
-                        className="min-h-11 bg-[#191D1A] text-white rounded-full px-4 py-2 text-xs font-semibold"
+                        className={cn(buttonClass({ variant: "ink" }), "px-4")}
                       >
                         {hasAssignedPlan ? "Load assigned workout" : `Load ${primarySession.name}`}
                       </button>
                       <button
                         type="button"
                         onClick={() => setShowAddExercise(true)}
-                        className="min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full px-4 py-2 text-xs font-semibold"
+                        className={cn(buttonClass({ variant: "soft" }), "px-4")}
                       >
                         + Add exercise
                       </button>
@@ -1996,7 +1998,7 @@ export default function WorkoutPage() {
                       key={ex.id}
                       role="group"
                       aria-label={ex.name}
-                      className="bg-[#FCFBF9] rounded-[26px] p-4 border border-[#1C1917]/[0.06] shadow-xs"
+                      className={cn(cardClass({ size: "md" }), "p-4")}
                     >
                       {/* Top Row */}
                       <div className="flex items-center justify-between gap-3">
@@ -2017,7 +2019,7 @@ export default function WorkoutPage() {
                           type="button"
                           onClick={() => removeExercise(ex.id)}
                           aria-label={`Remove ${ex.name}`}
-                          className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer"
+                          className="press min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -2116,7 +2118,7 @@ export default function WorkoutPage() {
                                   type="button"
                                   onClick={() => removeSet(ex.id, set.id)}
                                   aria-label={`Remove set ${n} of ${ex.name}`}
-                                  className="min-h-11 min-w-11 flex items-center justify-center rounded-xl text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer"
+                                  className="press min-h-11 min-w-11 flex items-center justify-center rounded-xl text-[#6B645A] hover:text-[#B8432F] cursor-pointer"
                                 >
                                   <X className="w-4 h-4" aria-hidden="true" />
                                 </button>
@@ -2133,7 +2135,7 @@ export default function WorkoutPage() {
                       <button
                         type="button"
                         onClick={() => addSet(ex.id)}
-                        className="w-full min-h-11 bg-[#F6F3EC] hover:bg-[#EFECE4] text-[#57534E] rounded-2xl py-2.5 text-xs font-semibold mt-3 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                        className="press w-full min-h-11 bg-[#F6F3EC] hover:bg-[#EFECE4] text-[#57534E] rounded-2xl py-2.5 text-xs font-semibold mt-3 flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         + Add set
                       </button>
@@ -2152,7 +2154,7 @@ export default function WorkoutPage() {
           {/* ── LEFT 5 COLUMNS: Hero Split, Date & Recovery Telemetry ── */}
           <div className="col-span-5 min-w-0 space-y-4">
             {/* 1. Dark Espresso Assigned Split Hero Card */}
-            <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[28px] p-5 shadow-xl border border-white/[0.08] relative overflow-hidden">
+            <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-[#FCFBF9] p-5 relative overflow-hidden")}>
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7]" />
@@ -2187,7 +2189,7 @@ export default function WorkoutPage() {
               <button
                 type="button"
                 onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
-                className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer mt-4"
+                className={cn(buttonClass({ variant: "accent" }), "w-full gap-2 mt-4")}
               >
                 Load {primarySession.name} →
               </button>
@@ -2199,7 +2201,7 @@ export default function WorkoutPage() {
                     key={tpl.id}
                     type="button"
                     onClick={() => handleLoadTemplate(tpl)}
-                    className="min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3 py-1 text-xs whitespace-nowrap shrink-0 transition-all cursor-pointer"
+                    className="press min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3 py-1 text-xs whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <strong className="text-white">{tpl.name}</strong> · {plural(tpl.exercises.length, "exercise")}
                   </button>
@@ -2210,7 +2212,7 @@ export default function WorkoutPage() {
                       key={tpl.id}
                       type="button"
                       onClick={() => handleLoadTemplate(tpl)}
-                      className="min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3 py-1 text-xs whitespace-nowrap shrink-0 transition-all cursor-pointer"
+                      className="press min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3 py-1 text-xs whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <strong className="text-white">{tpl.name}</strong>
                     </button>
@@ -2225,7 +2227,7 @@ export default function WorkoutPage() {
             </div>
 
             {/* 3. Weekly Recovery & Volume Telemetry Card */}
-            <div className="bg-[#FCFBF9] rounded-[24px] p-5 border border-[#1C1917]/[0.06] shadow-xs space-y-3.5">
+            <div className={cn(cardClass({ size: "md" }), "p-5 space-y-3.5")}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                   PLAN YOUR RECOVERY
@@ -2247,7 +2249,7 @@ export default function WorkoutPage() {
           {/* ── RIGHT 7 COLUMNS: Exercises, Sets Table, and Save Banner ── */}
           <div className="col-span-7 min-w-0 space-y-4">
             {/* 1. Strength Movements Header Row */}
-            <div className="flex items-center justify-between gap-2 bg-[#FCFBF9] rounded-[24px] p-4 border border-[#1C1917]/[0.06] shadow-xs">
+            <div className={cn(cardClass({ size: "md" }), "flex items-center justify-between gap-2 p-4")}>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                   STRENGTH MOVEMENTS
@@ -2260,14 +2262,14 @@ export default function WorkoutPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddExercise(true)}
-                  className="min-h-11 bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1"
+                  className={cn(buttonClass({ variant: "soft" }), "px-3.5 whitespace-nowrap shrink-0 gap-1")}
                 >
                   <Plus className="w-3.5 h-3.5" /> Add exercise
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowVoice(true)}
-                  className="min-h-11 bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                  className={cn(buttonClass({ variant: "soft" }), "px-3.5 gap-1 whitespace-nowrap shrink-0")}
                 >
                   <Mic className="w-3.5 h-3.5 text-[#B8432F]" /> Voice Log
                 </button>
@@ -2276,7 +2278,7 @@ export default function WorkoutPage() {
 
             {/* Exercise Add Prompt Input */}
             {showAddExercise && (
-              <div className="bg-[#FCFBF9] p-3.5 rounded-[22px] border border-[#1C1917]/[0.08] shadow-xs flex items-center gap-2 animate-slide-down">
+              <div className={cn(cardClass({ size: "sm" }), "p-3.5 flex items-center gap-2 animate-slide-down")}>
                 <input
                   autoFocus
                   type="text"
@@ -2289,7 +2291,7 @@ export default function WorkoutPage() {
                 <button
                   type="button"
                   onClick={addExercise}
-                  className="shrink-0 min-h-11 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer"
+                  className={cn(buttonClass({ variant: "ink" }), "shrink-0")}
                 >
                   Add
                 </button>
@@ -2297,7 +2299,7 @@ export default function WorkoutPage() {
                   type="button"
                   onClick={() => setShowAddExercise(false)}
                   aria-label="Cancel adding an exercise"
-                  className="shrink-0 min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917] cursor-pointer"
+                  className="press shrink-0 min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -2306,7 +2308,7 @@ export default function WorkoutPage() {
 
             {/* Empty State */}
             {exercises.length === 0 && !showAddExercise && (
-              <div className="bg-[#FCFBF9] rounded-[26px] p-8 text-center border border-[#1C1917]/[0.06] shadow-xs">
+              <div className={cn(cardClass({ size: "md" }), "p-8 text-center")}>
                 <Dumbbell className="w-10 h-10 text-[#6B645A] mx-auto mb-2 opacity-60" />
                 <p className="font-serif text-xl text-[#1C1917]">No exercises yet</p>
                 <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
@@ -2329,7 +2331,7 @@ export default function WorkoutPage() {
                   key={ex.id}
                   role="group"
                   aria-label={ex.name}
-                  className="bg-[#FCFBF9] rounded-[26px] p-5 border border-[#1C1917]/[0.06] shadow-xs"
+                  className={cn(cardClass({ size: "md" }), "p-5")}
                 >
                   <div className="flex items-center justify-between gap-3 mb-4">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -2350,7 +2352,7 @@ export default function WorkoutPage() {
                         type="button"
                         onClick={() => removeExercise(ex.id)}
                         aria-label={`Remove ${ex.name}`}
-                        className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer"
+                        className="press min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -2439,7 +2441,7 @@ export default function WorkoutPage() {
                                   type="button"
                                   onClick={() => removeSet(ex.id, set.id)}
                                   aria-label={`Remove set ${n} of ${ex.name}`}
-                                  className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer"
+                                  className="press min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-[#6B645A] hover:text-[#B8432F] cursor-pointer"
                                 >
                                   <X className="w-4 h-4" aria-hidden="true" />
                                 </button>
@@ -2455,7 +2457,7 @@ export default function WorkoutPage() {
                     <button
                       type="button"
                       onClick={() => addSet(ex.id)}
-                      className="min-h-11 bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-xs font-semibold px-3 py-1.5 rounded-full inline-flex items-center gap-1 cursor-pointer transition-colors"
+                      className={cn(buttonClass({ variant: "soft" }), "px-3 gap-1")}
                     >
                       <Plus className="w-3.5 h-3.5" /> Add set
                     </button>
@@ -2506,7 +2508,7 @@ export default function WorkoutPage() {
                   return (
                     <div
                       key={tpl.id}
-                      className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[26px] p-3.5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs"
+                      className={cn(cardClass({ size: "md" }), "p-3.5")}
                     >
                       <div className="flex items-center gap-3">
                         {/* Photo Thumbnail */}
@@ -2543,7 +2545,7 @@ export default function WorkoutPage() {
                             type="button"
                             onClick={() => handleLoadTemplate(tpl)}
                             aria-label={`Load ${tpl.name}`}
-                            className="min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all shadow-xs cursor-pointer active:scale-95"
+                            className={cn(buttonClass({ variant: "accent" }), "px-3 whitespace-nowrap")}
                           >
                             Load →
                           </button>
@@ -2557,7 +2559,7 @@ export default function WorkoutPage() {
                             }
                             aria-expanded={isExpanded}
                             aria-label={`${isExpanded ? "Hide" : "Show"} exercises in ${tpl.name}`}
-                            className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917] transition-colors cursor-pointer"
+                            className="press min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917] cursor-pointer"
                           >
                             {isExpanded ? (
                               <ChevronUp className="w-4 h-4" />
@@ -2615,7 +2617,7 @@ export default function WorkoutPage() {
                 return (
                   <div
                     key={preset.id}
-                    className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] overflow-hidden border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex flex-col justify-between"
+                    className={cn(cardClass({ size: "md" }), "overflow-hidden flex flex-col justify-between")}
                   >
                     <div className="h-24 w-full relative overflow-hidden">
                       <img
@@ -2642,7 +2644,7 @@ export default function WorkoutPage() {
                           type="button"
                           onClick={() => handleLoadTemplate(preset)}
                           aria-label={`Load ${preset.name}`}
-                          className="min-h-11 bg-[#EFECE4] dark:bg-[#1C221E] hover:bg-[#191D1A] dark:hover:bg-[#2D6A4F] hover:text-white text-[#1C1917] dark:text-[#F4F1EA] rounded-full px-4 py-1 text-xs font-semibold transition-all cursor-pointer border border-transparent dark:border-white/[0.06]"
+                          className={cn(buttonClass({ variant: "soft" }), "px-4 border border-transparent dark:border-white/[0.06]")}
                         >
                           Load
                         </button>
@@ -2678,7 +2680,7 @@ export default function WorkoutPage() {
                 {customTemplates.map((tpl) => (
                   <div
                     key={tpl.id}
-                    className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-3"
+                    className={cn(cardClass({ size: "md" }), "p-3.5 flex items-center justify-between gap-3")}
                   >
                     <div className="min-w-0 flex-1">
                       <h4 className="font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA] truncate">{tpl.name}</h4>
@@ -2691,7 +2693,7 @@ export default function WorkoutPage() {
                         type="button"
                         onClick={() => handleDeleteTemplate(tpl.id)}
                         aria-label={`Delete template ${tpl.name}`}
-                        className="min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] transition-colors cursor-pointer"
+                        className="press min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -2699,7 +2701,7 @@ export default function WorkoutPage() {
                         type="button"
                         onClick={() => handleLoadTemplate(tpl)}
                         aria-label={`Load ${tpl.name}`}
-                        className="min-h-11 bg-[#191D1A] text-white rounded-full px-4 py-1 text-xs font-semibold cursor-pointer"
+                        className={cn(buttonClass({ variant: "ink" }), "px-4")}
                       >
                         Load
                       </button>
@@ -2710,7 +2712,7 @@ export default function WorkoutPage() {
             )}
 
             {/* Create Your Own Split Invitation Card */}
-            <div className="bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.08] rounded-[28px] p-8 text-center shadow-xs">
+            <div className={cn(cardClass({ size: "lg" }), "p-8 text-center")}>
               <div className="w-12 h-12 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] text-[#2D6A4F] dark:text-[#6EE7B7] shadow-xs mx-auto flex items-center justify-center mb-3">
                 <Dumbbell className="w-5 h-5 text-[#2D6A4F] dark:text-[#6EE7B7]" />
               </div>
@@ -2741,7 +2743,7 @@ export default function WorkoutPage() {
           ) : (
           <>
           {/* 1. All-time summary banner */}
-          <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[26px] p-4 shadow-lg mb-4">
+          <div className={cn(cardClass({ tone: "ink", size: "md" }), "text-[#FCFBF9] p-4 mb-4")}>
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold tracking-[0.14em] uppercase text-stone-400">
                 ALL TIME
@@ -2809,7 +2811,7 @@ export default function WorkoutPage() {
           </div>
 
           {filteredHistory.length === 0 ? (
-            <div className="bg-[#FCFBF9] rounded-[26px] p-8 text-center border border-[#1C1917]/[0.06] shadow-xs">
+            <div className={cn(cardClass({ size: "md" }), "p-8 text-center")}>
               <Dumbbell className="w-8 h-8 text-[#6B645A] mx-auto mb-2 opacity-60" />
               <p className="font-serif text-lg text-[#1C1917]">
                 {pastSessions.length === 0 ? "No workouts yet" : "No workouts match this filter"}
@@ -2822,7 +2824,7 @@ export default function WorkoutPage() {
               <button
                 type="button"
                 onClick={() => setView("log")}
-                className="min-h-11 bg-[#191D1A] text-white rounded-full px-4 py-2 text-xs font-semibold"
+                className={cn(buttonClass({ variant: "ink" }), "px-4")}
               >
                 Log Workout
               </button>
@@ -2851,7 +2853,7 @@ export default function WorkoutPage() {
                 return (
                   <div
                     key={s.id}
-                    className="bg-[#FCFBF9] rounded-[26px] p-4 border border-[#1C1917]/[0.06] shadow-xs transition-all"
+                    className={cn(cardClass({ size: "md" }), "p-4")}
                   >
                     {/* Header Row */}
                     <button
@@ -2952,7 +2954,7 @@ export default function WorkoutPage() {
                             <button
                               type="button"
                               onClick={() => handleRepeatSession(s, meta.title)}
-                              className="min-h-11 bg-[#191D1A] text-white rounded-full px-4 py-1 text-xs font-semibold cursor-pointer"
+                              className={cn(buttonClass({ variant: "ink" }), "px-4")}
                             >
                               Do this workout again →
                             </button>
@@ -2992,7 +2994,7 @@ export default function WorkoutPage() {
               <button
                 type="button"
                 onClick={() => setShowBodyWeightModal(false)}
-                className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+                className={cn(buttonClass({ variant: "soft" }), "flex-1")}
               >
                 Cancel
               </button>
@@ -3000,7 +3002,7 @@ export default function WorkoutPage() {
                 type="button"
                 onClick={handleLogBodyWeight}
                 disabled={parsedNewBodyWeight == null || savingBodyWeight}
-                className="flex-1 min-h-11 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer disabled:bg-[#D6D1C7] disabled:text-[#6B645A] disabled:cursor-not-allowed"
+                className={cn(buttonClass({ variant: "ink" }), "flex-1")}
               >
                 {savingBodyWeight ? "Saving..." : "Save weight"}
               </button>
@@ -3078,7 +3080,7 @@ export default function WorkoutPage() {
               <button
                 type="button"
                 onClick={() => setShowCreateTemplate(false)}
-                className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+                className={cn(buttonClass({ variant: "soft" }), "flex-1")}
               >
                 Cancel
               </button>
@@ -3087,7 +3089,7 @@ export default function WorkoutPage() {
                   type="button"
                   onClick={handleBuildNewTemplate}
                   disabled={!templateName.trim() || savingTemplate}
-                  className="flex-1 min-h-11 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer disabled:bg-[#D6D1C7] disabled:text-[#6B645A] disabled:cursor-not-allowed"
+                  className={cn(buttonClass({ variant: "ink" }), "flex-1")}
                 >
                   {savingTemplate ? "Saving..." : "Save template"}
                 </button>
@@ -3098,7 +3100,7 @@ export default function WorkoutPage() {
                     setShowCreateTemplate(false);
                     setView("log");
                   }}
-                  className="flex-1 min-h-11 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+                  className={cn(buttonClass({ variant: "ink" }), "flex-1")}
                 >
                   Go to Log Workout
                 </button>
@@ -3155,7 +3157,7 @@ export default function WorkoutPage() {
                 data-autofocus
                 onClick={() => void saveWorkout("all-with-reps")}
                 disabled={saving}
-                className="w-full min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer disabled:bg-[#D6D1C7] disabled:text-[#6B645A] disabled:cursor-not-allowed"
+                className={cn(buttonClass({ variant: "accent" }), "w-full")}
               >
                 Save all sets with reps
               </button>
@@ -3164,7 +3166,7 @@ export default function WorkoutPage() {
                   type="button"
                   onClick={() => void saveWorkout("ticked")}
                   disabled={saving}
-                  className="w-full min-h-11 bg-[#191D1A] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer disabled:bg-[#D6D1C7] disabled:text-[#6B645A] disabled:cursor-not-allowed"
+                  className={cn(buttonClass({ variant: "ink" }), "w-full")}
                 >
                   Save only ticked{finishConfirm.ticked > 0 ? ` (${plural(finishConfirm.ticked, "set")})` : ""}
                 </button>
@@ -3172,7 +3174,7 @@ export default function WorkoutPage() {
               <button
                 type="button"
                 onClick={() => setFinishConfirm(null)}
-                className="w-full min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+                className={cn(buttonClass({ variant: "soft" }), "w-full")}
               >
                 Keep editing
               </button>
@@ -3199,7 +3201,7 @@ export default function WorkoutPage() {
                 type="button"
                 data-autofocus
                 onClick={() => setPendingLoad(null)}
-                className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+                className={cn(buttonClass({ variant: "soft" }), "flex-1")}
               >
                 Keep my workout
               </button>
@@ -3210,7 +3212,7 @@ export default function WorkoutPage() {
                   setPendingLoad(null);
                   apply();
                 }}
-                className="flex-1 min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+                className={cn(buttonClass({ variant: "accent" }), "flex-1")}
               >
                 Replace
               </button>
@@ -3236,13 +3238,13 @@ function LoadErrorCard({ message, onRetry }: { message: string; onRetry: () => v
   return (
     <div
       role="alert"
-      className="bg-[#FCFBF9] rounded-[26px] p-6 text-center border border-[#C94A38]/25 shadow-xs mb-4"
+      className={cn(cardClass({ size: "md" }), "p-6 text-center border-[#C94A38]/25 mb-4")}
     >
       <p className="text-sm font-semibold text-[#1C1917]">{message}</p>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-3 min-h-11 bg-[#191D1A] text-white rounded-full px-5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+        className={cn(buttonClass({ variant: "ink" }), "mt-3 px-5 gap-1.5")}
       >
         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /> Retry
       </button>
@@ -3321,7 +3323,7 @@ function AddCardioModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-2.5 text-xs font-semibold cursor-pointer"
+            className={cn(buttonClass({ variant: "soft" }), "flex-1")}
           >
             Cancel
           </button>
@@ -3329,7 +3331,7 @@ function AddCardioModal({
             type="button"
             onClick={handleAdd}
             disabled={!durationValid || adding}
-            className="flex-1 min-h-11 bg-[#2D6A4F] text-white rounded-full py-2.5 text-xs font-semibold cursor-pointer disabled:bg-[#D6D1C7] disabled:text-[#6B645A] disabled:cursor-not-allowed"
+            className={cn(buttonClass(), "flex-1")}
           >
             {adding ? "Saving..." : "Add cardio"}
           </button>

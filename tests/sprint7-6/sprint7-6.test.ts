@@ -61,8 +61,10 @@ describe("Sprint 7.6: Full Verification Suite", () => {
     expect(workoutSource).toContain(
       "bg-[#191D1A]/85 backdrop-blur-md text-[#F4F1EA] border border-white/15 px-2.5 py-1 rounded-full text-xs font-bold"
     );
-    expect(workoutSource).toContain(
-      "bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.08] rounded-[28px] p-8 text-center"
+    // The empty-state card now takes its light and dark surface from the shared Card.
+    expect(workoutSource).toContain('cardClass({ size: "lg" }), "p-8 text-center"');
+    expect(fs.readFileSync(path.join(process.cwd(), "components/ui/Card.tsx"), "utf8")).toContain(
+      "bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.06] dark:border-white/[0.08]"
     );
     expect(workoutSource).toContain(
       "bg-[#EFECE4] dark:bg-[#1E2621] text-[#2D6A4F] dark:text-[#6EE7B7]"

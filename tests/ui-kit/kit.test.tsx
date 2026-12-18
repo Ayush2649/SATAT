@@ -41,6 +41,12 @@ describe("Button", () => {
     expect(new Set(looks).size).toBe(7);
     expect(html(<Button className="w-full">x</Button>)).toContain("w-full");
   });
+  it("ink buttons stay readable in dark mode: light text on a green fill", () => {
+    const out = html(<Button variant="ink">Load</Button>);
+    expect(out).toContain("dark:bg-[#2D6A4F]");
+    expect(out).toContain("text-[#FCFBF9]");
+    expect(out).not.toContain("dark:text-[#191D1A]");
+  });
   it("submit buttons keep their type", () => {
     expect(html(<Button type="submit">Go</Button>)).toContain('type="submit"');
   });
