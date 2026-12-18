@@ -282,7 +282,7 @@ export default function HealthSyncSettings() {
   return (
     <div className="space-y-4">
       {/* Intro */}
-      <div className="rounded-2xl px-4 py-4" style={{ background: "var(--surface-1)", border: "1px solid var(--border)" }}>
+      <div className="rounded-[20px] px-4 py-4" style={{ background: "var(--surface-1)", border: "1px solid var(--border)" }}>
         <p className="text-sm font-bold" style={{ color: "var(--text-1)" }}>Sync your watch &amp; health data</p>
         <p className="text-xs mt-1 leading-relaxed" style={{ color: "var(--text-3)" }}>
           Send steps, weight and workouts from your phone&apos;s health app into SATAT.
@@ -291,7 +291,7 @@ export default function HealthSyncSettings() {
       </div>
 
       {/* Sync link */}
-      <div className="rounded-2xl px-4 py-4" style={{ background: "var(--surface-1)", border: "1px solid var(--border)" }}>
+      <div className="rounded-[20px] px-4 py-4" style={{ background: "var(--surface-1)", border: "1px solid var(--border)" }}>
         <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--text-3)" }}>
           Your sync link
         </p>
@@ -316,7 +316,7 @@ export default function HealthSyncSettings() {
               <button
                 type="button"
                 onClick={() => copy(ingestUrl, "url")}
-                className="min-h-11 min-w-11 flex items-center justify-center rounded-xl flex-shrink-0 active:scale-90 transition-all"
+                className="press min-h-11 min-w-11 flex items-center justify-center rounded-xl flex-shrink-0"
                 style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
                 aria-label="Copy sync link"
               >

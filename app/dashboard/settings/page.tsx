@@ -11,6 +11,8 @@ import ProfileAvatar from "@/components/settings/ProfileAvatar";
 import PlanSettings from "@/components/settings/PlanSettings";
 import { getPlanSummary } from "@/lib/ai/planSummaryServer";
 import { Bell, Watch, Sliders, Palette, Shield } from "lucide-react";
+import { cardClass } from "@/components/ui/Card";
+import { cn } from "@/lib/utils";
 
 export default async function SettingsPage() {
   const session = await getServerSession(authOptions);
@@ -51,7 +53,7 @@ export default async function SettingsPage() {
         {/* ── LEFT 5 COLUMNS: Identity, Appearance, & Biometrics Setup ── */}
         <div className="lg:col-span-5 space-y-6">
           {/* Card 1: Profile Identity Card */}
-          <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
+          <div className={cn(cardClass({ size: "md" }), "p-5")}>
             <h2 className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] dark:text-[#9CA39E] mb-3">
               Account
             </h2>

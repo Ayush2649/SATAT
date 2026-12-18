@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Sliders, RotateCcw, Loader2 } from "lucide-react";
 import Sheet, { useSheetControls } from "@/components/ui/Sheet";
+import { cardClass } from "@/components/ui/Card";
+import { buttonClass } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 
 interface OnboardingSetupSettingsProps {
   isDevAuthorized?: boolean;
@@ -62,7 +65,7 @@ function ResetFooter({ onCancel }: { onCancel: () => void }) {
           type="button"
           onClick={onCancel}
           disabled={isResetting}
-          className="btn-ghost text-xs min-h-11 px-4 py-2 rounded-xl font-bold"
+          className="btn-ghost text-xs min-h-11 px-4 py-2"
         >
           Cancel
         </button>
@@ -71,7 +74,7 @@ function ResetFooter({ onCancel }: { onCancel: () => void }) {
           onClick={handleReset}
           disabled={isResetting}
           aria-busy={isResetting}
-          className="btn-danger text-xs min-h-11 px-4 py-2 rounded-xl font-bold flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="btn-danger text-xs min-h-11 px-4 py-2 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isResetting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
           <span>{isResetting ? "Resetting…" : "Reset"}</span>
@@ -89,7 +92,7 @@ export default function OnboardingSetupSettings({
   return (
     <div className="space-y-4">
       {/* 1. Production Entry: Your SATAT Setup (§2) */}
-      <div className="rounded-[24px] p-5 sm:p-6 transition-all bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
+      <div className={cn(cardClass({ size: "md" }), "p-5 sm:p-6")}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1">
             <h3 className="text-base font-bold tracking-tight text-[#1C1917] dark:text-[#F4F1EA]">
@@ -102,7 +105,7 @@ export default function OnboardingSetupSettings({
 
           <Link
             href="/onboarding?mode=update"
-            className="min-h-11 inline-flex items-center justify-center gap-2 text-xs sm:text-sm px-5 py-2.5 rounded-xl font-bold shrink-0 shadow-sm bg-[#C94A38] hover:bg-[#B23D2D] text-white transition-all cursor-pointer"
+            className={cn(buttonClass({ variant: "accent" }), "gap-2 sm:text-sm px-5 shrink-0")}
           >
             <Sliders className="w-4 h-4" />
             <span>Update setup</span>
@@ -113,7 +116,7 @@ export default function OnboardingSetupSettings({
       {/* 2. Developer Tools: Reset Onboarding State (§11, §12) (Rendered ONLY when authorized) */}
       {isDevAuthorized && (
         <div
-          className="rounded-2xl p-5 border border-dashed transition-all"
+          className="rounded-[20px] p-5 border border-dashed transition-all"
           style={{
             background: "var(--surface-1)",
             borderColor: "var(--status-warning, #f59e0b)",
@@ -135,7 +138,7 @@ export default function OnboardingSetupSettings({
             <button
               type="button"
               onClick={() => setShowConfirmModal(true)}
-              className="btn-secondary text-xs min-h-11 px-4 py-2 rounded-xl font-bold shrink-0 hover:border-red-500/50 hover:text-red-500 transition-colors flex items-center gap-1.5"
+              className="btn-secondary text-xs min-h-11 px-4 py-2 shrink-0 hover:border-red-500/50 hover:text-red-500 flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset onboarding</span>
