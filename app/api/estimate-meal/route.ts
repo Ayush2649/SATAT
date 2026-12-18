@@ -11,8 +11,6 @@ export const maxDuration = 30;
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const limited = await aiLimitGuard(session, "estimate");
-  if (limited) return limited;
 
   const { dishName } = await req.json();
   if (!dishName?.trim()) return NextResponse.json({ error: "No dish name" }, { status: 400 });
@@ -86,7 +84,10 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 4. Fallback to LLM macro estimation with multi-item decomposition (Gemini AI)
+    // 4. Fallback to LLM macro estimation with multi-item decomposition.
+    // Only this step uses one of the user's monthly estimates; the food tables above are free.
+    const limited = await aiLimitGuard(session, "estimate");
+    if (limited) return limited;
     const macros = await estimateMealMacros(dishName);
     const enforced = enforceAtwaterMath(macros);
 

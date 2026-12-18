@@ -120,6 +120,36 @@ export function componentNutrition(row: ScanComponent): Nutrition | null {
   return Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value * factor])) as Nutrition;
 }
 
+/** What to ask the estimate service for this dish row, e.g. "200g Rajma" or "2 Aloo paratha". */
+export function dishEstimateQuery(row: ScanComponent): string | null {
+  const name = row.name.replace(/^other:\s*/i, "").trim();
+  const amount = Number(row.amount);
+  if (!name || !row.amount.trim() || !Number.isFinite(amount) || amount <= 0 || amount > 10000) return null;
+  const unit = normalizeUnit(row.unit);
+  if (unit === "g" || unit === "ml") return `${row.amount.trim()}${unit} ${name}`;
+  if (unit === "piece") return `${row.amount.trim()} ${name}`;
+  return `${row.amount.trim()} ${unit} ${name}`;
+}
+
+/**
+ * Puts an estimate for the whole dish (the amount in the row) onto the row as per 100 g
+ * when its weight is known, else per counted unit, so changing the amount rescales it.
+ * Returns null when the estimate is unusable or the row has no amount to divide by.
+ */
+export function applyDishEstimate(row: ScanComponent, total: Nutrition, fromDatabase: boolean): ScanComponent | null {
+  const amount = Number(row.amount);
+  if (!row.amount.trim() || !Number.isFinite(amount) || amount <= 0 || !validNutrition(total)) return null;
+  const scale = (factor: number): Nutrition => Object.fromEntries(Object.entries(total).map(([key, value]) => [key, (value as number) * factor])) as Nutrition;
+  const base = {
+    ...row, micros: { ...UNKNOWN_MICROS }, recipe: undefined, nutrientSource: undefined, sourceUrl: undefined, confirmed: false,
+    source: fromDatabase ? "SATAT food database estimate · check the portion" : "AI estimate · check it against a label or recipe if you have one",
+  };
+  const grams = componentGrams(row);
+  if (grams !== null) return { ...base, per100g: scale(100 / grams), perUnit: undefined };
+  if (COUNT_UNITS.has(normalizeUnit(row.unit))) return { ...base, per100g: null, perUnit: { unit: row.unit, values: scale(1 / amount) } };
+  return null;
+}
+
 /** Rows as stored on a saved meal: confirmed, with the grams the user settled on. */
 export function componentsForSave(rows: ScanComponent[]): ScanComponent[] {
   return rows.map(row => {
