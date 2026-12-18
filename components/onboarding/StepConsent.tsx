@@ -89,7 +89,7 @@ export function StepConsent({
         <div className="space-y-3 mt-4">
           {/* Checkbox 1: Age 18+ */}
           <label
-            className={`flex items-start gap-3.5 p-4 rounded-[22px] border-2 transition-all cursor-pointer active:scale-[0.99] focus-within:ring-2 focus-within:ring-[#2D6A4F] focus-within:ring-offset-2 ${
+            className={`flex items-start gap-3.5 p-4 rounded-[22px] border-2 press press-soft cursor-pointer focus-within:ring-2 focus-within:ring-[#2D6A4F] focus-within:ring-offset-2 ${
               ageConfirmed
                 ? "bg-[#FCFBF9] border-[#2D6A4F] shadow-xs"
                 : "bg-[#FCFBF9] border-stone-200/70 hover:border-stone-300"
@@ -122,7 +122,7 @@ export function StepConsent({
 
           {/* Checkbox 2: Scope & Terms */}
           <label
-            className={`flex items-start gap-3.5 p-4 rounded-[22px] border-2 transition-all cursor-pointer active:scale-[0.99] focus-within:ring-2 focus-within:ring-[#2D6A4F] focus-within:ring-offset-2 ${
+            className={`flex items-start gap-3.5 p-4 rounded-[22px] border-2 press press-soft cursor-pointer focus-within:ring-2 focus-within:ring-[#2D6A4F] focus-within:ring-offset-2 ${
               termsAgreed
                 ? "bg-[#FCFBF9] border-[#2D6A4F] shadow-xs"
                 : "bg-[#FCFBF9] border-stone-200/70 hover:border-stone-300"
@@ -171,7 +171,7 @@ export function StepConsent({
           onClick={handleBegin}
           disabled={!canProceed || isSaving}
           aria-describedby={!canProceed ? "consent-continue-reason" : undefined}
-          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 disabled:opacity-40 flex items-center gap-2 cursor-pointer shrink-0"
+          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-bold shadow-sm hover:shadow-md press whitespace-nowrap disabled:opacity-40 flex items-center gap-2 cursor-pointer shrink-0"
         >
           <span>Begin Onboarding</span>
           <ArrowRight className="w-4 h-4" />

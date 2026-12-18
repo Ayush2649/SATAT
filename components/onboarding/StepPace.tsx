@@ -168,7 +168,7 @@ export function StepPace({
                     onClick={() => stepTarget(-1)}
                     disabled={isSaving}
                     aria-label="Decrease target weight"
-                    className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer disabled:opacity-40"
+                    className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center shrink-0 press cursor-pointer disabled:opacity-40"
                   >
                     -
                   </button>
@@ -188,7 +188,7 @@ export function StepPace({
                     onClick={() => stepTarget(1)}
                     disabled={isSaving}
                     aria-label="Increase target weight"
-                    className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center shrink-0 transition-all active:scale-95 cursor-pointer disabled:opacity-40"
+                    className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center shrink-0 press cursor-pointer disabled:opacity-40"
                   >
                     +
                   </button>
@@ -237,7 +237,7 @@ export function StepPace({
                 key={tier.id}
                 type="button"
                 onClick={() => handleSelectPace(tier.id)}
-                className={`w-full text-left rounded-[24px] transition-all relative cursor-pointer active:scale-[0.99] ${
+                className={`w-full text-left rounded-[24px] press press-soft relative cursor-pointer ${
                   isSelected
                     ? "bg-[#191D1A] text-white p-5 shadow-md border-2 border-[#E05A47]"
                     : "bg-[#FCFBF9] text-[#1C1917] p-4 border border-[#1C1917]/[0.05] shadow-xs hover:border-stone-300"
@@ -320,7 +320,7 @@ export function StepPace({
           onClick={() => onNext()}
           disabled={isSaving || Boolean(targetError)}
           aria-describedby={targetError ? "pace-continue-reason" : undefined}
-          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 disabled:opacity-40 flex items-center gap-2 cursor-pointer shrink-0"
+          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-bold shadow-sm hover:shadow-md press whitespace-nowrap disabled:opacity-40 flex items-center gap-2 cursor-pointer shrink-0"
         >
           <span>Continue</span>
           <ArrowRight className="w-4 h-4" />

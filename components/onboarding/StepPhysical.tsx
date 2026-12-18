@@ -35,7 +35,7 @@ const inputClass = (hasError: boolean, size = "text-3xl") =>
   }`;
 
 const chipClass = (active: boolean) =>
-  `min-h-11 rounded-full text-xs transition-all cursor-pointer ${
+  `min-h-11 rounded-full text-xs press cursor-pointer ${
     active
       ? "bg-[#191D1A] text-white font-semibold shadow-xs"
       : "text-[#57534E] hover:text-[#1C1917] font-medium"
@@ -349,7 +349,7 @@ export function StepPhysical({
                 type="button"
                 onClick={() => stepHeight(-1)}
                 aria-label="Decrease height"
-                className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center press cursor-pointer"
               >
                 <Minus className="w-4 h-4" />
               </button>
@@ -357,7 +357,7 @@ export function StepPhysical({
                 type="button"
                 onClick={() => stepHeight(1)}
                 aria-label="Increase height"
-                className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center press cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -457,7 +457,7 @@ export function StepPhysical({
                 type="button"
                 onClick={() => stepAge(-1)}
                 aria-label="Decrease age"
-                className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center press cursor-pointer"
               >
                 <Minus className="w-4 h-4" />
               </button>
@@ -465,7 +465,7 @@ export function StepPhysical({
                 type="button"
                 onClick={() => stepAge(1)}
                 aria-label="Increase age"
-                className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] font-bold flex items-center justify-center press cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -500,7 +500,7 @@ export function StepPhysical({
                   type="button"
                   onClick={() => handleSelectSex(id)}
                   aria-pressed={sexSelected === id}
-                  className={`min-h-11 px-2 rounded-full text-xs font-medium leading-tight transition-all cursor-pointer ${
+                  className={`min-h-11 px-2 rounded-full text-xs font-medium leading-tight press cursor-pointer ${
                     id === "prefer_not_to_say" ? "col-span-2" : ""
                   } ${
                     sexSelected === id
@@ -551,7 +551,7 @@ export function StepPhysical({
           disabled={isSaving || Boolean(blockingError)}
           aria-label="Continue"
           aria-describedby={blockingError ? "physical-continue-reason" : undefined}
-          className="w-12 h-12 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center disabled:opacity-40 shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
+          className="w-12 h-12 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center disabled:opacity-40 shadow-sm press cursor-pointer shrink-0"
         >
           <ArrowRight className="w-5 h-5" />
           <span className="sr-only">Continue</span>

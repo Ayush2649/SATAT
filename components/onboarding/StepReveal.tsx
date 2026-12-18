@@ -308,7 +308,7 @@ export function StepReveal({
               type="button"
               onClick={onBack}
               disabled={isSaving}
-              className="w-full sm:w-auto px-5 py-3.5 rounded-full border border-stone-300 font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer bg-white"
+              className="w-full sm:w-auto px-5 py-3.5 press whitespace-nowrap rounded-full border border-stone-300 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer bg-white"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Go back</span>
@@ -317,7 +317,7 @@ export function StepReveal({
               type="button"
               onClick={onConfirmUpdate}
               disabled={isSaving}
-              className="w-full sm:flex-1 bg-[#C94A38] hover:bg-[#B23D2D] text-white py-4 px-6 rounded-full font-semibold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+              className="w-full sm:flex-1 bg-[#C94A38] hover:bg-[#B23D2D] text-white py-4 px-6 rounded-full font-bold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer press whitespace-nowrap"
             >
               <span>{isSaving ? "Updating setup..." : "Update my setup"}</span>
               <ArrowRight className="w-4 h-4" />
@@ -328,7 +328,7 @@ export function StepReveal({
             type="button"
             onClick={handleActivate}
             disabled={isActivating}
-            className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white py-4 px-6 rounded-full font-semibold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+            className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white py-4 px-6 rounded-full font-bold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer press whitespace-nowrap"
           >
             <span>
               {isActivating ? "Opening dashboard…" : "Go to dashboard"}

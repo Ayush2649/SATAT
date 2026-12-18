@@ -6,7 +6,7 @@ export default function PricingCards() {
     <div className="mt-10 grid gap-5 md:grid-cols-3 md:items-stretch">
       {PRICING_PLANS.map(plan => (
         <article key={plan.id} aria-labelledby={`plan-${plan.id}`}
-          className={`relative flex flex-col rounded-3xl p-6 ${plan.featured
+          className={`rise-in relative flex flex-col rounded-3xl p-6 ${plan.featured
             ? "border-2 border-[#2D6A4F] dark:border-[#34D399] bg-[#FCFBF9] dark:bg-[#141916] shadow-[0_16px_40px_rgba(45,106,79,0.16)]"
             : "border border-[#1C1917]/10 dark:border-white/10 bg-[#FCFBF9] dark:bg-[#141916]"}`}>
           {plan.badge && (
