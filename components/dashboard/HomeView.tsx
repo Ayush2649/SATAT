@@ -26,6 +26,9 @@ import WaterCard from "@/components/dashboard/WaterCard";
 import { TodayPageSkeleton } from "@/components/ui/PageSkeletons";
 import { useToast } from "@/components/ui/Toast";
 import { cn, todayString, localDateString } from "@/lib/utils";
+import { cardClass } from "@/components/ui/Card";
+import { buttonClass } from "@/components/ui/Button";
+import SegmentedControl from "@/components/ui/SegmentedControl";
 import { extractOrComputeWorkoutCalories } from "@/lib/workouts/workoutMeta";
 import {
   settleTodayLoad, todayUnknowns, shownNumber, dailyNote, computeStreak,
@@ -517,7 +520,7 @@ export default function HomeView() {
     <div className="w-full max-w-none mx-auto px-0 sm:px-2 pt-2 pb-8 animate-fade-in">
       {/* Load failure: say so (with Retry) instead of showing zeros */}
       {unknown.any && (
-        <div role="alert" className="max-w-md lg:max-w-none mx-auto mb-4 bg-[#FDF2F0] dark:bg-[#2A1816] border border-[#E05A47]/25 rounded-[22px] p-4 flex items-center gap-3">
+        <div role="alert" className="max-w-md lg:max-w-none mx-auto mb-4 bg-[#FDF2F0] dark:bg-[#2A1816] border border-[#E05A47]/25 rounded-[20px] p-4 flex items-center gap-3">
           <AlertTriangle aria-hidden="true" className="w-5 h-5 text-[#B8432F] shrink-0" />
           <p className="flex-1 min-w-0 text-sm text-[#1C1917] dark:text-[#F4F1EA]">
             Couldn&apos;t load all of today. Check your connection. Numbers we couldn&apos;t load show as &ldquo;–&rdquo;.
@@ -526,7 +529,7 @@ export default function HomeView() {
             type="button"
             onClick={retryLoad}
             disabled={retrying}
-            className="min-h-11 px-4 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+            className={cn(buttonClass({ variant: "accent" }), "shrink-0")}
           >
             <RotateCw aria-hidden="true" className={cn("w-3.5 h-3.5", retrying && "animate-spin")} />
             <span>{retrying ? "Retrying…" : "Retry"}</span>
@@ -550,7 +553,7 @@ export default function HomeView() {
                   <button
                     type="button"
                     onClick={() => setSelectedDate(todayString())}
-                    className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#C94A38]/10 text-[#B8432F] hover:bg-[#C94A38]/20 transition-colors"
+                    className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#C94A38]/10 text-[#B8432F] hover:bg-[#C94A38]/20 press cursor-pointer"
                   >
                     Jump to Today
                   </button>
@@ -587,7 +590,7 @@ export default function HomeView() {
                   aria-pressed={isSelected}
                   aria-label={`${day.fullLabel}${day.isToday ? " (today)" : ""}${isActive ? ", activity logged" : ""}`}
                   className={cn(
-                    "rounded-[22px] py-3 flex flex-col items-center justify-between transition-all cursor-pointer",
+                    "press rounded-[20px] py-3 flex flex-col items-center justify-between cursor-pointer",
                     isSelected
                       ? "bg-[#191D1A] text-[#FCFBF9] shadow-[0_10px_24px_rgba(25,29,26,0.22)] ring-2 ring-[#2D6A4F]"
                       : "bg-[#FCFBF9] dark:bg-[#141916] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/[0.05] dark:border-white/[0.06] shadow-2xs [@media(hover:hover)]:hover:bg-[#F6F3EC] dark:[@media(hover:hover)]:hover:bg-[#1C221E]"
@@ -614,7 +617,7 @@ export default function HomeView() {
         {/* Section 2: Mobile Bento Grid */}
         <div className="grid grid-cols-12 gap-3 items-stretch">
           {/* Left Column (col-span-7) — Compact Workout Card */}
-          <div className="col-span-7 min-h-[244px] flex flex-col justify-between p-4 rounded-[26px] bg-[#191D1A] text-[#FCFBF9] overflow-hidden relative shadow-[0_18px_38px_-12px_rgba(25,29,26,0.28)]">
+          <div className={cn(cardClass({ tone: "ink", size: "md" }), "col-span-7 min-h-[244px] flex flex-col justify-between p-4 text-[#FCFBF9] overflow-hidden relative")}>
             <div
               className="absolute -bottom-10 -right-10 w-48 h-48 rounded-full pointer-events-none"
               style={{
@@ -648,7 +651,7 @@ export default function HomeView() {
           <div className="col-span-5 flex flex-col gap-3 min-h-[244px]">
             <Link
               href="/dashboard/diet"
-              className="flex-1 bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-3 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex flex-col items-center justify-center text-center overflow-hidden hover:border-[#1C1917]/[0.12] transition-colors group"
+              className={cn(cardClass({ size: "md", interactive: true }), "flex-1 p-3 flex flex-col items-center justify-center text-center overflow-hidden group")}
             >
               <div className="w-11 h-11 relative flex items-center justify-center shrink-0">
                 <svg className="w-11 h-11 -rotate-90 transform" viewBox="0 0 44 44">
@@ -688,7 +691,7 @@ export default function HomeView() {
 
             <Link
               href="/dashboard/diet"
-              className="flex-1 bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-3 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex flex-col justify-between overflow-hidden hover:border-[#1C1917]/[0.12] transition-colors"
+              className={cn(cardClass({ size: "md", interactive: true }), "flex-1 p-3 flex flex-col justify-between overflow-hidden")}
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold tracking-wider uppercase text-[#6B645A]">PROTEIN</span>
@@ -718,7 +721,7 @@ export default function HomeView() {
 
         {/* Section 3: Daily note (computed from the user's log only) */}
         {note && (
-        <div className="bg-[#EFECE4]/85 dark:bg-[#161C18] border border-[#1C1917]/[0.05] dark:border-white/[0.08] rounded-[26px] p-4 flex items-center gap-3.5 shadow-2xs">
+        <div className={cn(cardClass({ tone: "muted", size: "md" }), "p-4 flex items-center gap-3.5")}>
           <div className="w-10 h-10 rounded-full bg-[#FADCD5]/80 dark:bg-[#C94A38]/20 text-[#B8432F] flex items-center justify-center shrink-0">
             <Sparkles aria-hidden="true" className="w-4 h-4 fill-current" />
           </div>
@@ -739,11 +742,11 @@ export default function HomeView() {
           </div>
 
           {rhythmItems.length === 0 && rhythmUnknown ? (
-            <p role="status" className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] text-center text-xs text-[#6B645A] dark:text-[#9CA39E]">
+            <p role="status" className={cn(cardClass({ size: "md" }), "p-5 text-center text-xs text-[#6B645A] dark:text-[#9CA39E]")}>
               Couldn&apos;t load this day&apos;s meals, workouts and tasks. Use Retry above.
             </p>
           ) : rhythmItems.length === 0 ? (
-            <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-5 border border-dashed border-[#1C1917]/20 dark:border-white/20 text-center shadow-xs">
+            <div className={cn(cardClass({ tone: "dashed", size: "md" }), "p-5 text-center")}>
               <div className="w-10 h-10 rounded-2xl bg-[#EFECE4] dark:bg-[#1E2621] text-[#2D6A4F] dark:text-[#34D399] flex items-center justify-center mx-auto mb-2.5">
                 <Sparkles className="w-5 h-5 fill-current" />
               </div>
@@ -808,7 +811,7 @@ export default function HomeView() {
                             <Check className="w-3.5 h-3.5 stroke-[3]" />
                           </div>
                         </div>
-                        <div className="flex-1 bg-[#FCFBF9] dark:bg-[#141916] rounded-[22px] p-3.5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-3 min-w-0 overflow-hidden">
+                        <div className={cn(cardClass({ size: "sm" }), "flex-1 p-3.5 flex items-center justify-between gap-3 min-w-0 overflow-hidden")}>
                           <div className="flex items-center gap-3 min-w-0 flex-1">
                             <div className="w-11 h-11 rounded-2xl overflow-hidden shrink-0 bg-[#EFECE4] dark:bg-[#1C221E] flex items-center justify-center">
                               {item.photoUrl ? (
@@ -838,7 +841,7 @@ export default function HomeView() {
                             <Check className="w-3.5 h-3.5 stroke-[3]" />
                           </div>
                         </div>
-                        <div className="flex-1 bg-[#FCFBF9] dark:bg-[#141916] rounded-[22px] p-3.5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-3 min-w-0 overflow-hidden">
+                        <div className={cn(cardClass({ size: "sm" }), "flex-1 p-3.5 flex items-center justify-between gap-3 min-w-0 overflow-hidden")}>
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F] truncate">
                               {item.duration ? `${item.duration} MIN · ` : ""}TRAINING
@@ -868,7 +871,7 @@ export default function HomeView() {
                           )}
                         </div>
                       </div>
-                      <div className="flex-1 bg-[#FCFBF9] dark:bg-[#141916] rounded-[22px] p-3.5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-3 min-w-0 overflow-hidden">
+                      <div className={cn(cardClass({ size: "sm" }), "flex-1 p-3.5 flex items-center justify-between gap-3 min-w-0 overflow-hidden")}>
                         <div className="min-w-0 flex-1">
                           <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F] flex items-center gap-1 truncate">
                             <span>TASK</span>
@@ -919,7 +922,7 @@ export default function HomeView() {
         {/* ── LEFT 8 COLUMNS: Main Studio Flow ── */}
         <div className="col-span-8 space-y-6">
           {/* 1. Top Greeting + 7-Day Calendar Row */}
-          <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-6 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
+          <div className={cn(cardClass({ size: "lg" }), "p-6")}>
             {/* Dedicated Top Eyebrow Row: Streak Pill Cleanly Positioned in Top-Right */}
             <div className="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-[#1C1917]/[0.05] dark:border-white/[0.06]">
               <span className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#57534E] dark:text-[#9CA39E] whitespace-nowrap">
@@ -931,7 +934,7 @@ export default function HomeView() {
                   <button
                     type="button"
                     onClick={() => setSelectedDate(todayString())}
-                    className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C94A38]/10 text-[#B8432F] hover:bg-[#C94A38]/20 transition-colors cursor-pointer"
+                    className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C94A38]/10 text-[#B8432F] hover:bg-[#C94A38]/20 press cursor-pointer"
                   >
                     Jump to Today
                   </button>
@@ -1000,7 +1003,7 @@ export default function HomeView() {
           {/* 2. 2-Column Hero Row (Training Split Card + Calorie/Protein Stack) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Left Card: Dark #191D1A Training Split Card */}
-            <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[28px] p-6 flex flex-col justify-between shadow-xl relative overflow-hidden min-h-[290px]">
+            <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-[#FCFBF9] p-6 flex flex-col justify-between relative overflow-hidden min-h-[290px]")}>
               <div
                 className="absolute -bottom-12 -right-12 w-56 h-56 rounded-full pointer-events-none"
                 style={{
@@ -1058,7 +1061,7 @@ export default function HomeView() {
               {/* Top Alabaster Card: DAILY CALORIE BUDGET */}
               <Link
                 href="/dashboard/diet"
-                className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[26px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-4 hover:border-[#1C1917]/[0.15] dark:hover:border-white/[0.15] transition-all group cursor-pointer"
+                className={cn(cardClass({ size: "md", interactive: true }), "p-5 flex items-center justify-between gap-4 group")}
               >
                 <div className="min-w-0 flex-1">
                   <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block">
@@ -1119,7 +1122,7 @@ export default function HomeView() {
               {/* Bottom Alabaster Card: PROTEIN */}
               <Link
                 href="/dashboard/diet"
-                className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[26px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs hover:border-[#1C1917]/[0.15] dark:hover:border-white/[0.15] transition-all cursor-pointer"
+                className={cn(cardClass({ size: "md", interactive: true }), "p-5")}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
@@ -1151,8 +1154,8 @@ export default function HomeView() {
 
           {/* 3. Today's Rhythm Section with Filter Pills */}
           <div className="space-y-4 pt-2">
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+              <div className="min-w-0">
                 <div className="flex items-center gap-3">
                   <h2 className="text-xs font-bold tracking-[0.15em] uppercase text-[#6B645A]">
                     {rhythmTitle}
@@ -1165,32 +1168,16 @@ export default function HomeView() {
               </div>
 
               {/* Filter Pills */}
-              <div role="group" aria-label="Show" className="flex items-center gap-1.5 bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.06] dark:border-white/[0.08] rounded-full p-1 shadow-2xs">
-                {TIMELINE_FILTERS.map((pill) => (
-                  <button
-                    key={pill}
-                    type="button"
-                    aria-pressed={timelineFilter === pill}
-                    onClick={() => setTimelineFilter(pill)}
-                    className={`rounded-full px-3 min-h-11 text-xs font-semibold transition-all cursor-pointer ${
-                      timelineFilter === pill
-                        ? "bg-[#191D1A] dark:bg-[#2D6A4F] text-white shadow-2xs"
-                        : "text-[#57534E] dark:text-[#9CA39E] hover:text-[#1C1917] dark:hover:text-white"
-                    }`}
-                  >
-                    {pill}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl label="Show" options={TIMELINE_FILTERS} value={timelineFilter} onChange={setTimelineFilter} className="w-[300px] max-w-full shrink-0" />
             </div>
 
             {/* Real Items or Empty Day Kickoff Card */}
             {rhythmItems.length === 0 && rhythmUnknown ? (
-              <p role="status" className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[26px] p-8 border border-[#1C1917]/[0.06] dark:border-white/[0.08] text-center text-sm text-[#6B645A] dark:text-[#9CA39E]">
+              <p role="status" className={cn(cardClass({ size: "md" }), "p-8 text-center text-sm text-[#6B645A] dark:text-[#9CA39E]")}>
                 Couldn&apos;t load this day&apos;s meals, workouts and tasks. Use Retry above.
               </p>
             ) : rhythmItems.length === 0 ? (
-              <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[26px] p-8 border border-dashed border-[#1C1917]/20 dark:border-white/20 text-center shadow-xs">
+              <div className={cn(cardClass({ tone: "dashed", size: "md" }), "p-8 text-center")}>
                 <div className="w-12 h-12 rounded-2xl bg-[#EFECE4] dark:bg-[#1E2621] text-[#2D6A4F] dark:text-[#34D399] flex items-center justify-center mx-auto mb-3">
                   <Sparkles className="w-6 h-6 fill-current" />
                 </div>
@@ -1229,7 +1216,7 @@ export default function HomeView() {
                 {rhythmItems.map((item) => {
                   if (item.type === "meal") {
                     return (
-                      <div key={item.id} className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-4 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-4">
+                      <div key={item.id} className={cn(cardClass({ size: "md" }), "p-4 flex items-center justify-between gap-4")}>
                         <div className="flex items-center gap-4 min-w-0 flex-1">
                           <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 bg-[#EFECE4] dark:bg-[#1C221E] flex items-center justify-center">
                             {item.photoUrl ? (
@@ -1265,7 +1252,7 @@ export default function HomeView() {
                   }
                   if (item.type === "workout") {
                     return (
-                      <div key={item.id} className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-4 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-4">
+                      <div key={item.id} className={cn(cardClass({ size: "md" }), "p-4 flex items-center justify-between gap-4")}>
                         <div className="flex items-center gap-4 min-w-0 flex-1">
                           <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 bg-[#191D1A] text-white flex items-center justify-center">
                             <Dumbbell className="w-6 h-6 text-[#B8432F]" />
@@ -1294,14 +1281,14 @@ export default function HomeView() {
                     );
                   }
                   return (
-                    <div key={item.id} className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[24px] p-4 border border-[#1C1917]/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-4">
+                    <div key={item.id} className={cn(cardClass({ size: "md" }), "p-4 flex items-center justify-between gap-4")}>
                       <div className="flex items-center gap-4 min-w-0 flex-1">
                         <button
                           type="button"
                           onClick={() => handleToggleTask(item.id, item.status)}
                           aria-label={taskToggleLabel(item.title, item.status)}
                           aria-pressed={item.status === "completed"}
-                          className="w-11 h-11 rounded-2xl bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#C94A38]/15 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                          className="w-11 h-11 rounded-2xl bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#C94A38]/15 flex items-center justify-center cursor-pointer press shrink-0"
                         >
                           {item.status === "completed" ? (
                             <Check className="w-5 h-5 text-[#2D6A4F] stroke-[3]" />
@@ -1348,7 +1335,7 @@ export default function HomeView() {
         {/* ── RIGHT 4 COLUMNS: Sticky Biological Co-pilot Rail ── */}
         <div className="col-span-4 space-y-5 lg:sticky lg:top-20">
           {/* 1. Daily note (computed from the user's log only) */}
-          <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
+          <div className={cn(cardClass({ size: "lg" }), "p-5")}>
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] dark:text-[#6E7872]">
                 Daily note
@@ -1383,7 +1370,7 @@ export default function HomeView() {
           <WaterCard date={selectedDate} isToday={isSelectedDateToday} />
 
           {/* 2. Daily Rituals 2×2 Photo-Backed Grid */}
-          <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
+          <div className={cn(cardClass({ size: "lg" }), "p-5")}>
             <div className="flex items-center justify-between mb-3.5">
               <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
                 DAILY RITUALS · ON THIS DEVICE
@@ -1405,7 +1392,7 @@ export default function HomeView() {
                     aria-checked={Boolean(rituals[ritual.id])}
                     onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggleRitual(ritual.id); } }}
                     onClick={() => toggleRitual(ritual.id)}
-                    className="bg-[#FCFBF9] hover:bg-[#F6F3EC] dark:bg-[#141916] dark:hover:bg-[#1C221E] p-3.5 rounded-[22px] border border-[#1C1917]/[0.08] dark:border-white/[0.08] shadow-2xs cursor-pointer transition-all flex flex-col justify-between min-h-[118px] group"
+                    className={cn(cardClass({ size: "sm", interactive: true }), "p-3.5 flex flex-col justify-between min-h-[118px] group")}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 border border-[#1C1917]/10 dark:border-white/10 bg-stone-100 dark:bg-[#1C221E] shadow-2xs">
