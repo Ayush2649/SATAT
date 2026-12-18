@@ -40,7 +40,7 @@ export function OrbitLauncherBadge({
   }[size];
 
   const badgeClass = cn(
-    "orbit-halo-badge relative bg-[#191D1A] hover:bg-[#232924] text-[#FCFBF9] border border-[var(--satat-border-strong)] shadow-[0_6px_18px_rgba(25,29,26,0.25)] flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 group select-none shrink-0 cursor-pointer overflow-visible",
+    "orbit-halo-badge relative bg-[#191D1A] hover:bg-[#232924] text-[#FCFBF9] border border-[var(--satat-border-strong)] shadow-[0_6px_18px_rgba(25,29,26,0.25)] press flex items-center justify-center [@media(hover:hover)]:hover:scale-105 group select-none shrink-0 cursor-pointer overflow-visible",
     sizeClasses,
     className
   );

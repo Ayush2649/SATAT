@@ -20,7 +20,7 @@ function ActionButton({ action, onExecute }: ActionButtonProps) {
   );
 
   const baseClasses =
-    "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all select-none active:scale-95";
+    "press inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full text-xs font-semibold select-none";
 
   if (action.href) {
     return (
