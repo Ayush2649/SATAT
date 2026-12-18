@@ -102,6 +102,24 @@ html.dark .orbit-chat-input::placeholder { color: var(--text-muted) !important; 
   .orbit-chat-suggestions { display: flex; overflow-x: auto; scrollbar-width: none; }
   .orbit-chat-suggestions > button { flex: 0 0 auto; white-space: nowrap; }
 }
+/* Motion: shared springs from styles/motion.css. */
+.orbit-chat-suggestion, .orbit-chat-icon-button, .orbit-chat-send, .orbit-chat-tools-menu > button {
+  transition: transform 420ms var(--spring-bouncy), background-color 150ms, border-color 150ms, color 150ms, opacity 150ms;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.orbit-chat-suggestion:active:not(:disabled), .orbit-chat-icon-button:active:not(:disabled),
+.orbit-chat-send:active:not(:disabled), .orbit-chat-tools-menu > button:active:not(:disabled) {
+  transform: scale(0.96); transition-duration: 90ms, 150ms, 150ms, 150ms, 150ms; transition-timing-function: ease-out, ease, ease, ease, ease;
+}
+.orbit-chat-send:active:not(:disabled) { transform: scale(0.9); }
+/* New messages arrive like chat bubbles: yours pops in from the right, Orbit's rises. */
+@keyframes orbit-bubble-in { from { opacity: 0; transform: translateY(10px) scale(0.92); } to { opacity: 1; transform: none; } }
+.orbit-chat-message--assistant, .orbit-chat-thinking { animation: rise-in 520ms var(--spring-soft) both; }
+.orbit-chat-message--user .orbit-chat-user-text { transform-origin: 100% 100%; animation: orbit-bubble-in 460ms var(--spring-snappy) both; }
+.orbit-chat-tools-menu { transform-origin: 0 100%; animation: sheet-pop 280ms var(--spring-snappy) both; }
 @media (prefers-reduced-motion: reduce) {
-  .orbit-chat-suggestion { transition: none; }
+  .orbit-chat-suggestion, .orbit-chat-icon-button, .orbit-chat-send, .orbit-chat-tools-menu > button { transition: none; }
+  .orbit-chat-suggestion:active:not(:disabled), .orbit-chat-icon-button:active:not(:disabled),
+  .orbit-chat-send:active:not(:disabled), .orbit-chat-tools-menu > button:active:not(:disabled) { transform: none; }
+  .orbit-chat-message--assistant, .orbit-chat-thinking, .orbit-chat-message--user .orbit-chat-user-text, .orbit-chat-tools-menu { animation: none; }
 }

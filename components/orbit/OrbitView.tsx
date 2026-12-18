@@ -46,6 +46,7 @@ import Link from "next/link";
 import Sheet from "@/components/ui/Sheet";
 import { clearReadCache } from "@/lib/readCache";
 import { OrbitHttpError, orbitErrorMessage } from "@/components/orbit/orbitErrors";
+import { buttonClass } from "@/components/ui/Button";
 
 const MAX_INPUT_LENGTH = 4000;
 
@@ -895,8 +896,8 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
           onClose={() => setConfirmReset(false)}
           footer={
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setConfirmReset(false)} className="btn-secondary text-xs min-h-11 px-4">Cancel</button>
-              <button type="button" onClick={() => { setConfirmReset(false); handleReset(); }} className="min-h-11 px-4 rounded-xl text-xs font-bold text-white bg-[#C94A38] hover:bg-[#B23D2D]">New chat</button>
+              <button type="button" onClick={() => setConfirmReset(false)} className={buttonClass({ variant: "soft" })}>Cancel</button>
+              <button type="button" onClick={() => { setConfirmReset(false); handleReset(); }} className={buttonClass({ variant: "accent" })}>New chat</button>
             </div>
           }
         >
