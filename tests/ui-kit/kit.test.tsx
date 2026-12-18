@@ -37,8 +37,8 @@ describe("Button", () => {
     expect(out).toContain("animate-spin");
   });
   it("each variant has its own look and unknown classes can be added", () => {
-    const looks = (["primary", "accent", "ink", "quiet", "ghost", "danger"] as const).map((v) => html(<Button variant={v}>x</Button>));
-    expect(new Set(looks).size).toBe(6);
+    const looks = (["primary", "accent", "ink", "soft", "quiet", "ghost", "danger"] as const).map((v) => html(<Button variant={v}>x</Button>));
+    expect(new Set(looks).size).toBe(7);
     expect(html(<Button className="w-full">x</Button>)).toContain("w-full");
   });
   it("submit buttons keep their type", () => {

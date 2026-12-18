@@ -78,6 +78,8 @@ import {
   slotForHour,
   slotOfMeal,
 } from "@/lib/nutrition/fuel-ui";
+import { cardClass } from "@/components/ui/Card";
+import { buttonClass } from "@/components/ui/Button";
 
 const defaultGoals: MacroGoals = DEFAULT_MACRO_GOALS;
 
@@ -525,7 +527,7 @@ export default function DietPage() {
           <button
             onClick={() => setShowVoiceMeal(true)}
             type="button"
-            className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+            className="press w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center cursor-pointer shadow-2xs"
             title="Log meal by voice"
             aria-label="Log meal by voice"
           >
@@ -535,7 +537,7 @@ export default function DietPage() {
           <button
             onClick={() => setShowSaved(true)}
             type="button"
-            className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+            className="press w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center cursor-pointer shadow-2xs"
             title="Saved meals"
             aria-label="Saved meals"
           >
@@ -545,7 +547,7 @@ export default function DietPage() {
           <button
             onClick={() => setShowGoals(true)}
             type="button"
-            className="w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+            className="press w-11 h-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex items-center justify-center cursor-pointer shadow-2xs"
             title="Nutrition goals"
             aria-label="Daily macro goals"
           >
@@ -555,11 +557,11 @@ export default function DietPage() {
       </div>
 
       {/* ── 2. DATE NAVIGATOR: one row at every width ── */}
-      <div className="bg-[#FCFBF9] rounded-[28px] p-1 border border-[#1C1917]/[0.06] shadow-2xs flex items-center gap-1 mb-4">
+      <div className={cn(cardClass({ size: "lg" }), "p-1 flex items-center gap-1 mb-4")}>
         <button
           onClick={() => changeDate(-1)}
           type="button"
-          className="w-11 h-11 shrink-0 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] flex items-center justify-center text-[#1C1917] transition-all cursor-pointer"
+          className="press w-11 h-11 shrink-0 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] flex items-center justify-center text-[#1C1917] cursor-pointer"
           aria-label="Previous day"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -585,7 +587,7 @@ export default function DietPage() {
           <button
             type="button"
             onClick={() => setDate(todayString())}
-            className="min-h-11 shrink-0 px-3 rounded-full text-xs font-bold bg-[#2D6A4F] text-white transition-all cursor-pointer"
+            className={cn(buttonClass(), "shrink-0 px-3")}
           >
             Today
           </button>
@@ -594,7 +596,7 @@ export default function DietPage() {
           onClick={() => changeDate(1)}
           type="button"
           disabled={date >= today}
-          className="w-11 h-11 shrink-0 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] flex items-center justify-center text-[#1C1917] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#EFECE4]"
+          className="press w-11 h-11 shrink-0 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] flex items-center justify-center text-[#1C1917] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#EFECE4]"
           aria-label="Next day"
         >
           <ChevronRight className="w-4 h-4" />
@@ -604,7 +606,7 @@ export default function DietPage() {
       {/* ── MOBILE VIEW (< 1024px) ── */}
       <div className="lg:hidden space-y-4">
         {/* ── 3. HERO DARK BOTANICAL NUTRITION SUMMARY CARD ── */}
-      <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[28px] p-5 shadow-xl mb-4">
+      <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-[#FCFBF9] p-5 mb-4")}>
         {/* Top Row */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
@@ -658,7 +660,7 @@ export default function DietPage() {
       </div>
 
       {/* ── 4. FLAGSHIP USP LAUNCHER CARD: "SCAN PLATE OR BARCODE" ── */}
-      <div className="bg-[#FCFBF9] rounded-[26px] p-4 border border-[#1C1917]/[0.06] shadow-xs mb-5">
+      <div className={cn(cardClass({ size: "md" }), "p-4 mb-5")}>
         <div className="flex items-center gap-3.5">
           {/* Thumbnail with viewfinder corners */}
           <div className="w-16 h-16 rounded-2xl overflow-hidden relative shrink-0 shadow-xs bg-[#EFECE4]">
@@ -697,7 +699,7 @@ export default function DietPage() {
               setScannerMode("plate");
               setShowScanner(true);
             }}
-            className="w-full sm:w-auto min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-5 py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer whitespace-nowrap active:scale-95"
+            className={cn(buttonClass({ variant: "accent" }), "w-full sm:w-auto px-5 gap-2 whitespace-nowrap")}
           >
             <Camera className="w-4 h-4" />
             <span>Scan meal</span>
@@ -723,7 +725,7 @@ export default function DietPage() {
           <button
             onClick={() => setShowAddMeal(true)}
             type="button"
-            className="min-h-11 bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] rounded-full px-3.5 text-xs font-semibold transition-all cursor-pointer"
+            className={cn(buttonClass({ variant: "soft" }), "px-3.5")}
           >
             + Add meal
           </button>
@@ -768,7 +770,7 @@ export default function DietPage() {
           {/* ── LEFT 5 COLUMNS: Circadian Fuel Macro Card, Scanner & Hydration ── */}
           <div className="col-span-5 min-w-0 space-y-5">
             {/* 1. Dark Espresso "Circadian Fuel Balance" Macro Card */}
-            <div className="bg-[#191D1A] rounded-[28px] p-5 text-white shadow-xl relative overflow-hidden border border-white/[0.08]">
+            <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-white p-5 relative overflow-hidden")}>
               {/* Top Row with Non-Truncating Remaining Calories */}
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
@@ -860,7 +862,7 @@ export default function DietPage() {
             </div>
 
             {/* 2. Orbit Vision · Instant Meal Scanner Card */}
-            <div className="bg-[#FCFBF9] rounded-[26px] p-5 border border-[#1C1917]/[0.06] shadow-xs space-y-4">
+            <div className={cn(cardClass({ size: "md" }), "p-5 space-y-4")}>
               <div className="flex items-center gap-3.5">
                 <div className="w-16 h-16 rounded-2xl overflow-hidden relative shrink-0 shadow-xs bg-[#EFECE4]">
                   <img
@@ -895,7 +897,7 @@ export default function DietPage() {
                   setScannerMode("plate");
                   setShowScanner(true);
                 }}
-                className="w-full min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer active:scale-95"
+                className={cn(buttonClass({ variant: "accent" }), "w-full px-4 gap-2")}
               >
                 <Camera className="w-4 h-4" />
                 <span>Scan Plate with AI Vision →</span>
@@ -908,7 +910,7 @@ export default function DietPage() {
             </div>
 
             {/* 3. Cellular Hydration & Creatine Card */}
-            <div className="bg-[#FCFBF9] rounded-[24px] p-4 border border-[#1C1917]/[0.06] shadow-xs flex items-center justify-between">
+            <div className={cn(cardClass({ size: "md" }), "p-4 flex items-center justify-between")}>
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-[#E0F2E9] text-[#2D6A4F] flex items-center justify-center shrink-0">
                   <span className="text-sm">💧</span>
@@ -928,7 +930,7 @@ export default function DietPage() {
           {/* ── RIGHT 7 COLUMNS: Chronological Meal Log & Orbit Adaptive Recommendation ── */}
           <div className="col-span-7 min-w-0 space-y-4">
             {/* 1. Meal log header */}
-            <div className="bg-[#FCFBF9] rounded-[24px] p-4 border border-[#1C1917]/[0.06] shadow-xs flex items-center justify-between gap-2">
+            <div className={cn(cardClass({ size: "md" }), "p-4 flex items-center justify-between gap-2")}>
               <div className="flex items-center gap-2">
                 <h2 className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                   {isToday ? "Today’s meals" : `Meals on ${dayLabel}`}
@@ -944,7 +946,7 @@ export default function DietPage() {
                 <button
                   onClick={() => setShowAddMeal(true)}
                   type="button"
-                  className="min-h-11 bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3.5 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1"
+                  className={cn(buttonClass({ variant: "soft" }), "px-3.5 gap-1")}
                 >
                   <Plus className="w-3.5 h-3.5" /> Add meal
                 </button>
@@ -984,7 +986,7 @@ export default function DietPage() {
             )}
 
             {/* 3. Meal ideas: suggestions only; tapping one opens the add form to check first */}
-            <div className="bg-[#F2F9F5] dark:bg-[#131D18] border border-[#2D6A4F]/20 dark:border-[#34D399]/25 rounded-[26px] p-5 shadow-xs space-y-3.5">
+            <div className="bg-[#F2F9F5] dark:bg-[#131D18] border border-[#2D6A4F]/20 dark:border-[#34D399]/25 rounded-[24px] p-5 shadow-xs space-y-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F] dark:text-[#6EE7B7]">
                   MEAL IDEAS · SUGGESTIONS
@@ -1016,7 +1018,7 @@ export default function DietPage() {
                     <button
                       type="button"
                       onClick={() => openMealIdea(idea.name, { ...idea.macros })}
-                      className="w-full min-h-11 mt-3 bg-[#EFECE4] hover:bg-[#E2DDD2] dark:bg-[#253028] text-[#1C1917] dark:text-white rounded-full text-xs font-semibold text-center transition-all cursor-pointer"
+                      className={cn(buttonClass({ variant: "soft" }), "w-full mt-3")}
                     >
                       Review &amp; log
                     </button>
@@ -1156,7 +1158,7 @@ function MealListStatus({
 
   if (loadError) {
     return (
-      <div role="alert" className="bg-[#FCFBF9] rounded-[28px] p-6 text-center border border-[#1C1917]/[0.06] shadow-xs">
+      <div role="alert" className={cn(cardClass({ size: "lg" }), "p-6 text-center")}>
         <AlertCircle className="w-7 h-7 text-[#B8432F] mx-auto mb-2" />
         <p className="font-serif text-lg text-[#1C1917]">Couldn&apos;t load your meals</p>
         <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
@@ -1165,7 +1167,7 @@ function MealListStatus({
         <button
           type="button"
           onClick={onRetry}
-          className="min-h-11 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full px-5 text-xs font-semibold cursor-pointer"
+          className={cn(buttonClass({ variant: "ink" }), "px-5")}
         >
           Retry
         </button>
@@ -1174,7 +1176,7 @@ function MealListStatus({
   }
 
   return (
-    <div className="bg-[#FCFBF9] rounded-[28px] p-8 text-center border border-[#1C1917]/[0.06] shadow-xs">
+    <div className={cn(cardClass({ size: "lg" }), "p-8 text-center")}>
       <Utensils className={cn("text-[#6B645A] mx-auto mb-2 opacity-60", variant === "mobile" ? "w-8 h-8" : "w-10 h-10")} />
       <p className={cn("font-serif text-[#1C1917]", variant === "mobile" ? "text-lg" : "text-xl")}>
         {isToday ? "No meals logged today" : `No meals logged on ${dayLabel}`}
@@ -1186,14 +1188,14 @@ function MealListStatus({
         <button
           type="button"
           onClick={onScan}
-          className="min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 text-xs font-semibold cursor-pointer"
+          className={cn(buttonClass({ variant: "accent" }), "px-4")}
         >
           Scan meal
         </button>
         <button
           type="button"
           onClick={onAdd}
-          className="min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full px-4 text-xs font-semibold cursor-pointer"
+          className={cn(buttonClass({ variant: "soft" }), "px-4")}
         >
           + Add meal
         </button>
@@ -1361,7 +1363,7 @@ function MealCard({
                 type="button"
                 onClick={onSaveForLater}
                 aria-label={`Save ${cleanTitle} for later`}
-                className="h-11 px-3 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95"
+                className="press h-11 px-3 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <BookmarkPlus aria-hidden className="w-3.5 h-3.5 text-[#2D6A4F]" />
                 <span>Save</span>
@@ -1370,7 +1372,7 @@ function MealCard({
             <button
               type="button"
               onClick={onEdit}
-              className="h-11 px-3 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95"
+              className="press h-11 px-3 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5 text-[#2D6A4F]" />
               <span>Edit</span>
@@ -1378,7 +1380,7 @@ function MealCard({
             <button
               type="button"
               onClick={onDelete}
-              className="h-11 px-3 rounded-full bg-[#FADCD5] hover:bg-[#F4C4B8] text-[#B53928] border border-[#E05A47]/25 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95"
+              className="press h-11 px-3 rounded-full bg-[#FADCD5] hover:bg-[#F4C4B8] text-[#B53928] border border-[#E05A47]/25 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete</span>
@@ -1587,7 +1589,7 @@ function AddMealModal({
           <button
             onClick={onClose}
             type="button"
-            className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-3.5 text-xs font-semibold cursor-pointer"
+            className={cn(buttonClass({ variant: "soft" }), "flex-1")}
           >
             Cancel
           </button>
@@ -1595,7 +1597,7 @@ function AddMealModal({
             onClick={() => void handleSave()}
             disabled={saving || Boolean(blockReason)}
             type="button"
-            className="flex-1 min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#C94A38]"
+            className={cn(buttonClass({ variant: "accent" }), "flex-1")}
           >
             {saving ? "Saving meal…" : isToday ? "Log meal" : `Log to ${shortDayLabel(date)}`}
           </button>
@@ -1655,14 +1657,14 @@ function AddMealModal({
               <button
                 type="button"
                 onClick={() => setConfirmReplace(false)}
-                className="flex-1 min-h-11 rounded-full bg-[#EFECE4] text-[#1C1917] text-xs font-semibold cursor-pointer"
+                className={cn(buttonClass({ variant: "soft" }), "flex-1")}
               >
                 Keep mine
               </button>
               <button
                 type="button"
                 onClick={() => void estimateMacros(name)}
-                className="flex-1 min-h-11 rounded-full bg-[#191D1A] text-white text-xs font-semibold cursor-pointer"
+                className={cn(buttonClass({ variant: "ink" }), "flex-1")}
               >
                 Replace
               </button>
@@ -1673,7 +1675,7 @@ function AddMealModal({
             type="button"
             onClick={requestEstimate}
             disabled={estimating || !name.trim()}
-            className="w-full min-h-11 bg-[#EFECE4] dark:bg-[#1E2621] hover:bg-[#E2DDD2] dark:hover:bg-[#26322B] text-[#1C1917] dark:text-[#F4F1EA] rounded-full py-2.5 px-4 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed border border-transparent dark:border-white/[0.08]"
+            className={cn(buttonClass({ variant: "soft" }), "w-full px-4 gap-1.5 border border-transparent dark:border-white/[0.08]")}
           >
             {estimating ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2D6A4F]" />
@@ -1795,7 +1797,7 @@ function SavedMealsModal({
               return (
                 <div
                   key={t.id}
-                  className="bg-[#F6F3EC] rounded-[22px] p-3 flex items-center justify-between gap-2 border border-[#1C1917]/[0.05]"
+                  className="bg-[#F6F3EC] rounded-[20px] p-3 flex items-center justify-between gap-2 border border-[#1C1917]/[0.05]"
                 >
                   <button
                     type="button"
@@ -1832,7 +1834,7 @@ function SavedMealsModal({
                       type="button"
                       aria-label={`Log ${t.name}`}
                       onClick={() => setSelected(t)}
-                      className="min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-3.5 text-xs font-semibold whitespace-nowrap shadow-xs transition-all cursor-pointer"
+                      className={cn(buttonClass({ variant: "accent" }), "px-3.5 whitespace-nowrap")}
                     >
                       + Log
                     </button>
@@ -1840,7 +1842,7 @@ function SavedMealsModal({
                       type="button"
                       aria-label={`Delete saved meal ${t.name}`}
                       onClick={() => onDelete(t.id)}
-                      className="w-11 h-11 rounded-full flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] hover:bg-[#FADCD5] transition-colors cursor-pointer"
+                      className="press w-11 h-11 rounded-full flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] hover:bg-[#FADCD5] cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1930,7 +1932,7 @@ function LogTemplateView({
           <button
             onClick={onBack}
             type="button"
-            className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-3.5 text-xs font-semibold cursor-pointer"
+            className={cn(buttonClass({ variant: "soft" }), "flex-1")}
           >
             Cancel
           </button>
@@ -1938,7 +1940,7 @@ function LogTemplateView({
             onClick={handleLog}
             disabled={!canLog || saving}
             type="button"
-            className="flex-1 min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3.5 text-xs font-semibold shadow-md transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#C94A38]"
+            className={cn(buttonClass({ variant: "accent" }), "flex-1 gap-1.5")}
           >
             <Check className="w-3.5 h-3.5" />
             <span>{saving ? "Saving meal…" : isToday ? "Log meal" : `Log to ${shortDayLabel(date)}`}</span>
@@ -1964,7 +1966,7 @@ function LogTemplateView({
               aria-label="Decrease saved meal portion"
               onClick={() => step(-stepSize)}
               type="button"
-              className="w-11 h-11 rounded-full bg-white text-base font-bold flex items-center justify-center cursor-pointer shadow-2xs"
+              className="press w-11 h-11 rounded-full bg-white text-base font-bold flex items-center justify-center cursor-pointer shadow-2xs"
             >
               -
             </button>
@@ -1985,7 +1987,7 @@ function LogTemplateView({
               aria-label="Increase saved meal portion"
               onClick={() => step(stepSize)}
               type="button"
-              className="w-11 h-11 rounded-full bg-white text-base font-bold flex items-center justify-center cursor-pointer shadow-2xs"
+              className="press w-11 h-11 rounded-full bg-white text-base font-bold flex items-center justify-center cursor-pointer shadow-2xs"
             >
               +
             </button>
@@ -1993,7 +1995,7 @@ function LogTemplateView({
         </div>
 
         {/* Scaled Macro Donut Breakdown */}
-        <div className="bg-[#191D1A] text-white rounded-[24px] p-4 shadow-md">
+        <div className={cn(cardClass({ tone: "ink", size: "md" }), "text-white p-4")}>
           <MacroDonutBreakdown
             variant="dark"
             calories={canLog ? Number(macros.calories) : 0}
@@ -2068,7 +2070,7 @@ function SaveTemplateModal({
           <button
             onClick={onClose}
             type="button"
-            className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-3 text-xs font-semibold cursor-pointer"
+            className={cn(buttonClass({ variant: "soft" }), "flex-1")}
           >
             Cancel
           </button>
@@ -2076,7 +2078,7 @@ function SaveTemplateModal({
             onClick={() => void handleSave()}
             disabled={!canSave || saving}
             type="button"
-            className="flex-1 min-h-11 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full py-3 text-xs font-semibold shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#191D1A]"
+            className={cn(buttonClass({ variant: "ink" }), "flex-1")}
           >
             {saving ? "Saving…" : "Save meal"}
           </button>
@@ -2180,7 +2182,7 @@ function GoalsModal({
           <button
             onClick={onClose}
             type="button"
-            className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-3 text-xs font-semibold cursor-pointer"
+            className={cn(buttonClass({ variant: "soft" }), "flex-1")}
           >
             Cancel
           </button>
@@ -2188,7 +2190,7 @@ function GoalsModal({
             onClick={() => void handleSave()}
             type="button"
             disabled={Boolean(problem) || saving}
-            className="flex-1 min-h-11 bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full py-3 text-xs font-semibold shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#191D1A]"
+            className={cn(buttonClass({ variant: "ink" }), "flex-1")}
           >
             {saving ? "Saving…" : "Save goals"}
           </button>
@@ -2349,7 +2351,7 @@ function EditMealModal({ meal, onSave, onClose }: EditMealModalProps) {
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="h-11 px-5 rounded-full bg-[#EFECE4] hover:bg-[#E5E1D8] text-[#191D1A] text-xs font-bold cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+              className={cn(buttonClass({ variant: "soft" }), "px-5")}
             >
               Cancel
             </button>
@@ -2357,7 +2359,7 @@ function EditMealModal({ meal, onSave, onClose }: EditMealModalProps) {
               type="submit"
               form="edit-meal-form"
               disabled={saving || Boolean(problem)}
-              className="h-11 px-6 rounded-full bg-[#2D6A4F] hover:bg-[#245740] text-white text-xs font-bold cursor-pointer transition-all shadow-sm active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#2D6A4F]"
+              className={cn(buttonClass(), "px-6")}
             >
               {saving ? "Saving..." : "Save changes"}
             </button>

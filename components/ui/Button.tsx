@@ -10,7 +10,7 @@ import { haptic, type HapticKind } from "@/lib/ui/haptics";
  * The one button for the app: pill shape, 44px touch target, press feedback.
  * Give it `href` and it renders a link that looks the same.
  */
-export type ButtonVariant = "primary" | "accent" | "ink" | "quiet" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "accent" | "ink" | "soft" | "quiet" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md";
 
 const BASE =
@@ -25,6 +25,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-[#2D6A4F] text-white hover:bg-[#24573F]",
   accent: "bg-[#C94A38] text-white hover:bg-[#B23D2D]",
   ink: "bg-[#191D1A] text-[#FCFBF9] hover:bg-[#262B27] dark:bg-[#F4F1EA] dark:text-[#191D1A] dark:hover:bg-white",
+  soft: "bg-[#EFECE4] text-[#1C1917] hover:bg-[#E2DDD2] dark:bg-[#1E2621] dark:text-[#F4F1EA] dark:hover:bg-[#26322B]",
   quiet:
     "border border-[#1C1917]/15 dark:border-white/15 text-[#1C1917] dark:text-[#F4F1EA] hover:bg-[#1C1917]/[0.04] dark:hover:bg-white/[0.06]",
   ghost: "text-[#57534E] dark:text-[#9CA39E] hover:text-[#1C1917] dark:hover:text-white hover:bg-[#1C1917]/[0.04] dark:hover:bg-white/[0.06]",

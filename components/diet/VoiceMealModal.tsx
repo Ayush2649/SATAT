@@ -17,6 +17,8 @@ import { useAudioRecorder, audioExt } from "@/hooks/useAudioRecorder";
 import AudioWaveformVisualizer from "@/components/ui/AudioWaveformVisualizer";
 import { resolveDishThumbnail } from "@/lib/diet/dishMatcher";
 import type { MealMacros } from "@/types";
+import { buttonClass } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 
 type Phase = "idle" | "recording" | "processing" | "review" | "error";
 
@@ -163,7 +165,7 @@ export default function VoiceMealModal({
               onClick={startRecording}
               type="button"
               aria-label="Start recording"
-              className="w-16 h-16 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white shadow-[0_8px_28px_rgba(224,90,71,0.4)] my-5 flex items-center justify-center mx-auto transition-transform active:scale-95 cursor-pointer"
+              className="press w-16 h-16 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white shadow-[0_8px_28px_rgba(224,90,71,0.4)] my-5 flex items-center justify-center mx-auto cursor-pointer"
             >
               <Mic className="w-7 h-7" />
             </button>
@@ -203,7 +205,7 @@ export default function VoiceMealModal({
               <button
                 onClick={stopRecording}
                 type="button"
-                className="w-16 h-16 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center shadow-lg transition-transform active:scale-95 cursor-pointer"
+                className="press w-16 h-16 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center shadow-lg cursor-pointer"
                 aria-label="Stop recording"
               >
                 <Square className="w-6 h-6 fill-current" />
@@ -228,7 +230,7 @@ export default function VoiceMealModal({
             <button
               onClick={reset}
               type="button"
-              className="min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full px-5 text-xs font-semibold mt-5 inline-flex items-center gap-1.5 cursor-pointer"
+              className={cn(buttonClass({ variant: "soft" }), "px-5 mt-5 gap-1.5")}
             >
               <X className="w-3.5 h-3.5" /> Cancel
             </button>
@@ -244,7 +246,7 @@ export default function VoiceMealModal({
             <button
               onClick={reset}
               type="button"
-              className="min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full px-4 py-2 text-xs font-semibold mt-4 inline-flex items-center gap-1.5 cursor-pointer"
+              className={cn(buttonClass({ variant: "soft" }), "px-4 mt-4 gap-1.5")}
             >
               <RotateCcw className="w-3.5 h-3.5" /> Try again
             </button>
@@ -292,7 +294,7 @@ export default function VoiceMealModal({
                     return (
                       <div
                         key={i}
-                        className="bg-[#F6F3EC] rounded-[22px] p-3 border border-[#1C1917]/[0.05] flex items-center justify-between gap-3"
+                        className="bg-[#F6F3EC] rounded-[20px] p-3 border border-[#1C1917]/[0.05] flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
                           <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-[#EFECE4]">
@@ -321,7 +323,7 @@ export default function VoiceMealModal({
                           type="button"
                           disabled={saving}
                           aria-label={`Remove ${m.name}`}
-                          className="w-11 h-11 rounded-full flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] hover:bg-[#FADCD5] transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                          className="press w-11 h-11 rounded-full flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] hover:bg-[#FADCD5] cursor-pointer shrink-0 disabled:opacity-50"
                           title="Remove item"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -338,7 +340,7 @@ export default function VoiceMealModal({
                 onClick={reset}
                 type="button"
                 disabled={saving}
-                className="flex-1 min-h-11 bg-[#EFECE4] text-[#1C1917] rounded-full py-3 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className={cn(buttonClass({ variant: "soft" }), "flex-1 gap-1.5")}
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Redo
               </button>
@@ -346,7 +348,7 @@ export default function VoiceMealModal({
                 onClick={() => void logAll()}
                 disabled={meals.length === 0 || saving}
                 type="button"
-                className="flex-1 min-h-11 bg-[#2D6A4F] hover:bg-[#1B4332] text-white rounded-full py-3 text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#2D6A4F]"
+                className={cn(buttonClass(), "flex-1 gap-1.5")}
               >
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                 {saving ? "Saving…" : saveFailed ? `Try again (${meals.length})` : meals.length === 1 ? "Log 1 item" : `Log all ${meals.length} items`}
