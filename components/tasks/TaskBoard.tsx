@@ -56,6 +56,8 @@ import { useToast } from "@/components/ui/Toast";
 import { setTaskContext, computeTaskContext } from "@/lib/orbitContext";
 import { PlanPageSkeleton } from "@/components/ui/PageSkeletons";
 import type { Task, Project, TaskPriority } from "@/types";
+import { cardClass } from "@/components/ui/Card";
+import { buttonClass } from "@/components/ui/Button";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type ViewMode = "schedule" | "history";
@@ -615,14 +617,14 @@ export default function TaskBoard() {
   if (loadError) {
     return (
       <div className="w-full max-w-md mx-auto pt-6 animate-fade-in" role="alert">
-        <div className="bg-[#FCFBF9] rounded-[28px] p-8 border border-[#1C1917]/[0.06] text-center shadow-xs">
+        <div className={cn(cardClass({ size: "lg" }), "p-8 text-center")}>
           <AlertCircle className="w-7 h-7 text-[#B8432F] mx-auto mb-2" />
           <h1 className="font-serif text-2xl text-[#1C1917]">Couldn&rsquo;t load your tasks</h1>
           <p className="text-sm text-[#57534E] mt-1 mb-5">Check your connection and try again.</p>
           <button
             type="button"
             onClick={() => setReloadKey((k) => k + 1)}
-            className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-5 min-h-11 text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="press bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-5 min-h-11 text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" /> Retry
           </button>
@@ -679,7 +681,7 @@ export default function TaskBoard() {
                 type="button"
                 title={`Delete project ${activeProject?.name || ""}`}
                 aria-label={`Delete project ${activeProject?.name || ""}`}
-                className="w-11 h-11 rounded-full bg-[#EFECE4] text-[#6B645A] hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer"
+                className="press w-11 h-11 rounded-full bg-[#EFECE4] text-[#6B645A] hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -687,7 +689,7 @@ export default function TaskBoard() {
               <button
                 onClick={() => setShowAddTask(true)}
                 type="button"
-                className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 min-h-11 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer active:scale-95"
+                className={cn(buttonClass({ variant: "accent" }), "px-4 gap-1.5")}
               >
                 <Plus className="w-4 h-4" /> Add task
               </button>
@@ -703,13 +705,13 @@ export default function TaskBoard() {
             </div>
 
             {projectTasksPending.length === 0 ? (
-              <div className="bg-[#FCFBF9] rounded-[22px] p-6 border border-[#1C1917]/[0.06] text-center shadow-xs">
+              <div className={cn(cardClass({ size: "sm" }), "p-6 text-center")}>
                 <p className="font-serif italic text-lg text-[#1C1917]">All caught up in {activeProject?.name}</p>
                 <p className="text-xs text-[#57534E] mt-1 mb-4">Nothing left to do in this project.</p>
                 <button
                   onClick={() => setShowAddTask(true)}
                   type="button"
-                  className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 min-h-11 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                  className={cn(buttonClass({ variant: "accent" }), "px-4 gap-1.5")}
                 >
                   <Plus className="w-3.5 h-3.5" /> Add task to {activeProject?.name}
                 </button>
@@ -786,7 +788,7 @@ export default function TaskBoard() {
               <button
                 onClick={openAddTask}
                 type="button"
-                className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 min-h-11 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
+                className={cn(buttonClass({ variant: "accent" }), "px-4 gap-1.5 shrink-0")}
               >
                 <Plus className="w-4 h-4" /> Add task
               </button>
@@ -808,13 +810,13 @@ export default function TaskBoard() {
                 type="button"
                 onClick={() => { setTimerOpened(true); toggleFlowTimer(); }}
                 aria-label={`Start ${targetMinutes} minute focus timer`}
-                className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 min-h-11 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95"
+                className={cn(buttonClass({ variant: "accent" }), "px-4 gap-1.5 shrink-0")}
               >
                 <Play className="w-3.5 h-3.5 fill-current" /> Start
               </button>
             </div>
           ) : (
-          <div className="relative rounded-[28px] overflow-hidden bg-[#191D1A] text-[#FCFBF9] p-5 shadow-xl mb-6 border border-white/[0.06]">
+          <div className={cn(cardClass({ tone: "ink", size: "lg" }), "relative overflow-hidden text-[#FCFBF9] p-5 mb-6")}>
             {/* Subtle Moody Desk Photo Background Overlay */}
             <img
               src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=800&q=70"
@@ -869,7 +871,7 @@ export default function TaskBoard() {
                   <button
                     onClick={toggleFlowTimer}
                     type="button"
-                    className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 min-h-11 text-xs font-semibold inline-flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
+                    className={cn(buttonClass({ variant: "accent" }), "px-4 gap-2")}
                   >
                     {isTimerRunning ? (
                       <>
@@ -889,7 +891,7 @@ export default function TaskBoard() {
                     type="button"
                     title="Reset timer"
                     aria-label="Reset focus timer"
-                    className="w-11 h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-stone-200 flex items-center justify-center transition-all cursor-pointer"
+                    className="press w-11 h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-stone-200 flex items-center justify-center cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4" />
                   </button>
@@ -976,7 +978,7 @@ export default function TaskBoard() {
                   onClick={() => navigateWeek(-1)}
                   type="button"
                   aria-label="Previous week"
-                  className="w-11 h-11 rounded-full hover:bg-[#EFECE4] flex items-center justify-center text-[#57534E] cursor-pointer shrink-0"
+                  className="press w-11 h-11 rounded-full hover:bg-[#EFECE4] flex items-center justify-center text-[#57534E] cursor-pointer shrink-0"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -1033,7 +1035,7 @@ export default function TaskBoard() {
                   onClick={() => navigateWeek(1)}
                   type="button"
                   aria-label="Next week"
-                  className="w-11 h-11 rounded-full hover:bg-[#EFECE4] flex items-center justify-center text-[#57534E] cursor-pointer shrink-0"
+                  className="press w-11 h-11 rounded-full hover:bg-[#EFECE4] flex items-center justify-center text-[#57534E] cursor-pointer shrink-0"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -1044,7 +1046,7 @@ export default function TaskBoard() {
             {view === "schedule" ? (
               <>
                 {/* 7-Day Week Strip */}
-                <div className="bg-[#FCFBF9] rounded-[24px] p-2.5 border border-[#1C1917]/[0.06] grid grid-cols-7 gap-1 mb-4 shadow-2xs">
+                <div className={cn(cardClass({ size: "md" }), "p-2.5 grid grid-cols-7 gap-1 mb-4")}>
                   {weekDates.map((date, i) => {
                     const isToday = date === today;
                     const isSelected = date === selectedDate;
@@ -1116,7 +1118,7 @@ export default function TaskBoard() {
 
                 {/* Scheduled Tasks List */}
                 {tasksForDate.length === 0 && overdueTasks.length === 0 ? (
-                  <div className="bg-[#FCFBF9] rounded-[28px] p-8 border border-[#1C1917]/[0.06] text-center shadow-xs">
+                  <div className={cn(cardClass({ size: "lg" }), "p-8 text-center")}>
                     <Sparkles className="w-7 h-7 text-[#2D6A4F] mx-auto mb-2 opacity-80" />
                     <h3 className="font-serif italic text-2xl text-[#1C1917]">
                       No tasks scheduled for this date
@@ -1128,7 +1130,7 @@ export default function TaskBoard() {
                       <button
                         onClick={openAddTask}
                         type="button"
-                        className="bg-[#C94A38] hover:bg-[#B23D2D] text-white px-4 min-h-11 rounded-full text-xs font-semibold cursor-pointer transition-all inline-flex items-center gap-1.5 active:scale-95 shadow-xs"
+                        className={cn(buttonClass({ variant: "accent" }), "px-4 gap-1.5")}
                       >
                         <Plus className="w-3.5 h-3.5" /> Add task
                       </button>
@@ -1136,7 +1138,7 @@ export default function TaskBoard() {
                         onClick={() => quickAdd("Deep Work Sprint (90m)", "Cognitive deep work", "high")}
                         disabled={quickAdding}
                         type="button"
-                        className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] px-3.5 min-h-11 rounded-full text-xs font-semibold cursor-pointer transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        className={cn(buttonClass({ variant: "soft" }), "px-3.5")}
                       >
                         + Deep Work Sprint (90m)
                       </button>
@@ -1144,7 +1146,7 @@ export default function TaskBoard() {
                         onClick={() => quickAdd("Architecture & System Review", "Code review", "medium")}
                         disabled={quickAdding}
                         type="button"
-                        className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] px-3.5 min-h-11 rounded-full text-xs font-semibold cursor-pointer transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        className={cn(buttonClass({ variant: "soft" }), "px-3.5")}
                       >
                         + System Review
                       </button>
@@ -1196,7 +1198,7 @@ export default function TaskBoard() {
               /* VIEW 2: History Mode ("Execution Archive") */
               <div className="space-y-5">
                 {/* Only numbers computed from real tasks; a stat that can't be computed is hidden. */}
-                <div className="bg-[#191D1A] text-[#FCFBF9] rounded-[28px] p-5 shadow-xl border border-white/[0.06]">
+                <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-[#FCFBF9] p-5")}>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold tracking-[0.14em] uppercase text-stone-300">
                       YOUR HISTORY
@@ -1223,7 +1225,7 @@ export default function TaskBoard() {
                 </div>
 
                 {historyGroups.length === 0 ? (
-                  <div className="bg-[#FCFBF9] rounded-[28px] p-8 border border-[#1C1917]/[0.06] text-center shadow-xs">
+                  <div className={cn(cardClass({ size: "lg" }), "p-8 text-center")}>
                     <History className="w-6 h-6 text-[#6B645A] mx-auto mb-2" />
                     <p className="font-serif text-lg text-[#1C1917]">No completed tasks yet</p>
                     <p className="text-xs text-[#57534E] mt-1">
@@ -1250,7 +1252,7 @@ export default function TaskBoard() {
                             return (
                               <div
                                 key={task.id}
-                                className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs flex items-center gap-3.5"
+                                className={cn(cardClass({ size: "md" }), "p-3.5 flex items-center gap-3.5")}
                               >
                                 <div className="w-12 h-12 rounded-xl overflow-hidden relative shrink-0 shadow-2xs bg-[#EFECE4]">
                                   <img
@@ -1322,20 +1324,20 @@ export default function TaskBoard() {
               <button
                 onClick={() => setShowAddProject(true)}
                 type="button"
-                className="bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3 min-h-11 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                className={cn(buttonClass({ variant: "soft" }), "px-3 gap-1 whitespace-nowrap shrink-0")}
               >
                 <Plus className="w-3.5 h-3.5" /> New project
               </button>
             </div>
 
             {projects.length === 0 ? (
-              <div className="bg-[#FCFBF9] rounded-[22px] p-6 border border-[#1C1917]/[0.06] text-center shadow-xs">
+              <div className={cn(cardClass({ size: "sm" }), "p-6 text-center")}>
                 <p className="font-serif italic text-base text-[#1C1917]">No projects yet</p>
                 <p className="text-xs text-[#57534E] mt-1 mb-3">Keep related tasks together in a project.</p>
                 <button
                   onClick={() => setShowAddProject(true)}
                   type="button"
-                  className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 min-h-11 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                  className={cn(buttonClass({ variant: "accent" }), "px-4 gap-1.5")}
                 >
                   <Plus className="w-3.5 h-3.5" /> Create your first project
                 </button>
@@ -1348,7 +1350,7 @@ export default function TaskBoard() {
                   return (
                     <div
                       key={p.id}
-                      className="bg-[#FCFBF9] rounded-[22px] p-3.5 sm:p-4 border border-[#1C1917]/[0.06] shadow-2xs flex items-center justify-between gap-2 hover:border-[#2D6A4F]/40 hover:shadow-xs transition-all group"
+                      className={cn(cardClass({ size: "sm", interactive: true }), "p-3.5 sm:p-4 flex items-center justify-between gap-2 hover:shadow-xs group")}
                     >
                       <button
                         type="button"
@@ -1379,7 +1381,7 @@ export default function TaskBoard() {
                         type="button"
                         title={`Delete project ${p.name}`}
                         aria-label={`Delete project ${p.name}`}
-                        className="w-11 h-11 rounded-full text-[#6B645A] hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                        className="press w-11 h-11 rounded-full text-[#6B645A] hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1413,7 +1415,7 @@ export default function TaskBoard() {
                     aria-checked={Boolean(rituals[ritual.id])}
                     onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggleRitual(ritual.id); } }}
                     onClick={() => toggleRitual(ritual.id)}
-                    className="bg-[#FCFBF9] rounded-[24px] p-3.5 border border-[#1C1917]/[0.06] shadow-2xs flex flex-col justify-between cursor-pointer transition-all hover:border-[#1C1917]/15 active:scale-[0.99]"
+                    className={cn(cardClass({ size: "md", interactive: true }), "p-3.5 flex flex-col justify-between active:scale-[0.99]")}
                   >
                     <div className="flex items-start justify-between">
                       <div className="w-11 h-11 rounded-xl overflow-hidden shadow-2xs bg-[#EFECE4] shrink-0">
@@ -1465,7 +1467,7 @@ export default function TaskBoard() {
           {/* ── LEFT 8 COLUMNS: Schedule, Queue, and Workspaces ── */}
           <div className="col-span-8 space-y-5">
             {/* 1. Header & Switcher Row */}
-            <div className="flex items-start justify-between gap-4 bg-[#FCFBF9] rounded-[28px] p-6 border border-[#1C1917]/[0.06] shadow-xs">
+            <div className={cn(cardClass({ size: "lg" }), "flex items-start justify-between gap-4 p-6")}>
               <div>
                 <div className="flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase text-[#57534E]">
                   <span>DAILY PRACTICE</span>
@@ -1518,7 +1520,7 @@ export default function TaskBoard() {
                 <button
                   onClick={openAddTask}
                   type="button"
-                  className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
+                  className="press bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" /> Add task
                 </button>
@@ -1529,7 +1531,7 @@ export default function TaskBoard() {
             {view === "schedule" ? (
               <div className="space-y-5">
                 {/* 7-Day Week Strip & Project Filter Pills Row */}
-                <div className="bg-[#FCFBF9] rounded-[24px] p-4 border border-[#1C1917]/[0.06] shadow-xs space-y-3">
+                <div className={cn(cardClass({ size: "md" }), "p-4 space-y-3")}>
                   {/* Week Navigation & Date Quick Jumps */}
                   <div className="flex items-center justify-between pb-1">
                     <div className="flex items-center gap-2">
@@ -1541,7 +1543,7 @@ export default function TaskBoard() {
                           onClick={() => navigateWeek(-1)}
                           type="button"
                           aria-label="Previous week"
-                          className="w-11 h-11 rounded-full hover:bg-[#EFECE4] flex items-center justify-center text-[#57534E] cursor-pointer"
+                          className="press w-11 h-11 rounded-full hover:bg-[#EFECE4] flex items-center justify-center text-[#57534E] cursor-pointer"
                         >
                           <ChevronLeft className="w-3.5 h-3.5" />
                         </button>
@@ -1549,7 +1551,7 @@ export default function TaskBoard() {
                           onClick={() => navigateWeek(1)}
                           type="button"
                           aria-label="Next week"
-                          className="w-11 h-11 rounded-full hover:bg-[#EFECE4] flex items-center justify-center text-[#57534E] cursor-pointer"
+                          className="press w-11 h-11 rounded-full hover:bg-[#EFECE4] flex items-center justify-center text-[#57534E] cursor-pointer"
                         >
                           <ChevronRight className="w-3.5 h-3.5" />
                         </button>
@@ -1656,7 +1658,7 @@ export default function TaskBoard() {
                       <button
                         key={p.id}
                         onClick={() => setActiveProjectId(p.id)}
-                        className="bg-[#EFECE4] text-[#57534E] hover:text-[#1C1917] rounded-full px-3 py-1 text-xs font-semibold transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer"
+                        className="press bg-[#EFECE4] text-[#57534E] hover:text-[#1C1917] rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer"
                       >
                         <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }} />
                         <span>{p.name}</span>
@@ -1666,7 +1668,7 @@ export default function TaskBoard() {
                       onClick={() => setShowAddProject(true)}
                       type="button"
                       
-                      className="bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0 ml-auto"
+                      className="press bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3 py-1 text-xs font-semibold cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0 ml-auto"
                     >
                       <Plus className="w-3.5 h-3.5" /> New project
                     </button>
@@ -1700,7 +1702,7 @@ export default function TaskBoard() {
                 )}
 
                 {tasksForDate.length === 0 && overdueTasks.length === 0 ? (
-                  <div className="bg-[#FCFBF9] rounded-[28px] p-8 border border-[#1C1917]/[0.06] text-center shadow-xs">
+                  <div className={cn(cardClass({ size: "lg" }), "p-8 text-center")}>
                     <Sparkles className="w-7 h-7 text-[#2D6A4F] mx-auto mb-2 opacity-80" />
                     <h3 className="font-serif italic text-2xl text-[#1C1917]">
                       No tasks scheduled for this date
@@ -1712,7 +1714,7 @@ export default function TaskBoard() {
                       <button
                         onClick={openAddTask}
                         type="button"
-                        className="bg-[#C94A38] hover:bg-[#B23D2D] text-white px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-all inline-flex items-center gap-1.5 active:scale-95 shadow-xs"
+                        className="press bg-[#C94A38] hover:bg-[#B23D2D] text-white px-4 py-2 rounded-full text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 shadow-xs"
                       >
                         <Plus className="w-3.5 h-3.5" /> Add task
                       </button>
@@ -1720,7 +1722,7 @@ export default function TaskBoard() {
                         onClick={() => quickAdd("Deep Work Sprint (90m)", "Cognitive deep work", "high")}
                         disabled={quickAdding}
                         type="button"
-                        className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="press bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         + Deep Work Sprint (90m)
                       </button>
@@ -1752,20 +1754,20 @@ export default function TaskBoard() {
                       onClick={() => setShowAddProject(true)}
                       type="button"
                       
-                      className="bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                      className="press bg-[#EFECE4] hover:bg-[#191D1A] hover:text-white text-[#1C1917] rounded-full px-3 py-1 text-xs font-semibold cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" /> New project
                     </button>
                   </div>
 
                   {projects.length === 0 ? (
-                    <div className="bg-[#FCFBF9] rounded-[22px] p-6 border border-[#1C1917]/[0.06] text-center shadow-xs">
+                    <div className={cn(cardClass({ size: "sm" }), "p-6 text-center")}>
                       <p className="font-serif italic text-base text-[#1C1917]">No projects yet</p>
                       <p className="text-xs text-[#57534E] mt-1 mb-3">Keep related tasks together in a project.</p>
                       <button
                         onClick={() => setShowAddProject(true)}
                         type="button"
-                        className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                        className="press bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-4 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
                       >
                         <Plus className="w-3.5 h-3.5" /> Create your first project
                       </button>
@@ -1784,7 +1786,7 @@ export default function TaskBoard() {
                             type="button"
                             onClick={() => setActiveProjectId(p.id)}
                             aria-label={`Open project ${p.name}: ${pendingCount} active, ${completedCount} completed`}
-                            className="w-full text-left bg-[#FCFBF9] rounded-[22px] p-4 border border-[#1C1917]/[0.06] shadow-2xs flex flex-col justify-between cursor-pointer hover:border-[#2D6A4F]/40 hover:shadow-xs transition-all group"
+                            className={cn(cardClass({ size: "sm", interactive: true }), "w-full text-left p-4 flex flex-col justify-between hover:shadow-xs group")}
                           >
                             <span className="flex items-center gap-3 min-w-0 w-full">
                               <span
@@ -1818,7 +1820,7 @@ export default function TaskBoard() {
               </div>
             ) : (
               /* History Tab Content */
-              <div className="bg-[#FCFBF9] rounded-[28px] p-6 border border-[#1C1917]/[0.06] shadow-xs">
+              <div className={cn(cardClass({ size: "lg" }), "p-6")}>
                 {historyGroups.length === 0 ? (
                   <div className="text-center py-10">
                     <CheckCircle2 className="w-10 h-10 text-[#2D6A4F] mx-auto mb-2 opacity-60" />
@@ -1846,7 +1848,7 @@ export default function TaskBoard() {
                             return (
                               <div
                                 key={task.id}
-                                className="bg-[#F6F3EC] rounded-[22px] p-3.5 border border-[#1C1917]/[0.04] flex items-center gap-3.5"
+                                className="bg-[#F6F3EC] rounded-[20px] p-3.5 border border-[#1C1917]/[0.04] flex items-center gap-3.5"
                               >
                                 <div className="w-12 h-12 rounded-xl overflow-hidden relative shrink-0 shadow-2xs bg-[#EFECE4]">
                                   <img
@@ -1893,7 +1895,7 @@ export default function TaskBoard() {
           {/* ── RIGHT 4 COLUMNS: Sticky Focus Engine & Rituals (image_49d72c.jpg) ── */}
           <div className="col-span-4 space-y-5 lg:sticky lg:top-20">
             {/* 1. Vertical Dark Espresso "Circadian Focus Engine" Timer Card */}
-            <div className="bg-[#191D1A] rounded-[28px] p-5 text-white shadow-xl relative overflow-hidden">
+            <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-white p-5 relative overflow-hidden")}>
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="bg-[#2D6A4F]/40 border border-[#6EE7B7]/25 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7]" />
@@ -1970,7 +1972,7 @@ export default function TaskBoard() {
               <button
                 type="button"
                 onClick={toggleFlowTimer}
-                className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] cursor-pointer"
+                className={cn(buttonClass({ variant: "accent" }), "w-full gap-2")}
               >
                 {isTimerRunning ? (
                   <>
@@ -1995,7 +1997,7 @@ export default function TaskBoard() {
             </div>
 
             {/* 2. Daily Rituals 2×2 Photo-Backed Overlay Grid */}
-            <div className="bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs">
+            <div className={cn(cardClass({ size: "lg" }), "p-5")}>
               <div className="flex items-center justify-between mb-3.5">
                 <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
                   DAILY NON-NEGOTIABLES
@@ -2017,7 +2019,7 @@ export default function TaskBoard() {
                     aria-checked={Boolean(rituals[ritual.id])}
                     onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggleRitual(ritual.id); } }}
                     onClick={() => toggleRitual(ritual.id)}
-                      className="bg-[#FCFBF9] hover:bg-[#F6F3EC] dark:bg-[#141916] dark:hover:bg-[#1C221E] p-3.5 rounded-[22px] border border-[#1C1917]/[0.08] dark:border-white/[0.08] shadow-2xs cursor-pointer transition-all flex flex-col justify-between min-h-[118px] group"
+                      className={cn(cardClass({ size: "sm", interactive: true }), "p-3.5 flex flex-col justify-between min-h-[118px] group")}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 border border-[#1C1917]/10 dark:border-white/10 bg-stone-100 dark:bg-[#1C221E] shadow-2xs">
@@ -2058,7 +2060,7 @@ export default function TaskBoard() {
             </div>
 
             {/* 3. 3-Column Execution Metrics Mini-Card */}
-            <div className="bg-[#FCFBF9] rounded-[24px] p-4 border border-[#1C1917]/[0.06] shadow-xs grid grid-cols-3 gap-2 text-center">
+            <div className={cn(cardClass({ size: "md" }), "p-4 grid grid-cols-3 gap-2 text-center")}>
               <div className="bg-[#F6F3EC] rounded-2xl p-2.5">
                 <div className="text-xs font-bold uppercase text-[#6B645A]">TASKS DONE</div>
                 <div className="text-lg font-bold text-[#1C1917] mt-0.5">
@@ -2154,7 +2156,7 @@ function HistoryRowActions({
         type="button"
         aria-label={`Mark not done: ${task.title}`}
         title="Mark not done"
-        className="w-11 h-11 rounded-full text-[#6B645A] hover:text-[#1C1917] hover:bg-[#EFECE4] flex items-center justify-center transition-colors cursor-pointer"
+        className="press w-11 h-11 rounded-full text-[#6B645A] hover:text-[#1C1917] hover:bg-[#EFECE4] flex items-center justify-center cursor-pointer"
       >
         <RotateCcw className="w-4 h-4" />
       </button>
@@ -2163,7 +2165,7 @@ function HistoryRowActions({
         type="button"
         aria-label={`Delete task: ${task.title}`}
         title="Delete task"
-        className="w-11 h-11 rounded-full text-[#6B645A] hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer"
+        className="press w-11 h-11 rounded-full text-[#6B645A] hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
       >
         <Trash2 className="w-4 h-4" />
       </button>
@@ -2212,7 +2214,7 @@ function ConfirmDeleteProjectSheet({
             type="button"
             onClick={onClose}
             data-autofocus
-            className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex-1 min-h-11 rounded-full text-sm font-semibold cursor-pointer"
+            className={cn(buttonClass({ variant: "soft", size: "md" }), "flex-1")}
           >
             Cancel
           </button>
@@ -2221,7 +2223,7 @@ function ConfirmDeleteProjectSheet({
             onClick={confirm}
             disabled={busy}
             aria-busy={busy}
-            className="bg-[#C94A38] hover:bg-[#B23D2D] text-white flex-1 min-h-11 rounded-full text-sm font-semibold shadow-md active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="press bg-[#C94A38] hover:bg-[#B23D2D] text-white flex-1 min-h-11 rounded-full text-sm font-semibold shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {busy ? "Deleting…" : "Delete"}
           </button>
@@ -2324,7 +2326,7 @@ function TaskCardItem({
           <button
             onClick={() => onFocus(task)}
             type="button"
-            className="w-11 h-11 rounded-full bg-[#191D1A] hover:bg-[#2D6A4F] text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0"
+            className="press w-11 h-11 rounded-full bg-[#191D1A] hover:bg-[#2D6A4F] text-white flex items-center justify-center cursor-pointer shadow-2xs shrink-0"
             title="Focus on task"
             aria-label={`Start focus: ${task.title}`}
           >
@@ -2351,7 +2353,7 @@ function TaskCardItem({
           type="button"
           aria-label={`Delete task: ${task.title}`}
           title="Delete task"
-          className="w-11 h-11 rounded-full text-[#6B645A] hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          className="press w-11 h-11 rounded-full text-[#6B645A] hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer shrink-0"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
@@ -2455,7 +2457,7 @@ function TaskComposerModal({
             form="task-composer-form"
             disabled={!title.trim() || submitting}
             aria-busy={submitting}
-            className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3.5 text-sm font-semibold shadow-md transition-all active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="press w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3.5 text-sm font-semibold shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {submitting ? "Saving…" : initialTask ? "Save changes" : "Add task"}
           </button>
@@ -2471,7 +2473,7 @@ function TaskComposerModal({
     >
       <form id="task-composer-form" onSubmit={handleSubmit} className="space-y-4">
           {/* 1. Task title input with photo preview */}
-        <div className="bg-[#F6F3EC] rounded-[22px] p-3.5 flex items-center justify-between gap-3 border border-[#1C1917]/[0.06]">
+        <div className="bg-[#F6F3EC] rounded-[20px] p-3.5 flex items-center justify-between gap-3 border border-[#1C1917]/[0.06]">
           <div className="min-w-0 flex-1">
             <label htmlFor="task-composer-title" className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block">
               TASK
@@ -2661,7 +2663,7 @@ function TaskComposerModal({
                 aria-label="Decrease focus target"
                 onClick={() => setFocusBlocks((prev) => Math.max(1, prev - 1))}
                 disabled={focusBlocks <= 1}
-                className="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold text-[#57534E] hover:bg-[#EFECE4] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="press w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold text-[#57534E] hover:bg-[#EFECE4] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 -
               </button>
@@ -2673,7 +2675,7 @@ function TaskComposerModal({
                 aria-label="Increase focus target"
                 onClick={() => setFocusBlocks((prev) => Math.min(6, prev + 1))}
                 disabled={focusBlocks >= 6}
-                className="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold text-[#57534E] hover:bg-[#EFECE4] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="press w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold text-[#57534E] hover:bg-[#EFECE4] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 +
               </button>
@@ -2721,7 +2723,7 @@ function AddProjectModal({
           <button
             type="button"
             onClick={onClose}
-            className="bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] flex-1 min-h-11 rounded-full text-xs font-semibold cursor-pointer"
+            className={cn(buttonClass({ variant: "soft" }), "flex-1")}
           >
             Cancel
           </button>
@@ -2730,7 +2732,7 @@ function AddProjectModal({
             onClick={submit}
             disabled={!name.trim() || saving}
             aria-busy={saving}
-            className="bg-[#C94A38] hover:bg-[#B23D2D] text-white flex-1 min-h-11 rounded-full text-xs font-semibold shadow-md active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className={cn(buttonClass({ variant: "accent" }), "flex-1")}
           >
             {saving ? "Creating…" : "Create project"}
           </button>
