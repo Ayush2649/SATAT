@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { AlertTriangle, Pencil, Plus, X } from "lucide-react";
+import { AlertTriangle, Loader2, Pencil, Plus, Sparkles, X } from "lucide-react";
+import { notifyAiLimit } from "@/lib/ai/limitPrompt";
 import { INDIAN_FOOD_DATABASE } from "@/lib/ai/nutrition/database";
 import { amountLabel, dishBreakdown, leanerTip, leanerTipText, perPieceLine } from "@/lib/nutrition/dish-breakdown";
 import { DishMacroBar, DishMacroText } from "@/components/diet/DishMacroLine";
-import { changeComponentUnit, componentGrams, componentNutrition, componentNutritionIssue, RECIPE_NAMES, recipeNutrition, replaceComponent, summarizeComponents, UNKNOWN_MICROS, type ScanComponent, type Nutrition, type NutrientKey, type ScanSuggestion } from "@/lib/nutrition/scan-review";
+import { applyDishEstimate, dishEstimateQuery, changeComponentUnit, componentGrams, componentNutrition, componentNutritionIssue, RECIPE_NAMES, recipeNutrition, replaceComponent, summarizeComponents, UNKNOWN_MICROS, type ScanComponent, type Nutrition, type NutrientKey, type ScanSuggestion } from "@/lib/nutrition/scan-review";
 
 const nutrientLabels: Record<NutrientKey, string> = { vitaminAMcg: "Vitamin A (µg)", vitaminCMg: "Vitamin C (mg)", calciumMg: "Calcium (mg)", ironMg: "Iron (mg)", potassiumMg: "Potassium (mg)" };
 const fields: { key: keyof Nutrition; label: string }[] = [{ key: "calories", label: "Calories" }, { key: "proteinG", label: "Protein (g)" }, { key: "carbsG", label: "Carbs (g)" }, { key: "fatG", label: "Fat (g)" }];
@@ -112,11 +113,11 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
           {editing.row.reviewNote && <p role="status" className="flex items-start gap-2 rounded-xl border border-[#B45309]/40 bg-[#FEF3C7] px-3 py-2 text-xs font-medium text-[#78350F]"><AlertTriangle aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{editing.row.reviewNote} Fix the name or amount if needed, then tap Confirm dish.</span></p>}
           {editing.row.memoryNote && <p className="text-xs text-[var(--satat-text-secondary)]">{editing.row.memoryNote}</p>}
           <FoodForm row={editing.row} index={editing.index ?? rows.length} onChange={row => setEditing({ ...editing, row })} />
-          <div className="flex items-center justify-between gap-3">
-            {editing.index !== null ? <button type="button" className="min-h-11 text-xs text-[#B8432F] underline" onClick={() => { onChange(rows.filter(row => row.id !== editing.row.id)); close(); }}>Remove dish</button> : <span />}
-            <div className="flex gap-2">
-              <button type="button" onClick={close} className="min-h-11 px-3 text-sm">Cancel</button>
-              <button type="button" onClick={save} disabled={!summarizeComponents([editing.row]).complete} className="min-h-11 rounded-full bg-[#2D6A4F] px-4 text-sm font-semibold text-white disabled:opacity-40">{editing.index === null ? "Add food" : editing.row.reviewNote ? "Confirm dish" : "Save changes"}</button>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            {editing.index !== null ? <button type="button" className="press min-h-11 text-xs font-semibold text-[#B8432F] underline" onClick={() => { onChange(rows.filter(row => row.id !== editing.row.id)); close(); }}>Remove dish</button> : <span />}
+            <div className="ml-auto flex gap-2">
+              <button type="button" onClick={close} className="press min-h-11 rounded-full px-3 text-sm font-semibold">Cancel</button>
+              <button type="button" onClick={save} disabled={!summarizeComponents([editing.row]).complete} className="press min-h-11 rounded-full bg-[#2D6A4F] px-4 text-sm font-bold text-white disabled:opacity-40">{editing.index === null ? "Add food" : editing.row.reviewNote ? "Confirm dish" : "Save changes"}</button>
             </div>
           </div>
         </div>
@@ -133,6 +134,31 @@ function FoodForm({ row, index, onChange }: { row: ScanComponent; index: number;
   const perUnitBasis = countedUnit && !row.per100g && !!row.perUnit;
   const labelValues = perUnitBasis ? row.perUnit!.values : row.per100g;
   const emptyNutrition: Nutrition = { calories: NaN, proteinG: NaN, carbsG: NaN, fatG: NaN };
+  const query = dishEstimateQuery(row);
+  const [estimating, setEstimating] = useState(false);
+  const [estimateError, setEstimateError] = useState("");
+  // The question being answered; a reply for an older name or amount is dropped.
+  const pending = useRef<string | null>(null);
+  useEffect(() => { setEstimateError(""); }, [query]);
+  const estimate = async () => {
+    if (!query || estimating) return;
+    pending.current = query;
+    setEstimating(true);
+    setEstimateError("");
+    try {
+      const res = await fetch("/api/estimate-meal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dishName: query }) });
+      notifyAiLimit(res);
+      const data = await res.json();
+      if (pending.current !== query) return;
+      const next = !data.error && applyDishEstimate(row, { calories: Number(data.calories), proteinG: Number(data.proteinG), carbsG: Number(data.carbsG), fatG: Number(data.fatG), fiberG: Number(data.fiberG) || 0 }, data.verified === true);
+      if (next) onChange({ ...next, portionSource: "user" });
+      else setEstimateError(data.code === "AI_LIMIT" ? `${data.error} Enter the nutrition below for now.` : "Could not estimate this dish. Enter the nutrition below or try again.");
+    } catch {
+      if (pending.current === query) setEstimateError("Could not estimate this dish. Enter the nutrition below or try again.");
+    } finally {
+      if (pending.current === query) { pending.current = null; setEstimating(false); }
+    }
+  };
   return (
     <div className="space-y-3">
       <datalist id="scan-food-references">{Array.from(new Set([...RECIPE_NAMES, ...INDIAN_FOOD_DATABASE.map(food => food.name)])).map(name => <option key={name} value={name} />)}</datalist>
@@ -149,6 +175,15 @@ function FoodForm({ row, index, onChange }: { row: ScanComponent; index: number;
         <span className="mt-1 block font-normal text-[var(--satat-text-secondary)]">Optional: use a scale or label. This changes the weight conversion for this dish only.</span>
       </label>}
       {missingNutrition && <p role="status" className="text-xs text-[var(--satat-brand)]">{componentNutritionIssue(row)}</p>}
+      {missingNutrition && query && <div className="space-y-1.5">
+        <button type="button" onClick={estimate} disabled={estimating} aria-busy={estimating}
+          className="press whitespace-nowrap inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#2D6A4F] px-4 text-xs font-bold text-white disabled:opacity-60">
+          {estimating ? <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" /> : <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />}
+          {estimating ? "Estimating…" : "Estimate nutrition"}
+        </button>
+        {estimateError && <p role="alert" className="text-xs text-[#B8432F]">{estimateError}</p>}
+      </div>}
+      {!missingNutrition && /estimate · check/.test(row.source) && <p className="text-xs text-[var(--satat-text-secondary)]">{row.source}. Change the amount and the macros follow.</p>}
       <details open={missingNutrition} className="text-[var(--satat-text-secondary)]">
         <summary className="cursor-pointer text-xs underline">Nutrition &amp; recipe details</summary>
         <div className="space-y-3 pt-3">
