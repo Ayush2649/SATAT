@@ -88,7 +88,7 @@ export function StepFocus({
                 onClick={() => handleSelect(opt.id)}
                 aria-label={opt.ariaLabel}
                 aria-pressed={isSelected}
-                className={`rounded-[26px] p-3.5 text-left border-2 transition-all flex flex-col justify-between relative cursor-pointer active:scale-[0.98] ${
+                className={`rounded-[26px] p-3.5 text-left border-2 press press-soft flex flex-col justify-between relative cursor-pointer ${
                   isSelected
                     ? "bg-[#191D1A] text-[#FCFBF9] border-[#E05A47] shadow-[0_16px_36px_rgba(25,29,26,0.22)] ring-2 ring-[#E05A47]/25"
                     : "bg-[#FCFBF9] text-[#1C1917] border-[#1C1917]/[0.06] hover:border-[#1C1917]/20 shadow-xs"
@@ -167,7 +167,7 @@ export function StepFocus({
           disabled={!selected || isSaving}
           aria-label="Continue"
           aria-describedby={!selected ? "focus-continue-reason" : undefined}
-          className="w-12 h-12 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center disabled:opacity-40 shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
+          className="w-12 h-12 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white flex items-center justify-center disabled:opacity-40 shadow-sm press cursor-pointer shrink-0"
         >
           <ArrowRight className="w-5 h-5" />
           <span className="sr-only">Continue</span>

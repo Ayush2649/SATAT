@@ -125,7 +125,7 @@ export function StepDiet({
                 key={opt.id}
                 type="button"
                 onClick={() => handleSelectPattern(opt.id)}
-                className={`w-full text-left rounded-[24px] p-3 sm:p-3.5 transition-all flex items-center gap-3.5 relative overflow-hidden cursor-pointer active:scale-[0.99] ${
+                className={`w-full text-left rounded-[24px] p-3 sm:p-3.5 press press-soft flex items-center gap-3.5 relative overflow-hidden cursor-pointer ${
                   isSelected
                     ? "bg-[#191D1A] text-[#FCFBF9] shadow-md border-2 border-[#E05A47]"
                     : "bg-[#FCFBF9] text-[#1C1917] border border-[#1C1917]/[0.06] shadow-xs hover:border-stone-300"
@@ -214,7 +214,7 @@ export function StepDiet({
                   key={tag}
                   type="button"
                   onClick={() => handleToggleAvoidance(tag)}
-                  className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-xs press cursor-pointer ${
                     isChecked
                       ? "bg-[#2D6A4F] text-white font-semibold shadow-xs"
                       : "bg-[#FCFBF9] text-[#57534E] border border-stone-200/70 hover:border-stone-300"
@@ -244,7 +244,7 @@ export function StepDiet({
           onClick={() => onNext()}
           disabled={isSaving}
           aria-label="Continue"
-          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer shrink-0"
+          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-bold shadow-sm hover:shadow-md press whitespace-nowrap flex items-center gap-2 cursor-pointer shrink-0"
         >
           <span>Continue</span>
           <ArrowRight className="w-4 h-4" />

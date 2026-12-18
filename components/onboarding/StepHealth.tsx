@@ -85,7 +85,7 @@ export function StepHealth({
             return (
               <label
                 key={opt.id}
-                className={`flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-[22px] transition-all cursor-pointer active:scale-[0.99] border-2 focus-within:ring-2 focus-within:ring-[#2D6A4F] focus-within:ring-offset-2 ${
+                className={`flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-[22px] press press-soft cursor-pointer border-2 focus-within:ring-2 focus-within:ring-[#2D6A4F] focus-within:ring-offset-2 ${
                   isNoneOption ? "mt-3" : ""
                 } ${
                   isChecked
@@ -151,7 +151,7 @@ export function StepHealth({
           onClick={() => onNext()}
           disabled={!hasSelection || isSaving}
           aria-describedby={!hasSelection ? "health-continue-reason" : undefined}
-          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-5 py-3 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 shadow-sm hover:shadow-md transition-all active:scale-95 disabled:opacity-40 cursor-pointer shrink-0"
+          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full min-h-11 px-5 py-3 text-xs font-bold whitespace-nowrap flex items-center gap-1.5 shadow-sm hover:shadow-md press disabled:opacity-40 cursor-pointer shrink-0"
         >
           <span>Build my plan</span>
           <ArrowRight className="w-4 h-4" />

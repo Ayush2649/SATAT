@@ -7,7 +7,7 @@ import type { PricingPlan } from "@/lib/pricing";
 import { formatUntil, type PassId, type ProStatus } from "@/lib/billing/passes";
 import { buyPass } from "@/lib/billing/checkout";
 
-const BUTTON = "inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2D6A4F]";
+const BUTTON = "press whitespace-nowrap inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2D6A4F]";
 
 type Billing = { signedIn: boolean; paymentsReady: boolean } & Partial<ProStatus>;
 type Dialog = { kind: "soon" } | { kind: "done"; title: string; body: string };

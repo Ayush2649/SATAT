@@ -139,7 +139,7 @@ export function StepWorkoutRhythm({
           <button
             type="button"
             onClick={() => handleToggleInclude(true)}
-            className={`p-3.5 rounded-[20px] text-left border-2 transition-all cursor-pointer flex items-center gap-3 ${
+            className={`p-3.5 rounded-[20px] text-left border-2 press press-soft cursor-pointer flex items-center gap-3 ${
               includeWorkouts
                 ? "bg-[#191D1A] text-white border-[#E05A47] shadow-sm"
                 : "bg-[#FCFBF9] text-[#1C1917] border-stone-200/70 hover:border-stone-300"
@@ -165,7 +165,7 @@ export function StepWorkoutRhythm({
           <button
             type="button"
             onClick={() => handleToggleInclude(false)}
-            className={`p-3.5 rounded-[20px] text-left border-2 transition-all cursor-pointer flex items-center gap-3 ${
+            className={`p-3.5 rounded-[20px] text-left border-2 press press-soft cursor-pointer flex items-center gap-3 ${
               !includeWorkouts
                 ? "bg-[#191D1A] text-white border-[#E05A47] shadow-sm"
                 : "bg-[#FCFBF9] text-[#1C1917] border-stone-200/70 hover:border-stone-300"
@@ -204,7 +204,7 @@ export function StepWorkoutRhythm({
                       key={opt.days}
                       type="button"
                       onClick={() => updateFormField("workoutDaysPerWeek", opt.days)}
-                      className={`rounded-[18px] p-3 text-center transition-all cursor-pointer ${
+                      className={`rounded-[18px] p-3 text-center press press-soft cursor-pointer ${
                         isSelected
                           ? "bg-[#C94A38] text-white shadow-md font-bold scale-[1.02]"
                           : "bg-[#FCFBF9] text-[#1C1917] border border-[#1C1917]/[0.06] hover:border-stone-300 font-medium"
@@ -243,7 +243,7 @@ export function StepWorkoutRhythm({
                       key={opt.id}
                       type="button"
                       onClick={() => updateFormField("availableTrainingTimeMinutes", opt.id)}
-                      className={`px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-full text-xs press cursor-pointer ${
                         isSelected
                           ? "bg-[#191D1A] text-white font-semibold shadow-xs"
                           : "bg-[#FCFBF9] text-[#57534E] border border-stone-200/70 hover:border-stone-300"
@@ -270,7 +270,7 @@ export function StepWorkoutRhythm({
                       key={opt.id}
                       type="button"
                       onClick={() => updateFormField("preferredTrainingWindow", opt.id)}
-                      className={`p-2 rounded-[18px] text-center border transition-all cursor-pointer flex flex-col items-center overflow-hidden ${
+                      className={`p-2 rounded-[18px] text-center border press press-soft cursor-pointer flex flex-col items-center overflow-hidden ${
                         isSelected
                           ? "bg-[#191D1A] text-white border-[#E05A47] shadow-xs"
                           : "bg-[#FCFBF9] text-[#1C1917] border-stone-200/70 hover:border-stone-300"
@@ -311,7 +311,7 @@ export function StepWorkoutRhythm({
                       key={opt.id}
                       type="button"
                       onClick={() => updateFormField("trainingExperience", opt.id)}
-                      className={`p-2.5 rounded-[18px] text-left border transition-all cursor-pointer flex flex-col justify-between overflow-hidden ${
+                      className={`p-2.5 rounded-[18px] text-left border press press-soft cursor-pointer flex flex-col justify-between overflow-hidden ${
                         isSelected
                           ? "bg-[#191D1A] text-white border-[#E05A47] shadow-xs"
                           : "bg-[#FCFBF9] text-[#1C1917] border-stone-200/70 hover:border-stone-300"
@@ -418,7 +418,7 @@ export function StepWorkoutRhythm({
           onClick={() => onNext()}
           disabled={isSaving}
           aria-label="Continue"
-          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-semibold shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer shrink-0"
+          className="bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full px-6 py-3.5 text-xs font-bold shadow-sm hover:shadow-md press whitespace-nowrap flex items-center gap-2 cursor-pointer shrink-0"
         >
           <span>Continue</span>
           <ArrowRight className="w-4 h-4" />

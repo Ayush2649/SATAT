@@ -69,7 +69,7 @@ export default function Under18TerminalPage() {
         <button
           type="button"
           onClick={() => router.replace(wrongAgeReturnUrl(window.location.search))}
-          className="w-full min-h-11 flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-sm font-semibold transition-all"
+          className="press whitespace-nowrap w-full min-h-12 flex items-center justify-center space-x-2 px-5 rounded-full text-sm font-bold"
           style={{
             background: "var(--surface-2)",
             color: "var(--text-1)",
@@ -87,7 +87,7 @@ export default function Under18TerminalPage() {
               await signOut({ callbackUrl: "/" });
               window.location.href = "/";
             }}
-            className="flex-1 min-h-11 flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-sm font-medium transition-all"
+            className="press whitespace-nowrap flex-1 min-h-12 flex items-center justify-center space-x-2 px-5 rounded-full text-sm font-bold"
             style={{
               background: "var(--surface-2)",
               color: "var(--text-1)",
@@ -101,7 +101,7 @@ export default function Under18TerminalPage() {
             href="https://www.eatright.org/food/nutrition/dietary-guidelines-and-myplate"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 min-h-11 flex items-center justify-center space-x-2 py-3 px-4 rounded-xl text-sm font-medium transition-all text-center"
+            className="press whitespace-nowrap flex-1 min-h-12 flex items-center justify-center space-x-2 px-5 rounded-full text-sm font-bold text-center"
             style={{
               background: "var(--surface-2)",
               color: "var(--text-2)",
