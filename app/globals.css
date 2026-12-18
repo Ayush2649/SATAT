@@ -1047,3 +1047,14 @@ code, pre, kbd, samp, .slashed-zero { font-variant-numeric: slashed-zero; }
     rgb(var(--scrim-rgb) / 0) 100%);
 }
 .scrim-down { --scrim-dir: to bottom; }
+
+/* Button labels never break onto two lines. Applies to every button whose content is a
+   label (text, icons, inline spans). Card-style buttons (left-aligned, or holding block
+   content such as a title and a description) keep normal wrapping. A utility class still overrides this. */
+@layer base {
+  button:not(.text-left):not(:has(div, p, h1, h2, h3, h4, h5, h6, ul, ol, dl, img, picture, video, input, textarea, select, table)),
+  [role="button"]:not(.text-left):not(:has(div, p, h1, h2, h3, h4, h5, h6, ul, ol, dl, img, picture, video, input, textarea, select, table)),
+  a[class*="rounded-full"][class*="px-"]:not(:has(div, p, h1, h2, h3, h4, img)) {
+    white-space: nowrap;
+  }
+}
