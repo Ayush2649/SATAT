@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
 import { AlertCircle, Footprints, Loader2, RefreshCw } from "lucide-react";
+import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
 import Sheet from "@/components/ui/Sheet";
 import { useToast } from "@/components/ui/Toast";
 import { todayString } from "@/lib/utils";
@@ -75,12 +76,8 @@ export function fetchDaySteps(date: string, fetchImpl: typeof fetch = fetch): Pr
   return load;
 }
 
-const CARD = "bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs";
 const EYEBROW = "text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]";
 const MUTED = "text-xs text-[#57534E] dark:text-[#9CA39E]";
-const ACTION = "min-h-11 px-4 inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-colors";
-const ACTION_PRIMARY = `${ACTION} bg-[#2D6A4F] text-white hover:bg-[#24573F]`;
-const ACTION_QUIET = `${ACTION} border border-[#1C1917]/15 dark:border-white/15 text-[#1C1917] dark:text-[#F4F1EA] hover:bg-[#1C1917]/[0.04] dark:hover:bg-white/[0.06]`;
 
 /** The card itself, with no data fetching. Exported for tests. */
 export function StepsCardView({
@@ -98,30 +95,30 @@ export function StepsCardView({
 
   if (state.status === "loading") {
     return (
-      <section aria-label="Steps" className={CARD}>
+      <Card as="section" size="lg" aria-label="Steps" className="p-5">
         {header()}
         <div role="status" aria-label="Loading steps" className="flex items-center gap-2 py-3">
           <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin text-[#57534E] dark:text-[#9CA39E]" />
           <span className={MUTED}>Loading steps…</span>
         </div>
-      </section>
+      </Card>
     );
   }
 
   if (state.status === "error") {
     return (
-      <section aria-label="Steps" className={CARD}>
+      <Card as="section" size="lg" aria-label="Steps" className="p-5">
         {header()}
         <div role="alert" className="flex flex-wrap items-center gap-3">
           <span className="flex-1 min-w-[140px] inline-flex items-center gap-2 text-xs font-semibold text-[#B8432F]">
             <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
             Couldn&apos;t load steps
           </span>
-          <button type="button" onClick={onRetry} className={ACTION_QUIET}>
+          <Button variant="quiet" onClick={onRetry}>
             <RefreshCw aria-hidden="true" className="w-3.5 h-3.5" /> Retry
-          </button>
+          </Button>
         </div>
-      </section>
+      </Card>
     );
   }
 
@@ -129,26 +126,26 @@ export function StepsCardView({
 
   if (source === null && isFuture) {
     return (
-      <section aria-label="Steps" className={CARD}>
+      <Card as="section" size="lg" aria-label="Steps" className="p-5">
         {header()}
         <p className={MUTED}>This day hasn&apos;t happened yet.</p>
-      </section>
+      </Card>
     );
   }
 
   if (source === null) {
     return (
-      <section aria-label="Steps" className={CARD}>
+      <Card as="section" size="lg" aria-label="Steps" className="p-5">
         {header()}
         <p className="text-sm font-semibold text-[#1C1917] dark:text-[#F4F1EA]">No steps yet</p>
         <p className={`${MUTED} mt-1`}>
           {isToday ? "Add today's steps, or connect a watch to fill this in for you." : "Nothing was recorded for this day."}
         </p>
         <div className="flex flex-wrap gap-2 mt-3">
-          <button type="button" onClick={onAdd} className={ACTION_PRIMARY}>Add steps</button>
-          <Link href="/dashboard/settings#health-sync" className={ACTION_QUIET}>Connect a watch</Link>
+          <Button onClick={onAdd}>Add steps</Button>
+          <Button href="/dashboard/settings#health-sync" variant="quiet">Connect a watch</Button>
         </div>
-      </section>
+      </Card>
     );
   }
 
@@ -159,7 +156,7 @@ export function StepsCardView({
     : null;
 
   return (
-    <section aria-label="Steps" className={CARD}>
+    <Card as="section" size="lg" aria-label="Steps" className="p-5">
       {header(
         <span className="text-xs font-semibold text-[#2D6A4F] dark:text-[#34D399]">
           {source === "watch" ? "From your watch" : "Entered by you"}
@@ -171,7 +168,7 @@ export function StepsCardView({
           <span className="text-sm font-semibold text-[#57534E] dark:text-[#9CA39E]">/ {fmt(goal)}</span>
         </p>
         {editable && !isFuture && (
-          <button type="button" onClick={onAdd} className={ACTION_QUIET}>Edit</button>
+          <Button variant="quiet" onClick={onAdd}>Edit</Button>
         )}
       </div>
       <div className="flex items-center gap-3 mt-3">
@@ -192,7 +189,7 @@ export function StepsCardView({
         {reached && updated && " · "}
         {updated && <>Updated {updated}</>}
       </p>
-    </section>
+    </Card>
   );
 }
 

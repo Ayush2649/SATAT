@@ -1,0 +1,96 @@
+/* SATAT motion rules.
+   Three springs, sampled from a damped spring so movement settles the way
+   native iOS controls do. Older browsers get a plain curve. */
+:root {
+  --spring-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-snappy: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --spring-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --press-scale: 0.96;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring-soft: linear(0, 0.11, 0.31, 0.503, 0.657, 0.771, 0.85, 0.904, 0.939, 0.962, 0.976, 0.985, 0.991, 0.994, 0.997, 0.998, 1);
+    --spring-snappy: linear(0, 0.091, 0.279, 0.482, 0.658, 0.794, 0.89, 0.952, 0.988, 1.006, 1.014, 1.015, 1.013, 1.01, 1.007, 1.005, 1.003, 1.001, 1);
+    --spring-bouncy: linear(0, 0.133, 0.405, 0.682, 0.895, 1.026, 1.085, 1.094, 1.076, 1.049, 1.024, 1.006, 0.995, 0.991, 0.991, 0.993, 0.996, 0.998, 1, 1.001, 1);
+  }
+}
+
+/* Press feedback: shrinks quickly under the finger, springs back on release. */
+.press {
+  transition:
+    transform 420ms var(--spring-bouncy),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 220ms ease,
+    opacity 160ms ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+}
+.press:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(var(--press-scale));
+  transition-duration: 90ms, 160ms, 160ms, 160ms, 220ms, 160ms;
+  transition-timing-function: ease-out, ease, ease, ease, ease, ease;
+}
+/* Large surfaces move less, or they look like they are collapsing. */
+.press-soft { --press-scale: 0.985; }
+
+/* Cards arriving on a screen: rise a little and fade in, one after another.
+   Set --i on each item for the stagger. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.rise-in {
+  animation: rise-in 520ms var(--spring-soft) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* Bottom sheet: springs up from the bottom edge on phones; fades and
+   scales in as a dialog on larger screens. */
+@keyframes sheet-rise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes sheet-pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.sheet-panel { animation: sheet-rise 480ms var(--spring-snappy) both; }
+.sheet-panel[data-variant="dialog"] { animation: sheet-pop 320ms var(--spring-snappy) both; }
+@media (min-width: 640px) {
+  .sheet-panel { animation: sheet-pop 320ms var(--spring-snappy) both; }
+}
+.sheet-panel[data-dragging="true"] { animation: none; transition: none; }
+.sheet-panel[data-settling="true"] { animation: none; transition: transform 380ms var(--spring-snappy); }
+
+.sheet-grabber {
+  touch-action: none;
+  cursor: grab;
+}
+.sheet-grabber:active { cursor: grabbing; }
+@media (min-width: 640px) {
+  .sheet-grabber { display: none; }
+}
+
+/* Segmented control thumb slides between options. */
+.segmented-thumb { transition: transform 420ms var(--spring-snappy); }
+
+/* Progress bars fill with a soft spring. */
+.fill-spring { transition: width 700ms var(--spring-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .press,
+  .press:active:not(:disabled):not([aria-disabled="true"]) { transform: none; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease; }
+  .rise-in,
+  .sheet-panel,
+  .sheet-panel[data-variant="dialog"] { animation: none; }
+  .sheet-panel[data-settling="true"],
+  .segmented-thumb,
+  .fill-spring { transition: none; }
+}
+
+/* Once a sheet has arrived (or been dragged) its entrance never replays. */
+.sheet-panel[data-entered="true"] { animation: none; }

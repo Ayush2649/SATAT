@@ -1,10 +1,12 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useState } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSheet, type SheetControls } from "@/lib/useSheet";
+import { dragOffset, releaseVelocity, shouldDismiss } from "@/lib/ui/sheetDrag";
+import { haptic } from "@/lib/ui/haptics";
 
 /**
  * The one popup shell for the app.
@@ -13,6 +15,8 @@ import { useSheet, type SheetControls } from "@/lib/useSheet";
  * keyboard opens it sits directly on top of the keyboard (iOS and Android),
  * the body scrolls, and the footer (primary action) stays visible.
  * Larger screens: a centred dialog.
+ * On phones it springs up from the bottom and can be dragged down by its
+ * grabber or header to close.
  *
  * Behaviour (Escape, Back button, focus trap, scroll lock) comes from useSheet.
  * Mark the field that should get focus on desktop with `data-autofocus`;
@@ -90,10 +94,74 @@ function SheetInner({
   const label = ariaLabel ?? (typeof title === "string" ? title : undefined);
   const isSheet = variant === "sheet";
 
+  // Drag down to dismiss (phones only). Styles are written straight to the
+  // elements so the sheet tracks the finger without re-rendering.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ startY: number; lastY: number; lastT: number; velocity: number; height: number } | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
+
+  const canDrag = () =>
+    isSheet && typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches;
+
+  const onDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    const panel = panelRef.current;
+    if (!panel || !canDrag() || closeTimer.current) return;
+    if ((e.target as HTMLElement).closest("button, a, input, textarea, select")) return;
+    drag.current = { startY: e.clientY, lastY: e.clientY, lastT: e.timeStamp, velocity: 0, height: panel.offsetHeight };
+    panel.dataset.entered = "true";
+    panel.dataset.dragging = "true";
+    delete panel.dataset.settling;
+    if (backdropRef.current) backdropRef.current.style.animation = "none";
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not supported */ }
+  };
+
+  const onDragMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    const panel = panelRef.current;
+    if (!d || !panel) return;
+    const dt = e.timeStamp - d.lastT;
+    if (dt > 0) d.velocity = (e.clientY - d.lastY) / dt;
+    d.lastY = e.clientY;
+    d.lastT = e.timeStamp;
+    const offset = dragOffset(e.clientY - d.startY);
+    panel.style.transform = `translateY(${offset}px)`;
+    if (backdropRef.current && d.height > 0) {
+      backdropRef.current.style.opacity = String(1 - Math.min(1, Math.max(0, offset) / d.height) * 0.7);
+    }
+  };
+
+  const onDragEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    const panel = panelRef.current;
+    drag.current = null;
+    if (!d || !panel) return;
+    delete panel.dataset.dragging;
+    panel.dataset.settling = "true";
+    const backdrop = backdropRef.current;
+    if (backdrop) backdrop.style.transition = "opacity 260ms ease";
+    const cancelled = e.type === "pointercancel";
+    if (!cancelled && shouldDismiss({ distance: e.clientY - d.startY, velocity: releaseVelocity(d.velocity, e.timeStamp - d.lastT), height: d.height })) {
+      haptic("tap");
+      panel.style.transform = "translateY(100%)";
+      if (backdrop) backdrop.style.opacity = "0";
+      closeTimer.current = setTimeout(onClose, 240);
+    } else {
+      panel.style.transform = "translateY(0)";
+      if (backdrop) backdrop.style.opacity = "1";
+    }
+  };
+
+  const dragHandlers = isSheet
+    ? { onPointerDown: onDragStart, onPointerMove: onDragMove, onPointerUp: onDragEnd, onPointerCancel: onDragEnd }
+    : {};
+
   return (
     <SheetContext.Provider value={controls}>
       {/* Backdrop covers the whole layout viewport. */}
       <div
+        ref={backdropRef}
         aria-hidden
         className="fixed inset-0 z-[9998] bg-[#191D1A]/65 backdrop-blur-xs animate-fade-in"
         onClick={closeOnBackdrop ? onClose : undefined}
@@ -107,23 +175,41 @@ function SheetInner({
         style={{ top: "var(--app-vvtop, 0px)", height: "var(--app-vvh, 100dvh)" }}
       >
         <div
+          ref={panelRef}
           role="dialog"
           aria-modal="true"
+          data-variant={variant}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget) e.currentTarget.dataset.entered = "true";
+          }}
           aria-label={hideHeader ? label : undefined}
           aria-labelledby={hideHeader ? undefined : titleId}
           className={cn(
-            "pointer-events-auto relative w-full flex flex-col overflow-hidden outline-none",
+            "sheet-panel pointer-events-auto relative w-full flex flex-col overflow-hidden outline-none",
             "bg-[#FCFBF9] dark:bg-[#141916] text-[#1C1917] dark:text-[#F4F1EA]",
             "border border-[#1C1917]/10 dark:border-white/10 shadow-2xl",
             isSheet
-              ? "rounded-t-[28px] sm:rounded-[28px] max-h-[94%] sm:max-h-[min(92dvh,100%)] animate-slide-up"
-              : "rounded-[28px] max-w-sm max-h-full animate-scale-in",
+              ? "rounded-t-[28px] sm:rounded-[28px] max-h-[94%] sm:max-h-[min(92dvh,100%)]"
+              : "rounded-[28px] max-w-sm max-h-full",
             isSheet && SIZE[size],
             className,
           )}
         >
+          {isSheet && (
+            <div
+              aria-hidden="true"
+              className="sheet-grabber shrink-0 flex justify-center pt-2.5 pb-1 -mb-2"
+              {...dragHandlers}
+            >
+              <span className="w-9 h-[5px] rounded-full bg-[#1C1917]/20 dark:bg-white/25" />
+            </div>
+          )}
           {!hideHeader && (
-            <div className="shrink-0 flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-[#1C1917]/[0.06] dark:border-white/[0.06]">
+            <div
+              {...dragHandlers}
+              style={isSheet ? { touchAction: "none" } : undefined}
+              className="shrink-0 flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-[#1C1917]/[0.06] dark:border-white/[0.06]"
+            >
               <div className="min-w-0">
                 {eyebrow && (
                   <p className="text-xs font-bold tracking-[0.14em] uppercase text-[#B8432F] mb-0.5">{eyebrow}</p>
@@ -139,7 +225,7 @@ function SheetInner({
                   type="button"
                   onClick={onClose}
                   aria-label={closeLabel ?? `Close ${label ?? "dialog"}`}
-                  className="w-10 h-10 rounded-full flex items-center justify-center bg-[#EFECE4] dark:bg-white/[0.08] hover:bg-[#E2DDD2] dark:hover:bg-white/[0.14] text-[#1C1917] dark:text-[#F4F1EA] transition-colors cursor-pointer"
+                  className="w-10 h-10 rounded-full flex items-center justify-center bg-[#EFECE4] dark:bg-white/[0.08] hover:bg-[#E2DDD2] dark:hover:bg-white/[0.14] text-[#1C1917] dark:text-[#F4F1EA] press cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>

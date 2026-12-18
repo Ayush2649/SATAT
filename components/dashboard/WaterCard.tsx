@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Droplets, Loader2, Minus, Plus, RefreshCw } from "lucide-react";
+import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
 import { todayString } from "@/lib/utils";
 import { WATER_GOAL_ML, WATER_STEP_ML, formatWater, waterProgress } from "@/lib/health/water";
@@ -60,12 +62,8 @@ export async function changeWater(
   }
 }
 
-const CARD = "bg-[#FCFBF9] dark:bg-[#141916] rounded-[28px] p-5 border border-[#1C1917]/[0.06] dark:border-white/[0.07] shadow-xs";
 const EYEBROW = "text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]";
 const MUTED = "text-xs text-[#57534E] dark:text-[#9CA39E]";
-const ACTION = "min-h-11 px-4 inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
-const ACTION_PRIMARY = `${ACTION} bg-[#2D6A4F] text-white hover:bg-[#24573F]`;
-const ACTION_QUIET = `${ACTION} border border-[#1C1917]/15 dark:border-white/15 text-[#1C1917] dark:text-[#F4F1EA] hover:bg-[#1C1917]/[0.04] dark:hover:bg-white/[0.06]`;
 
 /** The card itself, with no data fetching. Exported for tests. */
 export function WaterCardView({
@@ -85,30 +83,30 @@ export function WaterCardView({
 
   if (state.status === "loading") {
     return (
-      <section aria-label="Water" className={CARD}>
+      <Card as="section" size="lg" aria-label="Water" className="p-5">
         {header}
         <div role="status" aria-label="Loading water" className="flex items-center gap-2 py-3">
           <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin text-[#57534E] dark:text-[#9CA39E]" />
           <span className={MUTED}>Loading water…</span>
         </div>
-      </section>
+      </Card>
     );
   }
 
   if (state.status === "error") {
     return (
-      <section aria-label="Water" className={CARD}>
+      <Card as="section" size="lg" aria-label="Water" className="p-5">
         {header}
         <div role="alert" className="flex flex-wrap items-center gap-3">
           <span className="flex-1 min-w-[140px] inline-flex items-center gap-2 text-xs font-semibold text-[#B8432F]">
             <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
             Couldn&apos;t load water
           </span>
-          <button type="button" onClick={onRetry} className={ACTION_QUIET}>
+          <Button variant="quiet" onClick={onRetry}>
             <RefreshCw aria-hidden="true" className="w-3.5 h-3.5" /> Retry
-          </button>
+          </Button>
         </div>
-      </section>
+      </Card>
     );
   }
 
@@ -116,17 +114,17 @@ export function WaterCardView({
 
   if (isFuture) {
     return (
-      <section aria-label="Water" className={CARD}>
+      <Card as="section" size="lg" aria-label="Water" className="p-5">
         {header}
         <p className={MUTED}>This day hasn&apos;t happened yet.</p>
-      </section>
+      </Card>
     );
   }
 
   const pct = waterProgress(ml, goal);
   const left = Math.max(0, goal - ml);
   return (
-    <section aria-label="Water" className={CARD}>
+    <Card as="section" size="lg" aria-label="Water" className="p-5">
       {header}
       <div className="flex items-baseline gap-2 flex-wrap">
         <span className="font-serif text-3xl font-semibold text-[#1C1917] dark:text-[#F4F1EA] tabular-nums">{formatWater(ml)}</span>
@@ -136,7 +134,7 @@ export function WaterCardView({
         role="progressbar" aria-label="Water goal" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}
         className="w-full h-1.5 bg-[#EFECE4] dark:bg-[#1E2621] rounded-full overflow-hidden mt-3"
       >
-        <div className="h-full bg-[#2D6A4F] dark:bg-[#34D399] rounded-full transition-all duration-500 ease-out" style={{ width: `${pct}%` }} />
+        <div className="h-full bg-[#2D6A4F] dark:bg-[#34D399] rounded-full fill-spring" style={{ width: `${pct}%` }} />
       </div>
       <p className={`${MUTED} mt-2`}>
         {ml === 0
@@ -144,19 +142,19 @@ export function WaterCardView({
           : left > 0 ? `${formatWater(left)} to go.` : "Goal reached."}
       </p>
       <div className="flex flex-wrap gap-2 mt-3">
-        <button type="button" disabled={busy} onClick={() => onChange(WATER_STEP_ML)} className={ACTION_PRIMARY}>
+        <Button haptics="success" disabled={busy} onClick={() => onChange(WATER_STEP_ML)}>
           <Plus aria-hidden="true" className="w-3.5 h-3.5" /> {WATER_STEP_ML} ml
-        </button>
-        <button type="button" disabled={busy} onClick={() => onChange(WATER_STEP_ML * 2)} className={ACTION_QUIET}>
+        </Button>
+        <Button variant="quiet" disabled={busy} onClick={() => onChange(WATER_STEP_ML * 2)}>
           <Plus aria-hidden="true" className="w-3.5 h-3.5" /> {WATER_STEP_ML * 2} ml
-        </button>
+        </Button>
         {ml > 0 && (
-          <button type="button" disabled={busy} onClick={() => onChange(-WATER_STEP_ML)} aria-label={`Remove ${WATER_STEP_ML} ml`} className={ACTION_QUIET}>
+          <Button variant="quiet" disabled={busy} onClick={() => onChange(-WATER_STEP_ML)} aria-label={`Remove ${WATER_STEP_ML} ml`}>
             <Minus aria-hidden="true" className="w-3.5 h-3.5" /> {WATER_STEP_ML} ml
-          </button>
+          </Button>
         )}
       </div>
-    </section>
+    </Card>
   );
 }
 
