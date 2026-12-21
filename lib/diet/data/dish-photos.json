@@ -1,0 +1,3026 @@
+{
+ "dishes": [
+  {
+   "name": "Aloo Paratha",
+   "aliases": [
+    "aloo paratha",
+    "alu paratha",
+    "potato paratha",
+    "stuffed aloo paratha"
+   ],
+   "photo": "aloo-paratha"
+  },
+  {
+   "name": "Paneer Paratha",
+   "aliases": [
+    "paneer paratha",
+    "cottage cheese paratha",
+    "stuffed paneer paratha"
+   ],
+   "photo": "aloo-paratha"
+  },
+  {
+   "name": "Gobi Paratha",
+   "aliases": [
+    "gobi paratha",
+    "gobhi paratha",
+    "cauliflower paratha"
+   ],
+   "photo": "aloo-paratha"
+  },
+  {
+   "name": "Methi Paratha",
+   "aliases": [
+    "methi paratha",
+    "fenugreek paratha"
+   ],
+   "photo": "aloo-paratha"
+  },
+  {
+   "name": "Mooli Paratha",
+   "aliases": [
+    "mooli paratha",
+    "radish paratha"
+   ],
+   "photo": "aloo-paratha"
+  },
+  {
+   "name": "Onion Paratha",
+   "aliases": [
+    "pyaz paratha",
+    "onion paratha"
+   ],
+   "photo": "aloo-paratha"
+  },
+  {
+   "name": "Plain Paratha",
+   "aliases": [
+    "plain paratha",
+    "tawa paratha",
+    "layered paratha",
+    "parantha"
+   ],
+   "photo": "aloo-paratha"
+  },
+  {
+   "name": "Lachha Paratha",
+   "aliases": [
+    "lachha paratha",
+    "flaky paratha",
+    "layered paratha"
+   ],
+   "photo": "lachha-paratha"
+  },
+  {
+   "name": "Plain Roti",
+   "aliases": [
+    "roti",
+    "chapati",
+    "phulka",
+    "fulka"
+   ],
+   "photo": "plain-roti"
+  },
+  {
+   "name": "Roti with Ghee",
+   "aliases": [
+    "ghee roti",
+    "ghee chapati",
+    "butter roti"
+   ],
+   "photo": "plain-roti"
+  },
+  {
+   "name": "Tandoori Roti",
+   "aliases": [
+    "tandoori roti",
+    "butter tandoori roti"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Plain Naan",
+   "aliases": [
+    "naan",
+    "plain naan",
+    "tandoori naan"
+   ],
+   "photo": "plain-naan"
+  },
+  {
+   "name": "Butter Naan",
+   "aliases": [
+    "butter naan",
+    "naan with butter"
+   ],
+   "photo": "plain-naan"
+  },
+  {
+   "name": "Garlic Naan",
+   "aliases": [
+    "garlic naan",
+    "butter garlic naan"
+   ],
+   "photo": "plain-naan"
+  },
+  {
+   "name": "Puri",
+   "aliases": [
+    "puri",
+    "poori",
+    "deep fried bread"
+   ],
+   "photo": "puri"
+  },
+  {
+   "name": "Bhatura",
+   "aliases": [
+    "bhatura",
+    "bhatoora",
+    "fried leavened bread"
+   ],
+   "photo": "bhatura"
+  },
+  {
+   "name": "Kulcha",
+   "aliases": [
+    "kulcha",
+    "amritsari kulcha",
+    "onion kulcha"
+   ],
+   "photo": "kulcha"
+  },
+  {
+   "name": "Missi Roti",
+   "aliases": [
+    "missi roti",
+    "besan roti",
+    "gram flour flatbread"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Makki ki Roti",
+   "aliases": [
+    "makki ki roti",
+    "makki roti",
+    "cornmeal flatbread"
+   ],
+   "photo": "makki-ki-roti"
+  },
+  {
+   "name": "Thepla",
+   "aliases": [
+    "thepla",
+    "methi thepla",
+    "gujarati thepla"
+   ],
+   "photo": "thepla"
+  },
+  {
+   "name": "Rumali Roti",
+   "aliases": [
+    "rumali roti",
+    "roomali roti"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Besan Cheela",
+   "aliases": [
+    "besan cheela",
+    "besan chilla",
+    "gram flour pancake",
+    "besan puda"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Moong Dal Cheela",
+   "aliases": [
+    "moong dal cheela",
+    "moong dal chilla",
+    "moong dal pancake",
+    "cheela"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Indori Poha",
+   "aliases": [
+    "indori poha",
+    "poha",
+    "kanda poha",
+    "flattened rice"
+   ],
+   "photo": "indori-poha"
+  },
+  {
+   "name": "Upma",
+   "aliases": [
+    "upma",
+    "rava upma",
+    "sooji upma"
+   ],
+   "photo": "upma"
+  },
+  {
+   "name": "Idli Sambar",
+   "aliases": [
+    "idli sambar",
+    "idli with sambar",
+    "idli with sambar and chutney"
+   ],
+   "photo": "idli-sambar"
+  },
+  {
+   "name": "Plain Idli",
+   "aliases": [
+    "idli",
+    "steamed idli",
+    "plain idli"
+   ],
+   "photo": "idli-sambar"
+  },
+  {
+   "name": "Medu Vada",
+   "aliases": [
+    "medu vada",
+    "vada",
+    "medu vadai",
+    "vada sambar"
+   ],
+   "photo": "medu-vada"
+  },
+  {
+   "name": "Plain Dosa",
+   "aliases": [
+    "plain dosa",
+    "sada dosa",
+    "dosa"
+   ],
+   "photo": "plain-dosa"
+  },
+  {
+   "name": "Masala Dosa",
+   "aliases": [
+    "masala dosa",
+    "potato masala dosa"
+   ],
+   "photo": "masala-dosa"
+  },
+  {
+   "name": "Mysore Masala Dosa",
+   "aliases": [
+    "mysore masala dosa",
+    "mysore dosa"
+   ],
+   "photo": "masala-dosa"
+  },
+  {
+   "name": "Ghee Roast Dosa",
+   "aliases": [
+    "ghee roast dosa",
+    "ghee dosa",
+    "crispy dosa"
+   ],
+   "photo": "plain-dosa"
+  },
+  {
+   "name": "Rava Dosa",
+   "aliases": [
+    "rava dosa",
+    "suji dosa",
+    "onion rava dosa"
+   ],
+   "photo": "plain-dosa"
+  },
+  {
+   "name": "Set Dosa",
+   "aliases": [
+    "set dosa",
+    "sponge dosa"
+   ],
+   "photo": "plain-dosa"
+  },
+  {
+   "name": "Pesarattu",
+   "aliases": [
+    "pesarattu",
+    "green gram dosa",
+    "moong dosa"
+   ],
+   "photo": "pesarattu"
+  },
+  {
+   "name": "Plain Uttapam",
+   "aliases": [
+    "uttapam",
+    "uthappam",
+    "plain uttapam"
+   ],
+   "photo": "plain-uttapam"
+  },
+  {
+   "name": "Onion Uttapam",
+   "aliases": [
+    "onion uttapam",
+    "onion uthappam"
+   ],
+   "photo": "plain-uttapam"
+  },
+  {
+   "name": "Tomato Uttapam",
+   "aliases": [
+    "tomato uttapam",
+    "tomato uthappam"
+   ],
+   "photo": "plain-uttapam"
+  },
+  {
+   "name": "Appam",
+   "aliases": [
+    "appam",
+    "kallappam",
+    "hoppers",
+    "appam with stew"
+   ],
+   "photo": "appam"
+  },
+  {
+   "name": "Ven Pongal",
+   "aliases": [
+    "pongal",
+    "ven pongal",
+    "khara pongal",
+    "ghee pongal"
+   ],
+   "photo": "ven-pongal"
+  },
+  {
+   "name": "Sabudana Khichdi",
+   "aliases": [
+    "sabudana khichdi",
+    "sago khichdi",
+    "tapioca khichdi"
+   ],
+   "photo": "sabudana-khichdi"
+  },
+  {
+   "name": "Puri Bhaji",
+   "aliases": [
+    "puri bhaji",
+    "poori bhaji",
+    "puri aloo"
+   ],
+   "photo": "puri"
+  },
+  {
+   "name": "Misal Pav",
+   "aliases": [
+    "misal pav",
+    "puneri misal",
+    "kolhapuri misal"
+   ],
+   "photo": "misal-pav"
+  },
+  {
+   "name": "Steamed Rice",
+   "aliases": [
+    "plain rice",
+    "steamed rice",
+    "white rice",
+    "chawal"
+   ],
+   "photo": "steamed-rice"
+  },
+  {
+   "name": "Jeera Rice",
+   "aliases": [
+    "jeera rice",
+    "cumin rice",
+    "zeera rice"
+   ],
+   "photo": "jeera-rice"
+  },
+  {
+   "name": "Vegetable Pulao",
+   "aliases": [
+    "vegetable pulao",
+    "veg pulao",
+    "pulao",
+    "peas pulao"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Vegetable Biryani",
+   "aliases": [
+    "vegetable biryani",
+    "veg biryani",
+    "dum veg biryani"
+   ],
+   "photo": "vegetable-biryani"
+  },
+  {
+   "name": "Paneer Biryani",
+   "aliases": [
+    "paneer biryani",
+    "cottage cheese biryani"
+   ],
+   "photo": "vegetable-biryani"
+  },
+  {
+   "name": "Chicken Biryani",
+   "aliases": [
+    "chicken biryani",
+    "dum chicken biryani",
+    "hyderabadi biryani"
+   ],
+   "photo": "vegetable-biryani"
+  },
+  {
+   "name": "Mutton Biryani",
+   "aliases": [
+    "mutton biryani",
+    "gosht biryani"
+   ],
+   "photo": "vegetable-biryani"
+  },
+  {
+   "name": "Egg Biryani",
+   "aliases": [
+    "egg biryani",
+    "anda biryani"
+   ],
+   "photo": "vegetable-biryani"
+  },
+  {
+   "name": "Curd Rice",
+   "aliases": [
+    "curd rice",
+    "dahi chawal",
+    "thayir sadam"
+   ],
+   "photo": "curd-rice"
+  },
+  {
+   "name": "Lemon Rice",
+   "aliases": [
+    "lemon rice",
+    "chitranna",
+    "nimbu rice"
+   ],
+   "photo": "lemon-rice"
+  },
+  {
+   "name": "Sambar Rice",
+   "aliases": [
+    "sambar rice",
+    "sambar sadam"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Bisi Bele Bath",
+   "aliases": [
+    "bisi bele bath",
+    "bisibelebath",
+    "karnataka lentil rice"
+   ],
+   "photo": "bisi-bele-bath"
+  },
+  {
+   "name": "Dal Khichdi",
+   "aliases": [
+    "dal khichdi",
+    "khichdi",
+    "khichri",
+    "moong dal khichdi"
+   ],
+   "photo": "dal-khichdi"
+  },
+  {
+   "name": "Vegetable Khichdi",
+   "aliases": [
+    "vegetable khichdi",
+    "masala khichdi"
+   ],
+   "photo": "dal-khichdi"
+  },
+  {
+   "name": "Veg Fried Rice",
+   "aliases": [
+    "veg fried rice",
+    "fried rice",
+    "chinese fried rice"
+   ],
+   "photo": "veg-fried-rice"
+  },
+  {
+   "name": "Schezwan Fried Rice",
+   "aliases": [
+    "schezwan fried rice",
+    "schezwan rice"
+   ],
+   "photo": "veg-fried-rice"
+  },
+  {
+   "name": "Dal Tadka",
+   "aliases": [
+    "dal tadka",
+    "yellow dal tadka",
+    "yellow dal"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Dal Fry",
+   "aliases": [
+    "dal fry",
+    "toor dal fry",
+    "arhar dal fry"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Dal Makhani",
+   "aliases": [
+    "dal makhani",
+    "black dal",
+    "maa ki dal"
+   ],
+   "photo": "dal-makhani"
+  },
+  {
+   "name": "Moong Dal",
+   "aliases": [
+    "moong dal",
+    "yellow moong dal",
+    "moong dal soup"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Chana Dal",
+   "aliases": [
+    "chana dal",
+    "bengal gram dal"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Masoor Dal",
+   "aliases": [
+    "masoor dal",
+    "red lentil dal"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Rajma Masala",
+   "aliases": [
+    "rajma masala",
+    "rajma",
+    "kidney bean curry"
+   ],
+   "photo": "rajma-masala"
+  },
+  {
+   "name": "Chole Masala",
+   "aliases": [
+    "chole",
+    "chana masala",
+    "amritsari chole",
+    "chickpea curry"
+   ],
+   "photo": "chole-masala"
+  },
+  {
+   "name": "Sambar",
+   "aliases": [
+    "sambar",
+    "south indian sambar",
+    "drumstick sambar"
+   ],
+   "photo": "sambar"
+  },
+  {
+   "name": "Rasam",
+   "aliases": [
+    "rasam",
+    "tomato rasam",
+    "pepper rasam"
+   ],
+   "photo": "rasam"
+  },
+  {
+   "name": "Punjabi Kadhi",
+   "aliases": [
+    "punjabi kadhi",
+    "kadhi pakora",
+    "kadhi"
+   ],
+   "photo": "punjabi-kadhi"
+  },
+  {
+   "name": "Gujarati Kadhi",
+   "aliases": [
+    "gujarati kadhi",
+    "sweet kadhi"
+   ],
+   "photo": "gujarati-kadhi"
+  },
+  {
+   "name": "Aloo Gobhi",
+   "aliases": [
+    "aloo gobhi",
+    "aloo gobi",
+    "potato cauliflower"
+   ],
+   "photo": "aloo-gobhi"
+  },
+  {
+   "name": "Aloo Matar",
+   "aliases": [
+    "aloo matar",
+    "aloo mutter",
+    "potato peas curry"
+   ],
+   "photo": "aloo-matar"
+  },
+  {
+   "name": "Aloo Shimla Mirch",
+   "aliases": [
+    "aloo shimla mirch",
+    "potato capsicum curry"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Jeera Aloo",
+   "aliases": [
+    "jeera aloo",
+    "cumin potatoes"
+   ],
+   "photo": "jeera-aloo"
+  },
+  {
+   "name": "Bhindi Masala",
+   "aliases": [
+    "bhindi masala",
+    "bhindi fry",
+    "okra masala"
+   ],
+   "photo": "bhindi-masala"
+  },
+  {
+   "name": "Baingan Bharta",
+   "aliases": [
+    "baingan bharta",
+    "roasted eggplant mash",
+    "eggplant bharta"
+   ],
+   "photo": "baingan-bharta"
+  },
+  {
+   "name": "Baingan Masala",
+   "aliases": [
+    "baingan masala",
+    "brinjal curry",
+    "eggplant curry"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Palak Paneer",
+   "aliases": [
+    "palak paneer",
+    "spinach cottage cheese",
+    "saag paneer"
+   ],
+   "photo": "palak-paneer"
+  },
+  {
+   "name": "Paneer Butter Masala",
+   "aliases": [
+    "paneer butter masala",
+    "paneer makhani",
+    "butter paneer"
+   ],
+   "photo": "paneer-butter-masala"
+  },
+  {
+   "name": "Matar Paneer",
+   "aliases": [
+    "matar paneer",
+    "mutter paneer",
+    "peas paneer curry"
+   ],
+   "photo": "matar-paneer"
+  },
+  {
+   "name": "Shahi Paneer",
+   "aliases": [
+    "shahi paneer",
+    "royal paneer curry"
+   ],
+   "photo": "paneer-butter-masala"
+  },
+  {
+   "name": "Kadai Paneer",
+   "aliases": [
+    "kadai paneer",
+    "karahi paneer"
+   ],
+   "photo": "kadai-paneer"
+  },
+  {
+   "name": "Paneer Bhurji",
+   "aliases": [
+    "paneer bhurji",
+    "scrambled paneer"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Paneer Tikka Masala",
+   "aliases": [
+    "paneer tikka masala",
+    "tikka masala paneer"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Mixed Vegetable Curry",
+   "aliases": [
+    "mixed vegetable curry",
+    "mixed veg",
+    "veg handi",
+    "veg kolhapuri"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Malai Kofta",
+   "aliases": [
+    "malai kofta",
+    "paneer kofta curry"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Dum Aloo",
+   "aliases": [
+    "dum aloo",
+    "kashmiri dum aloo"
+   ],
+   "photo": "dum-aloo"
+  },
+  {
+   "name": "Lauki Sabzi",
+   "aliases": [
+    "lauki sabzi",
+    "dudhi sabzi",
+    "bottle gourd curry"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Torai Sabzi",
+   "aliases": [
+    "torai sabzi",
+    "turiya sabzi",
+    "ridge gourd curry"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Tinda Masala",
+   "aliases": [
+    "tinda masala",
+    "apple gourd sabzi"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Karela Fry",
+   "aliases": [
+    "karela fry",
+    "karela sabzi",
+    "bitter gourd fry"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Patta Gobhi Sabzi",
+   "aliases": [
+    "patta gobhi sabzi",
+    "cabbage sabzi",
+    "bandgobhi"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Soya Chunks Curry",
+   "aliases": [
+    "soya chunks curry",
+    "soybean curry",
+    "nutrela curry"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Mushroom Masala",
+   "aliases": [
+    "mushroom masala",
+    "mushroom curry"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Chicken Curry",
+   "aliases": [
+    "chicken curry",
+    "tari wala chicken",
+    "homestyle chicken"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Butter Chicken",
+   "aliases": [
+    "butter chicken",
+    "murgh makhani"
+   ],
+   "photo": "butter-chicken"
+  },
+  {
+   "name": "Chicken Tikka Masala",
+   "aliases": [
+    "chicken tikka masala",
+    "tikka masala chicken"
+   ],
+   "photo": "chicken-tikka-masala"
+  },
+  {
+   "name": "Kadai Chicken",
+   "aliases": [
+    "kadai chicken",
+    "karahi chicken"
+   ],
+   "photo": "kadai-chicken"
+  },
+  {
+   "name": "Chicken Korma",
+   "aliases": [
+    "chicken korma",
+    "shahi chicken korma"
+   ],
+   "photo": "chicken-korma"
+  },
+  {
+   "name": "Mutton Curry",
+   "aliases": [
+    "mutton curry",
+    "rogan josh",
+    "mutton gravy"
+   ],
+   "photo": "mutton-curry"
+  },
+  {
+   "name": "Fish Curry",
+   "aliases": [
+    "fish curry",
+    "bengali fish curry",
+    "goan fish curry"
+   ],
+   "photo": "fish-curry"
+  },
+  {
+   "name": "Egg Curry",
+   "aliases": [
+    "egg curry",
+    "anda curry",
+    "boiled egg curry"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Egg Bhurji",
+   "aliases": [
+    "egg bhurji",
+    "anda bhurji",
+    "indian scrambled eggs"
+   ],
+   "photo": "egg-bhurji"
+  },
+  {
+   "name": "Samosa",
+   "aliases": [
+    "samosa",
+    "punjabi samosa",
+    "aloo samosa"
+   ],
+   "photo": "samosa"
+  },
+  {
+   "name": "Kachori",
+   "aliases": [
+    "kachori",
+    "pyaaz kachori",
+    "khasta kachori"
+   ],
+   "photo": "kachori"
+  },
+  {
+   "name": "Pav Bhaji",
+   "aliases": [
+    "pav bhaji",
+    "mumbai pav bhaji",
+    "butter pav bhaji"
+   ],
+   "photo": "pav-bhaji"
+  },
+  {
+   "name": "Vada Pav",
+   "aliases": [
+    "vada pav",
+    "batata vada pav",
+    "bombay burger"
+   ],
+   "photo": "vada-pav"
+  },
+  {
+   "name": "Dabeli",
+   "aliases": [
+    "dabeli",
+    "kutchi dabeli"
+   ],
+   "photo": "dabeli"
+  },
+  {
+   "name": "Bhel Puri",
+   "aliases": [
+    "bhel puri",
+    "bhelpuri",
+    "mumbai bhel"
+   ],
+   "photo": "bhel-puri"
+  },
+  {
+   "name": "Pani Puri",
+   "aliases": [
+    "pani puri",
+    "golgappe",
+    "puchka",
+    "batashe"
+   ],
+   "photo": "pani-puri"
+  },
+  {
+   "name": "Sev Puri",
+   "aliases": [
+    "sev puri",
+    "sev batata puri"
+   ],
+   "photo": "sev-puri"
+  },
+  {
+   "name": "Dahi Puri",
+   "aliases": [
+    "dahi puri",
+    "dahi batata puri",
+    "dahi sev puri"
+   ],
+   "photo": "dahi-puri"
+  },
+  {
+   "name": "Aloo Tikki",
+   "aliases": [
+    "aloo tikki",
+    "aloo chaat",
+    "potato cutlet"
+   ],
+   "photo": "aloo-tikki"
+  },
+  {
+   "name": "Dhokla",
+   "aliases": [
+    "dhokla",
+    "khaman dhokla",
+    "besan dhokla"
+   ],
+   "photo": "dhokla"
+  },
+  {
+   "name": "Khandvi",
+   "aliases": [
+    "khandvi",
+    "gujarati khandvi"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Onion Pakora",
+   "aliases": [
+    "onion pakora",
+    "kanda bhaji",
+    "pyaz ke pakode",
+    "onion fritters"
+   ],
+   "photo": "onion-pakora"
+  },
+  {
+   "name": "Paneer Pakora",
+   "aliases": [
+    "paneer pakora",
+    "cottage cheese fritters"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Bread Pakora",
+   "aliases": [
+    "bread pakora",
+    "stuffed bread pakora"
+   ],
+   "photo": "bread-pakora"
+  },
+  {
+   "name": "Mirchi Bajji",
+   "aliases": [
+    "mirchi bajji",
+    "mirchi pakora",
+    "chilli fritters"
+   ],
+   "photo": "mirchi-bajji"
+  },
+  {
+   "name": "Chole Bhature",
+   "aliases": [
+    "chole bhature",
+    "chana bhatura"
+   ],
+   "photo": "chole-bhature"
+  },
+  {
+   "name": "Veg Kathi Roll",
+   "aliases": [
+    "veg kathi roll",
+    "veg frankie",
+    "paneer roll"
+   ],
+   "photo": "veg-kathi-roll"
+  },
+  {
+   "name": "Veg Momos",
+   "aliases": [
+    "veg momos",
+    "steamed momos",
+    "vegetable dumplings"
+   ],
+   "photo": "veg-momos"
+  },
+  {
+   "name": "Sooji Halwa",
+   "aliases": [
+    "sooji halwa",
+    "suji ka halwa",
+    "rava sheera",
+    "halwa",
+    "sheera"
+   ],
+   "photo": "sooji-halwa"
+  },
+  {
+   "name": "Gajar Halwa",
+   "aliases": [
+    "gajar halwa",
+    "gajar ka halwa",
+    "carrot halwa"
+   ],
+   "photo": "gajar-halwa"
+  },
+  {
+   "name": "Moong Dal Halwa",
+   "aliases": [
+    "moong dal halwa",
+    "moong halwa"
+   ],
+   "photo": "moong-dal-halwa"
+  },
+  {
+   "name": "Gulab Jamun",
+   "aliases": [
+    "gulab jamun",
+    "jamun"
+   ],
+   "photo": "gulab-jamun"
+  },
+  {
+   "name": "Rasgulla",
+   "aliases": [
+    "rasgulla",
+    "roshogolla",
+    "rasbari"
+   ],
+   "photo": "rasgulla"
+  },
+  {
+   "name": "Rasmalai",
+   "aliases": [
+    "rasmalai",
+    "rossomalai"
+   ],
+   "photo": "rasmalai"
+  },
+  {
+   "name": "Kheer",
+   "aliases": [
+    "kheer",
+    "chawal ki kheer",
+    "rice kheer",
+    "payasam"
+   ],
+   "photo": "kheer"
+  },
+  {
+   "name": "Sevaiyan Kheer",
+   "aliases": [
+    "sevaiyan kheer",
+    "vermicelli kheer",
+    "sheer khurma"
+   ],
+   "photo": "sevaiyan-kheer"
+  },
+  {
+   "name": "Jalebi",
+   "aliases": [
+    "jalebi",
+    "jilapi"
+   ],
+   "photo": "jalebi"
+  },
+  {
+   "name": "Kaju Katli",
+   "aliases": [
+    "kaju katli",
+    "kaju barfi",
+    "cashew fudge"
+   ],
+   "photo": "kaju-katli"
+  },
+  {
+   "name": "Besan Ladoo",
+   "aliases": [
+    "besan ladoo",
+    "besan laddu"
+   ],
+   "photo": "besan-ladoo"
+  },
+  {
+   "name": "Motichoor Ladoo",
+   "aliases": [
+    "motichoor ladoo",
+    "motichur laddu"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Mysore Pak",
+   "aliases": [
+    "mysore pak",
+    "mysore paak"
+   ],
+   "photo": "mysore-pak"
+  },
+  {
+   "name": "Shrikhand",
+   "aliases": [
+    "shrikhand",
+    "amrakhand"
+   ],
+   "photo": "shrikhand"
+  },
+  {
+   "name": "Rabdi",
+   "aliases": [
+    "rabdi",
+    "rabri"
+   ],
+   "photo": "rabdi"
+  },
+  {
+   "name": "Boondi Raita",
+   "aliases": [
+    "boondi raita",
+    "dahi boondi"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Cucumber Raita",
+   "aliases": [
+    "cucumber raita",
+    "kheera raita"
+   ],
+   "photo": "cucumber-raita"
+  },
+  {
+   "name": "Plain Curd",
+   "aliases": [
+    "curd",
+    "dahi",
+    "plain yogurt"
+   ],
+   "photo": "plain-curd"
+  },
+  {
+   "name": "Kachumber Salad",
+   "aliases": [
+    "kachumber",
+    "kachumber salad",
+    "onion tomato salad"
+   ],
+   "photo": "kachumber-salad"
+  },
+  {
+   "name": "Masala Papad",
+   "aliases": [
+    "masala papad",
+    "roasted papad with toppings"
+   ],
+   "photo": "masala-papad"
+  },
+  {
+   "name": "Dal Bhat Tarkari",
+   "aliases": [
+    "dal bhat tarkari",
+    "dal bhat",
+    "dal chawal with sabzi",
+    "nepali thali"
+   ],
+   "photo": "dal-bhat-tarkari"
+  },
+  {
+   "name": "Rajma Chawal",
+   "aliases": [
+    "rajma chawal",
+    "rajma with rice"
+   ],
+   "photo": "rajma-masala"
+  },
+  {
+   "name": "Chole Chawal",
+   "aliases": [
+    "chole chawal",
+    "chana with rice"
+   ],
+   "photo": "chole-masala"
+  },
+  {
+   "name": "Kadhi Chawal",
+   "aliases": [
+    "kadhi chawal",
+    "kadi chawal"
+   ],
+   "photo": "punjabi-kadhi"
+  },
+  {
+   "name": "Dal Chawal",
+   "aliases": [
+    "dal chawal",
+    "dal and rice"
+   ],
+   "photo": "dal-bhat-tarkari"
+  },
+  {
+   "name": "Roti Sabzi Raita",
+   "aliases": [
+    "roti sabzi raita",
+    "roti with sabzi and raita",
+    "roti sabzi"
+   ],
+   "photo": null
+  },
+  {
+   "name": "North Indian Thali",
+   "aliases": [
+    "north indian thali",
+    "thali",
+    "veg thali"
+   ],
+   "photo": "north-indian-thali"
+  },
+  {
+   "name": "South Indian Thali",
+   "aliases": [
+    "south indian thali",
+    "south indian meal"
+   ],
+   "photo": "south-indian-thali"
+  },
+  {
+   "name": "Gujarati Thali",
+   "aliases": [
+    "gujarati thali",
+    "kathiyawadi thali"
+   ],
+   "photo": "gujarati-thali"
+  },
+  {
+   "name": "Samosa",
+   "aliases": [
+    "samosa",
+    "samosas",
+    "aloo samosa",
+    "samosa with chutney"
+   ],
+   "photo": "samosa"
+  },
+  {
+   "name": "Oatmeal Bowl",
+   "aliases": [
+    "oatmeal",
+    "oats bowl",
+    "porridge",
+    "oats with berries",
+    "smoothie bowl",
+    "oats",
+    "overnight oats",
+    "oats with milk"
+   ],
+   "photo": "oatmeal-bowl"
+  },
+  {
+   "name": "Protein Salad Bowl",
+   "aliases": [
+    "protein salad",
+    "buddha bowl",
+    "quinoa salad",
+    "grilled chicken salad",
+    "salad bowl"
+   ],
+   "photo": "protein-salad-bowl"
+  },
+  {
+   "name": "Avocado Toast",
+   "aliases": [
+    "avocado toast",
+    "avo toast",
+    "eggs avocado toast",
+    "avocado toast with eggs"
+   ],
+   "photo": "avocado-toast"
+  },
+  {
+   "name": "Grilled Salmon with Vegetables",
+   "aliases": [
+    "grilled salmon",
+    "salmon with broccoli",
+    "salmon rice broccoli",
+    "fish with vegetables"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Pasta Arrabbiata",
+   "aliases": [
+    "pasta arrabbiata",
+    "penne arrabbiata",
+    "tomato basil pasta",
+    "red sauce pasta"
+   ],
+   "photo": "pasta-arrabbiata"
+  },
+  {
+   "name": "Protein Smoothie",
+   "aliases": [
+    "protein smoothie",
+    "banana smoothie",
+    "berry smoothie",
+    "protein shake"
+   ],
+   "photo": "protein-smoothie"
+  },
+  {
+   "name": "Black Coffee",
+   "aliases": [
+    "black coffee",
+    "espresso",
+    "americano"
+   ],
+   "photo": "black-coffee"
+  },
+  {
+   "name": "Paneer Tikka",
+   "aliases": [
+    "paneer tikka",
+    "tandoori paneer",
+    "paneer tikka skewers"
+   ],
+   "photo": "paneer-tikka"
+  },
+  {
+   "name": "Chicken Tikka",
+   "aliases": [
+    "chicken tikka",
+    "boneless chicken tikka",
+    "murgh tikka"
+   ],
+   "photo": "chicken-tikka"
+  },
+  {
+   "name": "Tandoori Chicken",
+   "aliases": [
+    "tandoori chicken",
+    "tandoori murgh",
+    "bone-in tandoori chicken"
+   ],
+   "photo": "tandoori-chicken"
+  },
+  {
+   "name": "Rogan Josh",
+   "aliases": [
+    "rogan josh",
+    "mutton rogan josh",
+    "kashmiri rogan josh"
+   ],
+   "photo": "rogan-josh"
+  },
+  {
+   "name": "Litti Chokha",
+   "aliases": [
+    "litti chokha",
+    "litti",
+    "baati chokha"
+   ],
+   "photo": "litti-chokha"
+  },
+  {
+   "name": "Masala Vada",
+   "aliases": [
+    "masala vada",
+    "dal vada",
+    "paruppu vada"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Falafel",
+   "aliases": [
+    "falafel",
+    "falafel balls"
+   ],
+   "photo": "falafel"
+  },
+  {
+   "name": "Burrito",
+   "aliases": [
+    "burrito",
+    "chicken burrito",
+    "bean burrito"
+   ],
+   "photo": "burrito"
+  },
+  {
+   "name": "Pizza",
+   "aliases": [
+    "pizza",
+    "margherita pizza",
+    "veg pizza",
+    "pepperoni pizza"
+   ],
+   "photo": "pizza"
+  },
+  {
+   "name": "Hamburger",
+   "aliases": [
+    "hamburger",
+    "burger",
+    "cheeseburger",
+    "beef burger"
+   ],
+   "photo": "hamburger"
+  },
+  {
+   "name": "Sushi",
+   "aliases": [
+    "sushi",
+    "nigiri",
+    "maki",
+    "sushi platter"
+   ],
+   "photo": "sushi"
+  },
+  {
+   "name": "Lasagna",
+   "aliases": [
+    "lasagna",
+    "lasagne"
+   ],
+   "photo": "lasagna"
+  },
+  {
+   "name": "Tacos",
+   "aliases": [
+    "tacos",
+    "taco",
+    "street tacos"
+   ],
+   "photo": "tacos"
+  },
+  {
+   "name": "Ramen",
+   "aliases": [
+    "ramen",
+    "shoyu ramen",
+    "miso ramen",
+    "tonkotsu ramen"
+   ],
+   "photo": "ramen"
+  },
+  {
+   "name": "Pad Thai",
+   "aliases": [
+    "pad thai"
+   ],
+   "photo": "pad-thai"
+  },
+  {
+   "name": "Fish and Chips",
+   "aliases": [
+    "fish and chips"
+   ],
+   "photo": "fish-and-chips"
+  },
+  {
+   "name": "Hummus",
+   "aliases": [
+    "hummus",
+    "houmous"
+   ],
+   "photo": "hummus"
+  },
+  {
+   "name": "Greek Salad",
+   "aliases": [
+    "greek salad"
+   ],
+   "photo": "greek-salad"
+  },
+  {
+   "name": "Caesar Salad",
+   "aliases": [
+    "caesar salad"
+   ],
+   "photo": "caesar-salad"
+  },
+  {
+   "name": "Pancakes",
+   "aliases": [
+    "pancakes",
+    "pancake stack"
+   ],
+   "photo": "pancakes"
+  },
+  {
+   "name": "Croissant",
+   "aliases": [
+    "croissant",
+    "butter croissant"
+   ],
+   "photo": "croissant"
+  },
+  {
+   "name": "French Fries",
+   "aliases": [
+    "french fries",
+    "fries",
+    "chips"
+   ],
+   "photo": "french-fries"
+  },
+  {
+   "name": "Spaghetti Bolognese",
+   "aliases": [
+    "spaghetti bolognese",
+    "pasta bolognese",
+    "tagliatelle bolognese"
+   ],
+   "photo": "spaghetti-bolognese"
+  },
+  {
+   "name": "Omelette",
+   "aliases": [
+    "omelette",
+    "omelet",
+    "masala omelette"
+   ],
+   "photo": "omelette"
+  },
+  {
+   "name": "Banana",
+   "aliases": [
+    "banana",
+    "bananas",
+    "kela"
+   ],
+   "photo": "banana"
+  },
+  {
+   "name": "Apple",
+   "aliases": [
+    "apple",
+    "apples",
+    "seb"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Boiled Egg",
+   "aliases": [
+    "boiled egg",
+    "boiled eggs",
+    "hard boiled egg"
+   ],
+   "photo": "boiled-egg"
+  },
+  {
+   "name": "Milk",
+   "aliases": [
+    "milk",
+    "glass of milk",
+    "doodh",
+    "toned milk",
+    "full cream milk"
+   ],
+   "photo": "milk"
+  },
+  {
+   "name": "Whey Protein",
+   "aliases": [
+    "whey",
+    "whey protein",
+    "protein powder",
+    "scoop of whey"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Almonds",
+   "aliases": [
+    "almond",
+    "almonds",
+    "badam",
+    "soaked almonds"
+   ],
+   "photo": "almonds"
+  },
+  {
+   "name": "Peanut Butter",
+   "aliases": [
+    "peanut butter"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Peanuts",
+   "aliases": [
+    "peanuts",
+    "peanut",
+    "moongfali",
+    "roasted peanuts"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Sprouts",
+   "aliases": [
+    "sprouts",
+    "moong sprouts",
+    "sprout salad",
+    "sprouted moong"
+   ],
+   "photo": "sprouts"
+  },
+  {
+   "name": "Grilled Chicken Breast",
+   "aliases": [
+    "chicken breast",
+    "grilled chicken",
+    "grilled chicken breast",
+    "boiled chicken"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Masala Chai",
+   "aliases": [
+    "chai",
+    "masala chai",
+    "milk tea",
+    "adrak chai",
+    "cutting chai"
+   ],
+   "photo": "masala-chai"
+  },
+  {
+   "name": "Paneer",
+   "aliases": [
+    "paneer",
+    "raw paneer",
+    "cottage cheese"
+   ],
+   "photo": "paneer"
+  },
+  {
+   "name": "Tofu",
+   "aliases": [
+    "tofu"
+   ],
+   "photo": "tofu"
+  },
+  {
+   "name": "Sweet Corn",
+   "aliases": [
+    "sweet corn",
+    "corn",
+    "bhutta",
+    "boiled corn",
+    "corn cob"
+   ],
+   "photo": "sweet-corn"
+  },
+  {
+   "name": "Soya Chunks",
+   "aliases": [
+    "soya chunks",
+    "soyabean",
+    "soybean",
+    "nutrela",
+    "soya"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Dates",
+   "aliases": [
+    "dates",
+    "khajoor"
+   ],
+   "photo": "dates"
+  },
+  {
+   "name": "Watermelon",
+   "aliases": [
+    "watermelon",
+    "tarbooz"
+   ],
+   "photo": "watermelon"
+  },
+  {
+   "name": "Mango",
+   "aliases": [
+    "mango",
+    "aam"
+   ],
+   "photo": "mango"
+  },
+  {
+   "name": "Orange",
+   "aliases": [
+    "orange",
+    "oranges",
+    "santra"
+   ],
+   "photo": "orange"
+  },
+  {
+   "name": "Papaya",
+   "aliases": [
+    "papaya"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Brown Bread",
+   "aliases": [
+    "brown bread",
+    "whole wheat bread"
+   ],
+   "photo": "brown-bread"
+  },
+  {
+   "name": "Greek Yogurt",
+   "aliases": [
+    "greek yogurt",
+    "hung curd"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Muesli",
+   "aliases": [
+    "muesli",
+    "granola",
+    "cornflakes",
+    "cereal"
+   ],
+   "photo": "muesli"
+  },
+  {
+   "name": "Buttermilk",
+   "aliases": [
+    "buttermilk",
+    "chaas",
+    "chhaas",
+    "mattha"
+   ],
+   "photo": "buttermilk"
+  },
+  {
+   "name": "Lassi",
+   "aliases": [
+    "lassi",
+    "sweet lassi",
+    "mango lassi"
+   ],
+   "photo": "lassi"
+  },
+  {
+   "name": "Coconut Water",
+   "aliases": [
+    "coconut water",
+    "nariyal pani"
+   ],
+   "photo": "coconut-water"
+  },
+  {
+   "name": "Makhana",
+   "aliases": [
+    "makhana",
+    "fox nuts",
+    "lotus seeds"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Cheese Sandwich",
+   "aliases": [
+    "sandwich",
+    "cheese sandwich",
+    "veg sandwich",
+    "grilled sandwich"
+   ],
+   "photo": "cheese-sandwich"
+  },
+  {
+   "name": "Maggi Noodles",
+   "aliases": [
+    "maggi",
+    "instant noodles",
+    "maggi noodles"
+   ],
+   "photo": null
+  },
+  {
+   "name": "Green Tea",
+   "aliases": [
+    "green tea"
+   ],
+   "photo": "green-tea"
+  }
+ ],
+ "photos": {
+  "aloo-paratha": {
+   "file": "/dishes/aloo-paratha.webp",
+   "title": "Triangle paratha (cropped)",
+   "artist": "Nithyasrm",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Triangle_paratha_(cropped).JPG"
+  },
+  "lachha-paratha": {
+   "file": "/dishes/lachha-paratha.webp",
+   "title": "Malabar Porotta (cropped)",
+   "artist": "Praveen",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Malabar_Porotta_(cropped).jpg"
+  },
+  "plain-roti": {
+   "file": "/dishes/plain-roti.webp",
+   "title": "2020-05-08 19 34 28 Chapati being made in a pan in the Franklin Farm section of Oak Hill, Fairfax County, Virginia",
+   "artist": "Famartin",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:2020-05-08_19_34_28_Chapati_being_made_in_a_pan_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg"
+  },
+  "plain-naan": {
+   "file": "/dishes/plain-naan.webp",
+   "title": "Annapurna Naan",
+   "artist": "snowpea&amp;bokchoi",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Annapurna_Naan.jpg"
+  },
+  "puri": {
+   "file": "/dishes/puri.webp",
+   "title": "Puri Bhajji in Mumbai Restaurant",
+   "artist": "Ask27",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Puri_Bhajji_in_Mumbai_Restaurant.JPG"
+  },
+  "bhatura": {
+   "file": "/dishes/bhatura.webp",
+   "title": "Bhatoora",
+   "artist": "Sanya1492",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bhatoora.jpg"
+  },
+  "kulcha": {
+   "file": "/dishes/kulcha.webp",
+   "title": "Chole Kulcha Meal - Order Food Online in Mumbai (31013272937)",
+   "artist": "Gaurav Nemade",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chole_Kulcha_Meal_-_Order_Food_Online_in_Mumbai_(31013272937).jpg"
+  },
+  "makki-ki-roti": {
+   "file": "/dishes/makki-ki-roti.webp",
+   "title": "Makki Di Roti",
+   "artist": "Vsigamany",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Makki_Di_Roti.JPG"
+  },
+  "thepla": {
+   "file": "/dishes/thepla.webp",
+   "title": "Thepla main",
+   "artist": "Rocky231293",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Thepla_main.jpg"
+  },
+  "indori-poha": {
+   "file": "/dishes/indori-poha.webp",
+   "title": "Indori Poha, New Delhi",
+   "artist": "Kxnyshk",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Indori_Poha,_New_Delhi.jpg"
+  },
+  "upma": {
+   "file": "/dishes/upma.webp",
+   "title": "A photo of Upma",
+   "artist": "Thamizhpparithi Maari",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:A_photo_of_Upma.jpg"
+  },
+  "idli-sambar": {
+   "file": "/dishes/idli-sambar.webp",
+   "title": "Idli Sambar",
+   "artist": "Soumya dey at English Wikipedia",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Idli_Sambar.JPG"
+  },
+  "medu-vada": {
+   "file": "/dishes/medu-vada.webp",
+   "title": "Medu Vada",
+   "artist": "Lubnakarim06",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Medu_Vada.JPG"
+  },
+  "plain-dosa": {
+   "file": "/dishes/plain-dosa.webp",
+   "title": "Dosa at Sri Ganesha Restauran, Bangkok (44570742744)",
+   "artist": "Vee Satayamas from Bangkok, Thailand",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Dosa_at_Sri_Ganesha_Restauran,_Bangkok_(44570742744).jpg"
+  },
+  "masala-dosa": {
+   "file": "/dishes/masala-dosa.webp",
+   "title": "Masala Dosa 2023",
+   "artist": "Yakshitha",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Masala_Dosa_2023.jpg"
+  },
+  "pesarattu": {
+   "file": "/dishes/pesarattu.webp",
+   "title": "Pesarattu",
+   "artist": "Ryallabandi at en.wikipedia",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Pesarattu.jpg"
+  },
+  "plain-uttapam": {
+   "file": "/dishes/plain-uttapam.webp",
+   "title": "Mini Uttappam",
+   "artist": "Ramesh NG",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Mini_Uttappam.jpg"
+  },
+  "appam": {
+   "file": "/dishes/appam.webp",
+   "title": "Appam - அப்பம்",
+   "artist": "VinPrasad",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Appam_-_%E0%AE%85%E0%AE%AA%E0%AF%8D%E0%AE%AA%E0%AE%AE%E0%AF%8D.jpg"
+  },
+  "ven-pongal": {
+   "file": "/dishes/ven-pongal.webp",
+   "title": "Ven pongal with sambar and chutney",
+   "artist": "Shafana jasmine",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ven_pongal_with_sambar_and_chutney.jpg"
+  },
+  "sabudana-khichdi": {
+   "file": "/dishes/sabudana-khichdi.webp",
+   "title": "Upwas Special Sabudana Khichadi",
+   "artist": "Sharvarism",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Upwas_Special_Sabudana_Khichadi.jpg"
+  },
+  "misal-pav": {
+   "file": "/dishes/misal-pav.webp",
+   "title": "Kolhapuri Misal Pav",
+   "artist": "Ankushkr2020",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kolhapuri_Misal_Pav.jpg"
+  },
+  "steamed-rice": {
+   "file": "/dishes/steamed-rice.webp",
+   "title": "Meshi 001",
+   "artist": "Ocdp",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Meshi_001.jpg"
+  },
+  "jeera-rice": {
+   "file": "/dishes/jeera-rice.webp",
+   "title": "Jeera-rice",
+   "artist": "Sonia Goyal",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Jeera-rice.JPG"
+  },
+  "vegetable-biryani": {
+   "file": "/dishes/vegetable-biryani.webp",
+   "title": "\"Hyderabadi Dum Biryani\"",
+   "artist": "Mahi Tatavarty",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%22Hyderabadi_Dum_Biryani%22.jpg"
+  },
+  "curd-rice": {
+   "file": "/dishes/curd-rice.webp",
+   "title": "Curd Rice",
+   "artist": "Sudharshan Shanmugasundaram",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Curd_Rice.jpg"
+  },
+  "lemon-rice": {
+   "file": "/dishes/lemon-rice.webp",
+   "title": "Chitranna and Payasa",
+   "artist": "Radhikapavan",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chitranna_and_Payasa.jpg"
+  },
+  "bisi-bele-bath": {
+   "file": "/dishes/bisi-bele-bath.webp",
+   "title": "Bisi Bele Bath (Bisibelebath)",
+   "artist": "Food and Remedy, LLC",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bisi_Bele_Bath_(Bisibelebath).JPG"
+  },
+  "dal-khichdi": {
+   "file": "/dishes/dal-khichdi.webp",
+   "title": "Dall Khichdi",
+   "artist": "Rpande",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Dall_Khichdi.jpg"
+  },
+  "veg-fried-rice": {
+   "file": "/dishes/veg-fried-rice.webp",
+   "title": "Chinese fried rice",
+   "artist": "Archon6812",
+   "license": "Public domain",
+   "licenseUrl": "",
+   "source": "https://commons.wikimedia.org/wiki/File:Chinese_fried_rice.jpg"
+  },
+  "dal-makhani": {
+   "file": "/dishes/dal-makhani.webp",
+   "title": "Punjabi style Dal Makhani",
+   "artist": "Radhikamprabhu82",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Punjabi_style_Dal_Makhani.jpg"
+  },
+  "rajma-masala": {
+   "file": "/dishes/rajma-masala.webp",
+   "title": "Rajma Masala (32081557778)",
+   "artist": "Gaurav Nemade",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Rajma_Masala_(32081557778).jpg"
+  },
+  "chole-masala": {
+   "file": "/dishes/chole-masala.webp",
+   "title": "Chana masala",
+   "artist": "Simon Law (sfllaw) from Montréal, QC, Canada",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chana_masala.jpg"
+  },
+  "sambar": {
+   "file": "/dishes/sambar.webp",
+   "title": "Pumpkin sambar",
+   "artist": "Kalaiselvi Murugesan",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Pumpkin_sambar.JPG"
+  },
+  "rasam": {
+   "file": "/dishes/rasam.webp",
+   "title": "Rasam",
+   "artist": "Miansari66",
+   "license": "Public domain",
+   "licenseUrl": "",
+   "source": "https://commons.wikimedia.org/wiki/File:Rasam.JPG"
+  },
+  "punjabi-kadhi": {
+   "file": "/dishes/punjabi-kadhi.webp",
+   "title": "Kadhi Pakora",
+   "artist": "Ams4wiki",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kadhi_Pakora.jpg"
+  },
+  "gujarati-kadhi": {
+   "file": "/dishes/gujarati-kadhi.webp",
+   "title": "Gujarati Kadhi",
+   "artist": "Miansari66",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Gujarati_Kadhi.jpg"
+  },
+  "aloo-gobhi": {
+   "file": "/dishes/aloo-gobhi.webp",
+   "title": "Aloo Ghobi",
+   "artist": "Sapanabehl",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Aloo_Ghobi.jpg"
+  },
+  "aloo-matar": {
+   "file": "/dishes/aloo-matar.webp",
+   "title": "Aloo Mattar",
+   "artist": "Quadell",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Aloo_Mattar.jpg"
+  },
+  "jeera-aloo": {
+   "file": "/dishes/jeera-aloo.webp",
+   "title": "Jeera aloo served with sprouts and dal",
+   "artist": "Kanikatwl",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Jeera_aloo_served_with_sprouts_and_dal.jpg"
+  },
+  "bhindi-masala": {
+   "file": "/dishes/bhindi-masala.webp",
+   "title": "Bhindi Masala",
+   "artist": "Monali.mishra",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bhindi_Masala.jpg"
+  },
+  "baingan-bharta": {
+   "file": "/dishes/baingan-bharta.webp",
+   "title": "Baigan Bharta from Nagpur",
+   "artist": "Dheerajk88",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Baigan_Bharta_from_Nagpur.JPG"
+  },
+  "palak-paneer": {
+   "file": "/dishes/palak-paneer.webp",
+   "title": "Palakpaneer Rayagada Odisha 0009",
+   "artist": "Lopanayak",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Palakpaneer_Rayagada_Odisha_0009.jpg"
+  },
+  "paneer-butter-masala": {
+   "file": "/dishes/paneer-butter-masala.webp",
+   "title": "Shahi panner",
+   "artist": "Om shankar singh",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Shahi_panner.jpg"
+  },
+  "matar-paneer": {
+   "file": "/dishes/matar-paneer.webp",
+   "title": "Matar paneer dish",
+   "artist": "CNEcija12345",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Matar_paneer_dish.jpg"
+  },
+  "kadai-paneer": {
+   "file": "/dishes/kadai-paneer.webp",
+   "title": "Kadai Paneer-Delhi-12",
+   "artist": "Koynadalmia",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kadai_Paneer-Delhi-12.jpg"
+  },
+  "dum-aloo": {
+   "file": "/dishes/dum-aloo.webp",
+   "title": "Kashmiri Dum aloo",
+   "artist": "Maskaravivek",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kashmiri_Dum_aloo.jpeg"
+  },
+  "butter-chicken": {
+   "file": "/dishes/butter-chicken.webp",
+   "title": "Butter Chicken & Butter Naan - Home - Chandigarh - India - 0006",
+   "artist": "Yuvraj Singh 97",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg"
+  },
+  "chicken-tikka-masala": {
+   "file": "/dishes/chicken-tikka-masala.webp",
+   "title": "Chicken tikka masala (cropped)",
+   "artist": "Michael Hays",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chicken_tikka_masala_(cropped).jpg"
+  },
+  "kadai-chicken": {
+   "file": "/dishes/kadai-chicken.webp",
+   "title": "Punjabi Chicken Karahi",
+   "artist": "Miansari66",
+   "license": "Public domain",
+   "licenseUrl": "",
+   "source": "https://commons.wikimedia.org/wiki/File:Punjabi_Chicken_Karahi.JPG"
+  },
+  "chicken-korma": {
+   "file": "/dishes/chicken-korma.webp",
+   "title": "Chicken Korma",
+   "artist": "Miansari66",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Chicken_Korma.JPG"
+  },
+  "mutton-curry": {
+   "file": "/dishes/mutton-curry.webp",
+   "title": "Bengali Mutton Curry",
+   "artist": "Kajori.p",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bengali_Mutton_Curry.JPG"
+  },
+  "fish-curry": {
+   "file": "/dishes/fish-curry.webp",
+   "title": "Ilish fish curry in Bangladesh ",
+   "artist": "Ferdous",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ilish_fish_curry_in_Bangladesh_.jpg"
+  },
+  "egg-bhurji": {
+   "file": "/dishes/egg-bhurji.webp",
+   "title": "Spicy egg bhurji @ the eggfactory",
+   "artist": "Praveen from Bangalore, India",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Spicy_egg_bhurji_@_the_eggfactory.jpg"
+  },
+  "samosa": {
+   "file": "/dishes/samosa.webp",
+   "title": "Samosas, snack food at Wikipedia's 16th Birthday celebration in Chittagong (01)",
+   "artist": "Moheen Reeyad",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Samosas,_snack_food_at_Wikipedia%27s_16th_Birthday_celebration_in_Chittagong_(01).jpg"
+  },
+  "kachori": {
+   "file": "/dishes/kachori.webp",
+   "title": "Rajasthani Raj Kachori",
+   "artist": "Jaipuriamanasi",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Rajasthani_Raj_Kachori.jpg"
+  },
+  "pav-bhaji": {
+   "file": "/dishes/pav-bhaji.webp",
+   "title": "Bambayya Pav bhaji",
+   "artist": "Rupali Banarase",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bambayya_Pav_bhaji.jpg"
+  },
+  "vada-pav": {
+   "file": "/dishes/vada-pav.webp",
+   "title": "Vada Pav-Indian street food",
+   "artist": "Rutvi Mistry",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Vada_Pav-Indian_street_food.JPG"
+  },
+  "dabeli": {
+   "file": "/dishes/dabeli.webp",
+   "title": "Daabeli",
+   "artist": "Kanikatwl",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Daabeli.JPG"
+  },
+  "bhel-puri": {
+   "file": "/dishes/bhel-puri.webp",
+   "title": "Behael Puri (6105489342)",
+   "artist": "Barry Pousman from New York, NY",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Behael_Puri_(6105489342).jpg"
+  },
+  "pani-puri": {
+   "file": "/dishes/pani-puri.webp",
+   "title": "Pani Puri1",
+   "artist": "Sruthi612",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Pani_Puri1.JPG"
+  },
+  "sev-puri": {
+   "file": "/dishes/sev-puri.webp",
+   "title": "Sev puri with sweet curd",
+   "artist": "Dheerajk88",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sev_puri_with_sweet_curd.JPG"
+  },
+  "dahi-puri": {
+   "file": "/dishes/dahi-puri.webp",
+   "title": "Dahi puri, Doi phuchka",
+   "artist": "Rupamdas75",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Dahi_puri,_Doi_phuchka.jpg"
+  },
+  "aloo-tikki": {
+   "file": "/dishes/aloo-tikki.webp",
+   "title": "Aloo Tikki served with chutneys",
+   "artist": "Raveesh Vyas from [Ahmedabad, Noida], India",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Aloo_Tikki_served_with_chutneys.jpg"
+  },
+  "dhokla": {
+   "file": "/dishes/dhokla.webp",
+   "title": "Dhokla on Gujrart",
+   "artist": "Samirluhar99",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Dhokla_on_Gujrart.jpg"
+  },
+  "onion-pakora": {
+   "file": "/dishes/onion-pakora.webp",
+   "title": "Onion pakora - a",
+   "artist": "Babu iyer",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Onion_pakora_-_a.jpg"
+  },
+  "bread-pakora": {
+   "file": "/dishes/bread-pakora.webp",
+   "title": "Bread Pakora (Stuffed with Mashed-Spicy Potatoes)",
+   "artist": "Mdsmds0",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bread_Pakora_(Stuffed_with_Mashed-Spicy_Potatoes).JPG"
+  },
+  "mirchi-bajji": {
+   "file": "/dishes/mirchi-bajji.webp",
+   "title": "Mirchi Bada from Jodhpur 1",
+   "artist": "Pyaaz Kachori",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Mirchi_Bada_from_Jodhpur_1.jpg"
+  },
+  "chole-bhature": {
+   "file": "/dishes/chole-bhature.webp",
+   "title": "Chole Bhature from Nagpur",
+   "artist": "Dheerajk88",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chole_Bhature_from_Nagpur.JPG"
+  },
+  "veg-kathi-roll": {
+   "file": "/dishes/veg-kathi-roll.webp",
+   "title": "Kolkata Rolls",
+   "artist": "Satyajit Dhawale (Satyajit888)",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kolkata_Rolls.jpg"
+  },
+  "veg-momos": {
+   "file": "/dishes/veg-momos.webp",
+   "title": "Momo nepal",
+   "artist": "Kushal Goyal",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Momo_nepal.jpg"
+  },
+  "sooji-halwa": {
+   "file": "/dishes/sooji-halwa.webp",
+   "title": "সুজির হালুয়া",
+   "artist": "Munni Akter Mim",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%E0%A6%B8%E0%A7%81%E0%A6%9C%E0%A6%BF%E0%A6%B0_%E0%A6%B9%E0%A6%BE%E0%A6%B2%E0%A7%81%E0%A6%AF%E0%A6%BC%E0%A6%BE.jpg"
+  },
+  "gajar-halwa": {
+   "file": "/dishes/gajar-halwa.webp",
+   "title": "Cuisine (268) 44",
+   "artist": "AmanAgrahari01",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cuisine_(268)_44.jpg"
+  },
+  "moong-dal-halwa": {
+   "file": "/dishes/moong-dal-halwa.webp",
+   "title": "Moong dal ka halwa",
+   "artist": "Akkuu gpt",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Moong_dal_ka_halwa.jpg"
+  },
+  "gulab-jamun": {
+   "file": "/dishes/gulab-jamun.webp",
+   "title": "Gulab-jamun-wallpaper-1",
+   "artist": "Sapra5379",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Gulab-jamun-wallpaper-1.jpg"
+  },
+  "rasgulla": {
+   "file": "/dishes/rasgulla.webp",
+   "title": "Bengali Sponge Roshogolla in date palm jaggery syrup",
+   "artist": "Prianxi",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bengali_Sponge_Roshogolla_in_date_palm_jaggery_syrup.jpg"
+  },
+  "rasmalai": {
+   "file": "/dishes/rasmalai.webp",
+   "title": "Ras Malai 2",
+   "artist": "Shaharbano",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ras_Malai_2.JPG"
+  },
+  "kheer": {
+   "file": "/dishes/kheer.webp",
+   "title": "Kheer",
+   "artist": "stu spivack",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kheer.jpg"
+  },
+  "sevaiyan-kheer": {
+   "file": "/dishes/sevaiyan-kheer.webp",
+   "title": "Sheer Khurma",
+   "artist": "Muhammad Adnan Asim linkadnan from North Nazimabad, Karachi 74700 ( Sindh ), Pakistan",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sheer_Khurma.jpg"
+  },
+  "jalebi": {
+   "file": "/dishes/jalebi.webp",
+   "title": "Basavanagudi Kadalekai Parishe (2025) Bangalore (86)",
+   "artist": "Gpkp",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Basavanagudi_Kadalekai_Parishe_(2025)_Bangalore_(86).jpg"
+  },
+  "kaju-katli": {
+   "file": "/dishes/kaju-katli.webp",
+   "title": "Kaju katli sweet",
+   "artist": "najeeb shaik",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kaju_katli_sweet.jpg"
+  },
+  "besan-ladoo": {
+   "file": "/dishes/besan-ladoo.webp",
+   "title": "Laddu Sweet",
+   "artist": "Nandhinikandhasamy",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Laddu_Sweet.JPG"
+  },
+  "mysore-pak": {
+   "file": "/dishes/mysore-pak.webp",
+   "title": "Mysore pak",
+   "artist": "Charles Haynes",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Mysore_pak.jpg"
+  },
+  "shrikhand": {
+   "file": "/dishes/shrikhand.webp",
+   "title": "Shrikhand london kastoori",
+   "artist": "Secretlondon",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Shrikhand_london_kastoori.jpg"
+  },
+  "rabdi": {
+   "file": "/dishes/rabdi.webp",
+   "title": "Homemade Rabri",
+   "artist": "Ravi Talwar",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Homemade_Rabri.jpg"
+  },
+  "cucumber-raita": {
+   "file": "/dishes/cucumber-raita.webp",
+   "title": "Cucumber-raita",
+   "artist": "Sonia Goyal",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cucumber-raita.jpg"
+  },
+  "plain-curd": {
+   "file": "/dishes/plain-curd.webp",
+   "title": "Curd in a traditional Manipuri earthen pot",
+   "artist": "Goumisao",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Curd_in_a_traditional_Manipuri_earthen_pot.JPG"
+  },
+  "kachumber-salad": {
+   "file": "/dishes/kachumber-salad.webp",
+   "title": "Kachumber Salad",
+   "artist": "Miansari66",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Kachumber_Salad.JPG"
+  },
+  "masala-papad": {
+   "file": "/dishes/masala-papad.webp",
+   "title": "Roasted Papad - Howrah 2013-11-02 4068",
+   "artist": "Biswarup Ganguly",
+   "license": "CC BY 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Roasted_Papad_-_Howrah_2013-11-02_4068.jpg"
+  },
+  "dal-bhat-tarkari": {
+   "file": "/dishes/dal-bhat-tarkari.webp",
+   "title": "Nepali dal-bhat-tarkari",
+   "artist": "Subhashish Panigrahi",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Nepali_dal-bhat-tarkari.jpg"
+  },
+  "north-indian-thali": {
+   "file": "/dishes/north-indian-thali.webp",
+   "title": "Tradtional Thali",
+   "artist": "VinPrasad",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tradtional_Thali.jpg"
+  },
+  "south-indian-thali": {
+   "file": "/dishes/south-indian-thali.webp",
+   "title": "Vegetarian Andhra Meal",
+   "artist": "PriyaBooks",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Vegetarian_Andhra_Meal.jpg"
+  },
+  "gujarati-thali": {
+   "file": "/dishes/gujarati-thali.webp",
+   "title": "Gujarat Thali",
+   "artist": "Kamlevikram",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Gujarat_Thali.JPG"
+  },
+  "oatmeal-bowl": {
+   "file": "/dishes/oatmeal-bowl.webp",
+   "title": "Oatmeal (1)",
+   "artist": "Renee Comet (Photographer)",
+   "license": "Public domain",
+   "licenseUrl": "",
+   "source": "https://commons.wikimedia.org/wiki/File:Oatmeal_(1).jpg"
+  },
+  "protein-salad-bowl": {
+   "file": "/dishes/protein-salad-bowl.webp",
+   "title": "BuddhaBowlLot",
+   "artist": "PizzaMan",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:BuddhaBowlLot.jpg"
+  },
+  "avocado-toast": {
+   "file": "/dishes/avocado-toast.webp",
+   "title": "Avocado toast at Voyager Espresso (33134505776)",
+   "artist": "Bex Walton from London, England",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Avocado_toast_at_Voyager_Espresso_(33134505776).jpg"
+  },
+  "pasta-arrabbiata": {
+   "file": "/dishes/pasta-arrabbiata.webp",
+   "title": "Penne Arrabbiata",
+   "artist": "Petar Milošević",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Penne_Arrabbiata.jpg"
+  },
+  "protein-smoothie": {
+   "file": "/dishes/protein-smoothie.webp",
+   "title": "Kiwi Smoothie",
+   "artist": "rawpixel.com",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Kiwi_Smoothie.jpg"
+  },
+  "black-coffee": {
+   "file": "/dishes/black-coffee.webp",
+   "title": "Tazzina di caffè a Ventimiglia",
+   "artist": "Lemone",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tazzina_di_caff%C3%A8_a_Ventimiglia.jpg"
+  },
+  "paneer-tikka": {
+   "file": "/dishes/paneer-tikka.webp",
+   "title": "Paneer tikka",
+   "artist": "Meghana Mohanty",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Paneer_tikka.jpg"
+  },
+  "chicken-tikka": {
+   "file": "/dishes/chicken-tikka.webp",
+   "title": "Tandoorimumbai",
+   "artist": "kspoddar",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tandoorimumbai.jpg"
+  },
+  "tandoori-chicken": {
+   "file": "/dishes/tandoori-chicken.webp",
+   "title": "Chickentandoori",
+   "artist": "kspoddar",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chickentandoori.jpg"
+  },
+  "rogan-josh": {
+   "file": "/dishes/rogan-josh.webp",
+   "title": "Rogan Josh Kashmiri",
+   "artist": "Spice Eats",
+   "license": "CC BY 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Rogan_Josh_Kashmiri.jpg"
+  },
+  "litti-chokha": {
+   "file": "/dishes/litti-chokha.webp",
+   "title": "Litti Chokha 2",
+   "artist": "Eddie Stann",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Litti_Chokha_2.jpg"
+  },
+  "falafel": {
+   "file": "/dishes/falafel.webp",
+   "title": "Falafels 2",
+   "artist": "Popo le Chien",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Falafels_2.jpg"
+  },
+  "burrito": {
+   "file": "/dishes/burrito.webp",
+   "title": "Burrito",
+   "artist": "samuelfernandezrivera",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Burrito.JPG"
+  },
+  "pizza": {
+   "file": "/dishes/pizza.webp",
+   "title": "Pizza-3007395",
+   "artist": "igorovsyannykov",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg"
+  },
+  "hamburger": {
+   "file": "/dishes/hamburger.webp",
+   "title": "RedDot Burger",
+   "artist": "Hongreddotbrewhouse",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:RedDot_Burger.jpg"
+  },
+  "sushi": {
+   "file": "/dishes/sushi.webp",
+   "title": "Sushi platter",
+   "artist": "chidorian from Japan",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sushi_platter.jpg"
+  },
+  "lasagna": {
+   "file": "/dishes/lasagna.webp",
+   "title": "Lasagne - stonesoup",
+   "artist": "jules / stonesoup",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Lasagne_-_stonesoup.jpg"
+  },
+  "tacos": {
+   "file": "/dishes/tacos.webp",
+   "title": "001 Tacos de carnitas, carne asada y al pastor",
+   "artist": "Larry Miller",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:001_Tacos_de_carnitas,_carne_asada_y_al_pastor.jpg"
+  },
+  "ramen": {
+   "file": "/dishes/ramen.webp",
+   "title": "Shoyu Ramen（Tokyo Ramen） - 01",
+   "artist": "Quercus acuta",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Shoyu_Ramen%EF%BC%88Tokyo_Ramen%EF%BC%89_-_01.jpg"
+  },
+  "pad-thai": {
+   "file": "/dishes/pad-thai.webp",
+   "title": "Phat Thai kung Chang Khien street stall",
+   "artist": "Takeaway",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Phat_Thai_kung_Chang_Khien_street_stall.jpg"
+  },
+  "fish-and-chips": {
+   "file": "/dishes/fish-and-chips.webp",
+   "title": "Fish and chips blackpool",
+   "artist": "Matthias Meckel",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Fish_and_chips_blackpool.jpg"
+  },
+  "hummus": {
+   "file": "/dishes/hummus.webp",
+   "title": "Lebanese style hummus",
+   "artist": "Beyrouthhh at English Wikipedia",
+   "license": "CC BY 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Lebanese_style_hummus.jpg"
+  },
+  "greek-salad": {
+   "file": "/dishes/greek-salad.webp",
+   "title": "Greece Food Horiatiki",
+   "artist": "User:Jpatokal",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Greece_Food_Horiatiki.JPG"
+  },
+  "caesar-salad": {
+   "file": "/dishes/caesar-salad.webp",
+   "title": "Caesar salad (2)",
+   "artist": "Geoff Peters from Vancouver, BC, Canada",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Caesar_salad_(2).jpg"
+  },
+  "pancakes": {
+   "file": "/dishes/pancakes.webp",
+   "title": "Foodiesfeed.com pouring-honey-on-pancakes-with-walnuts",
+   "artist": "Mae Mu",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg"
+  },
+  "croissant": {
+   "file": "/dishes/croissant.webp",
+   "title": "Croissant-Petr Kratochvil",
+   "artist": "Petr Kratochvil",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Croissant-Petr_Kratochvil.jpg"
+  },
+  "french-fries": {
+   "file": "/dishes/french-fries.webp",
+   "title": "French Fries",
+   "artist": "StockSnap",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:French_Fries.JPG"
+  },
+  "spaghetti-bolognese": {
+   "file": "/dishes/spaghetti-bolognese.webp",
+   "title": "Tagliatelle al ragù (image modified)",
+   "artist": "Ivan Vighetto",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Tagliatelle_al_rag%C3%B9_(image_modified).jpg"
+  },
+  "omelette": {
+   "file": "/dishes/omelette.webp",
+   "title": "FoodOmelete",
+   "artist": "Renee Comet (photographer)",
+   "license": "Public domain",
+   "licenseUrl": "",
+   "source": "https://commons.wikimedia.org/wiki/File:FoodOmelete.jpg"
+  },
+  "banana": {
+   "file": "/dishes/banana.webp",
+   "title": "Bananavarieties",
+   "artist": "TimothyPilgrim",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Bananavarieties.jpg"
+  },
+  "boiled-egg": {
+   "file": "/dishes/boiled-egg.webp",
+   "title": "Soft-boiled-egg",
+   "artist": "Amin",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Soft-boiled-egg.jpg"
+  },
+  "milk": {
+   "file": "/dishes/milk.webp",
+   "title": "Glass of Milk (33657535532)",
+   "artist": "NIAID",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Glass_of_Milk_(33657535532).jpg"
+  },
+  "almonds": {
+   "file": "/dishes/almonds.webp",
+   "title": "Almonds - in shell, shell cracked open, shelled, blanched",
+   "artist": "Ivar Leidus",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Almonds_-_in_shell,_shell_cracked_open,_shelled,_blanched.jpg"
+  },
+  "sprouts": {
+   "file": "/dishes/sprouts.webp",
+   "title": "Organic mixed beans shoots",
+   "artist": "Unknown author",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Organic_mixed_beans_shoots.jpg"
+  },
+  "masala-chai": {
+   "file": "/dishes/masala-chai.webp",
+   "title": "Chai In Sakora",
+   "artist": "Dadhichbittu007",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chai_In_Sakora.jpg"
+  },
+  "paneer": {
+   "file": "/dishes/paneer.webp",
+   "title": "Panir Paneer Indian cheese fresh",
+   "artist": "Sonja Pauen - Stanhopea",
+   "license": "CC BY 2.0 de",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/de/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Panir_Paneer_Indian_cheese_fresh.jpg"
+  },
+  "tofu": {
+   "file": "/dishes/tofu.webp",
+   "title": "Japanese SilkyTofu (Kinugoshi Tofu)",
+   "artist": "DryPot",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Japanese_SilkyTofu_(Kinugoshi_Tofu).JPG"
+  },
+  "sweet-corn": {
+   "file": "/dishes/sweet-corn.webp",
+   "title": "VegCorn",
+   "artist": "The original Uploader was wstoakLL at English Wikipedia",
+   "license": "Public domain",
+   "licenseUrl": "",
+   "source": "https://commons.wikimedia.org/wiki/File:VegCorn.jpg"
+  },
+  "dates": {
+   "file": "/dishes/dates.webp",
+   "title": "Dates005",
+   "artist": "Nepenthes",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Dates005.jpg"
+  },
+  "watermelon": {
+   "file": "/dishes/watermelon.webp",
+   "title": "Taiwan 2009 Tainan City Organic Farm Watermelon FRD 7962",
+   "artist": "Fred Hsu (Wikipedia:User:Fred Hsu on en.wikipedia)",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg"
+  },
+  "mango": {
+   "file": "/dishes/mango.webp",
+   "title": "Mangos - single and halved",
+   "artist": "Ivar Leidus",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Mangos_-_single_and_halved.jpg"
+  },
+  "orange": {
+   "file": "/dishes/orange.webp",
+   "title": "Oranges - whole-halved-segment",
+   "artist": "Ivar Leidus",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Oranges_-_whole-halved-segment.jpg"
+  },
+  "brown-bread": {
+   "file": "/dishes/brown-bread.webp",
+   "title": "Vegan no-knead whole wheat bread loaf, September 2010",
+   "artist": "Veganbaking.net",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Vegan_no-knead_whole_wheat_bread_loaf,_September_2010.jpg"
+  },
+  "muesli": {
+   "file": "/dishes/muesli.webp",
+   "title": "Dorset Cereals muesli",
+   "artist": "Mx. Granger",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Dorset_Cereals_muesli.jpg"
+  },
+  "buttermilk": {
+   "file": "/dishes/buttermilk.webp",
+   "title": "Mint lassi",
+   "artist": "Nitin",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Mint_lassi.jpg"
+  },
+  "lassi": {
+   "file": "/dishes/lassi.webp",
+   "title": "Salt lassi",
+   "artist": "Raksanand",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Salt_lassi.jpg"
+  },
+  "coconut-water": {
+   "file": "/dishes/coconut-water.webp",
+   "title": "Young Coconut Drink",
+   "artist": "Shameelnurani313",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Young_Coconut_Drink.jpg"
+  },
+  "cheese-sandwich": {
+   "file": "/dishes/cheese-sandwich.webp",
+   "title": "Cheddar cheese sandwich",
+   "artist": "Belbury",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cheddar_cheese_sandwich.jpg"
+  },
+  "green-tea": {
+   "file": "/dishes/green-tea.webp",
+   "title": "Green tea 3 appearances",
+   "artist": "Alessandro Martini",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Green_tea_3_appearances.jpg"
+  }
+ }
+}

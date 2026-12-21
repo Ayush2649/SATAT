@@ -38,7 +38,8 @@ import AvailableMicronutrients from "@/components/diet/AvailableMicronutrients";
 import MacroDonutBreakdown from "@/components/diet/MacroDonutBreakdown";
 import MealDishList from "@/components/diet/MealDishList";
 import { mealDishes } from "@/lib/nutrition/dish-breakdown";
-import { resolveDishThumbnail, formatMealTimeAndCategory } from "@/lib/diet/dishMatcher";
+import { formatMealTimeAndCategory } from "@/lib/diet/dishMatcher";
+import MealPhoto from "@/components/diet/MealPhoto";
 import { cn, todayString, formatDate, localDateString } from "@/lib/utils";
 import {
   getMeals,
@@ -1205,7 +1206,6 @@ function MealListStatus({
 }
 
 // ── MEAL CARD (shared by mobile and desktop lists) ───────────────────────────
-const FALLBACK_MEAL_PHOTO = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=75";
 
 function MealCard({
   variant,
@@ -1225,7 +1225,6 @@ function MealCard({
   onDelete: () => void;
 }) {
   const desktop = variant === "desktop";
-  const photoUrl = resolveDishThumbnail(meal.name, meal.photoUrl);
   const { timeLabel, categoryLabel } = formatMealTimeAndCategory(meal.createdAt, (meal as any).mealType, meal.name);
   const cleanTitle = meal.name.replace(/^(breakfast|lunch|dinner|snack):\s*/i, "");
   const scannedDishes = mealDishes(meal);
@@ -1252,17 +1251,12 @@ function MealCard({
           aria-expanded={expanded}
           className={cn("flex min-w-0 flex-1 text-left cursor-pointer select-none", desktop ? "items-center gap-4" : "items-start gap-3.5")}
         >
-          <span className={cn("block overflow-hidden shrink-0 bg-[#EFECE4]", desktop ? "w-16 h-16 rounded-2xl border border-[#1C1917]/[0.06]" : "w-14 h-14 rounded-2xl shadow-2xs mt-0.5")}>
-            <img
-              src={photoUrl}
-              alt=""
-              className="w-full h-full object-cover"
-              loading="lazy"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = FALLBACK_MEAL_PHOTO;
-              }}
-            />
-          </span>
+          <MealPhoto
+            name={meal.name}
+            storedUrl={meal.photoUrl}
+            className={desktop ? "w-16 h-16 rounded-2xl border border-[#1C1917]/[0.06]" : "w-14 h-14 rounded-2xl shadow-2xs mt-0.5"}
+            iconClassName="w-6 h-6"
+          />
           <span className="block min-w-0 flex-1">
             <span className="text-xs font-mono uppercase text-[#6B645A] block">
               {timeLabel} · {plainCategoryLabel(categoryLabel)}
@@ -1495,7 +1489,6 @@ function AddMealModal({
   const [confirmReplace, setConfirmReplace] = useState(false);
   const estimateVersion = useRef(0);
 
-  const matchedPhoto = resolveDishThumbnail(name);
   const isMatched = hasDishMatch(name);
   const check = checkMealFields({ calories, proteinG: protein, carbsG: carbs, fatG: fat });
   const blockReason = !name.trim()
@@ -1557,7 +1550,6 @@ function AddMealModal({
       name: name.trim(),
       mealType: slot,
       macros,
-      photoUrl: matchedPhoto,
       createdAt: mealTimestampFor(date, slot),
     });
     // The saved-meal copy is written only after the meal itself saved.
@@ -1640,7 +1632,7 @@ function AddMealModal({
           </div>
 
           <div className="w-14 h-14 rounded-2xl overflow-hidden relative shrink-0 shadow-2xs bg-[#EFECE4]">
-            <img src={matchedPhoto} alt="" className="w-full h-full object-cover" />
+            <MealPhoto name={name} className="w-full h-full" />
             {isMatched && (
               <span className="absolute inset-x-0 bottom-0 bg-[#2D6A4F]/95 text-white px-2 py-0.5 text-xs font-bold truncate max-w-full tracking-wider uppercase flex items-center justify-center gap-0.5 leading-none">
                 <Check className="w-2.5 h-2.5 shrink-0" /> <span className="truncate">Matched</span>
@@ -1793,7 +1785,6 @@ function SavedMealsModal({
         ) : (
           <div className="space-y-2.5">
             {filtered.map((t) => {
-              const thumb = resolveDishThumbnail(t.name);
               return (
                 <div
                   key={t.id}
@@ -1805,9 +1796,7 @@ function SavedMealsModal({
                     onClick={() => setSelected(t)}
                     className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer text-left"
                   >
-                    <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-[#EFECE4]">
-                      <img src={thumb} alt="" loading="lazy" className="w-full h-full object-cover" />
-                    </div>
+                    <MealPhoto name={t.name} className="w-12 h-12 rounded-xl" />
                     <div className="min-w-0 flex-1">
                       <h4 className="font-bold text-xs text-[#1C1917] leading-snug truncate">
                         {t.name}

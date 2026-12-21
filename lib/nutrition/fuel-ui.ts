@@ -1,5 +1,5 @@
 import type { MealMacros } from "@/types";
-import { resolveDishThumbnail } from "@/lib/diet/dishMatcher";
+import { findDishPhoto } from "@/lib/diet/dishPhotos";
 import { localDateString } from "@/lib/utils";
 
 /** Small, React-free helpers behind the Fuel screen, kept here so they can be unit-tested. */
@@ -140,13 +140,10 @@ export function calorieBalance(target: number, eaten: number): { amount: number;
   return diff >= 0 ? { amount: diff, over: false } : { amount: -diff, over: true };
 }
 
-export const GENERIC_DISH_PHOTO =
-  "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=75";
-
-/** True only when the dish name matched a specific photo, not the generic plate. */
+/** True only when the dish name matched a real photo of that dish. */
 export function hasDishMatch(name: string): boolean {
   if (!name.trim()) return false;
-  return resolveDishThumbnail(name) !== GENERIC_DISH_PHOTO;
+  return findDishPhoto(name) !== null;
 }
 
 /**
