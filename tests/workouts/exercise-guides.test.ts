@@ -26,10 +26,10 @@ const BUILT_IN = [
   "Overhead Tricep Ext.", "Plank", "Pull-ups", "Reverse Lunges", "Romanian Deadlift",
   "Seated Cable Row", "Seated Calf Raise", "Seated Leg Curl Machine", "Side Plank", "Squat", "Squats",
   "Standing Calf Raises", "Step-ups", "Superman Back Extensions", "Towel Doorway Rows", "Tricep Dips",
-  "Tricep Pushdown",
+  "Tricep Pushdown", "Bird Dog", "Pike Push-up Holds",
 ];
-const NO_PHOTO = ["Bird Dog", "Wall Sit", "Pike Push-up Holds"];
-const STAND_INS = ["Doorframe Rows", "Towel Doorway Rows", "Knee Push-ups", "Hanging Knee Raises", "Bodyweight Box Squats"];
+const NO_PHOTO = ["Wall Sit"];
+const STAND_INS = ["Doorframe Rows", "Towel Doorway Rows", "Knee Push-ups", "Hanging Knee Raises", "Bodyweight Box Squats", "Pike Push-up Holds"];
 
 describe("exercise guides: name matching", () => {
   it("finds a guide for every built-in exercise that has a photo", () => {
@@ -88,15 +88,31 @@ describe("exercise guides: name matching", () => {
 });
 
 describe("exercise guides: media and details", () => {
-  it("every guide has a start and an end photo on disk", () => {
+  it("every image a guide points to exists on disk", () => {
+    const raw = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "lib/workouts/data/exercise-guide-index.json"), "utf8"),
+    ) as { id: string; aliases: string[] }[];
     const missing: string[] = [];
-    for (const id of EXERCISE_GUIDE_IDS) {
-      for (const i of [0, 1]) {
-        const p = path.join(process.cwd(), "public", "exercises", id, `${i}.webp`);
+    for (const g of raw) {
+      const match = findExerciseGuide(g.aliases[0])!;
+      expect(match.photos.length, g.id).toBeGreaterThanOrEqual(1);
+      for (const url of match.photos) {
+        const p = path.join(process.cwd(), "public", url);
         if (!fs.existsSync(p)) missing.push(p);
       }
     }
     expect(missing).toEqual([]);
+  });
+
+  it("wger drawings carry their CC BY-SA credit; public-domain photos do not", () => {
+    for (const n of ["Bird Dog", "Pike Push-ups"]) {
+      const credit = findExerciseGuide(n)!.credit;
+      expect(credit?.license, n).toBe("CC BY-SA 4.0");
+      expect(credit?.href, n).toMatch(/^https:\/\/wger\.de\//);
+      expect(credit?.licenseHref, n).toBe("https://creativecommons.org/licenses/by-sa/4.0/");
+    }
+    expect(findExerciseGuide("Bench Press")!.credit).toBeNull();
+    expect(findExerciseGuide("Bird Dog")!.photos).toEqual(["/exercises/bird-dog/0.webp"]);
   });
 
   it("returns photo URLs for the matched guide", () => {
@@ -133,6 +149,7 @@ describe("exercise guides: wired into Train", () => {
     expect(thumb).toMatch(/aria-label=\{`How to do \$\{name\}`\}/);
     expect(thumb).toContain("How to do it");
     expect(thumb).toContain("Watch a video");
+    expect(thumb).toContain("guide.credit.licenseHref");
     expect(thumb).toContain('rel="noopener noreferrer"');
   });
 

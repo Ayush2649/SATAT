@@ -119,7 +119,7 @@ export function ExerciseGuideSheet({
           <PhotoLoop guide={guide} name={name} />
           {guide.similar && (
             <p className="text-xs text-[#57534E] dark:text-[#9CA39E] leading-relaxed">
-              The photos show {guide.name}, a close version of this exercise. The movement is the same.
+              These show {guide.name}, a close version of this exercise. The movement is the same.
             </p>
           )}
           {loading ? (
@@ -145,7 +145,19 @@ export function ExerciseGuideSheet({
           ) : (
             <p className="text-sm text-[#57534E] dark:text-[#9CA39E]">The steps did not load. Watch a video to see the form.</p>
           )}
-          <p className="text-xs text-[#6B645A] dark:text-[#9CA39E]">Photos: free-exercise-db (public domain)</p>
+          {guide.credit ? (
+            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E]">
+              <a href={guide.credit.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                {guide.credit.text}
+              </a>
+              {" · "}
+              <a href={guide.credit.licenseHref} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                {guide.credit.license}
+              </a>
+            </p>
+          ) : (
+            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E]">Photos: free-exercise-db (public domain)</p>
+          )}
         </>
       ) : (
         <div className="rounded-2xl bg-[#F6F3EC] dark:bg-[#101412] p-5 text-center">
@@ -164,13 +176,24 @@ function PhotoLoop({ guide, name }: { guide: ExerciseGuideMatch; name: string })
   const reduced = useReducedMotion();
   const [frame, setFrame] = useState(0);
 
+  const single = guide.photos.length < 2;
+
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || single) return;
     const t = window.setInterval(() => setFrame((f) => (f === 0 ? 1 : 0)), 1400);
     return () => window.clearInterval(t);
-  }, [reduced]);
+  }, [reduced, single]);
 
   const labels = ["Start", "End"] as const;
+
+  if (single) {
+    return (
+      <div className="relative aspect-[3/2] rounded-2xl overflow-hidden bg-[#EFECE4] dark:bg-[#1E2621]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={guide.photos[0]} alt={`${name}: how it looks`} className="w-full h-full object-cover" />
+      </div>
+    );
+  }
 
   if (reduced) {
     return (

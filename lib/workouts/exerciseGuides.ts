@@ -3,9 +3,11 @@ import guideIndex from "@/lib/workouts/data/exercise-guide-index.json";
 /**
  * Exercise photos and "how to" steps.
  *
- * Source: free-exercise-db (github.com/yuhonas/free-exercise-db), released
- * into the public domain. Each guide has a start and an end photo in
- * public/exercises/<id>/{0,1}.webp, plus steps loaded only when the sheet opens.
+ * Most photos come from free-exercise-db (github.com/yuhonas/free-exercise-db),
+ * released into the public domain. A few drawings come from wger.de under
+ * CC BY-SA 4.0; those guides carry a credit that must be shown with them.
+ * Each guide has one or two images in public/exercises/<id>/{0,1}.webp
+ * (start and end position), plus steps loaded only when the sheet opens.
  *
  * Matching is by exact name (after normalizing case, plurals, word order and
  * common abbreviations). Unknown names get no guide rather than a guess, so a
@@ -18,7 +20,17 @@ export interface ExerciseGuideMatch {
   name: string;
   /** True when the photos show a close stand-in, not the exact exercise. */
   similar: boolean;
-  photos: [string, string];
+  /** Start and end position; a single image when only one exists. */
+  photos: string[];
+  /** Attribution to show with the images; absent for public-domain photos. */
+  credit: ExerciseGuideCredit | null;
+}
+
+export interface ExerciseGuideCredit {
+  text: string;
+  href: string;
+  license: string;
+  licenseHref: string;
 }
 
 export interface ExerciseGuideDetails {
@@ -35,6 +47,9 @@ interface IndexEntry {
   name: string;
   aliases: string[];
   similar: string[];
+  /** Number of images; defaults to 2. */
+  photos?: number;
+  credit?: ExerciseGuideCredit;
 }
 
 const ENTRIES = guideIndex as IndexEntry[];
@@ -91,7 +106,8 @@ export function findExerciseGuide(exerciseName: string): ExerciseGuideMatch | nu
     id: entry.id,
     name: entry.name,
     similar,
-    photos: [`/exercises/${entry.id}/0.webp`, `/exercises/${entry.id}/1.webp`],
+    photos: Array.from({ length: entry.photos ?? 2 }, (_, i) => `/exercises/${entry.id}/${i}.webp`),
+    credit: entry.credit ?? null,
   };
 }
 
