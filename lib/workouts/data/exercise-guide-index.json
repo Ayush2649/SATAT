@@ -1059,5 +1059,44 @@
    "Straight-Arm Pulldown"
   ],
   "similar": []
+ },
+ {
+  "id": "pike-push-up",
+  "name": "Pike Push-up",
+  "aliases": [
+   "Pike Push-up",
+   "Pike Push-ups",
+   "Pike Push Ups",
+   "Pike Pushups"
+  ],
+  "similar": [
+   "Pike Push-up Holds",
+   "Pike Push-up Hold",
+   "Pike Hold"
+  ],
+  "photos": 2,
+  "credit": {
+   "text": "Drawing via wger.de, cropped",
+   "href": "https://wger.de/en/exercise/454/view/",
+   "license": "CC BY-SA 4.0",
+   "licenseHref": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+ },
+ {
+  "id": "bird-dog",
+  "name": "Bird Dog",
+  "aliases": [
+   "Bird Dog",
+   "Bird Dogs",
+   "Bird-Dog"
+  ],
+  "similar": [],
+  "photos": 1,
+  "credit": {
+   "text": "Drawing by Settebello via wger.de",
+   "href": "https://wger.de/en/exercise/1572/view/",
+   "license": "CC BY-SA 4.0",
+   "licenseHref": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
  }
 ]

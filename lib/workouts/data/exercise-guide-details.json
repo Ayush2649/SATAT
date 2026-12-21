@@ -1739,5 +1739,43 @@
    "While keeping the arms straight, go back to the starting position while breathing in.",
    "Repeat for the recommended amount of repetitions."
   ]
+ },
+ "pike-push-up": {
+  "name": "Pike Push-up",
+  "muscles": [
+   "shoulders",
+   "triceps"
+  ],
+  "secondary": [
+   "chest",
+   "abdominals"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Start in a push-up position, then walk your feet in and lift your hips high so your body makes an upside-down V. Keep your hands shoulder-width apart and your legs as straight as you can.",
+   "Bend your elbows and lower the top of your head toward the floor just in front of your hands. Keep your hips high the whole time.",
+   "Stop just before your head touches the floor, then press back up until your arms are straight.",
+   "For a hold, stay in the top position with straight arms, pushing the floor away and keeping your hips high."
+  ]
+ },
+ "bird-dog": {
+  "name": "Bird Dog",
+  "muscles": [
+   "lower back",
+   "abdominals"
+  ],
+  "secondary": [
+   "glutes",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Kneel on all fours with your hands under your shoulders and your knees under your hips. Keep your back flat.",
+   "Tighten your stomach, then reach your right arm forward and your left leg back until both are level with your body.",
+   "Hold for a second without letting your hips tip or your lower back sag.",
+   "Bring them back down with control, then repeat with your left arm and right leg."
+  ]
  }
 }
