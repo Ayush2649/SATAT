@@ -6,8 +6,10 @@ import guideIndex from "@/lib/workouts/data/exercise-guide-index.json";
  * Most photos come from free-exercise-db (github.com/yuhonas/free-exercise-db),
  * released into the public domain. A few drawings come from wger.de under
  * CC BY-SA 4.0; those guides carry a credit that must be shown with them.
- * Each guide has one or two images in public/exercises/<id>/{0,1}.webp
+ * Each guide has up to two images in public/exercises/<id>/{0,1}.webp
  * (start and end position), plus steps loaded only when the sheet opens.
+ * Most guides also have a hand-picked YouTube video, played in the sheet
+ * through YouTube's no-cookie player only after the user taps play.
  *
  * Matching is by exact name (after normalizing case, plurals, word order and
  * common abbreviations). Unknown names get no guide rather than a guess, so a
@@ -24,6 +26,15 @@ export interface ExerciseGuideMatch {
   photos: string[];
   /** Attribution to show with the images; absent for public-domain photos. */
   credit: ExerciseGuideCredit | null;
+  /** A form video for the exercise, when one has been picked. */
+  video: ExerciseVideo | null;
+}
+
+export interface ExerciseVideo {
+  /** The 11-character YouTube video ID. */
+  id: string;
+  /** A YouTube Short (tall, 9:16) rather than a regular 16:9 video. */
+  short: boolean;
 }
 
 export interface ExerciseGuideCredit {
@@ -50,6 +61,8 @@ interface IndexEntry {
   /** Number of images; defaults to 2. */
   photos?: number;
   credit?: ExerciseGuideCredit;
+  video?: string;
+  videoShape?: "short";
 }
 
 const ENTRIES = guideIndex as IndexEntry[];
@@ -108,6 +121,7 @@ export function findExerciseGuide(exerciseName: string): ExerciseGuideMatch | nu
     similar,
     photos: Array.from({ length: entry.photos ?? 2 }, (_, i) => `/exercises/${entry.id}/${i}.webp`),
     credit: entry.credit ?? null,
+    video: entry.video ? { id: entry.video, short: entry.videoShape === "short" } : null,
   };
 }
 
@@ -131,4 +145,15 @@ export async function loadExerciseGuideDetails(id: string): Promise<ExerciseGuid
 export function exerciseVideoSearchUrl(exerciseName: string): string {
   const q = `${(exerciseName || "").trim()} exercise proper form`;
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+}
+
+/** The player address. youtube-nocookie keeps YouTube from setting cookies until the video plays. */
+export function exerciseVideoEmbedUrl(videoId: string): string {
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&rel=0`;
+}
+
+/** The same video on YouTube itself, for when the player cannot load. */
+export function exerciseVideoWatchUrl(video: ExerciseVideo): string {
+  const id = encodeURIComponent(video.id);
+  return video.short ? `https://www.youtube.com/shorts/${id}` : `https://www.youtube.com/watch?v=${id}`;
 }

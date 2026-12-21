@@ -1777,5 +1777,23 @@
    "Hold for a second without letting your hips tip or your lower back sag.",
    "Bring them back down with control, then repeat with your left arm and right leg."
   ]
+ },
+ "wall-sit": {
+  "name": "Wall Sit",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes",
+   "calves"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand with your back flat against a wall and your feet about hip-width apart, roughly two feet out from the wall.",
+   "Slide your back down the wall until your knees are bent to about 90 degrees, as if sitting on an invisible chair.",
+   "Keep your knees over your ankles, not past your toes, and press your lower back into the wall.",
+   "Hold the position for the set time while breathing steadily, then slide back up to stand."
+  ]
  }
 }

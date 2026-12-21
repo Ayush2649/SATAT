@@ -6,6 +6,8 @@ import {
   findExerciseGuide,
   loadExerciseGuideDetails,
   exerciseVideoSearchUrl,
+  exerciseVideoEmbedUrl,
+  exerciseVideoWatchUrl,
   EXERCISE_GUIDE_IDS,
 } from "@/lib/workouts/exerciseGuides";
 
@@ -26,19 +28,18 @@ const BUILT_IN = [
   "Overhead Tricep Ext.", "Plank", "Pull-ups", "Reverse Lunges", "Romanian Deadlift",
   "Seated Cable Row", "Seated Calf Raise", "Seated Leg Curl Machine", "Side Plank", "Squat", "Squats",
   "Standing Calf Raises", "Step-ups", "Superman Back Extensions", "Towel Doorway Rows", "Tricep Dips",
-  "Tricep Pushdown", "Bird Dog", "Pike Push-up Holds",
+  "Tricep Pushdown", "Bird Dog", "Pike Push-up Holds", "Wall Sit",
 ];
-const NO_PHOTO = ["Wall Sit"];
 const STAND_INS = ["Doorframe Rows", "Towel Doorway Rows", "Knee Push-ups", "Hanging Knee Raises", "Bodyweight Box Squats", "Pike Push-up Holds"];
 
 describe("exercise guides: name matching", () => {
-  it("finds a guide for every built-in exercise that has a photo", () => {
+  it("finds a guide for every built-in exercise", () => {
     const missing = BUILT_IN.filter((n) => !findExerciseGuide(n));
     expect(missing).toEqual([]);
   });
 
-  it("returns null for exercises with no photo and for unknown names", () => {
-    for (const n of [...NO_PHOTO, "Zercher Carry Into Handstand", "", "   "]) {
+  it("returns null for unknown names", () => {
+    for (const n of ["Zercher Carry Into Handstand", "", "   "]) {
       expect(findExerciseGuide(n)).toBeNull();
     }
   });
@@ -95,7 +96,7 @@ describe("exercise guides: media and details", () => {
     const missing: string[] = [];
     for (const g of raw) {
       const match = findExerciseGuide(g.aliases[0])!;
-      expect(match.photos.length, g.id).toBeGreaterThanOrEqual(1);
+      if (g.id !== "wall-sit") expect(match.photos.length, g.id).toBeGreaterThanOrEqual(1);
       for (const url of match.photos) {
         const p = path.join(process.cwd(), "public", url);
         if (!fs.existsSync(p)) missing.push(p);
@@ -137,6 +138,42 @@ describe("exercise guides: media and details", () => {
   });
 });
 
+describe("exercise guides: videos", () => {
+  const raw = JSON.parse(
+    fs.readFileSync(path.join(process.cwd(), "lib/workouts/data/exercise-guide-index.json"), "utf8"),
+  ) as { id: string; aliases: string[]; video?: string; videoShape?: string }[];
+
+  it("has a video for every guide except the three with no link yet", () => {
+    const without = raw.filter((g) => !g.video).map((g) => g.id).sort();
+    expect(without).toEqual(["machine-shoulder-military-press", "mountain-climbers", "seated-cable-shoulder-press"]);
+    for (const g of raw) if (g.video) expect(g.video, g.id).toMatch(/^[A-Za-z0-9_-]{11}$/);
+    expect(new Set(raw.filter((g) => g.video).map((g) => g.video)).size).toBe(97);
+  });
+
+  it("returns the video for a matched exercise, and marks Shorts as tall", () => {
+    expect(findExerciseGuide("Bench Press")!.video).toEqual({ id: "ukDEXCXJxdM", short: false });
+    expect(findExerciseGuide("Concentration Curls")!.video).toEqual({ id: "jDuVWULf_cM", short: true });
+    expect(findExerciseGuide("Seated Leg Curl Machine")!.video?.short).toBe(true);
+    expect(findExerciseGuide("Machine Shoulder Press")!.video).toBeNull();
+  });
+
+  it("Wall Sit has its video and steps but no photo", async () => {
+    const g = findExerciseGuide("Wall Sit")!;
+    expect(g.id).toBe("wall-sit");
+    expect(g.photos).toEqual([]);
+    expect(g.video?.id).toBe("aKBxiKs9n8A");
+    expect((await loadExerciseGuideDetails("wall-sit"))!.steps.length).toBeGreaterThan(2);
+  });
+
+  it("embeds through YouTube's no-cookie player and links out to the same video", () => {
+    expect(exerciseVideoEmbedUrl("ukDEXCXJxdM")).toBe(
+      "https://www.youtube-nocookie.com/embed/ukDEXCXJxdM?autoplay=1&playsinline=1&rel=0",
+    );
+    expect(exerciseVideoWatchUrl({ id: "ukDEXCXJxdM", short: false })).toBe("https://www.youtube.com/watch?v=ukDEXCXJxdM");
+    expect(exerciseVideoWatchUrl({ id: "jDuVWULf_cM", short: true })).toBe("https://www.youtube.com/shorts/jDuVWULf_cM");
+  });
+});
+
 describe("exercise guides: wired into Train", () => {
   const src = fs.readFileSync(path.join(process.cwd(), "components/workout/WorkoutPage.tsx"), "utf8");
   const thumb = fs.readFileSync(path.join(process.cwd(), "components/workout/ExerciseGuide.tsx"), "utf8");
@@ -151,6 +188,15 @@ describe("exercise guides: wired into Train", () => {
     expect(thumb).toContain("Watch a video");
     expect(thumb).toContain("guide.credit.licenseHref");
     expect(thumb).toContain('rel="noopener noreferrer"');
+  });
+
+  it("loads the YouTube player only after the user taps play", () => {
+    expect(thumb).toContain("exerciseVideoEmbedUrl(");
+    expect(thumb).toMatch(/\{playing && guide\?\.video \? \(/);
+    expect(thumb).toContain('referrerPolicy="strict-origin-when-cross-origin"');
+    expect(thumb).toContain("allowFullScreen");
+    expect(thumb).toContain("Open on YouTube");
+    expect(thumb).toContain("Play video");
   });
 
   it("respects reduced motion for the photo loop", () => {
