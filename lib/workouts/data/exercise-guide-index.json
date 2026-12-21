@@ -1,0 +1,1063 @@
+[
+ {
+  "id": "barbell-bench-press-medium-grip",
+  "name": "Barbell Bench Press - Medium Grip",
+  "aliases": [
+   "Barbell Bench Press - Medium Grip",
+   "Bench Press",
+   "Barbell Bench Press",
+   "Flat Bench Press",
+   "Flat Barbell Bench Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "incline-dumbbell-press",
+  "name": "Incline Dumbbell Press",
+  "aliases": [
+   "Incline Dumbbell Press",
+   "Incline DB Press",
+   "Dumbbell Incline Press",
+   "Dumbbell Incline Bench Press",
+   "Incline Dumbbell Bench Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "standing-military-press",
+  "name": "Standing Military Press",
+  "aliases": [
+   "Standing Military Press",
+   "Overhead Press",
+   "OHP",
+   "Military Press",
+   "Barbell Overhead Press",
+   "Shoulder Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "side-lateral-raise",
+  "name": "Side Lateral Raise",
+  "aliases": [
+   "Side Lateral Raise",
+   "Lateral Raises",
+   "Lateral Raise",
+   "Dumbbell Lateral Raise",
+   "Side Raises"
+  ],
+  "similar": []
+ },
+ {
+  "id": "triceps-pushdown",
+  "name": "Triceps Pushdown",
+  "aliases": [
+   "Triceps Pushdown",
+   "Tricep Pushdown",
+   "Cable Tricep Pushdown",
+   "Triceps Pushdown",
+   "Cable Triceps Pushdown"
+  ],
+  "similar": []
+ },
+ {
+  "id": "triceps-pushdown-rope-attachment",
+  "name": "Triceps Pushdown - Rope Attachment",
+  "aliases": [
+   "Triceps Pushdown - Rope Attachment",
+   "Rope Pushdown",
+   "Tricep Rope Pushdown",
+   "Rope Tricep Pushdown"
+  ],
+  "similar": []
+ },
+ {
+  "id": "cable-rope-overhead-triceps-extension",
+  "name": "Cable Rope Overhead Triceps Extension",
+  "aliases": [
+   "Cable Rope Overhead Triceps Extension",
+   "Overhead Tricep Ext.",
+   "Overhead Tricep Extension",
+   "Overhead Triceps Extension",
+   "Cable Overhead Tricep Extension"
+  ],
+  "similar": []
+ },
+ {
+  "id": "barbell-deadlift",
+  "name": "Barbell Deadlift",
+  "aliases": [
+   "Barbell Deadlift",
+   "Deadlift",
+   "Conventional Deadlift"
+  ],
+  "similar": []
+ },
+ {
+  "id": "pullups",
+  "name": "Pullups",
+  "aliases": [
+   "Pullups",
+   "Pull-ups",
+   "Pull Ups",
+   "Pullup",
+   "Pull-up"
+  ],
+  "similar": []
+ },
+ {
+  "id": "chin-up",
+  "name": "Chin-Up",
+  "aliases": [
+   "Chin-Up",
+   "Chin-ups",
+   "Chin Ups",
+   "Chinups"
+  ],
+  "similar": []
+ },
+ {
+  "id": "bent-over-barbell-row",
+  "name": "Bent Over Barbell Row",
+  "aliases": [
+   "Bent Over Barbell Row",
+   "Barbell Row",
+   "Bent Over Row",
+   "Barbell Bent Over Row"
+  ],
+  "similar": []
+ },
+ {
+  "id": "wide-grip-lat-pulldown",
+  "name": "Wide-Grip Lat Pulldown",
+  "aliases": [
+   "Wide-Grip Lat Pulldown",
+   "Lat Pulldown",
+   "Lat Pulldowns",
+   "Lat Pull Down",
+   "Wide Grip Lat Pulldown"
+  ],
+  "similar": []
+ },
+ {
+  "id": "face-pull",
+  "name": "Face Pull",
+  "aliases": [
+   "Face Pull",
+   "Face Pulls",
+   "Cable Face Pulls"
+  ],
+  "similar": []
+ },
+ {
+  "id": "dumbbell-bicep-curl",
+  "name": "Dumbbell Bicep Curl",
+  "aliases": [
+   "Dumbbell Bicep Curl",
+   "Bicep Curls",
+   "Biceps Curls",
+   "Dumbbell Bicep Curls",
+   "Dumbbell Curls"
+  ],
+  "similar": []
+ },
+ {
+  "id": "barbell-curl",
+  "name": "Barbell Curl",
+  "aliases": [
+   "Barbell Curl",
+   "Barbell Bicep Curls",
+   "Barbell Curls",
+   "Barbell Biceps Curl"
+  ],
+  "similar": []
+ },
+ {
+  "id": "standing-biceps-cable-curl",
+  "name": "Standing Biceps Cable Curl",
+  "aliases": [
+   "Standing Biceps Cable Curl",
+   "Cable Bicep Curls",
+   "Cable Curls",
+   "Cable Biceps Curl"
+  ],
+  "similar": []
+ },
+ {
+  "id": "hammer-curls",
+  "name": "Hammer Curls",
+  "aliases": [
+   "Hammer Curls",
+   "Dumbbell Hammer Curls",
+   "Hammer Curl"
+  ],
+  "similar": []
+ },
+ {
+  "id": "barbell-squat",
+  "name": "Barbell Squat",
+  "aliases": [
+   "Barbell Squat",
+   "Squats",
+   "Squat",
+   "Barbell Squat",
+   "Back Squat",
+   "Barbell Back Squat"
+  ],
+  "similar": []
+ },
+ {
+  "id": "front-barbell-squat",
+  "name": "Front Barbell Squat",
+  "aliases": [
+   "Front Barbell Squat",
+   "Barbell Front Squat",
+   "Front Squat",
+   "Front Squats"
+  ],
+  "similar": []
+ },
+ {
+  "id": "leg-press",
+  "name": "Leg Press",
+  "aliases": [
+   "Leg Press",
+   "Leg Press",
+   "Leg Press Machine"
+  ],
+  "similar": []
+ },
+ {
+  "id": "romanian-deadlift",
+  "name": "Romanian Deadlift",
+  "aliases": [
+   "Romanian Deadlift",
+   "Romanian Deadlift",
+   "Barbell Romanian Deadlift",
+   "RDL"
+  ],
+  "similar": []
+ },
+ {
+  "id": "stiff-legged-dumbbell-deadlift",
+  "name": "Stiff-Legged Dumbbell Deadlift",
+  "aliases": [
+   "Stiff-Legged Dumbbell Deadlift",
+   "Dumbbell Romanian Deadlift",
+   "Dumbbell RDL",
+   "Stiff Leg Dumbbell Deadlift"
+  ],
+  "similar": []
+ },
+ {
+  "id": "leg-extensions",
+  "name": "Leg Extensions",
+  "aliases": [
+   "Leg Extensions",
+   "Leg Extensions",
+   "Leg Extension Machine",
+   "Leg Extension"
+  ],
+  "similar": []
+ },
+ {
+  "id": "lying-leg-curls",
+  "name": "Lying Leg Curls",
+  "aliases": [
+   "Lying Leg Curls",
+   "Lying Hamstring Curls",
+   "Lying Leg Curl",
+   "Hamstring Curls",
+   "Leg Curls"
+  ],
+  "similar": []
+ },
+ {
+  "id": "seated-leg-curl",
+  "name": "Seated Leg Curl",
+  "aliases": [
+   "Seated Leg Curl",
+   "Seated Leg Curl Machine",
+   "Seated Leg Curl",
+   "Seated Hamstring Curl"
+  ],
+  "similar": []
+ },
+ {
+  "id": "standing-calf-raises",
+  "name": "Standing Calf Raises",
+  "aliases": [
+   "Standing Calf Raises",
+   "Standing Calf Raises",
+   "Calf Raises",
+   "Calf Raise"
+  ],
+  "similar": []
+ },
+ {
+  "id": "seated-calf-raise",
+  "name": "Seated Calf Raise",
+  "aliases": [
+   "Seated Calf Raise",
+   "Seated Calf Raise",
+   "Seated Calf Raises"
+  ],
+  "similar": []
+ },
+ {
+  "id": "dumbbell-bench-press",
+  "name": "Dumbbell Bench Press",
+  "aliases": [
+   "Dumbbell Bench Press",
+   "Dumbbell Bench Press",
+   "Dumbbell Flat Bench Press",
+   "DB Bench Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "dumbbell-floor-press",
+  "name": "Dumbbell Floor Press",
+  "aliases": [
+   "Dumbbell Floor Press",
+   "Dumbbell Floor Press",
+   "Floor Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "goblet-squat",
+  "name": "Goblet Squat",
+  "aliases": [
+   "Goblet Squat",
+   "Dumbbell Goblet Squat",
+   "Goblet Squats"
+  ],
+  "similar": []
+ },
+ {
+  "id": "dumbbell-lunges",
+  "name": "Dumbbell Lunges",
+  "aliases": [
+   "Dumbbell Lunges",
+   "Dumbbell Lunges",
+   "Lunges",
+   "Lunge"
+  ],
+  "similar": []
+ },
+ {
+  "id": "dumbbell-rear-lunge",
+  "name": "Dumbbell Rear Lunge",
+  "aliases": [
+   "Dumbbell Rear Lunge",
+   "Reverse Lunges",
+   "Reverse Lunge",
+   "Dumbbell Reverse Lunge"
+  ],
+  "similar": []
+ },
+ {
+  "id": "dumbbell-shoulder-press",
+  "name": "Dumbbell Shoulder Press",
+  "aliases": [
+   "Dumbbell Shoulder Press",
+   "Dumbbell Overhead Press",
+   "Dumbbell Shoulder Press",
+   "DB Shoulder Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "seated-dumbbell-press",
+  "name": "Seated Dumbbell Press",
+  "aliases": [
+   "Seated Dumbbell Press",
+   "Dumbbell Seated Overhead Press",
+   "Seated Dumbbell Shoulder Press",
+   "Seated Dumbbell Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "dumbbell-shrug",
+  "name": "Dumbbell Shrug",
+  "aliases": [
+   "Dumbbell Shrug",
+   "Dumbbell Shrugs",
+   "Shrugs"
+  ],
+  "similar": []
+ },
+ {
+  "id": "one-arm-dumbbell-row",
+  "name": "One-Arm Dumbbell Row",
+  "aliases": [
+   "One-Arm Dumbbell Row",
+   "Dumbbell Single-Arm Row",
+   "Single Arm Dumbbell Row",
+   "One Arm Dumbbell Row",
+   "Dumbbell Row"
+  ],
+  "similar": []
+ },
+ {
+  "id": "dumbbell-incline-row",
+  "name": "Dumbbell Incline Row",
+  "aliases": [
+   "Dumbbell Incline Row",
+   "Dumbbell Chest-Supported Row",
+   "Chest Supported Row",
+   "Incline Dumbbell Row"
+  ],
+  "similar": []
+ },
+ {
+  "id": "split-squat-with-dumbbells",
+  "name": "Split Squat with Dumbbells",
+  "aliases": [
+   "Split Squat with Dumbbells",
+   "Dumbbell Split Squat",
+   "Split Squat",
+   "Bulgarian Split Squat"
+  ],
+  "similar": []
+ },
+ {
+  "id": "seated-cable-rows",
+  "name": "Seated Cable Rows",
+  "aliases": [
+   "Seated Cable Rows",
+   "Cable Seated Row",
+   "Seated Cable Row",
+   "Seated Row"
+  ],
+  "similar": []
+ },
+ {
+  "id": "leverage-chest-press",
+  "name": "Leverage Chest Press",
+  "aliases": [
+   "Leverage Chest Press",
+   "Chest Press Machine",
+   "Machine Chest Press",
+   "Chest Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "machine-shoulder-military-press",
+  "name": "Machine Shoulder (Military) Press",
+  "aliases": [
+   "Machine Shoulder (Military) Press",
+   "Machine Shoulder Press",
+   "Shoulder Press Machine"
+  ],
+  "similar": []
+ },
+ {
+  "id": "barbell-ab-rollout-on-knees",
+  "name": "Barbell Ab Rollout - On Knees",
+  "aliases": [
+   "Barbell Ab Rollout - On Knees",
+   "Ab Wheel Rollout",
+   "Ab Rollout",
+   "Ab Wheel"
+  ],
+  "similar": []
+ },
+ {
+  "id": "dips-triceps-version",
+  "name": "Dips - Triceps Version",
+  "aliases": [
+   "Dips - Triceps Version",
+   "Tricep Dips",
+   "Triceps Dips",
+   "Dips"
+  ],
+  "similar": []
+ },
+ {
+  "id": "bench-dips",
+  "name": "Bench Dips",
+  "aliases": [
+   "Bench Dips",
+   "Bench Dips",
+   "Bench Dip"
+  ],
+  "similar": []
+ },
+ {
+  "id": "plank",
+  "name": "Plank",
+  "aliases": [
+   "Plank",
+   "Plank",
+   "Planks",
+   "Front Plank"
+  ],
+  "similar": []
+ },
+ {
+  "id": "side-bridge",
+  "name": "Side Bridge",
+  "aliases": [
+   "Side Bridge",
+   "Side Plank",
+   "Side Planks"
+  ],
+  "similar": []
+ },
+ {
+  "id": "dead-bug",
+  "name": "Dead Bug",
+  "aliases": [
+   "Dead Bug",
+   "Dead Bug",
+   "Dead Bugs"
+  ],
+  "similar": []
+ },
+ {
+  "id": "butt-lift-bridge",
+  "name": "Butt Lift (Bridge)",
+  "aliases": [
+   "Butt Lift (Bridge)",
+   "Glute Bridges",
+   "Glute Bridge",
+   "Bridge",
+   "Hip Bridge"
+  ],
+  "similar": []
+ },
+ {
+  "id": "barbell-glute-bridge",
+  "name": "Barbell Glute Bridge",
+  "aliases": [
+   "Barbell Glute Bridge",
+   "Barbell Glute Bridge"
+  ],
+  "similar": []
+ },
+ {
+  "id": "superman",
+  "name": "Superman",
+  "aliases": [
+   "Superman",
+   "Superman Back Extensions",
+   "Superman",
+   "Supermans"
+  ],
+  "similar": []
+ },
+ {
+  "id": "incline-push-up",
+  "name": "Incline Push-Up",
+  "aliases": [
+   "Incline Push-Up",
+   "Incline Push-ups",
+   "Incline Pushups",
+   "Incline Push Up"
+  ],
+  "similar": []
+ },
+ {
+  "id": "pushups",
+  "name": "Pushups",
+  "aliases": [
+   "Pushups",
+   "Push-ups",
+   "Pushups",
+   "Push Ups",
+   "Push-up"
+  ],
+  "similar": [
+   "Knee Push-ups",
+   "Knee Pushups"
+  ]
+ },
+ {
+  "id": "dumbbell-step-ups",
+  "name": "Dumbbell Step Ups",
+  "aliases": [
+   "Dumbbell Step Ups",
+   "Step-ups",
+   "Step Ups",
+   "Dumbbell Step-ups"
+  ],
+  "similar": []
+ },
+ {
+  "id": "bodyweight-squat",
+  "name": "Bodyweight Squat",
+  "aliases": [
+   "Bodyweight Squat",
+   "Bodyweight Squats",
+   "Air Squats",
+   "Air Squat"
+  ],
+  "similar": [
+   "Bodyweight Box Squats",
+   "Box Squats"
+  ]
+ },
+ {
+  "id": "inverted-row",
+  "name": "Inverted Row",
+  "aliases": [
+   "Inverted Row",
+   "Inverted Row",
+   "Inverted Rows",
+   "Bodyweight Row"
+  ],
+  "similar": [
+   "Doorframe Rows",
+   "Towel Doorway Rows"
+  ]
+ },
+ {
+  "id": "hanging-leg-raise",
+  "name": "Hanging Leg Raise",
+  "aliases": [
+   "Hanging Leg Raise",
+   "Hanging Leg Raises",
+   "Hanging Leg Raise"
+  ],
+  "similar": [
+   "Hanging Knee Raises",
+   "Hanging Knee Raise"
+  ]
+ },
+ {
+  "id": "barbell-incline-bench-press-medium-grip",
+  "name": "Barbell Incline Bench Press - Medium Grip",
+  "aliases": [
+   "Barbell Incline Bench Press - Medium Grip",
+   "Incline Bench Press",
+   "Incline Barbell Bench Press",
+   "Barbell Incline Bench Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "decline-barbell-bench-press",
+  "name": "Decline Barbell Bench Press",
+  "aliases": [
+   "Decline Barbell Bench Press",
+   "Decline Bench Press",
+   "Decline Barbell Bench Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "close-grip-barbell-bench-press",
+  "name": "Close-Grip Barbell Bench Press",
+  "aliases": [
+   "Close-Grip Barbell Bench Press",
+   "Close Grip Bench Press",
+   "Close-Grip Bench Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "dumbbell-flyes",
+  "name": "Dumbbell Flyes",
+  "aliases": [
+   "Dumbbell Flyes",
+   "Dumbbell Flyes",
+   "Dumbbell Fly",
+   "Chest Fly",
+   "Chest Flyes"
+  ],
+  "similar": []
+ },
+ {
+  "id": "cable-crossover",
+  "name": "Cable Crossover",
+  "aliases": [
+   "Cable Crossover",
+   "Cable Crossover",
+   "Cable Fly",
+   "Cable Flyes",
+   "Cable Chest Fly"
+  ],
+  "similar": []
+ },
+ {
+  "id": "butterfly",
+  "name": "Butterfly",
+  "aliases": [
+   "Butterfly",
+   "Pec Deck",
+   "Pec Deck Fly",
+   "Machine Fly",
+   "Butterfly"
+  ],
+  "similar": []
+ },
+ {
+  "id": "lying-triceps-press",
+  "name": "Lying Triceps Press",
+  "aliases": [
+   "Lying Triceps Press",
+   "Skull Crushers",
+   "Skullcrushers",
+   "Lying Triceps Extension",
+   "Lying Triceps Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "preacher-curl",
+  "name": "Preacher Curl",
+  "aliases": [
+   "Preacher Curl",
+   "Preacher Curl",
+   "Preacher Curls",
+   "Barbell Preacher Curl"
+  ],
+  "similar": []
+ },
+ {
+  "id": "concentration-curls",
+  "name": "Concentration Curls",
+  "aliases": [
+   "Concentration Curls",
+   "Concentration Curl",
+   "Concentration Curls"
+  ],
+  "similar": []
+ },
+ {
+  "id": "hack-squat",
+  "name": "Hack Squat",
+  "aliases": [
+   "Hack Squat",
+   "Hack Squat",
+   "Hack Squats"
+  ],
+  "similar": []
+ },
+ {
+  "id": "barbell-hip-thrust",
+  "name": "Barbell Hip Thrust",
+  "aliases": [
+   "Barbell Hip Thrust",
+   "Hip Thrust",
+   "Hip Thrusts",
+   "Barbell Hip Thrust"
+  ],
+  "similar": []
+ },
+ {
+  "id": "good-morning",
+  "name": "Good Morning",
+  "aliases": [
+   "Good Morning",
+   "Good Morning",
+   "Good Mornings"
+  ],
+  "similar": []
+ },
+ {
+  "id": "arnold-dumbbell-press",
+  "name": "Arnold Dumbbell Press",
+  "aliases": [
+   "Arnold Dumbbell Press",
+   "Arnold Press",
+   "Arnold Dumbbell Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "front-dumbbell-raise",
+  "name": "Front Dumbbell Raise",
+  "aliases": [
+   "Front Dumbbell Raise",
+   "Front Raise",
+   "Front Raises",
+   "Dumbbell Front Raise"
+  ],
+  "similar": []
+ },
+ {
+  "id": "reverse-flyes",
+  "name": "Reverse Flyes",
+  "aliases": [
+   "Reverse Flyes",
+   "Reverse Fly",
+   "Reverse Flyes",
+   "Rear Delt Fly",
+   "Rear Delt Flyes"
+  ],
+  "similar": []
+ },
+ {
+  "id": "upright-barbell-row",
+  "name": "Upright Barbell Row",
+  "aliases": [
+   "Upright Barbell Row",
+   "Upright Row",
+   "Upright Rows",
+   "Barbell Upright Row"
+  ],
+  "similar": []
+ },
+ {
+  "id": "barbell-shrug",
+  "name": "Barbell Shrug",
+  "aliases": [
+   "Barbell Shrug",
+   "Barbell Shrugs",
+   "Barbell Shrug"
+  ],
+  "similar": []
+ },
+ {
+  "id": "t-bar-row-with-handle",
+  "name": "T-Bar Row with Handle",
+  "aliases": [
+   "T-Bar Row with Handle",
+   "T-Bar Row",
+   "T Bar Row"
+  ],
+  "similar": []
+ },
+ {
+  "id": "crunches",
+  "name": "Crunches",
+  "aliases": [
+   "Crunches",
+   "Crunches",
+   "Crunch"
+  ],
+  "similar": []
+ },
+ {
+  "id": "cable-crunch",
+  "name": "Cable Crunch",
+  "aliases": [
+   "Cable Crunch",
+   "Cable Crunch",
+   "Cable Crunches"
+  ],
+  "similar": []
+ },
+ {
+  "id": "russian-twist",
+  "name": "Russian Twist",
+  "aliases": [
+   "Russian Twist",
+   "Russian Twist",
+   "Russian Twists"
+  ],
+  "similar": []
+ },
+ {
+  "id": "mountain-climbers",
+  "name": "Mountain Climbers",
+  "aliases": [
+   "Mountain Climbers",
+   "Mountain Climbers",
+   "Mountain Climber"
+  ],
+  "similar": []
+ },
+ {
+  "id": "sit-up",
+  "name": "Sit-Up",
+  "aliases": [
+   "Sit-Up",
+   "Sit-ups",
+   "Sit Ups",
+   "Situps"
+  ],
+  "similar": []
+ },
+ {
+  "id": "hyperextensions-back-extensions",
+  "name": "Hyperextensions (Back Extensions)",
+  "aliases": [
+   "Hyperextensions (Back Extensions)",
+   "Back Extensions",
+   "Hyperextensions",
+   "Back Extension"
+  ],
+  "similar": []
+ },
+ {
+  "id": "sumo-deadlift",
+  "name": "Sumo Deadlift",
+  "aliases": [
+   "Sumo Deadlift",
+   "Sumo Deadlift"
+  ],
+  "similar": []
+ },
+ {
+  "id": "farmer-s-walk",
+  "name": "Farmer's Walk",
+  "aliases": [
+   "Farmer's Walk",
+   "Farmers Walk",
+   "Farmer's Walk",
+   "Farmer Carry",
+   "Farmers Carry"
+  ],
+  "similar": []
+ },
+ {
+  "id": "one-arm-kettlebell-swings",
+  "name": "One-Arm Kettlebell Swings",
+  "aliases": [
+   "One-Arm Kettlebell Swings",
+   "Kettlebell Swing",
+   "Kettlebell Swings",
+   "KB Swings"
+  ],
+  "similar": []
+ },
+ {
+  "id": "thigh-abductor",
+  "name": "Thigh Abductor",
+  "aliases": [
+   "Thigh Abductor",
+   "Hip Abduction",
+   "Hip Abductor",
+   "Abductor Machine"
+  ],
+  "similar": []
+ },
+ {
+  "id": "thigh-adductor",
+  "name": "Thigh Adductor",
+  "aliases": [
+   "Thigh Adductor",
+   "Hip Adduction",
+   "Hip Adductor",
+   "Adductor Machine"
+  ],
+  "similar": []
+ },
+ {
+  "id": "glute-kickback",
+  "name": "Glute Kickback",
+  "aliases": [
+   "Glute Kickback",
+   "Glute Kickbacks",
+   "Glute Kickback",
+   "Cable Kickback"
+  ],
+  "similar": []
+ },
+ {
+  "id": "bodyweight-walking-lunge",
+  "name": "Bodyweight Walking Lunge",
+  "aliases": [
+   "Bodyweight Walking Lunge",
+   "Walking Lunges",
+   "Walking Lunge"
+  ],
+  "similar": []
+ },
+ {
+  "id": "smith-machine-squat",
+  "name": "Smith Machine Squat",
+  "aliases": [
+   "Smith Machine Squat",
+   "Smith Machine Squat",
+   "Smith Squat"
+  ],
+  "similar": []
+ },
+ {
+  "id": "seated-cable-shoulder-press",
+  "name": "Seated Cable Shoulder Press",
+  "aliases": [
+   "Seated Cable Shoulder Press",
+   "Cable Shoulder Press"
+  ],
+  "similar": []
+ },
+ {
+  "id": "cable-seated-lateral-raise",
+  "name": "Cable Seated Lateral Raise",
+  "aliases": [
+   "Cable Seated Lateral Raise",
+   "Cable Lateral Raise",
+   "Cable Lateral Raises"
+  ],
+  "similar": []
+ },
+ {
+  "id": "tricep-dumbbell-kickback",
+  "name": "Tricep Dumbbell Kickback",
+  "aliases": [
+   "Tricep Dumbbell Kickback",
+   "Tricep Kickback",
+   "Tricep Kickbacks",
+   "Dumbbell Kickback"
+  ],
+  "similar": []
+ },
+ {
+  "id": "incline-hammer-curls",
+  "name": "Incline Hammer Curls",
+  "aliases": [
+   "Incline Hammer Curls",
+   "Incline Hammer Curls"
+  ],
+  "similar": []
+ },
+ {
+  "id": "alternate-incline-dumbbell-curl",
+  "name": "Alternate Incline Dumbbell Curl",
+  "aliases": [
+   "Alternate Incline Dumbbell Curl",
+   "Incline Dumbbell Curl",
+   "Incline Curls"
+  ],
+  "similar": []
+ },
+ {
+  "id": "flat-bench-lying-leg-raise",
+  "name": "Flat Bench Lying Leg Raise",
+  "aliases": [
+   "Flat Bench Lying Leg Raise",
+   "Leg Raises",
+   "Lying Leg Raise",
+   "Leg Raise"
+  ],
+  "similar": []
+ },
+ {
+  "id": "front-box-jump",
+  "name": "Front Box Jump",
+  "aliases": [
+   "Front Box Jump",
+   "Box Jump",
+   "Box Jumps"
+  ],
+  "similar": []
+ },
+ {
+  "id": "close-grip-front-lat-pulldown",
+  "name": "Close-Grip Front Lat Pulldown",
+  "aliases": [
+   "Close-Grip Front Lat Pulldown",
+   "Close Grip Lat Pulldown",
+   "Close-Grip Lat Pulldown"
+  ],
+  "similar": []
+ },
+ {
+  "id": "straight-arm-pulldown",
+  "name": "Straight-Arm Pulldown",
+  "aliases": [
+   "Straight-Arm Pulldown",
+   "Straight Arm Pulldown",
+   "Straight-Arm Pulldown"
+  ],
+  "similar": []
+ }
+]

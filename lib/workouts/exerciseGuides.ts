@@ -1,0 +1,118 @@
+import guideIndex from "@/lib/workouts/data/exercise-guide-index.json";
+
+/**
+ * Exercise photos and "how to" steps.
+ *
+ * Source: free-exercise-db (github.com/yuhonas/free-exercise-db), released
+ * into the public domain. Each guide has a start and an end photo in
+ * public/exercises/<id>/{0,1}.webp, plus steps loaded only when the sheet opens.
+ *
+ * Matching is by exact name (after normalizing case, plurals, word order and
+ * common abbreviations). Unknown names get no guide rather than a guess, so a
+ * user never sees the wrong exercise.
+ */
+
+export interface ExerciseGuideMatch {
+  id: string;
+  /** The dataset's name for the exercise shown in the photos. */
+  name: string;
+  /** True when the photos show a close stand-in, not the exact exercise. */
+  similar: boolean;
+  photos: [string, string];
+}
+
+export interface ExerciseGuideDetails {
+  name: string;
+  muscles: string[];
+  secondary: string[];
+  equipment: string | null;
+  level: string;
+  steps: string[];
+}
+
+interface IndexEntry {
+  id: string;
+  name: string;
+  aliases: string[];
+  similar: string[];
+}
+
+const ENTRIES = guideIndex as IndexEntry[];
+export const EXERCISE_GUIDE_IDS: string[] = ENTRIES.map((e) => e.id);
+
+const SWAPS: [RegExp, string][] = [
+  [/&/g, " and "],
+  [/['’]/g, ""],
+  [/\bext\b\.?/g, "extension"],
+  [/\bdb\b/g, "dumbbell"],
+  [/\bkb\b/g, "kettlebell"],
+  [/\bbb\b/g, "barbell"],
+];
+
+function singular(word: string): string {
+  if (word.length <= 3 || word.endsWith("ss")) return word;
+  if (word.endsWith("es") && /(sh|ch|x)es$/.test(word)) return word.slice(0, -2);
+  if (word.endsWith("s")) return word.slice(0, -1);
+  return word;
+}
+
+/** A word-order-free key: "Bench Press (Barbell)" == "barbell bench press". */
+export function normalizeExerciseName(name: string): string {
+  let s = (name || "").toLowerCase();
+  for (const [re, to] of SWAPS) s = s.replace(re, to);
+  const words = s
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(singular);
+  return Array.from(new Set(words)).sort().join(" ");
+}
+
+let lookup: Map<string, { entry: IndexEntry; similar: boolean }> | null = null;
+
+function getLookup() {
+  if (lookup) return lookup;
+  lookup = new Map();
+  for (const entry of ENTRIES) {
+    for (const alias of entry.aliases) lookup.set(normalizeExerciseName(alias), { entry, similar: false });
+    for (const alias of entry.similar) lookup.set(normalizeExerciseName(alias), { entry, similar: true });
+  }
+  return lookup;
+}
+
+export function findExerciseGuide(exerciseName: string): ExerciseGuideMatch | null {
+  const key = normalizeExerciseName(exerciseName);
+  if (!key) return null;
+  const hit = getLookup().get(key);
+  if (!hit) return null;
+  const { entry, similar } = hit;
+  return {
+    id: entry.id,
+    name: entry.name,
+    similar,
+    photos: [`/exercises/${entry.id}/0.webp`, `/exercises/${entry.id}/1.webp`],
+  };
+}
+
+let detailsPromise: Promise<Record<string, ExerciseGuideDetails>> | null = null;
+
+/** Steps and muscles; the data is split out so it loads only when needed. */
+export async function loadExerciseGuideDetails(id: string): Promise<ExerciseGuideDetails | null> {
+  detailsPromise ??= import("@/lib/workouts/data/exercise-guide-details.json").then(
+    (m) => (m.default ?? m) as unknown as Record<string, ExerciseGuideDetails>,
+  );
+  try {
+    const all = await detailsPromise;
+    return Object.prototype.hasOwnProperty.call(all, id) ? all[id] : null;
+  } catch {
+    detailsPromise = null;
+    return null;
+  }
+}
+
+/** A YouTube search for the exercise. Only the exercise name is sent. */
+export function exerciseVideoSearchUrl(exerciseName: string): string {
+  const q = `${(exerciseName || "").trim()} exercise proper form`;
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+}
