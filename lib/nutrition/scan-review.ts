@@ -22,6 +22,8 @@ export interface ScanComponent {
   finalGrams?: number;
   /** Non-blocking note when a past correction was applied. */
   memoryNote?: string;
+  /** Other dishes the photo could show; the user picks one in Edit dish. */
+  alternatives?: string[];
 }
 export interface RecipeDraft { ingredients: { name: string; grams: string; per100g: Nutrition; source: string }[]; yieldGrams: string }
 
@@ -101,6 +103,8 @@ export function componentsFromScan(foods: any[]): ScanComponent[] {
       scanName: typeof food.originalName === "string" ? food.originalName : food.name,
       ...(typeof food.photoGrams === "number" && food.photoGrams > 0 ? { scanGrams: food.photoGrams } : grams ? { scanGrams: grams } : {}),
       ...(typeof food.memoryNote === "string" ? { memoryNote: food.memoryNote } : {}),
+      ...(Array.isArray(food.alternatives) && food.alternatives.some((name: unknown) => typeof name === "string" && name.trim())
+        ? { alternatives: food.alternatives.filter((name: unknown): name is string => typeof name === "string" && !!name.trim()).slice(0, 2) } : {}),
     };
   });
 }

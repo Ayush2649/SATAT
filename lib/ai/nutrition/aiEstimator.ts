@@ -263,10 +263,31 @@ export async function estimateNutritionBatch(
     }
   }
 
-  for (const requested of items) {
+  // The model sometimes shortens a long name ("Lasagna (layered pasta...)" -> "Lasagna").
+  // When it answered every food once and in order, the position identifies the answer.
+  const nameMatched = new Set(
+    returnedItems.filter((ret) => items.some((req) => normalizeMatchKey(req.name) === normalizeMatchKey(ret.foodName)))
+  );
+  const positional = returnedItems.length === items.length;
+
+  for (let position = 0; position < items.length; position++) {
+    const requested = items[position];
     const reqKey = normalizeMatchKey(requested.name);
     // Find all responses matching this requested item
-    const matches = returnedItems.filter((ret) => normalizeMatchKey(ret.foodName) === reqKey);
+    let matches = returnedItems.filter((ret) => normalizeMatchKey(ret.foodName) === reqKey);
+    // The same food asked twice (4 pieces of fish curry and 250 ml of its gravy): one answer each, in order.
+    const sameNameRequests = items.filter((req) => normalizeMatchKey(req.name) === reqKey);
+    if (matches.length > 1 && matches.length === sameNameRequests.length) {
+      matches = [matches[sameNameRequests.indexOf(requested)]];
+    }
+    const sameDish = (a: string, b: string) => {
+      const wordsOf = (name: string) => normalizeMatchKey(name).split(" ").filter((word) => word.length >= 4);
+      const other = new Set(wordsOf(b));
+      return wordsOf(a).some((word) => other.has(word));
+    };
+    if (matches.length === 0 && positional && !nameMatched.has(returnedItems[position]) && sameDish(requested.name, returnedItems[position].foodName)) {
+      matches.push(returnedItems[position]);
+    }
 
     // If not exactly 1 match (missing or duplicate) -> reject that item
     if (matches.length !== 1) {

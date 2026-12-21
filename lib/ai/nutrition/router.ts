@@ -18,6 +18,19 @@ import { InputFoodItem, resolveFoodItem, supportsFoodUnit } from "./calculator";
 
 export const MIN_ESTIMATION_CONFIDENCE = 0.60;
 
+/** Small amounts that really are weighed in grams (sauces, spices, garnishes, spreads). */
+const GRAM_SIZED = /\b(chutney|sauce|dip|salsa|ketchup|mayo|mayonnaise|dressing|oil|ghee|butter|sugar|salt|pepper|spice|masala powder|seeds?|nuts?|garnish|herbs?|coriander|cilantro|mint|chilli|chili|lemon|lime|honey|jam|syrup|pickle|achaar|cheese|cream|ginger|garlic|onion)\b/i;
+
+/**
+ * "2 g" of a burrito is a count the photo model wrote in the wrong unit: nobody eats
+ * 2 g of a dish. Only for foods the table does not know; the calculator has its own rule.
+ */
+export function gramsLookLikeCount(food: InputFoodItem): boolean {
+  const unit = (food.unit || "").trim().toLowerCase();
+  const qty = food.quantity;
+  return (unit === "g" || unit === "gram" || unit === "grams") && typeof qty === "number" && Number.isInteger(qty) && qty >= 1 && qty <= 12 && !GRAM_SIZED.test(food.name);
+}
+
 export interface RoutedFoodItems {
   canonical: InputFoodItem[];
   components: InputFoodItem[];
@@ -46,23 +59,21 @@ export function routeFoodItems(foods: InputFoodItem[]): RoutedFoodItems {
       continue;
     }
 
-    // 2. Canonical match against the deterministic database
+    // 2. Canonical match against the deterministic database. A known dish in a unit the
+    // table cannot weigh (a "piece" of a bowl dish) is estimated instead of dropped.
     const matched = resolveFoodItem(rawName);
-    if (matched && !supportsFoodUnit(matched, food.unit || matched.defaultUnit)) {
-      unresolved.push(food);
-      continue;
-    }
-    if (matched) {
+    if (matched && supportsFoodUnit(matched, food.unit || matched.defaultUnit)) {
       canonical.push(food);
       continue;
     }
 
     // 3. Confidence thresholding for non-canonical items
+    const priced = !matched && gramsLookLikeCount(food) ? { ...food, unit: "piece" } : food;
     const confidence = typeof food.confidence === "number" ? food.confidence : 0;
     if (confidence >= MIN_ESTIMATION_CONFIDENCE) {
-      aiEligible.push(food);
+      aiEligible.push(priced);
     } else {
-      unresolved.push(food);
+      unresolved.push(priced);
     }
   }
 

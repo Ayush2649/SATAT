@@ -17,6 +17,7 @@ import {
   PhotoUnavailableError,
 } from "@/lib/ai/providers";
 import { parsePortionFromText, cleanDishName } from "@/lib/ai/providers/common";
+import { isSameDish, lookalikeAlternatives, lookalikeNote } from "@/lib/nutrition/lookalikes";
 import { applyScanMemory, loadScanMemory, renameInLabels, type MemoryApplication } from "@/lib/nutrition/scanMemory";
 
 export const maxDuration = 30;
@@ -431,6 +432,11 @@ export async function POST(req: NextRequest) {
       );
     } catch {}
 
+    // Lookalike question: a close second dish is offered on the main dish instead of logged silently.
+    const alternatives = lookalikeAlternatives(primaryCandidate.name, distinctCandidates, nutritionResult.items.map(food => food.name));
+    const mainItems = nutritionResult.items.filter(food => isSameDish(food.name, primaryCandidate.name));
+    const mainDish = alternatives.length ? (mainItems.length === 1 ? mainItems[0] : nutritionResult.items.length === 1 ? nutritionResult.items[0] : undefined) : undefined;
+
     // Response preserves all fields required by DietPage.tsx frontend, enriched with candidate & range details
     return NextResponse.json({
       name: primaryCandidate.name,
@@ -448,6 +454,7 @@ export async function POST(req: NextRequest) {
       foods: nutritionResult.items.map(food => ({
         ...food,
         ...(food.componentId && inventory.reviewNotes[food.componentId] ? { reviewNote: inventory.reviewNotes[food.componentId] } : {}),
+        ...(food === mainDish ? { alternatives, reviewNote: [lookalikeNote(food.name, alternatives), food.componentId ? inventory.reviewNotes[food.componentId] : ""].filter(Boolean).join(" ") } : {}),
         ...(food.componentId && memoryByComponent[food.componentId] ? memoryByComponent[food.componentId] : {}),
       })),
       reviewSuggestions: inventory.suggestions,

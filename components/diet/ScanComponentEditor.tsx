@@ -140,7 +140,8 @@ function FoodForm({ row, index, onChange }: { row: ScanComponent; index: number;
   // The question being answered; a reply for an older name or amount is dropped.
   const pending = useRef<string | null>(null);
   useEffect(() => { setEstimateError(""); }, [query]);
-  const estimate = async () => {
+  const estimate = async (target: ScanComponent = row) => {
+    const query = dishEstimateQuery(target);
     if (!query || estimating) return;
     pending.current = query;
     setEstimating(true);
@@ -150,7 +151,7 @@ function FoodForm({ row, index, onChange }: { row: ScanComponent; index: number;
       notifyAiLimit(res);
       const data = await res.json();
       if (pending.current !== query) return;
-      const next = !data.error && applyDishEstimate(row, { calories: Number(data.calories), proteinG: Number(data.proteinG), carbsG: Number(data.carbsG), fatG: Number(data.fatG), fiberG: Number(data.fiberG) || 0 }, data.verified === true);
+      const next = !data.error && applyDishEstimate(target, { calories: Number(data.calories), proteinG: Number(data.proteinG), carbsG: Number(data.carbsG), fatG: Number(data.fatG), fiberG: Number(data.fiberG) || 0 }, data.verified === true);
       if (next) onChange({ ...next, portionSource: "user" });
       else setEstimateError(data.code === "AI_LIMIT" ? `${data.error} Enter the nutrition below for now.` : "Could not estimate this dish. Enter the nutrition below or try again.");
     } catch {
@@ -162,6 +163,24 @@ function FoodForm({ row, index, onChange }: { row: ScanComponent; index: number;
   return (
     <div className="space-y-3">
       <datalist id="scan-food-references">{Array.from(new Set([...RECIPE_NAMES, ...INDIAN_FOOD_DATABASE.map(food => food.name)])).map(name => <option key={name} value={name} />)}</datalist>
+      {!!row.alternatives?.length && <div role="group" aria-label="Which dish is it?" className="space-y-1.5">
+        <p className="text-xs font-medium">Which dish is it?</p>
+        <div className="flex flex-wrap gap-2">
+          {[row.name, ...row.alternatives].map(name => {
+            const chosen = name === row.name;
+            return <button key={name} type="button" aria-pressed={chosen} disabled={estimating}
+              onClick={() => {
+                if (chosen) return;
+                const next = { ...replaceComponent(row, name), alternatives: [row.name, ...row.alternatives!.filter(other => other !== name)] };
+                onChange(next);
+                if (!componentNutrition(next)) void estimate(next);
+              }}
+              className={cn("press whitespace-nowrap min-h-11 rounded-full border px-4 text-xs font-bold", chosen ? "border-[#2D6A4F] bg-[#2D6A4F] text-white" : "border-[var(--satat-border-strong)] bg-[var(--satat-surface)]")}>
+              {name}
+            </button>;
+          })}
+        </div>
+      </div>}
       <label className="block text-xs font-medium">Dish<input aria-label={`Food ${index + 1} name`} list="scan-food-references" value={row.name} onChange={event => onChange(replaceComponent(row, event.target.value))} className={inputClass} /></label>
       <div className="grid grid-cols-2 gap-3">
         <label className="text-xs font-medium">Amount<input type="number" inputMode="decimal" min="0.1" step="any" aria-label={`Food ${index + 1} amount`} value={row.amount} onChange={event => update(row.id, { amount: event.target.value, portionSource: "user" })} className={inputClass} /></label>
@@ -176,7 +195,7 @@ function FoodForm({ row, index, onChange }: { row: ScanComponent; index: number;
       </label>}
       {missingNutrition && <p role="status" className="text-xs text-[var(--satat-brand)]">{componentNutritionIssue(row)}</p>}
       {missingNutrition && query && <div className="space-y-1.5">
-        <button type="button" onClick={estimate} disabled={estimating} aria-busy={estimating}
+        <button type="button" onClick={() => estimate()} disabled={estimating} aria-busy={estimating}
           className="press whitespace-nowrap inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#2D6A4F] px-4 text-xs font-bold text-white disabled:opacity-60">
           {estimating ? <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" /> : <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />}
           {estimating ? "Estimating…" : "Estimate nutrition"}
