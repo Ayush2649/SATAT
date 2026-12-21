@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Dumbbell, PlayCircle } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Dumbbell, ExternalLink, PlayCircle, Square } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
 import { buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,8 @@ import {
   findExerciseGuide,
   loadExerciseGuideDetails,
   exerciseVideoSearchUrl,
+  exerciseVideoEmbedUrl,
+  exerciseVideoWatchUrl,
   type ExerciseGuideDetails,
   type ExerciseGuideMatch,
 } from "@/lib/workouts/exerciseGuides";
@@ -27,7 +29,7 @@ export function ExerciseThumb({ name, size = "sm" }: { name: string; size?: keyo
   const guide = useMemo(() => findExerciseGuide(name), [name]);
   const [open, setOpen] = useState(false);
   const [broken, setBroken] = useState(false);
-  const showPhoto = guide && !broken;
+  const showPhoto = guide && guide.photos.length > 0 && !broken;
 
   return (
     <>
@@ -78,6 +80,15 @@ export function ExerciseGuideSheet({
 }) {
   const [details, setDetails] = useState<ExerciseGuideDetails | null>(null);
   const [loading, setLoading] = useState(Boolean(guide));
+  const [playing, setPlaying] = useState(false);
+  const mediaRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const hasPhotos = Boolean(guide && guide.photos.length > 0);
+
+  const play = () => {
+    setPlaying(true);
+    mediaRef.current?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+  };
 
   useEffect(() => {
     if (!guide) return;
@@ -102,7 +113,27 @@ export function ExerciseGuideSheet({
       onClose={onClose}
       size="md"
       bodyClassName="space-y-4"
-      footer={(
+      footer={guide?.video ? (
+        playing ? (
+          <button
+            type="button"
+            onClick={() => setPlaying(false)}
+            className={cn(buttonClass({ variant: "soft", size: "md" }), "w-full")}
+          >
+            <Square className="w-4 h-4" aria-hidden="true" />
+            {hasPhotos ? "Stop video, show photos" : "Stop video"}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={play}
+            className={cn(buttonClass({ variant: "accent", size: "md" }), "w-full")}
+          >
+            <PlayCircle className="w-4 h-4" aria-hidden="true" />
+            Play video
+          </button>
+        )
+      ) : (
         <a
           href={exerciseVideoSearchUrl(name)}
           target="_blank"
@@ -116,10 +147,25 @@ export function ExerciseGuideSheet({
     >
       {guide ? (
         <>
-          <PhotoLoop guide={guide} name={name} />
+          <div ref={mediaRef} className="scroll-mt-4">
+            {playing && guide?.video ? (
+              <VideoPlayer name={name} video={guide.video} />
+            ) : hasPhotos ? (
+              <PhotoLoop guide={guide} name={name} />
+            ) : guide.video ? (
+              <button
+                type="button"
+                onClick={play}
+                className="press w-full aspect-video rounded-2xl bg-[#1C1917] dark:bg-[#101412] text-white flex flex-col items-center justify-center gap-2 cursor-pointer"
+              >
+                <PlayCircle className="w-10 h-10" aria-hidden="true" />
+                <span className="text-sm font-semibold whitespace-nowrap">Play the form video</span>
+              </button>
+            ) : null}
+          </div>
           {guide.similar && (
             <p className="text-xs text-[#57534E] dark:text-[#9CA39E] leading-relaxed">
-              These show {guide.name}, a close version of this exercise. The movement is the same.
+              {guide.video ? "The photos and video show" : "These show"} {guide.name}, a close version of this exercise. The movement is the same.
             </p>
           )}
           {loading ? (
@@ -145,7 +191,7 @@ export function ExerciseGuideSheet({
           ) : (
             <p className="text-sm text-[#57534E] dark:text-[#9CA39E]">The steps did not load. Watch a video to see the form.</p>
           )}
-          {guide.credit ? (
+          {!hasPhotos ? null : guide.credit ? (
             <p className="text-xs text-[#6B645A] dark:text-[#9CA39E]">
               <a href={guide.credit.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                 {guide.credit.text}
@@ -168,6 +214,41 @@ export function ExerciseGuideSheet({
         </div>
       )}
     </Sheet>
+  );
+}
+
+/**
+ * The form video. Rendered only after the user taps play, so YouTube is not
+ * contacted just by opening the sheet. Shorts get a tall frame.
+ */
+function VideoPlayer({ name, video }: { name: string; video: NonNullable<ExerciseGuideMatch["video"]> }) {
+  return (
+    <div className="space-y-2">
+      <div
+        className={cn(
+          "relative mx-auto overflow-hidden rounded-2xl bg-black",
+          video.short ? "aspect-[9/16] h-[min(60dvh,520px)]" : "aspect-video w-full",
+        )}
+      >
+        <iframe
+          src={exerciseVideoEmbedUrl(video.id)}
+          title={`${name}: form video`}
+          className="absolute inset-0 w-full h-full border-0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+      </div>
+      <a
+        href={exerciseVideoWatchUrl(video)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold text-[#2D6A4F] dark:text-[#6EE7B7] underline underline-offset-2 whitespace-nowrap"
+      >
+        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+        Video not playing? Open on YouTube
+      </a>
+    </div>
   );
 }
 
