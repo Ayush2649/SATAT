@@ -206,7 +206,7 @@ export function resolveFoodItem(rawName: string): FoodCompositionItem | null {
   }
 
   // The dry-oats alias "oatmeal" must not price a hydrated breakfast bowl as dry grain.
-  if (/\b(oatmeal|porridge)\b|\boats?\b.*\bbowl\b/i.test(rawName) && !/\b(dry|raw|uncooked)\b/i.test(rawName)) return null;
+  if (/\b(oatmeal|porridge)\b|\boats?\b.*\bbowl\b|\b(masala|savou?ry|vegetable|veg)\s+oats?\b/i.test(rawName) && !/\b(dry|raw|uncooked)\b/i.test(rawName)) return null;
 
   // Pass 1: Exact match on canonical name or aliases with standard clean
   for (const item of INDIAN_FOOD_DATABASE) {
@@ -235,7 +235,13 @@ export function resolveFoodItem(rawName: string): FoodCompositionItem | null {
   let bestMatch: { item: FoodCompositionItem; aliasLength: number } | null = null;
   const targetStrings = [rawClean, normalized].filter(Boolean);
 
+  // A dish named by its form (sushi, wrap, pizza...) is not a serving of one ingredient inside it.
+  const dishForms = (rawClean.match(DISH_FORM_WORDS) || []).map(word => word.toLowerCase());
   for (const item of INDIAN_FOOD_DATABASE) {
+    if (dishForms.length) {
+      const itemText = [item.name, ...item.aliases].join(" ").toLowerCase();
+      if (!dishForms.every(word => itemText.includes(word))) continue;
+    }
     // A recipe containing butter/ghee is not a serving of the pure fat.
     // Exact names and normalized ingredient descriptions already matched above.
     if (["butter", "ghee"].includes(item.id)) continue;
@@ -273,6 +279,9 @@ export function resolveFoodItem(rawName: string): FoodCompositionItem | null {
   return null;
 }
 
+/** Words that name what kind of dish something is; an ingredient match must share them. */
+const DISH_FORM_WORDS = /\b(sushi|nigiri|maki|sashimi|roll|wrap|burrito|taco|tacos|pizza|burger|sandwich|lasagna|lasagne|pie|tart|soup|salad|toast|noodles|ramen|pasta|kebab|skewer|platter)\b/gi;
+
 // Max single-serving ceiling bounds for standard Indian food items to prevent vision hallucinations
 export const PORTION_SANITY_CEILINGS: Record<string, number> = {
   cheela_besan: 140, // max 140g for a single serving of cheelas
@@ -295,7 +304,7 @@ export const PORTION_SANITY_CEILINGS: Record<string, number> = {
 
 /** A serving/bowl reference is not a gram weight for one individual berry or cube. */
 export function supportsFoodUnit(item: FoodCompositionItem, unit = "serving") {
-  return !/^(piece|pieces|pc|pcs|item)$/i.test(unit.trim()) || /piece|\bpc\b|\bitem\b/i.test(item.defaultUnit);
+  return !/^(piece|pieces|pc|pcs|item)$/i.test(unit.trim()) || /piece|\bpc\b|\bitem\b|\bslice\b/i.test(item.defaultUnit);
 }
 
 /**
