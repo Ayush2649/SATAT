@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useAudioRecorder, audioExt } from "@/hooks/useAudioRecorder";
 import AudioWaveformVisualizer from "@/components/ui/AudioWaveformVisualizer";
-import { resolveDishThumbnail } from "@/lib/diet/dishMatcher";
+import MealPhoto from "@/components/diet/MealPhoto";
 import type { MealMacros } from "@/types";
 import { buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -290,21 +290,13 @@ export default function VoiceMealModal({
 
                 <div className="space-y-2.5">
                   {meals.map((m, i) => {
-                    const thumb = resolveDishThumbnail(m.name);
                     return (
                       <div
                         key={i}
                         className="bg-[#F6F3EC] rounded-[20px] p-3 border border-[#1C1917]/[0.05] flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                          <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-[#EFECE4]">
-                            <img
-                              src={thumb}
-                              alt=""
-                              className="w-full h-full object-cover"
-                              loading="lazy"
-                            />
-                          </div>
+                          <MealPhoto name={m.name} className="w-12 h-12 rounded-xl" />
                           <div className="min-w-0 flex-1">
                             <p className="font-bold text-xs text-[#1C1917] truncate leading-tight">
                               {m.name}

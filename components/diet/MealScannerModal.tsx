@@ -23,7 +23,6 @@ import {
 import { cn, todayString } from "@/lib/utils";
 import { mealTimestampFor, shortDayLabel } from "@/lib/nutrition/fuel-ui";
 import MacroDonutBreakdown from "@/components/diet/MacroDonutBreakdown";
-import { resolveDishThumbnail } from "@/lib/diet/dishMatcher";
 import type { MealEntry } from "@/types";
 import { cardClass } from "@/components/ui/Card";
 import { buttonClass } from "@/components/ui/Button";

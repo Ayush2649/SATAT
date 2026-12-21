@@ -21,6 +21,7 @@ export default function LegalPage({ title, sections }: { title: string; sections
           <Link href="/pricing" className="min-h-11 inline-flex items-center underline underline-offset-4">Pricing</Link>
           <Link href="/privacy" className="min-h-11 inline-flex items-center underline underline-offset-4">Privacy Policy</Link>
           <Link href="/terms" className="min-h-11 inline-flex items-center underline underline-offset-4">Terms of Service</Link>
+          <Link href="/credits" className="min-h-11 inline-flex items-center underline underline-offset-4">Photo credits</Link>
           <BackToAppLink />
         </nav>
       </div>

@@ -27,6 +27,7 @@ import { TodayPageSkeleton } from "@/components/ui/PageSkeletons";
 import { useToast } from "@/components/ui/Toast";
 import { cn, todayString, localDateString } from "@/lib/utils";
 import { cardClass } from "@/components/ui/Card";
+import MealPhoto from "@/components/diet/MealPhoto";
 import { buttonClass } from "@/components/ui/Button";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { extractOrComputeWorkoutCalories } from "@/lib/workouts/workoutMeta";
@@ -813,13 +814,7 @@ export default function HomeView() {
                         </div>
                         <div className={cn(cardClass({ size: "sm" }), "flex-1 p-3.5 flex items-center justify-between gap-3 min-w-0 overflow-hidden")}>
                           <div className="flex items-center gap-3 min-w-0 flex-1">
-                            <div className="w-11 h-11 rounded-2xl overflow-hidden shrink-0 bg-[#EFECE4] dark:bg-[#1C221E] flex items-center justify-center">
-                              {item.photoUrl ? (
-                                <img src={item.photoUrl} alt={item.name} className="w-full h-full object-cover" loading="lazy" />
-                              ) : (
-                                <Utensils className="w-5 h-5 text-[#2D6A4F]" />
-                              )}
-                            </div>
+                            <MealPhoto name={item.name} storedUrl={item.photoUrl} className="w-11 h-11 rounded-2xl" />
                             <div className="min-w-0 flex-1">
                               <div className="text-xs font-mono uppercase text-[#2D6A4F] dark:text-[#34D399] font-bold truncate">
                                 {item.timeStr} · FUEL
@@ -1218,18 +1213,7 @@ export default function HomeView() {
                     return (
                       <div key={item.id} className={cn(cardClass({ size: "md" }), "p-4 flex items-center justify-between gap-4")}>
                         <div className="flex items-center gap-4 min-w-0 flex-1">
-                          <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 bg-[#EFECE4] dark:bg-[#1C221E] flex items-center justify-center">
-                            {item.photoUrl ? (
-                              <img
-                                src={item.photoUrl}
-                                alt={item.name}
-                                className="w-full h-full object-cover"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <Utensils className="w-6 h-6 text-[#2D6A4F]" />
-                            )}
-                          </div>
+                          <MealPhoto name={item.name} storedUrl={item.photoUrl} className="w-14 h-14 rounded-2xl" iconClassName="w-6 h-6" />
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-mono uppercase text-[#2D6A4F] dark:text-[#34D399] font-bold">
                               {item.timeStr} · FUEL
