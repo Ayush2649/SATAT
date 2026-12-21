@@ -94,6 +94,7 @@ import { runUndoable, flushUndoables } from "@/lib/undoableAction";
 import { setWorkoutContext, getWorkoutContext } from "@/lib/orbitContext";
 import { useToast } from "@/components/ui/Toast";
 import Sheet from "@/components/ui/Sheet";
+import { ExerciseThumb } from "@/components/workout/ExerciseGuide";
 import { lazySafe, LoadFailedSheet } from "@/lib/lazySafe";
 import { preloadWhenIdle } from "@/lib/preload";
 import type {
@@ -2003,9 +2004,7 @@ export default function WorkoutPage() {
                       {/* Top Row */}
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <div className="w-9 h-9 rounded-xl bg-[#E0F2E9] text-[#2D6A4F] flex items-center justify-center shrink-0">
-                            <Dumbbell className="w-4 h-4" />
-                          </div>
+                          <ExerciseThumb name={ex.name} />
                           <div className="min-w-0 flex-1">
                             <h3 className="font-sans font-bold text-base text-[#1C1917] truncate">
                               {ex.name}
@@ -2335,9 +2334,7 @@ export default function WorkoutPage() {
                 >
                   <div className="flex items-center justify-between gap-3 mb-4">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-10 h-10 rounded-xl bg-[#E0F2E9] text-[#2D6A4F] flex items-center justify-center shrink-0">
-                        <Dumbbell className="w-5 h-5" />
-                      </div>
+                      <ExerciseThumb name={ex.name} size="md" />
                       <div className="min-w-0 flex-1">
                         <h3 className="font-sans font-bold text-base text-[#1C1917] truncate">
                           {ex.name}

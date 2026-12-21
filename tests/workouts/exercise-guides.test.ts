@@ -1,0 +1,142 @@
+import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  normalizeExerciseName,
+  findExerciseGuide,
+  loadExerciseGuideDetails,
+  exerciseVideoSearchUrl,
+  EXERCISE_GUIDE_IDS,
+} from "@/lib/workouts/exerciseGuides";
+
+// Every exercise name the built-in presets and onboarding plans can create.
+const BUILT_IN = [
+  "Ab Wheel Rollout", "Barbell Bench Press", "Barbell Bicep Curls", "Barbell Front Squat",
+  "Barbell Romanian Deadlift", "Barbell Row", "Barbell Squat", "Bench Press", "Bicep Curls",
+  "Bodyweight Box Squats", "Cable Bicep Curls", "Cable Face Pulls", "Cable Seated Row",
+  "Cable Tricep Pushdown", "Calf Raises", "Chest Press Machine", "Dead Bug", "Deadlift",
+  "Doorframe Rows", "Dumbbell Bench Press", "Dumbbell Bicep Curls", "Dumbbell Chest-Supported Row",
+  "Dumbbell Flat Bench Press", "Dumbbell Floor Press", "Dumbbell Goblet Squat", "Dumbbell Hammer Curls",
+  "Dumbbell Incline Bench Press", "Dumbbell Incline Press", "Dumbbell Lateral Raise", "Dumbbell Lunges",
+  "Dumbbell Overhead Press", "Dumbbell Romanian Deadlift", "Dumbbell Seated Overhead Press",
+  "Dumbbell Shrugs", "Dumbbell Single-Arm Row", "Dumbbell Split Squat", "Face Pulls", "Glute Bridges",
+  "Hanging Knee Raises", "Incline DB Press", "Incline Dumbbell Press", "Incline Push-ups",
+  "Knee Push-ups", "Lat Pulldown", "Lateral Raises", "Leg Extension Machine", "Leg Extensions",
+  "Leg Press", "Lying Hamstring Curls", "Machine Shoulder Press", "Overhead Press",
+  "Overhead Tricep Ext.", "Plank", "Pull-ups", "Reverse Lunges", "Romanian Deadlift",
+  "Seated Cable Row", "Seated Calf Raise", "Seated Leg Curl Machine", "Side Plank", "Squat", "Squats",
+  "Standing Calf Raises", "Step-ups", "Superman Back Extensions", "Towel Doorway Rows", "Tricep Dips",
+  "Tricep Pushdown",
+];
+const NO_PHOTO = ["Bird Dog", "Wall Sit", "Pike Push-up Holds"];
+const STAND_INS = ["Doorframe Rows", "Towel Doorway Rows", "Knee Push-ups", "Hanging Knee Raises", "Bodyweight Box Squats"];
+
+describe("exercise guides: name matching", () => {
+  it("finds a guide for every built-in exercise that has a photo", () => {
+    const missing = BUILT_IN.filter((n) => !findExerciseGuide(n));
+    expect(missing).toEqual([]);
+  });
+
+  it("returns null for exercises with no photo and for unknown names", () => {
+    for (const n of [...NO_PHOTO, "Zercher Carry Into Handstand", "", "   "]) {
+      expect(findExerciseGuide(n)).toBeNull();
+    }
+  });
+
+  it("marks close stand-ins as similar, and exact matches as not similar", () => {
+    for (const n of STAND_INS) expect(findExerciseGuide(n)?.similar).toBe(true);
+    expect(findExerciseGuide("Bench Press")?.similar).toBe(false);
+    expect(findExerciseGuide("Push-ups")?.similar).toBe(false);
+  });
+
+  it("matches the same guide for the same exercise written differently", () => {
+    const id = findExerciseGuide("Bench Press")!.id;
+    for (const n of ["bench press", "BENCH PRESS", "Barbell Bench Press", "Bench Press (Barbell)", "  bench   press "]) {
+      expect(findExerciseGuide(n)?.id).toBe(id);
+    }
+    expect(findExerciseGuide("incline db press")?.id).toBe(findExerciseGuide("Incline Dumbbell Press")!.id);
+    expect(findExerciseGuide("Tricep pushdowns")?.id).toBe(findExerciseGuide("Triceps Pushdown")!.id);
+    expect(findExerciseGuide("Farmers walk")?.id).toBe(findExerciseGuide("Farmer's Walk")!.id);
+  });
+
+  it("does not show a barbell photo for a dumbbell variant it does not know", () => {
+    // Same movement, different equipment: no guess.
+    expect(findExerciseGuide("Kettlebell Bench Press")).toBeNull();
+  });
+
+  it("normalizes plurals, DB and Ext. abbreviations", () => {
+    expect(normalizeExerciseName("Overhead Tricep Ext.")).toBe(normalizeExerciseName("overhead triceps extension"));
+    expect(normalizeExerciseName("DB Rows")).toBe(normalizeExerciseName("dumbbell row"));
+  });
+
+  it("never maps one written name to two different guides", () => {
+    const raw = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "lib/workouts/data/exercise-guide-index.json"), "utf8"),
+    ) as { id: string; aliases: string[]; similar: string[] }[];
+    const owner = new Map<string, string>();
+    const clashes: string[] = [];
+    for (const g of raw) {
+      for (const a of [...g.aliases, ...g.similar]) {
+        const key = normalizeExerciseName(a);
+        const prev = owner.get(key);
+        if (prev && prev !== g.id) clashes.push(`${a}: ${prev} vs ${g.id}`);
+        owner.set(key, g.id);
+      }
+    }
+    expect(clashes).toEqual([]);
+  });
+});
+
+describe("exercise guides: media and details", () => {
+  it("every guide has a start and an end photo on disk", () => {
+    const missing: string[] = [];
+    for (const id of EXERCISE_GUIDE_IDS) {
+      for (const i of [0, 1]) {
+        const p = path.join(process.cwd(), "public", "exercises", id, `${i}.webp`);
+        if (!fs.existsSync(p)) missing.push(p);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("returns photo URLs for the matched guide", () => {
+    const g = findExerciseGuide("Plank")!;
+    expect(g.photos).toEqual([`/exercises/${g.id}/0.webp`, `/exercises/${g.id}/1.webp`]);
+  });
+
+  it("loads steps and muscles for every guide", async () => {
+    for (const id of EXERCISE_GUIDE_IDS) {
+      const d = await loadExerciseGuideDetails(id);
+      expect(d, id).not.toBeNull();
+      expect(d!.steps.length, id).toBeGreaterThan(0);
+      expect(d!.muscles.length, id).toBeGreaterThan(0);
+    }
+    expect(await loadExerciseGuideDetails("not-a-guide")).toBeNull();
+  });
+
+  it("builds a YouTube search link from the exercise name only", () => {
+    const url = exerciseVideoSearchUrl("Romanian Deadlift");
+    expect(url).toBe("https://www.youtube.com/results?search_query=Romanian%20Deadlift%20exercise%20proper%20form");
+    expect(exerciseVideoSearchUrl("Curls & Press")).toContain("Curls%20%26%20Press");
+  });
+});
+
+describe("exercise guides: wired into Train", () => {
+  const src = fs.readFileSync(path.join(process.cwd(), "components/workout/WorkoutPage.tsx"), "utf8");
+  const thumb = fs.readFileSync(path.join(process.cwd(), "components/workout/ExerciseGuide.tsx"), "utf8");
+
+  it("both exercise cards use the guide thumbnail instead of a bare dumbbell tile", () => {
+    expect(src.match(/<ExerciseThumb\b/g)?.length).toBe(2);
+  });
+
+  it("the thumbnail is a labelled button that opens the How to sheet", () => {
+    expect(thumb).toMatch(/aria-label=\{`How to do \$\{name\}`\}/);
+    expect(thumb).toContain("How to do it");
+    expect(thumb).toContain("Watch a video");
+    expect(thumb).toContain('rel="noopener noreferrer"');
+  });
+
+  it("respects reduced motion for the photo loop", () => {
+    expect(thumb).toMatch(/prefers-reduced-motion|useReducedMotion/);
+  });
+});
