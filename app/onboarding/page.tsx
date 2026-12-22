@@ -1,7 +1,7 @@
 // app/onboarding/page.tsx
 "use client";
 
-import React, { Suspense } from "react";
+import React, { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useOnboardingWizard } from "@/components/onboarding/useOnboardingWizard";
@@ -31,6 +31,10 @@ function OnboardingContent() {
   } = useOnboardingWizard({ isUpdateMode, resumeAtAgeStep });
 
   const isReveal = state.currentStep === "step_9_reveal";
+  // The chat leaves the page scrolled to its bottom; the plan card must open at its top.
+  useEffect(() => {
+    if (isReveal) window.scrollTo({ top: 0, behavior: "auto" });
+  }, [isReveal]);
   const { position, total } = getStepPosition(state.currentStep, state.formValues, isUpdateMode);
   // Back is hidden on the first step, and on the reveal screen outside update mode
   // (completion has already been saved there).
