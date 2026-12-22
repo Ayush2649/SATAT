@@ -38,7 +38,7 @@ describe("Orbit Halo motion and accessibility", () => {
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
     expect(css).toContain('.orbit-halo[data-animated="false"]');
     expect(css).toContain("animation: none !important");
-    expect(css).toContain(".orbit-halo--error");
+    expect(css).toContain(".orbit-mood--encouraging");
     expect(globals).not.toContain("@keyframes orbit-error-shake");
   });
   it("isolates gradient and clipping IDs when multiple logos render together", () => {

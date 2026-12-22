@@ -798,7 +798,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
           <div className="orbit-chat-start">
             <div className="orbit-chat-start-inner">
               <div className="orbit-chat-welcome" aria-label="Orbit companion">
-                <Orbit3DCore size={184} state={orbitState} />
+                <Orbit3DCore size={184} state={orbitState} watchPointer />
               </div>
               <div className="orbit-chat-suggestions" aria-label="Suggested questions">
                 {QUICK_CHIPS.map((chip) => {
