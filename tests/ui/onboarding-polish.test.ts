@@ -1,44 +1,10 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 
-vi.mock("@/components/orbit/OrbitMark", () => ({ OrbitMark: () => null }));
-import { swipeDirection } from "@/components/ui/ProductTour";
 
 const read = (p: string) => fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
 const css = read("app/globals.css");
 const shell = read("styles/app-shell.css");
-const tour = read("components/ui/ProductTour.tsx");
-
-describe("welcome tour swipe", () => {
-  it("a clear leftward swipe goes forward, rightward goes back", () => {
-    expect(swipeDirection(-80, 5)).toBe(1);
-    expect(swipeDirection(90, -10)).toBe(-1);
-  });
-  it("short drags and mostly vertical scrolls do nothing", () => {
-    expect(swipeDirection(-40, 0)).toBe(0);
-    expect(swipeDirection(-70, 60)).toBe(0);
-    expect(swipeDirection(0, 200)).toBe(0);
-  });
-});
-
-describe("welcome tour motion", () => {
-  it("each step is keyed so it animates in from the side it was reached from", () => {
-    expect(tour).toContain('<div key={step} className="tour-step"');
-    expect(tour).not.toContain("setAnimating");
-  });
-  it("uses the tour animation classes that the stylesheet defines", () => {
-    for (const c of ["tour-backdrop", "tour-panel", "tour-step", "tour-item", "tour-bar", "tour-ring", "tour-float"]) {
-      expect(tour).toContain(c);
-      expect(css).toContain(`.${c} {`);
-    }
-  });
-  it("turns all of it off for people who ask for reduced motion", () => {
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\n  \.tour-backdrop, \.tour-panel, \.tour-step, \.tour-item, \.tour-bar, \.tour-ring, \.tour-float \{ animation: none !important; \}/);
-  });
-  it("shows which step you are on in words as well as dots", () => {
-    expect(tour).toContain("{step + 1} of 5");
-  });
-});
 
 describe("onboarding in dark mode", () => {
   it("mint pills and banners become a dark green tint with light text", () => {

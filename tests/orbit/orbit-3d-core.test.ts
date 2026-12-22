@@ -22,12 +22,12 @@ describe("Shared Orbit Halo stage", () => {
       expect(html).not.toMatch(/lotus|radar|orbitSpinZ/);
     }
   });
-  it("keeps four stars at large sizes and removes texture and stars from compact launchers", () => {
+  it("keeps texture and effects at large sizes and removes them from compact launchers", () => {
     const large = renderToStaticMarkup(React.createElement(Orbit3DCore, { size: 132 }));
     const small = renderToStaticMarkup(React.createElement(Orbit3DCore, { size: "sm" }));
-    expect((large.match(/<polygon /g) || []).length).toBe(4);
+    expect(large).toContain("orbit-fx");
     expect(large).toContain("feTurbulence");
-    expect(small).not.toContain("<polygon");
+    expect(small).not.toContain("orbit-fx");
     expect(small).not.toContain("feTurbulence");
     expect(small).toContain('width:38px;max-width:100%');
   });

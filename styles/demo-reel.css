@@ -1,0 +1,222 @@
+/* 20-second demo reel, in SATAT's own palette: paper, ink, coral and sage.
+   It follows the app's light/dark theme. Every element's resting style is its
+   finished state; animations only play it in, so reduced motion (or a pause)
+   simply shows the end result. */
+
+@property --n { syntax: "<integer>"; inherits: false; initial-value: 0; }
+
+.reel {
+  --r-coral: #E05A47; --r-sage: #2D6A4F; --r-amber: #D97706;
+  --r-ink: #191D1A; --r-on-ink: #F6F3EC; --r-tile-ink: #191D1A;
+  --r-card: var(--surface-elevated, #fff); --r-track: var(--surface-3);
+  --r-line: var(--border); --r-empty: color-mix(in srgb, var(--text-3) 45%, transparent);
+  --r-shadow: 0 18px 40px -22px rgba(28, 25, 23, .45), 0 2px 6px -2px rgba(28, 25, 23, .08);
+  --r-cursor: rgba(28, 25, 23, .16); --r-cursor-ring: rgba(28, 25, 23, .55);
+  --a1: var(--r-coral);
+  background: var(--surface-1); color: var(--text-1);
+  box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .5);
+  animation: reel-open .6s cubic-bezier(.16, 1, .3, 1) both;
+  -webkit-font-smoothing: antialiased;
+}
+html.dark .reel {
+  --r-sage: #40916C; --r-amber: #F59E0B;
+  --r-ink: #F4F1EA; --r-on-ink: #141916; --r-tile-ink: #2B342E;
+  --r-shadow: 0 18px 40px -20px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .02);
+  --r-cursor: rgba(255, 255, 255, .2); --r-cursor-ring: rgba(255, 255, 255, .75);
+}
+.reel[data-theme="today"], .reel[data-theme="train"], .reel[data-theme="orbit"], .reel[data-theme="finale"] { --a1: var(--r-coral); }
+.reel[data-theme="fuel"] { --a1: var(--r-sage); }
+
+.reel-backdrop { background: rgba(20, 18, 16, .5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: reel-fade .3s ease both; }
+
+/* Chrome: progress, chip, skip, buttons. */
+.reel-seg { position: relative; flex: 1; height: 3px; border-radius: 999px; overflow: hidden; background: var(--r-track); }
+.reel-seg-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--text-1); transform: scaleX(0); transform-origin: left center; }
+.reel-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: var(--r-card); border: 1px solid var(--r-line); color: var(--a1); box-shadow: var(--r-shadow); }
+.reel-chip-count { color: var(--text-3); font-weight: 600; font-variant-numeric: tabular-nums; }
+.reel-skip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--text-2); transition: background-color .2s, color .2s; }
+.reel-skip:hover, .reel-skip:focus-visible { background: var(--surface-2); color: var(--text-1); }
+.reel-cta {
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 700;
+  color: #fff; background: var(--brand, #C94A38);
+  box-shadow: 0 14px 32px -12px rgba(201, 74, 56, .75), inset 0 1px 0 rgba(255, 255, 255, .22);
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
+}
+.reel-cta:active { transform: scale(.97); }
+.reel-cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .28) 50%, transparent 62%); transform: translateX(-120%); animation: reel-shine 3s ease-in-out 1.4s infinite; }
+
+/* Type: SATAT's serif headline, captions rise into place. */
+.reel-headline { font-family: var(--font-serif, Georgia, serif); font-size: 34px; line-height: 1.04; letter-spacing: -.012em; color: var(--text-1); }
+.reel-headline--xl { font-size: 40px; }
+.reel-word { display: inline-block; animation: reel-word .8s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+.reel-accent { font-style: italic; color: var(--a1); }
+.reel-ink-2 { color: var(--text-2); } .reel-ink-3 { color: var(--text-3); }
+
+/* Surfaces: crisp cards cut from the real app. */
+.reel-card { border-radius: 20px; background: var(--r-card); border: 1px solid var(--r-line); color: var(--text-1); box-shadow: var(--r-shadow); }
+.reel-card--row { border-radius: 16px; }
+.reel-bubble { position: relative; flex: 1; padding: 12px 14px; border-radius: 20px 20px 20px 6px; font-size: 14.5px; line-height: 1.4;
+  background: var(--r-card); border: 1px solid var(--r-line); color: var(--text-1); box-shadow: var(--r-shadow); }
+.reel-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--text-2);
+  background: var(--surface-2); border: 1px solid var(--r-line); }
+.reel-pill--lg { padding: 7px 13px; font-size: 12.5px; background: var(--r-card); }
+.reel-pill--solid { background: var(--a1); border-color: transparent; color: #fff; }
+.reel-tile { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0; color: #fff; }
+.reel-tile--lg { width: 44px; height: 44px; border-radius: 13px; background: var(--r-tile-ink) !important; }
+.reel-ring-empty { box-shadow: inset 0 0 0 1.5px var(--r-empty); }
+.reel-me { padding: 10px 14px; border-radius: 20px 20px 6px 20px; font-size: 15px; font-weight: 600; color: #fff; background: var(--a1); box-shadow: 0 12px 26px -14px var(--a1); }
+.reel-thinking { font-size: 13px; font-weight: 600; background: linear-gradient(90deg, rgba(255, 255, 255, .45), #fff, rgba(255, 255, 255, .45)); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; animation: reel-thinking 1.1s ease both, reel-shimmer 1.2s linear infinite; animation-delay: var(--d, 0s), 0s; }
+
+/* Backdrops. */
+.reel-panel { position: absolute; inset: 0; border-radius: 28px; overflow: hidden; pointer-events: none; }
+.reel-duo-img { position: absolute; left: 0; top: 0; width: 100%; height: 46%; object-fit: cover; filter: grayscale(1) contrast(1.45) brightness(1.05); }
+.reel-duo-tint { position: absolute; left: 0; top: 0; width: 100%; height: 46%; background: var(--a1); mix-blend-mode: multiply; }
+.reel-panel-fade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0%, transparent 30%, var(--surface-1) 46%); }
+.reel-panel--grid { background:
+  radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--a1) 30%, transparent) 1px, transparent 1.6px) 0 0 / 18px 18px,
+  color-mix(in srgb, var(--a1) 9%, var(--surface-1)); }
+.reel-panel--grid .reel-panel-fade { background: linear-gradient(180deg, transparent 60%, var(--surface-1)); }
+.reel-panel--night { background: radial-gradient(120% 80% at 80% 110%, #1B241E, #0B0F0D 70%); }
+.reel-panel--night .reel-panel-fade { display: none; }
+.reel-stars { position: absolute; inset: 0; background-image:
+  radial-gradient(1.4px 1.4px at 12% 18%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 32% 42%, #fff 50%, transparent 52%),
+  radial-gradient(1.6px 1.6px at 72% 12%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 88% 36%, #fff 50%, transparent 52%),
+  radial-gradient(1.2px 1.2px at 52% 68%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 18% 82%, #fff 50%, transparent 52%),
+  radial-gradient(1.4px 1.4px at 64% 88%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 42% 8%, #fff 50%, transparent 52%);
+  animation: reel-twinkle 3.4s ease-in-out infinite; }
+.reel-stars--far { opacity: .5; transform: scale(1.6) rotate(20deg); animation-duration: 5s; animation-delay: -1.7s; }
+.reel-planet { position: absolute; right: -90px; bottom: -110px; width: 280px; height: 280px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #F49A8B, var(--r-coral) 42%, #8E2E21 100%);
+  box-shadow: 0 0 80px -10px rgba(224, 90, 71, .55); animation: reel-rise-planet 1.4s cubic-bezier(.16, 1, .3, 1) both; }
+.reel-planet::after { content: ""; position: absolute; inset: -34px -60px; border-radius: 50%; border: 2px solid rgba(64, 145, 108, .85); transform: rotate(-18deg) scaleY(.34); }
+[data-scene="orbit"] .reel-card { --r-card: #FCFBF9; color: #1C1917; --text-3: #6B645A; --text-2: #57534E; --r-track: #E7E3D8; --r-line: rgba(255, 255, 255, .1); }
+.reel-photo-caption { position: absolute; left: 16px; top: 14px; z-index: 1; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-shadow: 0 1px 8px rgba(0, 0, 0, .45); }
+
+/* The tap cursor: one finger, straight decelerating moves, a press on each target. */
+.reel-cursor { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: var(--r-cursor); box-shadow: inset 0 0 0 2px var(--r-cursor-ring), 0 6px 16px -6px rgba(0, 0, 0, .4);
+  opacity: 0; pointer-events: none; }
+.reel-cursor--today { right: 7px; top: 7px; animation: reel-cursor-today 2s cubic-bezier(.16, 1, .3, 1) .8s both; }
+.reel-cursor--tap { left: 50%; top: 50%; margin: -17px 0 0 -17px; animation: reel-cursor-tap 1.1s ease both; animation-delay: var(--d, 0s); }
+.reel-cursor--triple { left: 50%; top: 50%; margin: -17px 0 0 -17px; animation: reel-cursor-triple 1.6s ease .6s both; }
+
+/* Today. */
+.reel-tick { background: var(--a1); animation: reel-tick .45s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: var(--d, 0s); }
+.reel-strike { position: absolute; left: -2px; right: -2px; top: 54%; height: 2px; border-radius: 2px; background: var(--text-3); transform-origin: left center; animation: reel-grow-x .35s ease both; animation-delay: var(--d, 0s); }
+.reel-notify { position: absolute; left: 12px; right: 12px; bottom: 4px; border-left: 4px solid var(--a1); animation: reel-notify .7s cubic-bezier(.34, 1.4, .64, 1) both; animation-delay: var(--d, 0s); }
+
+/* Fuel. */
+.reel-photo { box-shadow: 0 26px 50px -26px rgba(28, 25, 23, .7), 0 0 0 1px rgba(28, 25, 23, .06); }
+.reel-kenburns { animation: reel-kenburns 5.2s cubic-bezier(.2, .6, .2, 1) both; }
+.reel-scan { position: absolute; left: 0; right: 0; top: 0; height: 3px; opacity: 0; pointer-events: none; background: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .4), 0 0 24px 6px rgba(64, 145, 108, .7); animation: reel-scan 1.3s cubic-bezier(.5, 0, .5, 1) .8s both; }
+.reel-bracket { filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .4)); animation: reel-bracket .5s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: var(--d, 0s); }
+.reel-shutter { position: absolute; left: 50%; bottom: 14px; width: 54px; height: 54px; margin-left: -27px; border-radius: 50%; border: 4px solid #fff; opacity: 0;
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .15), 0 6px 18px rgba(0, 0, 0, .35); background: rgba(255, 255, 255, .85); background-clip: content-box; padding: 3px;
+  animation: reel-shutter 1.1s ease both; animation-delay: var(--d, 0s); }
+.reel-pin { position: absolute; display: flex; align-items: center; gap: 6px; transform: translate(-7px, -50%); animation: reel-pin .5s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: var(--d, 0s); }
+.reel-pin--left { flex-direction: row-reverse; transform: translate(calc(-100% + 7px), -50%); }
+.reel-pin i { position: relative; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--a1); flex-shrink: 0; }
+.reel-pin i::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid #fff; animation: reel-ping 1.6s ease-out infinite; animation-delay: var(--d, 0s); opacity: 0; }
+.reel-pin b { font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; color: #1C1917; background: #fff; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .55); }
+.reel-badge-scan { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #fff; background: var(--a1); }
+.reel-sheet { animation: reel-sheet .7s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+
+/* Train. */
+.reel-live { width: 7px; height: 7px; border-radius: 50%; background: var(--r-coral); animation: reel-blink 1.2s ease-in-out infinite; }
+.reel-logset { position: relative; display: inline-flex; align-items: center; height: 34px; padding: 0 14px; margin-bottom: 4px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff; background: var(--a1); }
+.reel-setbar { flex: 1; height: 6px; border-radius: 999px; overflow: hidden; background: var(--r-track); }
+.reel-setbar-fill { display: block; height: 100%; border-radius: inherit; background: var(--a1); transform-origin: left center; animation: reel-grow-x .45s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+.reel-pr { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; color: var(--r-on-ink); background: var(--r-ink); box-shadow: var(--r-shadow);
+  animation: reel-pr .65s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: var(--d, 0s); }
+.reel-pr::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(245, 158, 11, .35) 50%, transparent 62%);
+  transform: translateX(-120%); animation: reel-shine 1.1s ease-in-out both; animation-delay: calc(var(--d, 0s) + .35s); pointer-events: none; }
+.reel-draw { stroke-dasharray: 1; stroke-dashoffset: 0; animation: reel-draw 1s cubic-bezier(.4, 0, .2, 1) both; animation-delay: var(--d, 0s); }
+.reel-area { animation: reel-fade .8s ease both; animation-delay: var(--d, 0s); }
+.reel-dot { transform-box: fill-box; transform-origin: center; animation: reel-pop .45s cubic-bezier(.34, 1.56, .64, 1) both, reel-pulse 1.6s ease-in-out infinite; animation-delay: var(--d, 0s), calc(var(--d, 0s) + .5s); }
+
+/* Orbit + shared bar. */
+.reel-bar { background: var(--a1); transform-origin: left center; animation: reel-bar 1.1s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+
+/* Finale: a coral sun with a sage orbit and a moon going round it. */
+.reel-sun { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.reel-sun i { position: absolute; border-radius: 50%; }
+.reel-sun i:nth-child(1) { width: 214px; height: 214px; left: -107px; top: -107px; background: color-mix(in srgb, var(--r-coral) 14%, transparent); animation: reel-pop .9s cubic-bezier(.16, 1, .3, 1) both; }
+.reel-sun i:nth-child(2) { width: 262px; height: 262px; left: -131px; top: -131px; border: 1.5px dashed color-mix(in srgb, var(--r-sage) 70%, transparent); animation: reel-spin 40s linear infinite; }
+.reel-sun i:nth-child(3) { width: 262px; height: 262px; left: -131px; top: -131px; animation: reel-spin 9s linear infinite; }
+.reel-sun i:nth-child(3)::before { content: ""; position: absolute; left: 50%; top: -7px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--r-sage); box-shadow: 0 0 0 4px var(--surface-1); }
+
+/* Shared entrances. */
+.reel-scene { animation: reel-scene-in .55s cubic-bezier(.16, 1, .3, 1) both; }
+.reel-in { animation: reel-rise .6s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+.reel-land { animation: reel-land .8s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+.reel-slide { animation: reel-slide .6s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+.reel-slide-l { animation: reel-slide-l .55s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+.reel-pop { animation: reel-pop .5s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: var(--d, 0s); }
+.reel-ring { animation: reel-ring 1.6s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+.reel-count { --n: var(--to); counter-reset: n var(--n); animation: reel-count var(--dur, 1.2s) cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+.reel-count::after { content: counter(n); }
+.reel-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.reel-burst i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 2px; opacity: 0;
+  background: var(--a1); animation: reel-burst .7s cubic-bezier(.2, .8, .3, 1) both; animation-delay: var(--d, 0s); --dist: 20px; }
+.reel-burst i:nth-child(3n) { background: var(--r-amber); } .reel-burst i:nth-child(3n + 1) { background: var(--r-sage); }
+.reel-burst--big { left: 40px; } .reel-burst--big i { width: 7px; height: 7px; --dist: 70px; animation-duration: 1.1s; }
+
+/* Press and hold, or a hidden tab, freezes everything in place. */
+.reel[data-paused="true"] *, .reel[data-paused="true"] *::before, .reel[data-paused="true"] *::after { animation-play-state: paused !important; }
+
+@keyframes reel-fade { from { opacity: 0; } }
+@keyframes reel-open { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+@keyframes reel-scene-in { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+@keyframes reel-word { from { opacity: 0; transform: translateY(60%); } }
+@keyframes reel-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes reel-land { from { opacity: 0; transform: translateY(34px) scale(.96); } }
+@keyframes reel-slide { from { opacity: 0; transform: translateX(32px); } }
+@keyframes reel-slide-l { from { opacity: 0; transform: translateX(30px) scale(.9); } }
+@keyframes reel-pop { from { opacity: 0; transform: scale(.5); } }
+@keyframes reel-tick { from { opacity: 0; transform: scale(0); } }
+@keyframes reel-grow-x { from { transform: scaleX(0); } }
+@keyframes reel-ring { from { stroke-dashoffset: var(--from); } }
+@keyframes reel-count { from { --n: var(--from, 0); } }
+@keyframes reel-burst { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(1); } 8% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--dist))) scale(.3); } }
+@keyframes reel-notify { from { opacity: 0; transform: translateY(40px) scale(.94); } }
+@keyframes reel-kenburns { from { transform: scale(1.16) translate(2%, 2%); } to { transform: scale(1.03); } }
+@keyframes reel-scan { 0% { opacity: 0; top: 0; } 10% { opacity: 1; } 50% { top: calc(100% - 3px); } 90% { opacity: 1; } 100% { opacity: 0; top: 0; } }
+@keyframes reel-bracket { from { opacity: 0; transform: scale(1.8); } }
+@keyframes reel-shutter { 0% { opacity: 0; transform: scale(.8); } 15% { opacity: 1; transform: scale(1); } 45% { transform: scale(.86); } 56% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(.9); } }
+@keyframes reel-pin { from { opacity: 0; translate: 0 -14px; scale: .4; } }
+@keyframes reel-ping { 0% { opacity: .8; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes reel-sheet { from { opacity: 0; transform: translateY(60px); } }
+@keyframes reel-blink { 50% { opacity: .3; } }
+@keyframes reel-pr { from { opacity: 0; transform: scale(.7) rotate(-3deg); } }
+@keyframes reel-shine { 0% { transform: translateX(-120%); } 60%, 100% { transform: translateX(120%); } }
+@keyframes reel-draw { from { stroke-dashoffset: 1; } }
+@keyframes reel-pulse { 50% { scale: 1.3; } }
+@keyframes reel-bar { from { transform: scaleX(var(--from-x, 0)); } }
+@keyframes reel-thinking { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes reel-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes reel-spin { to { rotate: 360deg; } }
+@keyframes reel-twinkle { 50% { opacity: .45; } }
+@keyframes reel-rise-planet { from { transform: translate(40px, 60px); opacity: 0; } }
+/* Cursor paths. Today: rows are 48px tall with 8px gaps, so tick centres sit at 24, 80 and 136px. */
+@keyframes reel-cursor-today {
+  0% { opacity: 0; top: 7px; transform: scale(1.3); }
+  10% { opacity: 1; top: 7px; transform: scale(1); }
+  20% { top: 7px; transform: scale(.78); } 26% { top: 7px; transform: scale(1); }
+  42% { top: 63px; transform: scale(1); } 47.5% { top: 63px; transform: scale(.78); } 53% { top: 63px; transform: scale(1); }
+  70% { top: 119px; transform: scale(1); } 75% { top: 119px; transform: scale(.78); } 81% { top: 119px; transform: scale(1); opacity: 1; }
+  100% { top: 119px; opacity: 0; transform: scale(1.1); }
+}
+@keyframes reel-cursor-tap { 0% { opacity: 0; transform: scale(1.4); } 20% { opacity: 1; transform: scale(1); } 45% { transform: scale(.72); } 56% { transform: scale(1); } 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes reel-cursor-triple {
+  0% { opacity: 0; transform: scale(1.3); } 10% { opacity: 1; transform: scale(1); }
+  15.6% { transform: scale(.75); } 21% { transform: scale(1); }
+  46.9% { transform: scale(.75); } 52% { transform: scale(1); }
+  78% { transform: scale(.75); } 84% { transform: scale(1); opacity: 1; } 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel, .reel *, .reel *::before, .reel *::after, .reel-backdrop { animation: none !important; }
+  .reel-cta::after, .reel-pr::after { display: none; }
+}

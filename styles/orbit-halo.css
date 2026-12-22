@@ -1,19 +1,10 @@
-/* One responsive identity for Orbit, from inline icons to the landing stage. */
+/* Orbit: SATAT's planet character. One rig for every size, from the tab bar to onboarding. */
 .orbit-halo {
-  --halo-sage: var(--satat-sage, #2D6A4F);
-  --halo-clay: var(--satat-brand, #E05A47);
-  --halo-cream: #FCFBF9;
-  --halo-anchor: #191D1A;
-  --halo-core-lit: color-mix(in srgb, var(--halo-cream) 42%, var(--halo-sage));
-  --halo-core-deep: color-mix(in srgb, var(--halo-anchor) 84%, var(--halo-sage));
-  --halo-clay-light: color-mix(in srgb, var(--halo-cream) 52%, var(--halo-clay));
-  --halo-clay-deep: color-mix(in srgb, var(--halo-anchor) 50%, var(--halo-clay));
-  --halo-ring-alpha: .92;
-  --halo-angle: -25deg;
-  --halo-pitch: 1;
-  --halo-inset: 1;
-  --halo-ring-drop: 0px;
-  --halo-cycle: 14s;
+  --orbit-ring: -8deg;
+  --orbit-lid: 2px;
+  --orbit-low: 0px;
+  --orbit-pupil: 1;
+  --orbit-cheek: .45;
   display: block;
   inline-size: var(--halo-size, 48px);
   max-inline-size: 100%;
@@ -23,75 +14,155 @@
   overflow: visible;
   vertical-align: middle;
 }
-
-.dark .orbit-halo,
-[data-theme="dark"] .orbit-halo,
-.orbit-halo-badge .orbit-halo {
-  --halo-core-lit: color-mix(in srgb, var(--halo-cream) 26%, var(--halo-sage));
-  --halo-core-deep: var(--halo-anchor);
-  --halo-clay-light: color-mix(in srgb, var(--halo-cream) 38%, var(--halo-clay));
-}
-.orbit-halo-badge .orbit-halo { --halo-sage: #40916C; }
 .orbit-halo-stage { display: grid; place-items: center; flex-shrink: 0; }
 .orbit-halo-stage > .orbit-halo { inline-size: 100%; }
 
-.orbit-halo .halo-envelope {
-  transform: translateY(var(--halo-ring-drop)) rotate(var(--halo-angle)) scale(var(--halo-inset), var(--halo-pitch));
-  transform-origin: 0 0;
-  transition: transform 900ms cubic-bezier(.22,.7,.25,1);
-}
-.orbit-halo .halo-drift {
-  transform-origin: 0 0;
-  animation: halo-ring-drift var(--halo-cycle) ease-in-out -3s infinite;
-}
-.orbit-halo .halo-float {
-  transform-origin: 0 0;
-  animation: halo-float 9s ease-in-out infinite;
-}
-.orbit-halo .halo-reaction, .orbit-halo .halo-core { transform-origin: 0 0; }
-.orbit-halo .halo-core { transition: transform 800ms cubic-bezier(.22,.7,.25,1); }
-.orbit-halo .halo-glint { animation: halo-light var(--halo-cycle) linear -3s infinite; opacity: .58; }
-.orbit-halo--compact .halo-edge { stroke-width: 2.2; }
+.orbit-halo * { transform-box: view-box; }
+.orbit-halo .orbit-shadow { transform-origin: 130px 226px; opacity: .15; animation: orbit-shadow 4.4s ease-in-out infinite; }
+.orbit-halo .orbit-float { animation: orbit-float 4.4s ease-in-out infinite; }
+.orbit-halo .orbit-react { transform-origin: 130px 190px; }
+.orbit-halo .orbit-body { transform-origin: 130px 192px; transition: transform .5s cubic-bezier(.34,1.4,.64,1); }
+.orbit-halo .orbit-breath { transform-origin: 130px 150px; }
+.orbit-halo .orbit-ring { transform-origin: 130px 154px; transform: rotate(var(--orbit-ring)); transition: transform .6s cubic-bezier(.34,1.4,.64,1); }
+.orbit-halo .orbit-look { transform: translate(var(--orbit-lx, 0px), var(--orbit-ly, 0px)); transition: transform .22s ease-out; }
+.orbit-halo .orbit-lid { transform: translateY(var(--orbit-lid)); transition: transform .32s ease; }
+.orbit-halo .orbit-blink { animation: orbit-blink 5.6s infinite; }
+.orbit-halo .orbit-eye-r .orbit-blink { animation-delay: .04s; }
+.orbit-halo .orbit-low { transform: translateY(var(--orbit-low)); transition: transform .35s ease; }
+.orbit-halo .orbit-pupil { transform: scale(var(--orbit-pupil)); transition: transform .45s ease; }
+.orbit-halo .orbit-brow-l { transform-origin: 109px 95px; transform: translateY(var(--orbit-blY, 0px)) rotate(var(--orbit-blR, 0deg)); transition: transform .38s cubic-bezier(.34,1.5,.64,1); }
+.orbit-halo .orbit-brow-r { transform-origin: 151px 95px; transform: translateY(var(--orbit-brY, 0px)) rotate(var(--orbit-brR, 0deg)); transition: transform .38s cubic-bezier(.34,1.5,.64,1); }
+.orbit-halo .orbit-cheeks { opacity: var(--orbit-cheek); transition: opacity .4s; }
+.orbit-halo .orbit-mouth > * { opacity: 0; transition: opacity .18s, transform .3s; }
+.orbit-halo .orbit-m-open { transform-origin: 130px 146px; }
+.orbit-halo .orbit-closed,
+.orbit-halo .orbit-scan,
+.orbit-halo .orbit-progress,
+.orbit-halo .orbit-flash,
+.orbit-halo .orbit-fx > * { opacity: 0; }
+.orbit-halo .orbit-scan { transform-origin: 130px 127px; }
+.orbit-halo .orbit-progress { stroke-dasharray: 0 100; }
+.orbit-halo .orbit-glint { stroke-dasharray: 9 91; animation: orbit-glint 9s linear infinite; }
+.orbit-halo .orbit-fx-idea { transform-origin: 186px 52px; }
+.orbit-halo .orbit-fx-heart { transform-origin: 194px 74px; }
 
-.orbit-halo--thinking {
-  --halo-angle: -12deg;
-  --halo-pitch: .84;
-  --halo-inset: .96;
-  --halo-ring-drop: -1px;
-  --halo-cycle: 7s;
-}
-.orbit-halo--thinking .halo-core { transform: scale(.985, 1.025); }
-.orbit-halo--thinking .halo-glint { opacity: .95; }
-.orbit-halo--responding { --halo-angle: -29deg; --halo-pitch: 1.08; --halo-cycle: 11s; }
-.orbit-halo--responding .halo-core { animation: halo-response 4s ease-in-out infinite; }
-.orbit-halo--success .halo-reaction { animation: halo-nod 800ms cubic-bezier(.33,0,.2,1) 1; }
-.orbit-halo--error { --halo-angle: -5deg; --halo-pitch: .8; --halo-ring-alpha: .7; }
-.orbit-halo--error :is(.halo-float, .halo-drift, .halo-glint, .halo-reaction, .halo-core) { animation-play-state: paused; }
+/* idle: breathes, blinks, glances around */
+.orbit-halo.orbit-mood--idle .orbit-breath { animation: orbit-breathe 5s ease-in-out infinite; }
+.orbit-halo.orbit-mood--idle:not([data-tracking]) .orbit-look { animation: orbit-glance 10s ease-in-out infinite; }
+.orbit-halo.orbit-mood--idle .orbit-m-soft { opacity: 1; }
 
-/* A brief, quiet response when an existing link/button receives attention. */
+/* listening */
+.orbit-halo.orbit-mood--listening { --orbit-lid: -1px; --orbit-blY: -4px; --orbit-brY: -4px; --orbit-pupil: 1.15; --orbit-ring: -3deg; }
+.orbit-halo.orbit-mood--listening .orbit-body { transform: rotate(-5deg); }
+.orbit-halo.orbit-mood--listening .orbit-m-soft { opacity: 1; }
+
+/* thinking */
+.orbit-halo.orbit-mood--thinking { --orbit-lx: 4px; --orbit-ly: -5px; --orbit-lid: 7px; --orbit-brY: -5px; --orbit-brR: -8deg; --orbit-blY: 2px; --orbit-blR: 5deg; --orbit-ring: -12deg; --orbit-pupil: .9; }
+.orbit-halo.orbit-mood--thinking .orbit-m-hmm { opacity: 1; }
+.orbit-halo.orbit-mood--thinking .orbit-body { transform: rotate(3deg); }
+.orbit-halo.orbit-mood--thinking .orbit-scan { animation: orbit-scan 1.9s ease-in-out infinite; }
+.orbit-halo.orbit-mood--thinking .orbit-progress { opacity: 1; animation: orbit-fill 2.6s ease-in-out infinite; }
+
+/* insight */
+.orbit-halo.orbit-mood--insight { --orbit-lid: -2px; --orbit-blY: -7px; --orbit-brY: -7px; --orbit-pupil: 1.3; --orbit-ring: -3deg; }
+.orbit-halo.orbit-mood--insight .orbit-m-oh { opacity: 1; }
+.orbit-halo.orbit-mood--insight .orbit-float { animation: orbit-pop 1.7s cubic-bezier(.3,0,.3,1) infinite; }
+.orbit-halo.orbit-mood--insight .orbit-fx-idea { animation: orbit-idea 1.7s ease-out infinite; }
+.orbit-halo.orbit-mood--insight .orbit-flash { animation: orbit-flash 1.7s ease-out infinite; }
+
+/* happy */
+.orbit-halo.orbit-mood--happy { --orbit-low: -8px; --orbit-blY: -2px; --orbit-brY: -2px; --orbit-cheek: 1; }
+.orbit-halo.orbit-mood--happy .orbit-m-open { opacity: 1; }
+.orbit-halo.orbit-mood--happy .orbit-float { animation: orbit-hop 1.3s cubic-bezier(.3,0,.3,1) infinite; }
+.orbit-halo.orbit-mood--happy .orbit-ring { animation: orbit-wiggle 1.3s ease-in-out infinite; }
+
+/* celebrating */
+.orbit-halo.orbit-mood--celebrating { --orbit-low: -9px; --orbit-blY: -6px; --orbit-brY: -6px; --orbit-cheek: 1; }
+.orbit-halo.orbit-mood--celebrating .orbit-m-open { opacity: 1; transform: scale(1.12); }
+.orbit-halo.orbit-mood--celebrating .orbit-float { animation: orbit-jump 1.6s cubic-bezier(.3,0,.3,1) infinite; }
+.orbit-halo.orbit-mood--celebrating .orbit-ring { animation: orbit-flip 1.6s cubic-bezier(.5,0,.3,1) infinite; }
+.orbit-halo.orbit-mood--celebrating :is(.orbit-fx-sparkles, .orbit-fx-confetti) { opacity: 1; }
+.orbit-halo.orbit-mood--celebrating .orbit-fx-sparkles > * { animation: orbit-spark 1.6s ease-out infinite; }
+.orbit-halo.orbit-mood--celebrating .orbit-fx-sparkles > :nth-child(2) { animation-delay: .2s; }
+.orbit-halo.orbit-mood--celebrating .orbit-fx-sparkles > :nth-child(3) { animation-delay: .35s; }
+.orbit-halo.orbit-mood--celebrating .orbit-fx-sparkles > :nth-child(4) { animation-delay: .5s; }
+.orbit-halo.orbit-mood--celebrating .orbit-fx-confetti > * { animation: orbit-fall 1.6s ease-in infinite; }
+.orbit-halo.orbit-mood--celebrating .orbit-fx-confetti > :nth-child(even) { animation-delay: .25s; }
+
+/* encouraging */
+.orbit-halo.orbit-mood--encouraging { --orbit-low: -5px; --orbit-lid: 5px; --orbit-blR: -9deg; --orbit-brR: 9deg; --orbit-blY: -1px; --orbit-brY: -1px; --orbit-ring: -13deg; --orbit-cheek: .8; }
+.orbit-halo.orbit-mood--encouraging .orbit-m-soft { opacity: 1; }
+.orbit-halo.orbit-mood--encouraging .orbit-float { animation: orbit-nod 2.1s ease-in-out infinite; transform-origin: 130px 180px; }
+.orbit-halo.orbit-mood--encouraging .orbit-fx-heart { animation: orbit-heart 2.1s ease-out infinite; }
+
+/* breathe: 4s in, 4s out */
+.orbit-halo:is(.orbit-mood--breathe, .orbit-mood--sleepy) { --orbit-lid: 31px; }
+.orbit-halo:is(.orbit-mood--breathe, .orbit-mood--sleepy) .orbit-blink { animation: none; }
+.orbit-halo:is(.orbit-mood--breathe, .orbit-mood--sleepy) .orbit-lash { opacity: 0; }
+.orbit-halo:is(.orbit-mood--breathe, .orbit-mood--sleepy) .orbit-closed { opacity: 1; }
+.orbit-halo:is(.orbit-mood--breathe, .orbit-mood--sleepy) .orbit-socket { opacity: .1; }
+.orbit-halo.orbit-mood--breathe { --orbit-cheek: .6; --orbit-ring: -6deg; }
+.orbit-halo.orbit-mood--breathe .orbit-breath { animation: orbit-breathcycle 8s ease-in-out infinite; }
+.orbit-halo.orbit-mood--breathe .orbit-float { animation-duration: 8s; }
+.orbit-halo.orbit-mood--breathe .orbit-m-soft { opacity: 1; animation: orbit-show-a 8s infinite; }
+.orbit-halo.orbit-mood--breathe .orbit-m-purse { animation: orbit-show-b 8s infinite; }
+.orbit-halo.orbit-mood--breathe .orbit-progress { opacity: 1; animation: orbit-breathfill 8s ease-in-out infinite; }
+.orbit-halo.orbit-mood--breathe .orbit-fx-puffs { opacity: 1; }
+.orbit-halo.orbit-mood--breathe .orbit-fx-puffs > * { animation: orbit-puff 8s ease-out infinite; }
+
+/* sleepy */
+.orbit-halo.orbit-mood--sleepy { --orbit-blY: 3px; --orbit-brY: 3px; --orbit-ring: 14deg; --orbit-cheek: .3; }
+.orbit-halo.orbit-mood--sleepy .orbit-m-sleep { opacity: 1; }
+.orbit-halo.orbit-mood--sleepy .orbit-breath { animation: orbit-breathe 4s ease-in-out infinite; }
+.orbit-halo.orbit-mood--sleepy .orbit-body { transform: translateY(6px) rotate(5deg); }
+.orbit-halo.orbit-mood--sleepy .orbit-fx-zz { opacity: 1; }
+.orbit-halo.orbit-mood--sleepy .orbit-fx-zz > * { animation: orbit-zzz 3s ease-out infinite; }
+.orbit-halo.orbit-mood--sleepy .orbit-fx-zz > :nth-child(2) { animation-delay: 1s; }
+.orbit-halo.orbit-mood--sleepy .orbit-fx-zz > :nth-child(3) { animation-delay: 2s; }
+
+/* A brief, quiet look-up when an existing link/button receives attention. */
 @media (hover: hover) and (pointer: fine) {
-  :is(a, button):hover .orbit-halo--idle .halo-reaction,
-  :is(a, button):hover .orbit-halo--active .halo-reaction { animation: halo-attend 1.4s cubic-bezier(.22,.7,.25,1) 1; }
+  :is(a, button):hover .orbit-halo.orbit-mood--idle .orbit-react { animation: orbit-attend 1.4s cubic-bezier(.22,.7,.25,1) 1; }
 }
-:is(a, button):focus-visible .orbit-halo--idle .halo-reaction,
-:is(a, button):focus-visible .orbit-halo--active .halo-reaction { animation: halo-attend 1.4s cubic-bezier(.22,.7,.25,1) 1; }
+:is(a, button):focus-visible .orbit-halo.orbit-mood--idle .orbit-react { animation: orbit-attend 1.4s cubic-bezier(.22,.7,.25,1) 1; }
 
-@keyframes halo-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@keyframes halo-ring-drift { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
-@keyframes halo-light { to { stroke-dashoffset: -100; } }
-@keyframes halo-response { 0%,100% { transform: scale(1); } 50% { transform: scale(1.018,.988); } }
-@keyframes halo-nod { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(3px) rotate(6deg); } 66% { transform: translateY(-1px) rotate(-2deg); } }
-@keyframes halo-attend { 0%,100% { transform: translateY(0) rotate(0); } 36% { transform: translateY(-3px) rotate(-7deg); } 74% { transform: translateY(-1px) rotate(1.5deg); } }
+@keyframes orbit-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes orbit-shadow { 0%,100% { transform: scaleX(1); opacity: .15; } 50% { transform: scaleX(.9); opacity: .09; } }
+@keyframes orbit-blink { 0%,95%,100% { transform: translateY(0); } 97% { transform: translateY(31px); } }
+@keyframes orbit-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.018); } }
+@keyframes orbit-glint { to { stroke-dashoffset: -100; } }
+@keyframes orbit-glance { 0%,18%,100% { transform: translate(0,0); } 24%,38% { transform: translate(-4.5px,1px); } 44%,58% { transform: translate(0,0); } 64%,78% { transform: translate(4.5px,-1.5px); } 84% { transform: translate(0,0); } }
+@keyframes orbit-scan { 0% { transform: translateY(-64px); opacity: 0; } 15%,85% { opacity: .9; } 100% { transform: translateY(64px); opacity: 0; } }
+@keyframes orbit-fill { 0% { stroke-dasharray: 0 100; } 75% { stroke-dasharray: 50 50; opacity: 1; } 100% { stroke-dasharray: 50 50; opacity: 0; } }
+@keyframes orbit-pop { 0%,100% { transform: translateY(0); } 20% { transform: translateY(-12px); } 45% { transform: translateY(0); } }
+@keyframes orbit-idea { 0% { transform: scale(.3); opacity: 0; } 20% { transform: scale(1.15); opacity: 1; } 65% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+@keyframes orbit-flash { 0%,100% { opacity: 0; } 18% { opacity: .95; } 55% { opacity: 0; } }
+@keyframes orbit-hop { 0%,100% { transform: translateY(0); } 35% { transform: translateY(-11px); } 60% { transform: translateY(0); } }
+@keyframes orbit-wiggle { 0%,100% { transform: rotate(-11deg); } 40% { transform: rotate(-4deg); } }
+@keyframes orbit-jump { 0%,15%,100% { transform: translateY(0) scale(1.04,.96); } 45% { transform: translateY(-34px) rotate(-5deg) scale(.97,1.04); } 70% { transform: translateY(-4px); } }
+@keyframes orbit-flip { 0%,25% { transform: rotate(-8deg) scaleY(1); } 50% { transform: rotate(-8deg) scaleY(-1); } 75%,100% { transform: rotate(-8deg) scaleY(1); } }
+@keyframes orbit-spark { 0% { transform: scale(.2); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+@keyframes orbit-fall { 0% { transform: translateY(-20px) rotate(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(150px) rotate(240deg); opacity: 0; } }
+@keyframes orbit-nod { 0%,100% { transform: rotate(0); } 20% { transform: rotate(5deg) translateY(3px); } 40% { transform: rotate(0); } 55% { transform: rotate(4deg) translateY(2px); } 70% { transform: rotate(0); } }
+@keyframes orbit-heart { 0% { transform: translateY(8px) scale(.5); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-24px) scale(1); opacity: 0; } }
+@keyframes orbit-breathcycle { 0%,100% { transform: scale(1); } 45%,55% { transform: scale(1.06); } }
+@keyframes orbit-breathfill { 0%,100% { stroke-dasharray: 0 100; } 45%,55% { stroke-dasharray: 50 50; } }
+@keyframes orbit-show-a { 0%,46% { opacity: 1; } 52%,94% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes orbit-show-b { 0%,46% { opacity: 0; } 52%,94% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes orbit-puff { 0%,55% { opacity: 0; transform: translate(0,0) scale(.5); } 65% { opacity: .75; } 100% { opacity: 0; transform: translate(var(--orbit-px),-30px) scale(1.5); } }
+@keyframes orbit-zzz { 0% { transform: translate(0,0); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(18px,-36px); opacity: 0; } }
+@keyframes orbit-attend { 0%,100% { transform: translateY(0) rotate(0); } 36% { transform: translateY(-3px) rotate(-6deg); } 74% { transform: translateY(-1px) rotate(1.5deg); } }
 
-.orbit-halo[data-animated="false"] :is(.halo-float, .halo-drift, .halo-glint, .halo-reaction, .halo-core) {
+/* Still expressions only: explicit animation-off, and reduced motion. */
+.orbit-halo[data-animated="false"] *,
+.orbit-halo[data-animated="false"] {
   animation: none !important;
   transition: none !important;
 }
-.orbit-halo[data-animated="false"] .halo-envelope { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .orbit-halo :is(.halo-float, .halo-drift, .halo-glint, .halo-reaction, .halo-core) {
+  .orbit-halo *,
+  .orbit-halo {
     animation: none !important;
     transition: none !important;
   }
-  .orbit-halo .halo-envelope { transition: none !important; }
 }

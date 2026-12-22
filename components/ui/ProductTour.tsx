@@ -1,137 +1,29 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
-import { CheckSquare, Dumbbell, Utensils, Sparkles, ArrowRight, X, Camera, ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ArrowRight, Check, CheckSquare, Droplets, Dumbbell, Footprints, Moon, RotateCcw, Sparkles, Trophy, TrendingUp, Utensils, Zap,
+} from "lucide-react";
 import { OrbitMark } from "@/components/orbit/OrbitMark";
+import { useReducedMotion } from "@/lib/useReducedMotion";
+import { REEL_SCENES, REEL_SEEN_KEY, reelPosition, sceneStartMs, type ReelScene } from "@/lib/onboarding/demoReel";
 
-const TOUR_KEYS = ["satat_tour_v1", "dailyos_tour_v1"];
+const TOUR_KEYS = [REEL_SEEN_KEY];
 
+/** First visit to the dashboard: a 20-second, story-style look at SATAT, narrated by Orbit. */
 export default function ProductTour() {
-  const [visible, setVisible]   = useState(false);
-  const [step, setStep]         = useState(0);
-  const [dir, setDir]           = useState<1 | -1>(1); // animation direction
-
+  const [visible, setVisible] = useState(false);
   useEffect(() => {
-    const isSeen = TOUR_KEYS.some(k => {
-      try { return Boolean(localStorage.getItem(k)); } catch { return false; }
-    });
-    if (!isSeen) {
-      const t = setTimeout(() => setVisible(true), 700);
-      return () => clearTimeout(t);
-    }
+    const seen = TOUR_KEYS.some(k => { try { return Boolean(localStorage.getItem(k)); } catch { return false; } });
+    if (seen) return;
+    const t = setTimeout(() => setVisible(true), 700);
+    return () => clearTimeout(t);
   }, []);
-
-  const dismiss = () => {
-    TOUR_KEYS.forEach(k => {
-      try { localStorage.setItem(k, "1"); } catch { /* ignore */ }
-    });
+  const close = useCallback(() => {
+    TOUR_KEYS.forEach(k => { try { localStorage.setItem(k, "1"); } catch { /* ignore */ } });
     setVisible(false);
-  };
-
-  // Steps change at once (no taps ignored mid-animation); the new step just
-  // fades in. Previously every step needed two taps.
-  const goTo = (next: number, direction: 1 | -1 = 1) => {
-    setDir(direction);
-    setStep(next);
-  };
-
-  const next = () => step < 4 ? goTo(step + 1, 1) : dismiss();
-  const back = () => step > 0 && goTo(step - 1, -1);
-
-  // Swipe left / right to move between steps on a phone.
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const onTouchStart = (e: React.TouchEvent) => {
-    const t = e.touches[0];
-    touchStart.current = { x: t.clientX, y: t.clientY };
-  };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    const start = touchStart.current;
-    touchStart.current = null;
-    if (!start) return;
-    const t = e.changedTouches[0];
-    const move = swipeDirection(t.clientX - start.x, t.clientY - start.y);
-    if (move === 1 && step < 4) goTo(step + 1, 1);
-    if (move === -1) back();
-  };
-
-  // Dialog behaviour: Escape closes, focus moves into the dialog and stays there.
-  const dialogRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!visible) return;
-    const root = dialogRef.current;
-    root?.querySelector<HTMLElement>("[data-tour-primary]")?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.preventDefault(); dismiss(); return; }
-      if (e.key !== "Tab" || !root) return;
-      const items = Array.from(root.querySelectorAll<HTMLElement>("button:not([disabled])"));
-      if (items.length === 0) return;
-      const first = items[0], last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [visible, step]);
-
+  }, []);
   if (!visible) return null;
-
-  return (
-    <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-3 sm:p-4">
-      {/* Backdrop tap does nothing: closing is a deliberate choice (X or Escape). */}
-      <div className="tour-backdrop absolute inset-0 bg-black/55" aria-hidden="true" />
-
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Introduction to SATAT, step ${step + 1} of 5`}
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-        className="tour-panel relative w-full overflow-y-auto overflow-x-hidden border max-h-[calc(100dvh-2rem)]"
-        style={{
-          background: "var(--surface-0)",
-          borderColor: "var(--border)",
-          boxShadow: "var(--shadow-dialog)",
-          maxWidth: 440,
-          borderRadius: 28,
-        }}
-      >
-        {/* ── Step content ── */}
-        {/* Keyed by step so each step slides in from the side it was reached from. */}
-        <div key={step} className="tour-step" style={{ ["--tour-dir" as string]: dir } as React.CSSProperties}>
-          {step === 0 && <Step0 onNext={next} onDismiss={dismiss} />}
-          {step === 1 && <Step1 onNext={next} onBack={back} onDismiss={dismiss} />}
-          {step === 2 && <Step2 onNext={next} onBack={back} onDismiss={dismiss} />}
-          {step === 3 && <Step3 onNext={next} onBack={back} onDismiss={dismiss} />}
-          {step === 4 && <Step4 onNext={next} onBack={back} onDismiss={dismiss} />}
-        </div>
-
-        {/* Progress dots — always visible */}
-        <div
-          className="absolute bottom-0 left-0 right-0 flex items-center justify-between px-6 py-4"
-          style={{ pointerEvents: "none" }}
-        >
-          <div className="flex items-center gap-2.5" aria-hidden="true">
-            <div className="flex gap-1.5">
-              {[0,1,2,3,4].map(i => (
-                <div key={i}
-                  className="rounded-full"
-                  style={{
-                    width: i === step ? 22 : 6,
-                    height: 6,
-                    backgroundColor: i <= step ? "var(--accent)" : "var(--border)",
-                    opacity: i < step ? 0.45 : 1,
-                    transition: "width 0.35s cubic-bezier(0.22,1,0.36,1), background-color 0.3s ease, opacity 0.3s ease",
-                  }}
-                />
-              ))}
-            </div>
-            <span className="text-xs font-medium tabular-nums" style={{ color: "var(--text-3)" }}>{step + 1} of 5</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return <DemoReel onClose={close} />;
 }
 
 /** 1 = next, -1 = back, 0 = not a sideways swipe (too short, or mostly vertical). */
@@ -140,316 +32,486 @@ export function swipeDirection(dx: number, dy: number): 1 | -1 | 0 {
   return dx < 0 ? 1 : -1;
 }
 
-/* ── Shared footer nav ─────────────────────────────────────────────── */
-function Nav({ onBack, onNext, isLast }: { onBack?: () => void; onNext: () => void; isLast?: boolean }) {
+const SCENE_ICON = { today: CheckSquare, fuel: Utensils, train: Dumbbell, orbit: Sparkles } as const;
+const LAST = REEL_SCENES.length - 1;
+type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
+const d = (s: number, extra: Vars = {}): Vars => ({ "--d": `${s}s`, ...extra });
+
+export function DemoReel({ onClose }: { onClose: () => void }) {
+  const reduced = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const paused = held || hidden;
+  const elapsed = useRef(0);
+  const fills = useRef<(HTMLSpanElement | null)[]>([]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  const paint = useCallback((full = false) => {
+    const pos = reelPosition(elapsed.current);
+    fills.current.forEach((el, i) => {
+      if (!el) return;
+      const p = pos.done || i < pos.index ? 1 : i === pos.index ? (full ? 1 : pos.progress) : 0;
+      el.style.transform = `scaleX(${p})`;
+    });
+    if (pos.done) setFinished(true); else setIndex(pos.index);
+  }, []);
+
+  const goTo = useCallback((i: number) => {
+    elapsed.current = sceneStartMs(Math.max(0, Math.min(LAST, i)));
+    setFinished(false);
+    paint(reduced);
+  }, [paint, reduced]);
+  const next = useCallback(() => {
+    if (finished) return;
+    if (index >= LAST) { elapsed.current = sceneStartMs(LAST) + REEL_SCENES[LAST].durationMs; paint(); }
+    else goTo(index + 1);
+  }, [finished, index, goTo, paint]);
+  const prev = useCallback(() => goTo(finished ? LAST : index - 1), [finished, index, goTo]);
+
+  // The clock: only the progress bars repaint every frame; scenes change when the index does.
+  useEffect(() => {
+    if (reduced) { paint(true); return; }
+    if (finished || paused) return;
+    let raf = 0, last = performance.now();
+    const tick = (now: number) => {
+      elapsed.current += Math.min(now - last, 100);
+      last = now;
+      paint();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [reduced, finished, paused, paint]);
+
+  useEffect(() => {
+    const onVis = () => setHidden(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  // Keyboard and focus: Escape skips, arrows move, Space pauses, Tab stays inside.
+  useEffect(() => {
+    const root = dialogRef.current;
+    root?.querySelector<HTMLElement>("[data-reel-primary]")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); onClose(); return; }
+      if (e.key === "ArrowRight") { e.preventDefault(); next(); return; }
+      if (e.key === "ArrowLeft") { e.preventDefault(); prev(); return; }
+      if (e.key === " " && !finished && (e.target as HTMLElement)?.tagName !== "BUTTON") { e.preventDefault(); setHeld(h => !h); return; }
+      if (e.key !== "Tab" || !root) return;
+      const items = Array.from(root.querySelectorAll<HTMLElement>("button:not([disabled])"));
+      if (!items.length) return;
+      const first = items[0], lastItem = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastItem.focus(); }
+      else if (!e.shiftKey && document.activeElement === lastItem) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose, next, prev, finished]);
+
+  // Tap right = next, tap left = back, swipe = next/back, press and hold = pause.
+  const press = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout>; holding: boolean } | null>(null);
+  const onPointerDown = (e: React.PointerEvent) => {
+    const p = { x: e.clientX, y: e.clientY, holding: false, timer: setTimeout(() => { p.holding = true; setHeld(true); }, 220) };
+    press.current = p;
+  };
+  const endPress = (e: React.PointerEvent, cancelled = false) => {
+    const p = press.current; press.current = null;
+    if (!p) return;
+    clearTimeout(p.timer);
+    if (p.holding) { setHeld(false); return; }
+    if (cancelled) return;
+    const swipe = swipeDirection(e.clientX - p.x, e.clientY - p.y);
+    if (swipe === 1) return next();
+    if (swipe === -1) return prev();
+    const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    if (e.clientX - box.left < box.width * 0.3) prev(); else next();
+  };
+
+  const scene = REEL_SCENES[index];
+  const SceneIcon = SCENE_ICON[scene.id];
+
   return (
-    <div className={cn("flex items-center justify-between px-6 pb-6 pt-2")}>
-      <div className="w-28" /> {/* spacer for dots */}
-      <div className="flex items-center gap-2 ml-auto">
-        {onBack && (
-          <button type="button" onClick={onBack} className="btn-ghost text-sm min-h-11 px-4">Back</button>
-        )}
-        <button type="button" onClick={onNext} data-tour-primary
-          className="btn-primary inline-flex items-center gap-1.5 text-sm min-h-11 px-5 whitespace-nowrap">
-          {isLast ? "Get started" : "Next"}
-          {!isLast && <ArrowRight className="w-3.5 h-3.5" />}
-        </button>
-      </div>
-    </div>
-  );
-}
+    <div className="fixed inset-0 z-[200] flex items-center justify-center sm:p-4">
+      <div className="reel-backdrop absolute inset-0" aria-hidden="true" />
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="SATAT in 20 seconds"
+        className="reel relative isolate flex flex-col w-full h-[100dvh] sm:h-[min(800px,calc(100dvh-2rem))] sm:max-w-[420px] sm:rounded-[36px] overflow-hidden"
+        data-theme={finished ? "finale" : scene.id} data-paused={paused ? "true" : "false"}>
 
-/* ── STEP 0: Welcome — full gradient hero ──────────────────────────── */
-function Step0({ onNext, onDismiss }: { onNext: () => void; onDismiss: () => void }) {
-  return (
-    <div className="overflow-hidden" style={{ background: "var(--surface-0)" }}>
-      <button onClick={onDismiss} className="absolute top-2 right-2 btn-ghost z-10 w-11 h-11 inline-flex items-center justify-center" aria-label="Close introduction">
-        <X className="w-4 h-4" />
-      </button>
-
-      {/* Hero area */}
-      <div className="tour-hero pt-11 pb-6 px-6 text-center border-b" style={{ borderColor: "var(--border)" }}>
-        <div className="tour-float tour-item w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "var(--accent-soft)" }}>
-          <Sparkles className="w-7 h-7" style={{ color: "var(--accent)" }} />
-        </div>
-
-        <h2 id="product-tour-title" className="tour-item font-serif text-[28px] font-normal mb-2 leading-tight" style={{ color: "var(--text-1)", ["--i" as string]: 1 } as React.CSSProperties}>
-          Welcome to SATAT
-        </h2>
-        <p className="tour-item text-sm leading-relaxed max-w-[300px] mx-auto" style={{ color: "var(--text-2)", ["--i" as string]: 2 } as React.CSSProperties}>
-          Plan your day, record your training and keep track of meals, all in one calm place. Here is a one-minute look around.
-        </p>
-      </div>
-
-      <div className="flex gap-2 px-6 py-4 justify-center flex-wrap">
-        {[
-          { icon: CheckSquare, label: "Plan" },
-          { icon: Dumbbell, label: "Train" },
-          { icon: Utensils, label: "Fuel" },
-          { icon: OrbitMark, label: "Orbit" },
-        ].map(({ icon: Icon, label }, i) => (
-          <div key={label} className="tour-item flex items-center gap-1.5 rounded-full px-3 py-1.5" style={{ background: "var(--surface-2)", ["--i" as string]: i + 3 } as React.CSSProperties}>
-            <Icon className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} />
-            <span className="text-xs font-medium" style={{ color: "var(--text-2)" }}>{label}</span>
-          </div>
-        ))}
-      </div>
-
-      <Nav onNext={onNext} />
-    </div>
-  );
-}
-
-/* ── STEP 1: Tasks — visual LEFT, text RIGHT ───────────────────────── */
-function Step1({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () => void; onDismiss: () => void }) {
-  const tasks = [
-    { text: "Morning walk", done: true },
-    { text: "Buy vegetables", done: true },
-    { text: "Finish the report", done: false },
-    { text: "Call home", done: false },
-  ];
-  return (
-    <div className="overflow-hidden" style={{ background: "var(--surface-0)" }}>
-      <button onClick={onDismiss} className="absolute top-2 right-2 btn-ghost z-10 w-11 h-11 inline-flex items-center justify-center" aria-label="Close introduction">
-        <X className="w-4 h-4" />
-      </button>
-
-      {/* Top violet strip */}
-      <div className="px-6 pt-5 pb-4 border-b" style={{ background: "var(--surface-2)", borderColor: "var(--border)" }}>
-        <span className="text-xs font-semibold" style={{ color: "var(--accent)" }}>Plan</span>
-        <h2 className="font-serif text-2xl font-normal mt-1 leading-tight" style={{ color: "var(--text-1)" }}>Keep today&apos;s work visible</h2>
-      </div>
-
-      {/* Side-by-side layout */}
-      <div className="flex gap-0">
-        {/* Task list — takes most of the width */}
-        <div className="flex-1 p-5 space-y-2">
-          {tasks.map((t, i) => (
-            <div key={i}
-              className="tour-item flex items-center gap-2.5 p-2.5 rounded-xl border"
-              style={{
-                borderColor: t.done ? "var(--accent-glow)" : "var(--border)",
-                background: t.done ? "var(--accent-soft)" : "var(--surface-0)",
-                ["--i" as string]: i,
-              } as React.CSSProperties}
-              >
-              <div className="w-4 h-4 rounded-full flex-shrink-0 border-2 flex items-center justify-center"
-                style={t.done ? { background: "var(--accent)", borderColor: "var(--accent)" } : { borderColor: "var(--border)" }}>
-                {t.done && <svg className="w-2.5 h-2.5" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="white" strokeWidth="1.5" strokeLinecap="round"/></svg>}
-              </div>
-              <span
-                className="text-xs font-semibold"
-                style={{
-                  color: t.done ? "var(--text-3)" : "var(--text-1)",
-                  textDecoration: t.done ? "line-through" : "none",
-                }}
-              >
-                {t.text}
+        <div className="relative px-4 pt-[max(14px,env(safe-area-inset-top))]">
+          <div className="flex gap-1.5" aria-hidden="true">
+            {REEL_SCENES.map((s, i) => (
+              <span key={s.id} className="reel-seg">
+                <span className="reel-seg-fill" ref={el => { fills.current[i] = el; }} />
               </span>
+            ))}
+          </div>
+          <div className="flex items-center justify-between mt-3 min-h-11">
+            {finished ? <span /> : (
+              <span key={scene.id} className="reel-chip reel-in" style={d(0)}>
+                <SceneIcon className="w-3.5 h-3.5" />{scene.label}
+                <span className="reel-chip-count">{index + 1}/{REEL_SCENES.length}</span>
+              </span>
+            )}
+            {!finished && <button type="button" onClick={onClose} data-reel-primary
+              className="reel-skip whitespace-nowrap">Skip</button>}
+          </div>
+          <p className="sr-only" aria-live="polite">{finished ? "You're all set" : `${scene.label}: ${scene.title.join(" ")} ${scene.line}`}</p>
+        </div>
+
+        {finished ? <Finale onClose={onClose} onReplay={() => goTo(0)} /> : <>
+          <Headline key={`h-${scene.id}`} title={scene.title} />
+          <div className="reel-stage relative flex-1 min-h-0 px-4 pt-4 select-none touch-pan-y"
+            onPointerDown={onPointerDown} onPointerUp={e => endPress(e)} onPointerCancel={e => endPress(e, true)} onPointerLeave={e => endPress(e, true)}>
+            <div key={scene.id} className="reel-scene h-full" data-scene={scene.id}>
+              {scene.id === "today" && <TodayScene />}
+              {scene.id === "fuel" && <FuelScene />}
+              {scene.id === "train" && <TrainScene />}
+              {scene.id === "orbit" && <OrbitScene />}
+            </div>
+          </div>
+          <Narrator key={`n-${scene.id}`} scene={scene} />
+          {reduced && <div className="relative flex justify-end gap-2 px-4 pb-4">
+            {index > 0 && <button type="button" onClick={prev} className="reel-skip whitespace-nowrap">Back</button>}
+            <button type="button" onClick={next} className="reel-cta whitespace-nowrap min-h-11 px-5 text-sm">Next<ArrowRight className="w-3.5 h-3.5" /></button>
+          </div>}
+        </>}
+      </div>
+    </div>
+  );
+}
+
+/* ── Building blocks ─────────────────────────────────────────────── */
+
+/** Words rise into place one after another; the ending is set in the scene's colour. */
+function Words({ text, start, step = 0.06, accent = false }: { text: string; start: number; step?: number; accent?: boolean }) {
+  return <>{text.split(" ").map((w, i) => (
+    <React.Fragment key={i}>
+      <span className={accent ? "reel-word reel-accent" : "reel-word"} style={d(start + i * step)}>{w}</span>{" "}
+    </React.Fragment>
+  ))}</>;
+}
+
+function Headline({ title }: { title: readonly [string, string] }) {
+  const lead = title[0].split(" ").length;
+  return (
+    <h2 className="reel-headline relative px-5 mt-1">
+      <Words text={title[0]} start={0.1} /><br />
+      <Words text={title[1]} start={0.12 + lead * 0.06 + 0.06} accent />
+    </h2>
+  );
+}
+
+function Narrator({ scene }: { scene: ReelScene }) {
+  return (
+    <div className="relative flex items-end gap-2.5 px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">
+      <span className="reel-in shrink-0" style={d(0.3)}><OrbitMark size={54} mood={scene.mood} aria-hidden="true" /></span>
+      <p className="reel-in reel-bubble" style={d(0.45)}>{scene.line}</p>
+    </div>
+  );
+}
+
+/** A number that rolls up from `from` to `to`. Screen readers get the final value. */
+function Count({ to, from = 0, at, dur = 1.2 }: { to: number; from?: number; at: number; dur?: number }) {
+  return <><span className="reel-count" aria-hidden="true" style={d(at, { "--to": to, "--from": from, "--dur": `${dur}s` })} /><span className="sr-only">{to}</span></>;
+}
+
+/** A small spark of particles, fired at `at` seconds. */
+function Burst({ at, big = false }: { at: number; big?: boolean }) {
+  const n = big ? 14 : 8;
+  return (
+    <span className={big ? "reel-burst reel-burst--big" : "reel-burst"} style={d(at)} aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => <i key={i} style={{ "--a": `${(360 / n) * i}deg` } as Vars} />)}
+    </span>
+  );
+}
+
+function Tick({ at }: { at: number }) {
+  return (
+    <span className="relative w-6 h-6 shrink-0 rounded-full reel-ring-empty">
+      <span className="reel-tick absolute -inset-[1.5px] rounded-full flex items-center justify-center" style={d(at)}>
+        <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />
+      </span>
+      <Burst at={at + 0.05} />
+    </span>
+  );
+}
+
+/** The scene's backdrop: a two-tone brand photo, a tinted grid, or a night sky. */
+function Backdrop({ kind, src, pos = "50% 50%" }: { kind: "photo" | "grid" | "night"; src?: string; pos?: string }) {
+  return (
+    <div className={`reel-panel reel-panel--${kind}`} aria-hidden="true">
+      {kind === "photo" && src && <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" className="reel-duo-img reel-kenburns" style={{ objectPosition: pos }} draggable={false} />
+        <span className="reel-duo-tint" />
+      </>}
+      {kind === "night" && <><span className="reel-stars" /><span className="reel-stars reel-stars--far" /><span className="reel-planet" /></>}
+      <span className="reel-panel-fade" />
+    </div>
+  );
+}
+
+/* ── Scenes ──────────────────────────────────────────────────────── */
+
+function TodayScene() {
+  const C = 2 * Math.PI * 30;
+  const tasks: [string, string, React.ElementType, string, number | null][] = [
+    ["Sunrise walk", "7:00", Footprints, "var(--r-coral)", 1.2], ["Breakfast logged", "8:30", Utensils, "var(--r-amber)", 1.75],
+    ["3 L of water", "All day", Droplets, "var(--r-sage)", 2.3], ["Leg Day", "6:00 PM", Dumbbell, "var(--r-tile-ink)", null],
+  ];
+  return (
+    <div className="relative h-full">
+      <Backdrop kind="photo" src="/reel/sunrise.webp" pos="50% 78%" />
+      <p className="reel-in reel-photo-caption" style={d(0.2)}>Tue · 7:02 AM · sunrise 6:58</p>
+      <div className="relative h-full flex flex-col gap-2 p-3 pt-[92px]">
+        <div className="reel-card reel-land flex items-center gap-4 p-3.5" style={d(0.35)}>
+          <div className="relative w-[72px] h-[72px] shrink-0">
+            <svg viewBox="0 0 72 72" className="w-full h-full -rotate-90">
+              <circle cx="36" cy="36" r="30" fill="none" stroke="var(--r-track)" strokeWidth="7" />
+              <circle className="reel-ring" cx="36" cy="36" r="30" fill="none" stroke="var(--a1)" strokeWidth="7" strokeLinecap="round"
+                strokeDasharray={C} strokeDashoffset={C * 0.14} style={d(0.6, { "--from": C })} />
+            </svg>
+            <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+              <span className="text-[22px] font-bold tabular-nums"><Count to={86} at={0.6} dur={1.8} /></span>
+              <span className="text-[9px] uppercase tracking-[.14em] mt-1 reel-ink-3">score</span>
+            </span>
+          </div>
+          <div className="min-w-0">
+            <p className="text-[16px] font-bold leading-snug">Ahead of yesterday<br />by <span style={{ color: "var(--a1)" }}>12%</span></p>
+            <div className="flex gap-1.5 mt-2">
+              {([[Footprints, "6.2k"], [Moon, "7h 40m"], [Droplets, "2.1 L"]] as const).map(([I, v], i) => (
+                <span key={v} className="reel-pill reel-pop" style={d(1.0 + i * 0.12)}><I className="w-3 h-3" />{v}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="relative flex flex-col gap-2">
+          {tasks.map(([name, time, Icon, color, at], i) => (
+            <div key={name} className="reel-card reel-card--row reel-slide flex items-center gap-3 px-3 h-[48px]" style={d(0.55 + i * 0.08)}>
+              <span className="reel-tile" style={{ background: color }}><Icon className="w-4 h-4" /></span>
+              <span className="flex-1 min-w-0 text-[15px] font-semibold">
+                <span className="relative">{name}{at !== null && <span className="reel-strike" style={d(at + 0.12)} />}</span>
+              </span>
+              <span className="text-xs tabular-nums whitespace-nowrap reel-ink-3">{time}</span>
+              {at !== null ? <Tick at={at} /> : <span className="w-6 h-6 shrink-0 rounded-full reel-ring-empty" />}
             </div>
           ))}
-          {/* Progress bar */}
-          <div className="mt-3 pt-2 border-t" style={{ borderColor: "var(--border)" }}>
-            <div className="flex justify-between text-xs font-bold mb-1.5" style={{ color: "var(--text-3)" }}>
-              <span>Progress</span><span style={{ color: "var(--accent)" }}>2/4 done</span>
-            </div>
-            <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--surface-3)" }}>
-              <div className="tour-bar h-full rounded-full" style={{ width: "50%", background: "var(--accent)", ["--i" as string]: 4 } as React.CSSProperties} />
-            </div>
-          </div>
-        </div>
-
-        {/* Right: short description */}
-        <div className="hidden sm:flex w-[130px] flex-shrink-0 p-4 flex-col justify-center gap-3" style={{ background: "var(--surface-2)" }}>
-          <div className="text-xs leading-relaxed font-medium" style={{ color: "var(--text-2)" }}>
-            <p className="font-semibold mb-1" style={{ color: "var(--text-1)" }}>Projects</p>
-            Group tasks by Work, Personal, or Health.
-          </div>
-          <div className="text-xs leading-relaxed font-medium" style={{ color: "var(--text-2)" }}>
-            <p className="font-semibold mb-1" style={{ color: "var(--text-1)" }}>Daily / Weekly</p>
-            Switch between day and week views.
-          </div>
+          <span className="reel-cursor reel-cursor--today" aria-hidden="true" />
         </div>
       </div>
 
-      <Nav onBack={onBack} onNext={onNext} />
+      <div className="reel-notify reel-card flex items-start gap-3 p-3" style={d(2.95)}>
+        <span className="shrink-0"><OrbitMark size={34} mood="insight" aria-hidden="true" /></span>
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold tracking-[.08em] reel-ink-3 flex justify-between gap-2"><span>ORBIT</span><span className="font-medium tracking-normal">now</span></p>
+          <p className="text-[13.5px] leading-snug mt-0.5">You slept 5 h, so I moved <b style={{ color: "var(--a1)" }}>Leg Day to 6 PM</b> and kept the morning light.</p>
+        </div>
+      </div>
     </div>
   );
 }
 
-/* ── STEP 2: Workout — dark card, exercises at top ─────────────────── */
-function Step2({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () => void; onDismiss: () => void }) {
-  const exs = [
-    { name: "Bench Press", sets: "4×8", weight: "80kg", pct: 80 },
-    { name: "Pull-ups",    sets: "3×10", weight: "BW",   pct: 65 },
-    { name: "Squat",       sets: "4×6", weight: "100kg", pct: 90 },
+function FuelScene() {
+  const pins: [string, number, number, number, boolean][] = [
+    ["Jeera rice", 47, 38, 1.75, false], ["Dal makhani", 24, 49, 1.9, false], ["Butter naan", 62, 65, 2.05, false], ["Samosa", 89, 51, 2.2, true],
   ];
+  const macros: [string, number, string, number, string][] = [
+    ["Protein", 32, "g", 0.62, "var(--macro-protein)"], ["Carbs", 96, "g", 0.8, "var(--macro-carbs)"], ["Fat", 34, "g", 0.55, "var(--macro-fat)"],
+  ];
+  const C = 2 * Math.PI * 15;
   return (
-    <div className="overflow-hidden" style={{ background: "var(--surface-0)" }}>
-      <button onClick={onDismiss} className="absolute top-2 right-2 btn-ghost z-10 w-11 h-11 inline-flex items-center justify-center" aria-label="Close introduction">
-        <X className="w-4 h-4" />
-      </button>
-
-      {/* Header */}
-      <div className="px-6 pt-6 pb-4">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: "var(--accent-soft)" }}>
-            <Dumbbell className="w-5 h-5" style={{ color: "var(--accent)" }} />
-          </div>
-          <div>
-            <span className="text-xs font-semibold" style={{ color: "var(--accent)" }}>Train</span>
-            <h2 className="font-serif text-2xl font-normal leading-tight" style={{ color: "var(--text-1)" }}>Every session, recorded.</h2>
+    <div className="relative h-full">
+      <Backdrop kind="grid" />
+      <div className="relative h-full flex flex-col gap-2.5 p-3">
+        <div className="reel-land relative" style={d(0.1)}>
+          <div className="reel-photo relative overflow-hidden rounded-[22px] aspect-[4/3]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/reel/thali.webp" alt="" className="reel-kenburns absolute inset-0 w-full h-full object-cover" draggable={false} />
+            <span className="reel-scan" aria-hidden="true" />
+            {["top-3 left-3 border-t-[3px] border-l-[3px] rounded-tl-[10px]", "top-3 right-3 border-t-[3px] border-r-[3px] rounded-tr-[10px]",
+              "bottom-3 left-3 border-b-[3px] border-l-[3px] rounded-bl-[10px]", "bottom-3 right-3 border-b-[3px] border-r-[3px] rounded-br-[10px]"].map((c, i) => (
+              <span key={c} className={`reel-bracket absolute w-7 h-7 border-white ${c}`} style={d(0.6 + i * 0.04)} aria-hidden="true" />
+            ))}
+            {pins.map(([name, x, y, at, left]) => (
+              <span key={name} className={`reel-pin${left ? " reel-pin--left" : ""}`} style={d(at, { left: `${x}%`, top: `${y}%` })}>
+                <i /><b className="whitespace-nowrap">{name}</b>
+              </span>
+            ))}
+            <span className="reel-badge-scan reel-pop" style={d(1.55)}><Zap className="w-3 h-3" />4 dishes found</span>
+            <span className="reel-shutter" style={d(0.2)} aria-hidden="true"><span className="reel-cursor reel-cursor--tap" style={d(0.2)} /></span>
           </div>
         </div>
 
-        {/* Exercise cards — stacked with depth effect */}
-        <div className="space-y-2">
-          {exs.map((ex, i) => (
-            <div key={i} className="tour-item rounded-2xl p-3 border flex items-center gap-3"
-              style={{ background: "var(--surface-2)", borderColor: "var(--border)", ["--i" as string]: i } as React.CSSProperties}>
-              <div className="flex-1">
-                <p className="text-sm font-semibold" style={{ color: "var(--text-1)" }}>{ex.name}</p>
-                <div className="mt-1.5 h-1 rounded-full overflow-hidden w-full" style={{ background: "var(--surface-3)" }}>
-                  <div className="tour-bar h-full rounded-full" style={{ width: `${ex.pct}%`, background: "var(--accent)", ["--i" as string]: i + 1 } as React.CSSProperties} />
+        <div className="reel-sheet reel-card p-3.5" style={d(2.45)}>
+          <div className="flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-[.12em] reel-ink-3">North Indian thali</p>
+              <p className="text-[30px] font-bold leading-none mt-1 tabular-nums"><Count to={842} at={2.6} dur={1.3} /><span className="text-[15px] font-semibold reel-ink-2 ml-1">kcal</span></p>
+            </div>
+            <span className="reel-pill reel-pill--solid reel-pop" style={d(3.3)}><Sparkles className="w-3 h-3" />98% sure</span>
+          </div>
+          <div className="grid grid-cols-3 gap-2 mt-3">
+            {macros.map(([label, v, u, f, color], i) => (
+              <div key={label} className="flex items-center gap-2">
+                <svg viewBox="0 0 36 36" className="w-9 h-9 -rotate-90 shrink-0">
+                  <circle cx="18" cy="18" r="15" fill="none" stroke="var(--r-track)" strokeWidth="4" />
+                  <circle className="reel-ring" cx="18" cy="18" r="15" fill="none" stroke={color} strokeWidth="4" strokeLinecap="round"
+                    strokeDasharray={C} strokeDashoffset={C * (1 - f)} style={d(2.8 + i * 0.12, { "--from": C })} />
+                </svg>
+                <div className="leading-tight">
+                  <p className="text-[15px] font-bold tabular-nums">{v}{u}</p>
+                  <p className="text-[10.5px] reel-ink-3">{label}</p>
                 </div>
               </div>
-              <span className="text-xs font-semibold px-2 py-1 rounded-md" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>{ex.sets}</span>
-              <span className="text-xs font-medium px-2 py-1 rounded-md" style={{ background: "var(--surface-3)", color: "var(--text-2)" }}>{ex.weight}</span>
+            ))}
+          </div>
+        </div>
+
+        <div className="reel-card reel-card--row reel-land flex items-center gap-3 px-3 py-2.5" style={d(3.6)}>
+          <span className="reel-tile" style={{ background: "var(--r-sage)" }}><Check className="w-4 h-4" strokeWidth={3} /></span>
+          <div className="flex-1 min-w-0">
+            <div className="flex justify-between text-xs font-semibold">
+              <span>Added to lunch</span><span className="tabular-nums reel-ink-2">1,420 / 2,000 kcal</span>
+            </div>
+            <div className="h-1.5 rounded-full overflow-hidden mt-1.5" style={{ background: "var(--r-track)" }}>
+              <div className="reel-bar h-full rounded-full" style={d(3.75, { width: "71%", "--from-x": 0.4 })} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TrainScene() {
+  const weeks = [55, 57.5, 60, 62.5, 65, 70];
+  const W = 300, H = 96;
+  const pts = weeks.map((w, i) => [8 + i * ((W - 16) / (weeks.length - 1)), H - 8 - ((w - 52) / 20) * (H - 16)] as const);
+  const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+  const area = `${line} L${pts[pts.length - 1][0].toFixed(1)} ${H} L${pts[0][0].toFixed(1)} ${H} Z`;
+  const [lx, ly] = pts[pts.length - 1];
+  return (
+    <div className="relative h-full">
+      <Backdrop kind="photo" src="/exercises/barbell-bench-press-medium-grip/0.webp" pos="50% 30%" />
+      <p className="reel-in reel-photo-caption" style={d(0.2)}>Push Day · 6:04 PM</p>
+      <div className="relative h-full flex flex-col gap-2.5 p-3 pt-[96px]">
+        <div className="reel-card reel-land p-3.5" style={d(0.3)}>
+          <div className="flex items-center gap-3">
+            <span className="reel-tile reel-tile--lg" style={{ background: "var(--r-ink)" }}><Dumbbell className="w-5 h-5" /></span>
+            <div className="flex-1 min-w-0">
+              <p className="text-[17px] font-bold leading-tight">Bench Press</p>
+              <p className="text-xs reel-ink-3">Set 3 of 3</p>
+            </div>
+            <span className="reel-pill"><span className="reel-live" />Live</span>
+          </div>
+          <div className="flex items-end gap-2 mt-3">
+            <span className="text-[52px] font-bold leading-[.9] tabular-nums tracking-tight"><Count to={70} from={60} at={0.7} dur={1.6} /></span>
+            <span className="text-lg font-semibold reel-ink-2 mb-1">kg</span>
+            <span className="text-lg font-semibold reel-ink-3 mb-1 ml-1">× 8</span>
+            <span className="reel-logset ml-auto whitespace-nowrap">Log set<span className="reel-cursor reel-cursor--triple" /></span>
+          </div>
+          <div className="flex gap-1.5 mt-3">
+            {[0.9, 1.4, 1.9].map((at, i) => (
+              <span key={i} className="reel-setbar"><span className="reel-setbar-fill" style={d(at)} /></span>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative">
+          <div className="reel-pr relative overflow-hidden" style={d(2.35)}>
+            <Trophy className="w-5 h-5 shrink-0" style={{ color: "var(--r-amber)" }} />
+            <div className="min-w-0">
+              <p className="text-[15px] font-bold leading-tight">New personal best</p>
+              <p className="text-xs opacity-75">+5 kg on last Monday</p>
+            </div>
+          </div>
+          <Burst at={2.5} big />
+        </div>
+
+        <div className="reel-card p-3 reel-land" style={d(2.9)}>
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-semibold reel-ink-2">6-week strength</p>
+            <span className="reel-pill reel-pill--solid reel-pop" style={d(4.0)}><TrendingUp className="w-3 h-3" />+27%</span>
+          </div>
+          <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-[96px] mt-1 overflow-visible" aria-hidden="true">
+            <defs><linearGradient id="reel-g-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--a1)" stopOpacity=".22" /><stop offset="1" stopColor="var(--a1)" stopOpacity="0" /></linearGradient></defs>
+            <path className="reel-area" d={area} fill="url(#reel-g-area)" style={d(3.4)} />
+            <path className="reel-draw" d={line} fill="none" stroke="var(--a1)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pathLength={1} style={d(3.0)} />
+            <circle className="reel-dot" cx={lx} cy={ly} r="5.5" fill="var(--a1)" stroke="var(--r-card)" strokeWidth="2.5" style={d(3.9)} />
+          </svg>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function OrbitScene() {
+  const answer = "After a short night, go easy: dal khichdi with curd and paneer tikka. That's 38 g protein, and it closes today's gap.";
+  return (
+    <div className="relative h-full">
+      <Backdrop kind="night" />
+      <div className="relative h-full flex flex-col gap-2.5 p-3">
+        <div className="reel-slide-l self-end max-w-[84%] reel-me" style={d(0.3)}>
+          <Words text="What should I eat after leg day?" start={0.4} step={0.05} />
+        </div>
+        <div className="flex items-center gap-2 reel-in" style={d(0.95)}>
+          <OrbitMark size={34} mood="thinking" aria-hidden="true" />
+          <span className="reel-thinking" style={d(1.0)}>Checking your week…</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {([[Dumbbell, "Leg Day", "today"], [Utensils, "92 g", "protein so far"], [Moon, "5 h", "sleep"]] as const).map(([I, v, l], i) => (
+            <div key={l} className="reel-card reel-card--row reel-pop px-2.5 py-2" style={d(1.15 + i * 0.15)}>
+              <I className="w-3.5 h-3.5" style={{ color: "var(--a1)" }} />
+              <p className="text-[14px] font-bold mt-1 leading-tight">{v}</p>
+              <p className="text-[10.5px] reel-ink-3 leading-tight">{l}</p>
             </div>
           ))}
         </div>
+        <div className="reel-land reel-card max-w-[94%] px-4 py-3 text-[15px] leading-relaxed" style={d(1.9)}>
+          <Words text={answer} start={2.0} step={0.035} />
+        </div>
+        <div className="reel-card p-3 reel-land" style={d(3.0)}>
+          <div className="flex justify-between text-xs font-semibold">
+            <span className="reel-ink-2">Protein today</span>
+            <span className="tabular-nums"><Count to={130} from={92} at={3.3} dur={1.1} /> / 130 g</span>
+          </div>
+          <div className="h-2 rounded-full overflow-hidden mt-2" style={{ background: "var(--r-track)" }}>
+            <div className="reel-bar h-full rounded-full" style={d(3.2, { width: "100%", "--from-x": 0.71 })} />
+          </div>
+        </div>
+        <div className="flex gap-2">
+          {["Add to dinner", "Show recipe"].map((c, i) => (
+            <span key={c} className={`reel-pill reel-pill--lg reel-pop whitespace-nowrap${i === 0 ? " reel-pill--solid" : ""}`} style={d(3.6 + i * 0.12)}>{c}</span>
+          ))}
+        </div>
       </div>
-
-      {/* AI summary teaser */}
-      <div className="tour-item mx-6 mb-5 border rounded-2xl p-3 flex items-center gap-2.5" style={{ background: "var(--surface-2)", borderColor: "var(--border)", ["--i" as string]: 4 } as React.CSSProperties}>
-        <Sparkles className="w-4 h-4 flex-shrink-0" style={{ color: "var(--accent)" }} />
-        <p className="text-xs font-medium" style={{ color: "var(--text-2)" }}>Review training volume, calories, and session notes after your workout.</p>
-      </div>
-
-      <Nav onBack={onBack} onNext={onNext} />
     </div>
   );
 }
 
-/* ── STEP 3: Diet — rings front & center ──────────────────────────── */
-function Step3({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () => void; onDismiss: () => void }) {
-  const macros = [
-    { label: "Calories", value: 1640, goal: 2000, color: "var(--status-warning)", pct: 82 },
-    { label: "Protein",  value: 118,  goal: 150,  color: "var(--macro-protein)", pct: 79 },
-    { label: "Carbs",    value: 165,  goal: 200,  color: "var(--macro-carbs)", pct: 55 },
-    { label: "Fat",      value: 52,   goal: 65,   color: "var(--macro-fat)", pct: 80 },
-  ];
-
-  function Ring({ color, pct, size = 64, stroke = 7 }: { color: string; pct: number; size?: number; stroke?: number }) {
-    const r = (size - stroke) / 2;
-    const circ = 2 * Math.PI * r;
-    return (
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: "rotate(-90deg)" }}>
-        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--surface-3)" strokeWidth={stroke} />
-        <circle className="tour-ring" cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={stroke}
-          strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - pct / 100)}
-          style={{ ["--tour-circ" as string]: circ } as React.CSSProperties} />
-      </svg>
-    );
-  }
-
+function Finale({ onClose, onReplay }: { onClose: () => void; onReplay: () => void }) {
   return (
-    <div className="overflow-hidden" style={{ background: "var(--surface-0)" }}>
-      <button onClick={onDismiss} className="absolute top-2 right-2 btn-ghost z-10 w-11 h-11 inline-flex items-center justify-center" aria-label="Close introduction">
-        <X className="w-4 h-4" />
-      </button>
-
-      {/* Emerald top + big calorie ring */}
-      <div className="pt-5 pb-6 px-6 text-center border-b" style={{ background: "var(--surface-2)", borderColor: "var(--border)" }}>
-        <span className="text-xs font-semibold block mb-3" style={{ color: "var(--accent)" }}>Fuel</span>
-
-        {/* Big center ring */}
-        <div className="relative inline-flex items-center justify-center mb-2">
-          <Ring color="var(--accent)" pct={82} size={96} stroke={7} />
-          <div className="absolute text-center">
-            <p className="text-xl font-semibold leading-none" style={{ color: "var(--text-1)" }}>360</p>
-            <p className="text-xs font-medium" style={{ color: "var(--text-3)" }}>kcal left</p>
-          </div>
-        </div>
-        <p className="text-xs font-medium" style={{ color: "var(--text-2)" }}>1,640 of 2,000 kcal consumed</p>
+    <div className="relative flex-1 flex flex-col items-center justify-center text-center px-6 pb-[max(24px,env(safe-area-inset-bottom))]">
+      <div className="relative">
+        <div className="reel-sun" aria-hidden="true"><i /><i /><i /></div>
+        <div className="reel-land relative" style={d(0.05)}><OrbitMark size={176} mood="celebrating" aria-hidden="true" /></div>
       </div>
-
-      {/* Macro mini rings row */}
-      <div className="flex justify-around px-5 py-4 border-b" style={{ borderColor: "var(--border)" }}>
-        {macros.slice(1).map((m, i) => (
-          <div key={m.label} className="tour-item flex flex-col items-center gap-1" style={{ ["--i" as string]: i + 2 } as React.CSSProperties}>
-            <div className="relative">
-              <Ring color={m.color} pct={m.pct} size={52} stroke={5} />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-xs font-black" style={{ color: m.color }}>{m.pct}%</span>
-              </div>
-            </div>
-            <p className="text-xs font-semibold" style={{ color: "var(--text-1)" }}>{m.value}g</p>
-            <p className="text-xs" style={{ color: "var(--text-3)" }}>{m.label}</p>
-          </div>
-        ))}
+      <h2 className="reel-headline reel-headline--xl relative mt-10">
+        <Words text="Your wellness," start={0.25} /><br /><Words text="in orbit." start={0.45} accent />
+      </h2>
+      <p className="reel-in relative text-[15px] leading-relaxed mt-3 max-w-[300px] reel-ink-2" style={d(0.7)}>
+        Start with today. I&apos;ll be right here whenever you need me.
+      </p>
+      <div className="reel-in relative flex flex-col gap-2 w-full max-w-[300px] mt-8" style={d(0.85)}>
+        <button type="button" onClick={onClose} data-reel-primary autoFocus
+          className="reel-cta whitespace-nowrap min-h-[52px] px-6 text-[16px]">Let&apos;s go<ArrowRight className="w-4 h-4" /></button>
+        <button type="button" onClick={onReplay}
+          className="reel-skip whitespace-nowrap justify-center"><RotateCcw className="w-3.5 h-3.5" />Watch again</button>
       </div>
-
-      <div className="px-6 py-4">
-        <p className="text-xs leading-relaxed" style={{ color: "var(--text-2)" }}>
-          Log meals manually or scan a photo to estimate the macros.
-        </p>
-      </div>
-
-      <Nav onBack={onBack} onNext={onNext} />
-    </div>
-  );
-}
-
-/* ── STEP 4: AI / Aria — dramatic dark, fanned cards ──────────────── */
-function Step4({ onNext, onBack, onDismiss }: { onNext: () => void; onBack: () => void; onDismiss: () => void }) {
-  const cards = [
-    { icon: Dumbbell, title: "Workout summary", desc: "Review session volume, calories, and progress.", },
-    { icon: Camera,   title: "Meal estimates", desc: "Estimate calories, protein, carbs, and fat from a photo.", },
-    { icon: OrbitMark, title: "Orbit assistant", desc: "Ask about your tasks, workouts, or nutrition.", },
-  ];
-
-  return (
-    <div className="overflow-hidden" style={{ background: "var(--surface-0)" }}>
-      <button onClick={onDismiss} className="absolute top-2 right-2 btn-ghost z-10 w-11 h-11 inline-flex items-center justify-center" aria-label="Close introduction">
-        <X className="w-4 h-4" />
-      </button>
-
-      <div className="px-6 pt-7 pb-2">
-        <div className="flex items-center gap-2 mb-1">
-          <Sparkles className="w-4 h-4" style={{ color: "var(--accent)" }} />
-          <span className="text-xs font-semibold" style={{ color: "var(--accent)" }}>Insights and tools</span>
-        </div>
-        <h2 className="font-serif text-2xl font-normal leading-tight mb-1" style={{ color: "var(--text-1)" }}>Support for daily routines</h2>
-        <p className="text-sm mb-4" style={{ color: "var(--text-3)" }}>Use summaries and estimates where they help.</p>
-
-        <div className="space-y-2">
-          {cards.map((c, i) => {
-            const Icon = c.icon;
-            return (
-              <div key={i}
-                className="tour-item rounded-2xl border p-3 flex items-start gap-3"
-                style={{
-                  background: "var(--surface-2)",
-                  borderColor: "var(--border)",
-                  ["--i" as string]: i + 1,
-                } as React.CSSProperties}
-              >
-                <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{ background: "var(--accent-soft)" }}>
-                  <Icon className="w-4 h-4" style={{ color: "var(--accent)" }} />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold" style={{ color: "var(--text-1)" }}>{c.title}</p>
-                  <p className="text-xs leading-relaxed mt-0.5" style={{ color: "var(--text-3)" }}>{c.desc}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <Nav onBack={onBack} onNext={onNext} isLast />
     </div>
   );
 }

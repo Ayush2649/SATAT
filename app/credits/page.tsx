@@ -86,6 +86,20 @@ export default function CreditsPage() {
           </ul>
         </section>
 
+        <section className="mt-10">
+          <h2 className="text-lg font-bold">Welcome tour</h2>
+          <p className="mt-2 text-sm leading-relaxed text-[#57534E] dark:text-[#9CA39E]">
+            <a href="https://commons.wikimedia.org/wiki/File:The_Sunrise_of_Yoga_at_Goa.jpg" target="_blank" rel="noopener noreferrer" className={linkClass}>
+              The Sunrise of Yoga at Goa
+            </a>{" "}
+            by Rohit Kumar Batra,{" "}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer" className={linkClass}>
+              CC BY-SA 4.0
+            </a>
+            , recoloured. The thali in the tour is the North Indian thali photo listed above.
+          </p>
+        </section>
+
         <nav aria-label="Legal" className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#1C1917]/10 dark:border-white/10 pt-6 text-sm font-semibold">
           <Link href="/privacy" className="min-h-11 inline-flex items-center underline underline-offset-4">Privacy Policy</Link>
           <Link href="/terms" className="min-h-11 inline-flex items-center underline underline-offset-4">Terms of Service</Link>

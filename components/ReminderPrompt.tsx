@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { REEL_SEEN_KEY } from "@/lib/onboarding/demoReel";
 import { Bell, Loader2 } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
 import { useToast } from "@/components/ui/Toast";
 import { browserEnableEnv, enableReminders, shouldOfferReminders } from "@/lib/push/enable";
 
 const ASKED_KEY = "satat_reminder_prompt_v1";
-const TOUR_KEYS = ["satat_tour_v1", "dailyos_tour_v1"];
+const TOUR_KEYS = [REEL_SEEN_KEY];
 
 function flag(key: string): boolean {
   try { return Boolean(localStorage.getItem(key)); } catch { return false; }
