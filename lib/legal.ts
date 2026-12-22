@@ -3,7 +3,7 @@
  * A starting draft for the owner to review (ideally with a lawyer) before launch.
  * Keep it in step with lib/account/userData.ts and the AI providers in lib/ai.
  */
-export const LEGAL_UPDATED = "15 December 2026";
+export const LEGAL_UPDATED = "22 December 2026";
 
 /** Set NEXT_PUBLIC_SUPPORT_EMAIL in the deploy settings; the pages show it as the contact. */
 export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || "";
@@ -22,7 +22,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     heading: "The short version",
     body: [
       "SATAT helps you plan your day, train and eat well. To do that it stores what you log, and sends some of it to AI services to read photos, voice and messages.",
-      "We don't sell your data, we don't show ads, and we don't use analytics or advertising trackers.",
+      "We don't sell your data. Free accounts see a few ads from Google that are not personalised to you; Pro accounts see none. We don't use analytics trackers.",
       "You can download everything we hold about you, or delete your account and all its data, at any time from Settings → Data & privacy.",
     ],
   },
@@ -44,6 +44,15 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       ...AI_PROCESSORS.map(p => `${p.name}: ${p.use}.`),
       "Full-size meal photos and voice recordings are sent for analysis and are not kept by SATAT. These services process the content under their own terms and policies.",
       "AI estimates can be wrong. Check portions and nutrition before relying on them.",
+    ],
+  },
+  {
+    heading: "Ads on the Free plan",
+    body: [
+      "Free accounts see a few ads, shown by Google (AdSense on the web, AdMob in the app stores). We ask Google for non-personalised ads only: they are chosen from the screen you are on, not from your profile, history or interests.",
+      "Google may still use cookies or a device identifier to limit how often an ad repeats, count views and prevent fraud, under its own privacy policy.",
+      "We never share what you log (meals, workouts, weight, health answers or messages to Orbit) with advertisers or Google's ad services.",
+      "Pro accounts see no ads.",
     ],
   },
   {

@@ -88,7 +88,7 @@ export default function AccountPrivacySettings() {
         </div>
         <span className="bg-[#EFECE4] dark:bg-[#1C221E] text-[#57534E] dark:text-[#9CA39E] text-xs font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 border border-[#1C1917]/[0.05] dark:border-white/[0.08]">
           <Lock className="w-3 h-3 text-[#2D6A4F] dark:text-[#34D399]" />
-          No ads or trackers
+          No personalised ads
         </span>
       </div>
 
