@@ -21,6 +21,6 @@ describe("your last answer stays visible above the new question", () => {
     expect(css).not.toContain("scroll-margin-bottom: 260px");
   });
   it("scrolls again once the answer card has appeared and whenever it changes size", () => {
-    expect(chat).toMatch(/\}, \[currentStep, typing, asking, dockHeight\]\);/);
+    expect(chat).toMatch(/\}, \[currentStep, typing, asking, dockHeight, revealed\]\);/);
   });
 });

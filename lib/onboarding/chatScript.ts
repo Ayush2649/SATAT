@@ -101,6 +101,15 @@ export function sourceSummary(v: OnboardingFormValues): string {
   return SOURCE_CHOICES.find((c) => c.id === v.heardFrom)?.summary ?? SKIPPED;
 }
 
+/**
+ * How long Orbit "types" before saying a line: longer lines take a little longer, like a person.
+ * The first line of a question waits a bit more (Orbit is reading your answer).
+ */
+export function revealPause(index: number, text: string): number {
+  const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+  return index === 0 ? clamp(380 + text.length * 9, 520, 950) : clamp(220 + text.length * 7, 380, 800);
+}
+
 /** "How's this going so far?", asked right after the workouts question on first setup. */
 export function ratingLines(): { lines: string[]; mood: OrbitMood } {
   return { mood: "happy", lines: ["Halfway there!", "How's this going so far?"] };
