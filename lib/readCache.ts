@@ -52,6 +52,14 @@ export function invalidateReads(collection: string): void {
   for (const key of Array.from(entries.keys())) if (key.startsWith(`${collection}:`)) entries.delete(key);
 }
 
+/** Sent on window after this tab changes data; detail.collections names what changed. */
+export const DATA_CHANGED_EVENT = "satat:data-changed";
+export interface DataChangedDetail { collections: string[] }
+export function announceDataChanged(collections: string[]): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent<DataChangedDetail>(DATA_CHANGED_EVENT, { detail: { collections } }));
+}
+
 /** Forget everything, for example when the data changed somewhere else. */
 export function clearReadCache(): void {
   entries.clear();

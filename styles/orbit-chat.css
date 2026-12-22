@@ -42,8 +42,9 @@
   border: 0; outline: none; box-shadow: none; resize: none; background: transparent;
   color: var(--text-primary); font: inherit; font-size: 16px; line-height: 1.5;
 }
-/* The rounded shell shows focus (above); beat the global :focus-visible outline so no square box appears inside it. */
-.orbit-chat-input-shell .orbit-chat-input:focus, .orbit-chat-input-shell .orbit-chat-input:focus-visible { outline: none !important; box-shadow: none; }
+/* The rounded shell shows focus (above). Beat the global :focus-visible outline and the app-wide text-field
+   glow (a very specific rule), so no square ring appears around the text area inside it. */
+.orbit-chat-input-shell .orbit-chat-input:focus, .orbit-chat-input-shell .orbit-chat-input:focus-visible { outline: none !important; box-shadow: none !important; border-color: transparent !important; }
 .orbit-chat-input::placeholder { color: var(--text-muted); }
 /* The app's legacy dark textarea rule otherwise paints square corners over this shared shell. */
 html.dark .orbit-chat-input { background-color: transparent !important; color: var(--text-primary) !important; }

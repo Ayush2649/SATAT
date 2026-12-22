@@ -47,6 +47,7 @@ import Sheet from "@/components/ui/Sheet";
 import { clearReadCache } from "@/lib/readCache";
 import { OrbitHttpError, orbitErrorMessage } from "@/components/orbit/orbitErrors";
 import { buttonClass } from "@/components/ui/Button";
+import { ORBIT_CHAT_STATE_EVENT } from "@/lib/orbit/chatState";
 
 const MAX_INPUT_LENGTH = 4000;
 
@@ -751,6 +752,11 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
   };
 
   const hasConversation = messages.length > 0 || loading || !!error;
+  // The app header shows its "New Chat" button only while a conversation is going.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(ORBIT_CHAT_STATE_EVENT, { detail: { active: hasConversation } }));
+  }, [hasConversation]);
+  useEffect(() => () => { window.dispatchEvent(new CustomEvent(ORBIT_CHAT_STATE_EVENT, { detail: { active: false } })); }, []);
 
   return (
     <div
@@ -776,9 +782,11 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
           <span className="text-sm whitespace-nowrap"><strong>SATAT</strong><span className="mx-1.5 opacity-50">/</span>Orbit</span>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          <button type="button" onClick={handleResetChat} aria-label="Reset chat" title="New Chat" className="orbit-chat-icon-button">
-            <RotateCcw className="w-4 h-4" /><span className="sr-only">New Chat</span>
-          </button>
+          {hasConversation && (
+            <button type="button" onClick={handleResetChat} aria-label="Reset chat" title="New Chat" className="orbit-chat-icon-button">
+              <RotateCcw className="w-4 h-4" /><span className="sr-only">New Chat</span>
+            </button>
+          )}
           <NotificationBell />
           {/* Phones hide the app header here, so this is the way to Settings and Sign out. */}
           <Link href="/dashboard/settings" aria-label="Settings and account" className="orbit-chat-avatar-link">

@@ -29,6 +29,8 @@ import { useFirebaseAuth } from "@/components/FirebaseAuthProvider";
 import { getProjects } from "@/lib/firestore";
 import type { Project } from "@/types";
 import Logo from "@/components/Logo";
+import { ORBIT_CHAT_STATE_EVENT, type OrbitChatState } from "@/lib/orbit/chatState";
+import { DATA_CHANGED_EVENT, type DataChangedDetail } from "@/lib/readCache";
 
 export default function Navigation() {
   const pathname = usePathname();
@@ -40,6 +42,13 @@ export default function Navigation() {
   const [collapsed, setCollapsed] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showTrackSheet, setShowTrackSheet] = useState(false);
+  // Whether Orbit has a conversation going; a blank chat has nothing to start over.
+  const [orbitChatActive, setOrbitChatActive] = useState(false);
+  useEffect(() => {
+    const onState = (e: Event) => setOrbitChatActive(Boolean((e as CustomEvent<OrbitChatState>).detail?.active));
+    window.addEventListener(ORBIT_CHAT_STATE_EVENT, onState);
+    return () => window.removeEventListener(ORBIT_CHAT_STATE_EVENT, onState);
+  }, []);
   const [dpError, setDpError] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [projects, setProjects] = useState<Project[]>([]);
@@ -54,15 +63,23 @@ export default function Navigation() {
   useEffect(() => {
     if (!userId || !firebaseUser || !isReady) return;
     let cancelled = false;
-    getProjects(userId)
-      .then((ps) => {
-        if (!cancelled) setProjects(ps);
-      })
-      .catch((err) => {
-        console.warn("[Navigation] Could not load projects for rail:", err);
-      });
+    const load = () =>
+      getProjects(userId)
+        .then((ps) => {
+          if (!cancelled) setProjects(ps);
+        })
+        .catch((err) => {
+          console.warn("[Navigation] Could not load projects for rail:", err);
+        });
+    void load();
+    // A project created or deleted on Plan shows up here straight away.
+    const onChanged = (e: Event) => {
+      if ((e as CustomEvent<DataChangedDetail>).detail?.collections?.includes("projects")) void load();
+    };
+    window.addEventListener(DATA_CHANGED_EVENT, onChanged);
     return () => {
       cancelled = true;
+      window.removeEventListener(DATA_CHANGED_EVENT, onChanged);
     };
   }, [userId, firebaseUser, isReady]);
 
@@ -244,6 +261,7 @@ export default function Navigation() {
       };
     }
     if (pathname?.startsWith("/dashboard/orbit")) {
+      if (!orbitChatActive) return null;
       return {
         label: "↻ New Chat",
         icon: RotateCcw,
@@ -561,6 +579,7 @@ export default function Navigation() {
         {/* Right: Context CTA + OrbitLauncherBadge + NotificationBell + Avatar */}
         <div className="flex items-center gap-2.5 shrink-0">
           {/* Context-aware primary Terracotta CTA */}
+          {contextCTA && (
           <button
             type="button"
             onClick={contextCTA.action}
@@ -568,6 +587,7 @@ export default function Navigation() {
           >
             <span>{contextCTA.label}</span>
           </button>
+          )}
 
           {/* Rounded-square 3D Orbit Launcher Badge */}
           <OrbitLauncherBadge size="md" tooltipPosition="bottom" />

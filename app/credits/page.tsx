@@ -96,7 +96,7 @@ export default function CreditsPage() {
             <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer" className={linkClass}>
               CC BY-SA 4.0
             </a>
-            , recoloured. The thali in the tour is the North Indian thali photo listed above.
+            , recoloured.
           </p>
         </section>
 

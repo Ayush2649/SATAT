@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Utensils, Dumbbell, CheckSquare, X } from "lucide-react";
 import { Orbit3DCore } from "@/components/orbit/Orbit3DCore";
 import { useSheet } from "@/lib/useSheet";
+import { OPEN_WORKOUT_LOGGER_EVENT } from "@/lib/workouts/openLogger";
 
 interface TrackSheetProps {
   isOpen: boolean;
@@ -103,7 +104,7 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
 
           {/* 2. Start Workout */}
           <button
-            onClick={() => handleAction("/dashboard/workout")}
+            onClick={() => { window.dispatchEvent(new CustomEvent(OPEN_WORKOUT_LOGGER_EVENT)); handleAction("/dashboard/workout"); }}
             className="group relative h-32 rounded-2xl overflow-hidden p-3 text-left border border-white/[0.08] flex flex-col justify-between transition-transform active:scale-[0.98] cursor-pointer"
           >
             <img

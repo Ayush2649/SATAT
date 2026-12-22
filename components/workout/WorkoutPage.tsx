@@ -37,10 +37,12 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { cn, generateId, todayString, formatDate, localDateString } from "@/lib/utils";
+import { OPEN_WORKOUT_LOGGER_EVENT } from "@/lib/workouts/openLogger";
 import {
   saveWorkoutSession,
   getWorkoutSessions,
   updateWorkoutSession,
+  deleteWorkoutSession,
   getBodyWeightEntries,
   logBodyWeight,
   getWorkoutTemplates,
@@ -206,6 +208,12 @@ export default function WorkoutPage() {
   const { toast } = useToast();
 
   const [view, setView] = useState<"log" | "templates" | "history">("log");
+  // Quick Track's "Log a workout" while Train is already open (on History or Templates).
+  useEffect(() => {
+    const open = () => { setView("log"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    window.addEventListener(OPEN_WORKOUT_LOGGER_EVENT, open);
+    return () => window.removeEventListener(OPEN_WORKOUT_LOGGER_EVENT, open);
+  }, []);
   const [pastSessions, setPastSessions] = useState<WorkoutSession[]>([]);
   const [loading, setLoading] = useState(true);
   const [bodyWeightEntries, setBodyWeightEntries] = useState<BodyWeightEntry[]>([]);
@@ -832,6 +840,36 @@ export default function WorkoutPage() {
     }
   };
 
+  // Deletes the saved workout being edited. It disappears at once; Undo within 5 seconds keeps it.
+  const handleDeleteSession = () => {
+    const id = editingSessionId;
+    if (!id) return;
+    const index = pastSessions.findIndex((s) => s.id === id);
+    if (index < 0) return;
+    const removed = pastSessions[index];
+    setPastSessions((prev) => prev.filter((s) => s.id !== id));
+    discardWorkout();
+    const handle = runUndoable({
+      delayMs: 5000,
+      commit: () => deleteWorkoutSession(id),
+      restore: () =>
+        setPastSessions((prev) => {
+          if (prev.some((s) => s.id === id)) return prev;
+          const next = [...prev];
+          next.splice(Math.min(index, next.length), 0, removed);
+          return next;
+        }),
+      onFailed: (err) => {
+        console.error("Failed to delete workout:", err);
+        toast("Couldn't delete the workout. Please try again.", "error");
+      },
+    });
+    toast("Workout deleted", "info", {
+      action: { label: "Undo", onClick: () => handle.undo() },
+      durationMs: 5000,
+    });
+  };
+
   const handleDeleteTemplate = (id: string) => {
     const index = userTemplates.findIndex((t) => t.id === id);
     if (index < 0) return;
@@ -920,7 +958,7 @@ export default function WorkoutPage() {
       return;
     }
     if (counts.ticked === 0 && cardioLogs.length === 0) {
-      toast("Please mark at least one completed set as Done before finishing your session.", "error");
+      toast("Add reps to at least one set and mark it Done before finishing.", "error");
       return;
     }
     void saveWorkout("ticked");
@@ -1307,6 +1345,17 @@ export default function WorkoutPage() {
   );
 
   const editingSaved = Boolean(editingSessionId);
+  const deleteSavedButton = editingSaved ? (
+    <button
+      type="button"
+      onClick={handleDeleteSession}
+      disabled={saving}
+      className="w-full min-h-11 text-xs font-semibold text-[#B23D2D] hover:text-[#8F2F22] py-2 mt-1 transition-colors cursor-pointer whitespace-nowrap inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+    >
+      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+      Delete this workout
+    </button>
+  ) : null;
   const renderFinishBlock = () =>
     hasAnything ? (
       <div className="pt-2">
@@ -1353,6 +1402,12 @@ export default function WorkoutPage() {
               : "Saves your cardio to your training history.";
           })()}
         </p>
+        {deleteSavedButton}
+      </div>
+    ) : editingSaved ? (
+      <div className="pt-2">
+        <p className="text-xs text-[#6B645A] text-center">Nothing left in this workout. Add an exercise, or delete it.</p>
+        {deleteSavedButton}
       </div>
     ) : null;
 
