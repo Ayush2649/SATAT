@@ -18,7 +18,8 @@ describe("Orbit's shared conversation layout", () => {
     expect(html.indexOf('aria-label="Orbit companion"')).toBeLessThan(html.indexOf('aria-label="Suggested questions"'));
     expect(html.indexOf('aria-label="Suggested questions"')).toBeLessThan(html.indexOf("<textarea"));
     expect(html).not.toMatch(/READY TO CHAT|YOUR NEXT STEP|Deep Sleep Window|High-Load Slots|Orbit Intelligence Stream/);
-    expect(html).toContain('aria-label="Reset chat"');
+    // A blank chat has nothing to reset.
+    expect(html).not.toContain('aria-label="Reset chat"');
     expect(html).toContain('aria-label="Send message"');
   });
   it("keeps context and existing entry points available behind chat options", () => {
@@ -50,5 +51,28 @@ describe("Orbit's shared conversation layout", () => {
     expect(chat).toContain("width: 184px !important; height: 184px");
     expect(chat).not.toMatch(/data-keyboard-open[^{}]+header[^{}]*\{[^}]*display:\s*none/);
     expect(chat).toContain("grid-template-columns: repeat(2, minmax(0, 1fr))");
+  });
+});
+
+describe("New chat only during a chat", () => {
+  it("shows Orbit's reset button only once there is a conversation, and tells the app header", async () => {
+    const fs = await import("node:fs");
+    const src = fs.readFileSync("components/orbit/OrbitView.tsx", "utf8");
+    expect(src).toMatch(/\{hasConversation && \(\s*<button type="button" onClick=\{handleResetChat\} aria-label="Reset chat"/);
+    expect(src).toContain('new CustomEvent(ORBIT_CHAT_STATE_EVENT, { detail: { active: hasConversation } })');
+    const nav = fs.readFileSync("components/Navigation.tsx", "utf8");
+    expect(nav).toContain("addEventListener(ORBIT_CHAT_STATE_EVENT");
+    expect(nav).toMatch(/startsWith\("\/dashboard\/orbit"\)\) \{\s*if \(!orbitChatActive\) return null;/);
+    expect(nav).toContain("{contextCTA && (");
+  });
+});
+
+describe("Orbit message box focus", () => {
+  it("shows focus only on the rounded box, never as a square glow around the text area", async () => {
+    const fs = await import("node:fs");
+    const css = fs.readFileSync("styles/orbit-chat.css", "utf8");
+    // The app-wide text-field glow is very specific; the box's own rule must beat it.
+    expect(css).toMatch(/\.orbit-chat-input-shell \.orbit-chat-input:focus-visible[^{]*\{[^}]*box-shadow: none !important/);
+    expect(css).toMatch(/\.orbit-chat-input-shell \.orbit-chat-input:focus-visible[^{]*\{[^}]*border-color: transparent !important/);
   });
 });

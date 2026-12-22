@@ -390,6 +390,13 @@ export default function DietPage() {
   const templateSavePending = useRef(false);
   const handleSaveTemplate = async (template: Omit<MealTemplate, "id">): Promise<boolean> => {
     if (templateSavePending.current) return false;
+    // Saving a meal that is already in Saved meals (e.g. one logged from there) never makes a copy.
+    const key = template.name.trim().toLowerCase();
+    if (templates.some((t) => t.name.trim().toLowerCase() === key)) {
+      setSavingTemplate(null);
+      toast(`"${template.name}" is already in your saved meals`, "info");
+      return true;
+    }
     templateSavePending.current = true;
     try {
       const saved = await (saveMealTemplate as any)(template);

@@ -97,7 +97,8 @@ export function selectSetsToSave(exercises: ExerciseLog[], mode: FinishMode): Ex
     .map((ex) => ({
       ...ex,
       sets: (ex.sets ?? [])
-        .filter((s) => Boolean(s.completed) || (mode === "all-with-reps" && hasReps(s)))
+        // A set with no reps is never saved, even if it was ticked Done by mistake.
+        .filter((s) => hasReps(s) && (Boolean(s.completed) || mode === "all-with-reps"))
         .map((s) => ({ ...s, completed: true })),
     }))
     .filter((ex) => ex.sets.length > 0);

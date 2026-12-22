@@ -4,7 +4,7 @@ import {
   getDocs, getDoc, query, where, setDoc, deleteField,
 } from "firebase/firestore";
 import { db } from "./firebase";
-import { cachedRead, invalidateReads } from "./readCache";
+import { announceDataChanged, cachedRead, invalidateReads } from "./readCache";
 import type { Task, Project, WorkoutSession, BodyWeightEntry, MealEntry, MacroGoals, WorkoutTemplate, NotificationPrefs, MealTemplate, UserProfileDocument } from "@/types";
 
 // ── Projects ───────────────────────────────────────────────────────────────────
@@ -105,6 +105,10 @@ async function saveWorkoutSessionDirect(session: Omit<WorkoutSession, "id">): Pr
 
 async function updateWorkoutSessionDirect(sessionId: string, updates: Partial<WorkoutSession>) {
   await updateDoc(doc(db, "workouts", sessionId), updates);
+}
+
+async function deleteWorkoutSessionDirect(sessionId: string) {
+  await deleteDoc(doc(db, "workouts", sessionId));
 }
 
 // ── Body Weight ────────────────────────────────────────────────────────────────
@@ -280,6 +284,8 @@ function writes<A extends unknown[], R>(collections: string[], fn: (...args: A) 
       return await fn(...args);
     } finally {
       collections.forEach(invalidateReads);
+      // Screens that show this data elsewhere (the sidebar's projects) refresh themselves.
+      announceDataChanged(collections);
     }
   };
 }
@@ -304,6 +310,7 @@ export const updateTask = writes(["tasks"], updateTaskDirect);
 export const deleteTask = writes(["tasks"], deleteTaskDirect);
 export const saveWorkoutSession = writes(["workouts"], saveWorkoutSessionDirect);
 export const updateWorkoutSession = writes(["workouts"], updateWorkoutSessionDirect);
+export const deleteWorkoutSession = writes(["workouts"], deleteWorkoutSessionDirect);
 export const logBodyWeight = writes(["bodyweight"], logBodyWeightDirect);
 export const addMeal = writes(["meals"], addMealDirect);
 export const updateMeal = writes(["meals"], updateMealDirect);

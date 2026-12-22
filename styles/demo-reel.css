@@ -1,4 +1,4 @@
-/* 20-second demo reel, in SATAT's own palette: paper, ink, coral and sage.
+/* 28-second demo reel, in SATAT's own palette: paper, ink, coral and sage.
    It follows the app's light/dark theme. Every element's resting style is its
    finished state; animations only play it in, so reduced motion (or a pause)
    simply shows the end result. */
@@ -36,6 +36,7 @@ html.dark .reel {
   background: var(--r-card); border: 1px solid var(--r-line); color: var(--a1); box-shadow: var(--r-shadow); }
 .reel-chip-count { color: var(--text-3); font-weight: 600; font-variant-numeric: tabular-nums; }
 .reel-skip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--text-2); transition: background-color .2s, color .2s; }
+.reel-sound { width: 44px; padding: 0; justify-content: center; }
 .reel-skip:hover, .reel-skip:focus-visible { background: var(--surface-2); color: var(--text-1); }
 .reel-cta {
   position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-weight: 700;

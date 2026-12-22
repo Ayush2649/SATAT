@@ -1,15 +1,16 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowRight, Check, CheckSquare, Droplets, Dumbbell, Footprints, Moon, RotateCcw, Sparkles, Trophy, TrendingUp, Utensils, Zap,
+  ArrowRight, Check, CheckSquare, Droplets, Dumbbell, Footprints, Moon, RotateCcw, Sparkles, Trophy, TrendingUp, Utensils, Volume2, VolumeX, Zap,
 } from "lucide-react";
 import { OrbitMark } from "@/components/orbit/OrbitMark";
 import { useReducedMotion } from "@/lib/useReducedMotion";
-import { REEL_SCENES, REEL_SEEN_KEY, reelPosition, sceneStartMs, type ReelScene } from "@/lib/onboarding/demoReel";
+import { REEL_PACE, REEL_SCENES, REEL_SEEN_KEY, reelCuesBetween, reelPosition, sceneStartMs, type ReelScene } from "@/lib/onboarding/demoReel";
+import { createReelSound, reelSoundOn, saveReelSoundOn, type ReelSound } from "@/lib/onboarding/reelSound";
 
 const TOUR_KEYS = [REEL_SEEN_KEY];
 
-/** First visit to the dashboard: a 20-second, story-style look at SATAT, narrated by Orbit. */
+/** First visit to the dashboard: a 28-second, story-style look at SATAT, narrated by Orbit, with sound. */
 export default function ProductTour() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -35,7 +36,8 @@ export function swipeDirection(dx: number, dy: number): 1 | -1 | 0 {
 const SCENE_ICON = { today: CheckSquare, fuel: Utensils, train: Dumbbell, orbit: Sparkles } as const;
 const LAST = REEL_SCENES.length - 1;
 type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
-const d = (s: number, extra: Vars = {}): Vars => ({ "--d": `${s}s`, ...extra });
+/** An animation delay. Scenes are written in their original 5-second timing; REEL_PACE spreads them over 7. */
+const d = (s: number, extra: Vars = {}): Vars => ({ "--d": `${+(s * REEL_PACE).toFixed(3)}s`, ...extra });
 
 export function DemoReel({ onClose }: { onClose: () => void }) {
   const reduced = useReducedMotion();
@@ -47,6 +49,27 @@ export function DemoReel({ onClose }: { onClose: () => void }) {
   const elapsed = useRef(0);
   const fills = useRef<(HTMLSpanElement | null)[]>([]);
   const dialogRef = useRef<HTMLDivElement>(null);
+  // Sound: on unless muted on this device. Audio starts on the first tap if the browser held it back.
+  const [soundOn, setSoundOn] = useState(true);
+  const soundOnRef = useRef(true);
+  const sound = useRef<ReelSound | null>(null);
+  useEffect(() => {
+    const s = createReelSound();
+    sound.current = s;
+    const on = reelSoundOn();
+    soundOnRef.current = on;
+    setSoundOn(on);
+    if (on) s.unlock();
+    return () => { s.close(); sound.current = null; };
+  }, []);
+  const toggleSound = () => {
+    const on = !soundOnRef.current;
+    soundOnRef.current = on;
+    setSoundOn(on);
+    saveReelSoundOn(on);
+    if (on) sound.current?.unlock();
+  };
+  const unlockSound = () => { if (soundOnRef.current) sound.current?.unlock(); };
 
   const paint = useCallback((full = false) => {
     const pos = reelPosition(elapsed.current);
@@ -76,14 +99,21 @@ export function DemoReel({ onClose }: { onClose: () => void }) {
     if (finished || paused) return;
     let raf = 0, last = performance.now();
     const tick = (now: number) => {
+      const before = elapsed.current;
       elapsed.current += Math.min(now - last, 100);
       last = now;
+      // Play the sounds whose moment the clock just passed (a jump with Back/Next skips them).
+      if (soundOnRef.current) for (const cue of reelCuesBetween(before, elapsed.current)) sound.current?.play(cue.kind);
       paint();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [reduced, finished, paused, paint]);
+
+  useEffect(() => {
+    if (finished && !reduced && soundOnRef.current) sound.current?.play("celebrate");
+  }, [finished, reduced]);
 
   useEffect(() => {
     const onVis = () => setHidden(document.visibilityState === "hidden");
@@ -136,7 +166,7 @@ export function DemoReel({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center sm:p-4">
       <div className="reel-backdrop absolute inset-0" aria-hidden="true" />
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="SATAT in 20 seconds"
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="SATAT in 30 seconds" onPointerDownCapture={unlockSound} onKeyDownCapture={unlockSound}
         className="reel relative isolate flex flex-col w-full h-[100dvh] sm:h-[min(800px,calc(100dvh-2rem))] sm:max-w-[420px] sm:rounded-[36px] overflow-hidden"
         data-theme={finished ? "finale" : scene.id} data-paused={paused ? "true" : "false"}>
 
@@ -155,8 +185,14 @@ export function DemoReel({ onClose }: { onClose: () => void }) {
                 <span className="reel-chip-count">{index + 1}/{REEL_SCENES.length}</span>
               </span>
             )}
-            {!finished && <button type="button" onClick={onClose} data-reel-primary
-              className="reel-skip whitespace-nowrap">Skip</button>}
+            <div className="flex items-center gap-1">
+              <button type="button" aria-pressed={soundOn} aria-label="Sound" title={soundOn ? "Mute" : "Turn sound on"} onClick={toggleSound}
+                className="reel-skip reel-sound whitespace-nowrap">
+                {soundOn ? <Volume2 className="w-4 h-4" aria-hidden="true" /> : <VolumeX className="w-4 h-4" aria-hidden="true" />}
+              </button>
+              {!finished && <button type="button" onClick={onClose} data-reel-primary
+                className="reel-skip whitespace-nowrap">Skip</button>}
+            </div>
           </div>
           <p className="sr-only" aria-live="polite">{finished ? "You're all set" : `${scene.label}: ${scene.title.join(" ")} ${scene.line}`}</p>
         </div>
@@ -317,10 +353,10 @@ function TodayScene() {
 
 function FuelScene() {
   const pins: [string, number, number, number, boolean][] = [
-    ["Jeera rice", 47, 38, 1.75, false], ["Dal makhani", 24, 49, 1.9, false], ["Butter naan", 62, 65, 2.05, false], ["Samosa", 89, 51, 2.2, true],
+    ["Banana", 24, 42, 1.75, false], ["Dark chocolate", 70, 20, 1.9, true], ["Peanut butter", 47, 56, 2.05, false], ["Rolled oats", 22, 80, 2.2, false],
   ];
   const macros: [string, number, string, number, string][] = [
-    ["Protein", 32, "g", 0.62, "var(--macro-protein)"], ["Carbs", 96, "g", 0.8, "var(--macro-carbs)"], ["Fat", 34, "g", 0.55, "var(--macro-fat)"],
+    ["Protein", 16, "g", 0.5, "var(--macro-protein)"], ["Carbs", 62, "g", 0.78, "var(--macro-carbs)"], ["Fat", 26, "g", 0.72, "var(--macro-fat)"],
   ];
   const C = 2 * Math.PI * 15;
   return (
@@ -330,7 +366,7 @@ function FuelScene() {
         <div className="reel-land relative" style={d(0.1)}>
           <div className="reel-photo relative overflow-hidden rounded-[22px] aspect-[4/3]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/reel/thali.webp" alt="" className="reel-kenburns absolute inset-0 w-full h-full object-cover" draggable={false} />
+            <img src="/reel/oatmeal.webp" alt="" className="reel-kenburns absolute inset-0 w-full h-full object-cover" draggable={false} />
             <span className="reel-scan" aria-hidden="true" />
             {["top-3 left-3 border-t-[3px] border-l-[3px] rounded-tl-[10px]", "top-3 right-3 border-t-[3px] border-r-[3px] rounded-tr-[10px]",
               "bottom-3 left-3 border-b-[3px] border-l-[3px] rounded-bl-[10px]", "bottom-3 right-3 border-b-[3px] border-r-[3px] rounded-br-[10px]"].map((c, i) => (
@@ -341,7 +377,7 @@ function FuelScene() {
                 <i /><b className="whitespace-nowrap">{name}</b>
               </span>
             ))}
-            <span className="reel-badge-scan reel-pop" style={d(1.55)}><Zap className="w-3 h-3" />4 dishes found</span>
+            <span className="reel-badge-scan reel-pop" style={d(1.55)}><Zap className="w-3 h-3" />4 items found</span>
             <span className="reel-shutter" style={d(0.2)} aria-hidden="true"><span className="reel-cursor reel-cursor--tap" style={d(0.2)} /></span>
           </div>
         </div>
@@ -349,10 +385,10 @@ function FuelScene() {
         <div className="reel-sheet reel-card p-3.5" style={d(2.45)}>
           <div className="flex items-end justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[.12em] reel-ink-3">North Indian thali</p>
-              <p className="text-[30px] font-bold leading-none mt-1 tabular-nums"><Count to={842} at={2.6} dur={1.3} /><span className="text-[15px] font-semibold reel-ink-2 ml-1">kcal</span></p>
+              <p className="text-[11px] font-bold uppercase tracking-[.12em] reel-ink-3">Banana PB oatmeal</p>
+              <p className="text-[30px] font-bold leading-none mt-1 tabular-nums"><Count to={540} at={2.6} dur={1.3} /><span className="text-[15px] font-semibold reel-ink-2 ml-1">kcal</span></p>
             </div>
-            <span className="reel-pill reel-pill--solid reel-pop" style={d(3.3)}><Sparkles className="w-3 h-3" />98% sure</span>
+            <span className="reel-pill reel-pill--solid reel-pop whitespace-nowrap shrink-0" style={d(3.3)}><Sparkles className="w-3 h-3" />98% sure</span>
           </div>
           <div className="grid grid-cols-3 gap-2 mt-3">
             {macros.map(([label, v, u, f, color], i) => (
@@ -375,10 +411,10 @@ function FuelScene() {
           <span className="reel-tile" style={{ background: "var(--r-sage)" }}><Check className="w-4 h-4" strokeWidth={3} /></span>
           <div className="flex-1 min-w-0">
             <div className="flex justify-between text-xs font-semibold">
-              <span>Added to lunch</span><span className="tabular-nums reel-ink-2">1,420 / 2,000 kcal</span>
+              <span>Added to breakfast</span><span className="tabular-nums reel-ink-2">540 / 2,000 kcal</span>
             </div>
             <div className="h-1.5 rounded-full overflow-hidden mt-1.5" style={{ background: "var(--r-track)" }}>
-              <div className="reel-bar h-full rounded-full" style={d(3.75, { width: "71%", "--from-x": 0.4 })} />
+              <div className="reel-bar h-full rounded-full" style={d(3.75, { width: "27%", "--from-x": 0 })} />
             </div>
           </div>
         </div>

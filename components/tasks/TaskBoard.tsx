@@ -280,6 +280,12 @@ export default function TaskBoard() {
     if (action === "new") setShowAddTask(true);
     if (action === "new_project") setShowAddProject(true);
     if (action === "new" || action === "new_project") router.replace("/dashboard/tasks", { scroll: false });
+    // A sidebar workspace link opens that project.
+    const project = searchParams?.get("project");
+    if (project) {
+      setActiveProjectId(project);
+      router.replace("/dashboard/tasks", { scroll: false });
+    }
   }, [searchParams, router]);
 
   const { rituals, toggleRitual } = useRituals(userId, selectedDate);
@@ -297,6 +303,15 @@ export default function TaskBoard() {
   // Read when the timer ends, so the alert names the task and length that were running.
   const focusAlertRef = useRef<{ minutes: number; title: string | null }>({ minutes: 25, title: null });
   focusAlertRef.current = { minutes: targetMinutes, title: activeFocusTask?.title ?? null };
+  // Changing the length mid-block would silently throw the block away, so it's locked until reset.
+  const timerMidBlock = isTimerRunning || (secondsRemaining > 0 && secondsRemaining < targetMinutes * 60);
+  const timerTouched = isTimerRunning || secondsRemaining < targetMinutes * 60 || !!activeFocusTask;
+  const resetFocus = () => { resetFlowTimer(); setActiveFocusTask(null); };
+  const clearFocusIf = (taskId: string) => setActiveFocusTask((f) => (f?.id === taskId ? null : f));
+  // New tasks go on the selected day, or today when looking back at a past day.
+  const addDate = selectedDate < today ? today : selectedDate;
+  // Rituals can be ticked today or for past days, never ahead of time.
+  const ritualsLocked = selectedDate > today;
 
   const startFocusOnTask = (task: Task) => {
     const proj = projects.find((p) => p.id === task.projectId);
@@ -459,7 +474,7 @@ export default function TaskBoard() {
     const projId =
       targetProjectId !== undefined
         ? targetProjectId
-        : (activeProjectId || (projects[0]?.id ?? ""));
+        : (activeProjectId || "");
     const newTask: Omit<Task, "id"> = {
       title: title.trim(),
       frequency: "daily",
@@ -494,7 +509,7 @@ export default function TaskBoard() {
     quickAddingRef.current = true;
     setQuickAdding(true);
     try {
-      await handleAddTask(title, desc, selectedDate, priority);
+      await handleAddTask(title, desc, addDate, priority);
     } finally {
       quickAddingRef.current = false;
       setQuickAdding(false);
@@ -520,10 +535,12 @@ export default function TaskBoard() {
   });
 
   const handleToggleTask = async (task: Task) => {
+    if (task.status !== "completed") clearFocusIf(task.id);
     await taskActions.toggle(task);
   };
 
   const handleDeleteTask = async (taskId: string) => {
+    clearFocusIf(taskId);
     const task = allTasks.find((t) => t.id === taskId);
     if (!task) return;
     pendingDeleteIds.current.add(taskId);
@@ -836,11 +853,13 @@ export default function TaskBoard() {
                   <button
                     key={mins}
                     onClick={() => handleSelectDuration(mins)}
+                    disabled={timerMidBlock}
+                    title={timerMidBlock ? "Reset the timer to change its length" : undefined}
                     type="button"
                     aria-pressed={targetMinutes === mins}
                     aria-label={`${mins} minutes`}
                     className={cn(
-                      "px-2.5 min-h-11 min-w-11 rounded-full font-semibold transition-all cursor-pointer",
+                      "px-2.5 min-h-11 min-w-11 rounded-full font-semibold transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-40",
                       targetMinutes === mins
                         ? "bg-[#2D6A4F] text-white shadow-xs"
                         : "text-stone-400 hover:text-white"
@@ -887,11 +906,12 @@ export default function TaskBoard() {
                   </button>
 
                   <button
-                    onClick={resetFlowTimer}
+                    onClick={resetFocus}
+                    disabled={!timerTouched}
                     type="button"
                     title="Reset timer"
                     aria-label="Reset focus timer"
-                    className="press w-11 h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-stone-200 flex items-center justify-center cursor-pointer"
+                    className="press w-11 h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-stone-200 flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <RotateCcw className="w-4 h-4" />
                   </button>
@@ -1413,9 +1433,10 @@ export default function TaskBoard() {
                     tabIndex={0}
                     aria-label={ritual.title}
                     aria-checked={Boolean(rituals[ritual.id])}
-                    onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggleRitual(ritual.id); } }}
-                    onClick={() => toggleRitual(ritual.id)}
-                    className={cn(cardClass({ size: "md", interactive: true }), "p-3.5 flex flex-col justify-between active:scale-[0.99]")}
+                    aria-disabled={ritualsLocked}
+                    onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (!ritualsLocked) toggleRitual(ritual.id); } }}
+                    onClick={() => { if (!ritualsLocked) toggleRitual(ritual.id); }}
+                    className={cn(cardClass({ size: "md", interactive: true }), "p-3.5 flex flex-col justify-between active:scale-[0.99]", ritualsLocked && "opacity-60 cursor-not-allowed")}
                   >
                     <div className="flex items-start justify-between">
                       <div className="w-11 h-11 rounded-xl overflow-hidden shadow-2xs bg-[#EFECE4] shrink-0">
@@ -1913,9 +1934,11 @@ export default function TaskBoard() {
                     key={mins}
                     type="button"
                     onClick={() => handleSelectDuration(mins)}
+                    disabled={timerMidBlock}
+                    title={timerMidBlock ? "Reset the timer to change its length" : undefined}
                     aria-pressed={targetMinutes === mins}
                     className={cn(
-                      "flex-1 min-h-11 rounded-full text-center transition-all cursor-pointer",
+                      "flex-1 min-h-11 rounded-full text-center transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-40",
                       targetMinutes === mins
                         ? "bg-[#C94A38] text-white shadow-xs"
                         : "text-stone-300 hover:text-white"
@@ -1988,9 +2011,10 @@ export default function TaskBoard() {
               </button>
               <button
                 type="button"
-                onClick={resetFlowTimer}
+                onClick={resetFocus}
+                    disabled={!timerTouched}
                 aria-label="Reset focus timer"
-                className="w-full mt-1 min-h-11 text-xs font-semibold text-stone-300 hover:text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full mt-1 min-h-11 text-xs font-semibold text-stone-300 hover:text-white inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Reset
               </button>
@@ -2017,9 +2041,10 @@ export default function TaskBoard() {
                     tabIndex={0}
                     aria-label={ritual.title}
                     aria-checked={Boolean(rituals[ritual.id])}
-                    onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggleRitual(ritual.id); } }}
-                    onClick={() => toggleRitual(ritual.id)}
-                      className={cn(cardClass({ size: "sm", interactive: true }), "p-3.5 flex flex-col justify-between min-h-[118px] group")}
+                    aria-disabled={ritualsLocked}
+                    onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (!ritualsLocked) toggleRitual(ritual.id); } }}
+                    onClick={() => { if (!ritualsLocked) toggleRitual(ritual.id); }}
+                      className={cn(cardClass({ size: "sm", interactive: true }), "p-3.5 flex flex-col justify-between min-h-[118px] group", ritualsLocked && "opacity-60 cursor-not-allowed")}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 border border-[#1C1917]/10 dark:border-white/10 bg-stone-100 dark:bg-[#1C221E] shadow-2xs">
@@ -2089,9 +2114,9 @@ export default function TaskBoard() {
       {/* ── 6. Portaled Modals ── */}
       {showAddTask && (
         <TaskComposerModal
-          defaultDate={selectedDate}
+          defaultDate={addDate}
           projects={projects}
-          selectedProjectId={activeProjectId || (projects[0]?.id ?? "")}
+          selectedProjectId={activeProjectId || ""}
           onAdd={handleAddTask}
           onClose={() => setShowAddTask(false)}
         />
@@ -2103,7 +2128,7 @@ export default function TaskBoard() {
           defaultDate={editingTask.dueDate || selectedDate}
           initialTask={editingTask}
           projects={projects}
-          selectedProjectId={editingTask.projectId || activeProjectId || (projects[0]?.id ?? "")}
+          selectedProjectId={editingTask.projectId || ""}
           onSave={(updates) => handleUpdateTask(editingTask.id, updates)}
           onClose={() => setEditingTask(null)}
         />
@@ -2527,6 +2552,18 @@ function TaskComposerModal({
             <p className="text-xs text-[#6B645A] italic">No projects yet. The task will go under General.</p>
           ) : (
             <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1">
+              <button
+                type="button"
+                onClick={() => setActiveProjectId("")}
+                aria-pressed={!activeProjectId}
+                className={cn(
+                  "px-3.5 min-h-11 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer inline-flex items-center gap-1.5",
+                  !activeProjectId ? "bg-[#191D1A] text-white shadow-xs" : "bg-[#EFECE4] text-[#57534E] hover:text-[#1C1917]"
+                )}
+              >
+                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: !activeProjectId ? "#6EE7B7" : "#A8A29E" }} />
+                General
+              </button>
               {projects.map((p) => {
                 const active = activeProjectId === p.id;
                 return (

@@ -53,6 +53,11 @@ describe("W1/W5 finishing never drops typed sets silently", () => {
     expect(saved[0].sets).toHaveLength(1);
   });
 
+  it("never saves a set ticked Done with no reps as a 0-rep set", () => {
+    const saved = selectSetsToSave([{ id: "e", name: "Squat", sets: [set({ reps: 0 as any, completed: true }), set({ reps: "" as any, completed: true })] } as any], "ticked");
+    expect(saved).toEqual([]);
+  });
+
   it("'Save all sets with reps' keeps typed sets, marks them done, drops blank ones", () => {
     const saved = selectSetsToSave(workout, "all-with-reps");
     expect(saved.map((e) => e.sets.length)).toEqual([3, 1]);
@@ -251,5 +256,25 @@ describe("W16/W17/W18/W20 small fixes", () => {
     expect(sanitizeSessionDate("2026-12-20", "2026-12-11")).toBe("2026-12-11");
     expect(sanitizeSessionDate("2026-12-01", "2026-12-11")).toBe("2026-12-01");
     expect(src).toContain("max={today}");
+  });
+});
+
+describe("Quick Track opens the logger on Train", () => {
+  it("switches an open Train page to the logger", () => {
+    expect(read("components/navigation/TrackSheet.tsx")).toContain("window.dispatchEvent(new CustomEvent(OPEN_WORKOUT_LOGGER_EVENT)); handleAction(\"/dashboard/workout\");");
+    const src = read("components/workout/WorkoutPage.tsx");
+    expect(src).toMatch(/addEventListener\(OPEN_WORKOUT_LOGGER_EVENT, open\)/);
+    expect(src).toContain('const open = () => { setView("log");');
+  });
+});
+
+describe("A saved workout can be deleted", () => {
+  it("offers Delete while editing a saved workout, even after removing every exercise, with Undo", () => {
+    const src = read("components/workout/WorkoutPage.tsx");
+    expect(read("lib/firestore.ts")).toContain('export const deleteWorkoutSession = writes(["workouts"], deleteWorkoutSessionDirect);');
+    expect(src).toContain("commit: () => deleteWorkoutSession(id),");
+    expect(src).toMatch(/: editingSaved \? \(\s*<div className="pt-2">[\s\S]{0,400}\{deleteSavedButton\}/);
+    expect(src).toContain('action: { label: "Undo", onClick: () => handle.undo() }');
+    expect(src).toMatch(/onClick=\{handleDeleteSession\}[\s\S]{0,600}Delete this workout/);
   });
 });
