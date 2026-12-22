@@ -83,6 +83,24 @@ export const HEALTH_CHOICES: readonly { id: HealthCondition; label: string; shor
   { id: "none", label: "None of these", short: "None of these" },
 ];
 
+/** "Where did you hear about us?", asked right after the goal on first setup. */
+export const SOURCE_CHOICES = [
+  { id: "instagram", label: "Instagram", summary: "Instagram" },
+  { id: "youtube", label: "YouTube", summary: "YouTube" },
+  { id: "friend", label: "A friend", summary: "From a friend" },
+  { id: "google", label: "Google", summary: "Google" },
+  { id: "whatsapp", label: "WhatsApp", summary: "WhatsApp" },
+  { id: "other", label: "Somewhere else", summary: "Somewhere else" },
+] as const;
+
+export function sourceLines(): { lines: string[]; mood: OrbitMood } {
+  return { mood: "happy", lines: ["Quick one: where did you hear about SATAT?"] };
+}
+
+export function sourceSummary(v: OnboardingFormValues): string {
+  return SOURCE_CHOICES.find((c) => c.id === v.heardFrom)?.summary ?? SKIPPED;
+}
+
 const labelOf = <T extends { id: string; label: string }>(list: readonly T[], id: unknown) =>
   list.find((c) => c.id === id)?.label ?? null;
 

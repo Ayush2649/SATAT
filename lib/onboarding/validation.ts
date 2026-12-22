@@ -53,6 +53,9 @@ export const DietaryPatternSchema = z.enum([
   "anything",
 ]);
 
+/** "Where did you hear about us?" Optional; asked once in the chat after the goal. */
+export const HeardFromSchema = z.enum(["instagram", "youtube", "friend", "google", "whatsapp", "other"]);
+
 export const KnownHealthConditions = [
   "pregnant_breastfeeding",
   "diabetes",
@@ -91,6 +94,7 @@ export const OnboardingProgressPayloadSchema = z
       trainingExperience: TrainingExperienceSchema.nullable().optional(),
       dietaryPattern: DietaryPatternSchema.nullable().optional(),
       foodAvoidances: z.array(z.string()).optional(),
+      heardFrom: HeardFromSchema.nullable().optional(),
     }),
     // Sensitive health keys explicitly rejected
     healthConditions: z.never({ message: "Health screening answers must never be saved to draft." }).optional(),
@@ -127,6 +131,7 @@ export const OnboardingCompletePayloadSchema = z
       trainingExperience: TrainingExperienceSchema.nullable().optional(),
       dietaryPattern: DietaryPatternSchema.nullable().optional(),
       foodAvoidances: z.array(z.string()).optional().default([]),
+      heardFrom: HeardFromSchema.nullable().optional(),
     }),
     healthScreening: z.object({
       selectedConditions: z
@@ -157,6 +162,7 @@ export type EquipmentAccess = z.infer<typeof EquipmentAccessSchema>;
 export type TrainingExperience = z.infer<typeof TrainingExperienceSchema>;
 export type DietaryPattern = z.infer<typeof DietaryPatternSchema>;
 export type HealthCondition = z.infer<typeof HealthConditionEnum>;
+export type HeardFrom = z.infer<typeof HeardFromSchema>;
 export type WorkoutDaysPerWeek = 2 | 3 | 4 | 5;
 export type AvailableTrainingTimeMinutes = TrainingTime;
 export type PreferredTrainingWindow = TrainingWindow;

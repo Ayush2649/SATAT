@@ -45,6 +45,7 @@ const base: OnboardingFormValues = {
   trainingExperience: null,
   dietaryPattern: null,
   foodAvoidances: [],
+  heardFrom: null,
 };
 
 describe("O4 steppers and range errors", () => {

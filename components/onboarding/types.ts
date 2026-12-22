@@ -10,6 +10,7 @@ import type {
   EquipmentAccess,
   TrainingExperience,
   HealthCondition,
+  HeardFrom,
 } from "@/lib/onboarding/validation";
 import type { CanonicalStep } from "@/lib/onboarding/constants";
 
@@ -49,6 +50,9 @@ export interface OnboardingFormValues {
   // Step 7
   dietaryPattern: DietaryPattern | null;
   foodAvoidances: string[];
+
+  // Where they heard about SATAT (optional)
+  heardFrom: HeardFrom | null;
 }
 
 export interface OnboardingWizardState {

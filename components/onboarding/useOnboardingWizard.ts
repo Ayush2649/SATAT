@@ -30,6 +30,7 @@ const initialFormValues: OnboardingFormValues = {
   trainingExperience: null,
   dietaryPattern: null,
   foodAvoidances: [],
+  heardFrom: null,
 };
 
 export function getNextStep(
@@ -316,6 +317,7 @@ export function useOnboardingWizard({
             preferredTrainingWindow: updatedValues.preferredTrainingWindow ?? undefined,
             trainingExperience: updatedValues.trainingExperience ?? undefined,
             equipmentAccess: updatedValues.equipmentAccess ?? undefined,
+            heardFrom: updatedValues.heardFrom ?? undefined,
           },
         };
 
@@ -479,6 +481,7 @@ export function useOnboardingWizard({
                 activityLevel: formValues.activityLevel,
                 dietaryPattern: formValues.dietaryPattern,
                 foodAvoidances: formValues.foodAvoidances,
+                heardFrom: formValues.heardFrom ?? null,
                 includeWorkouts: formValues.includeWorkouts ?? false,
                 workoutDaysPerWeek: formValues.workoutDaysPerWeek,
                 availableTrainingTimeMinutes: formValues.availableTrainingTimeMinutes,
