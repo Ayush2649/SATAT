@@ -41,12 +41,16 @@
 .obc-me:focus-visible { outline: 2px solid var(--obc-brand); outline-offset: 3px; }
 
 /* Orbit typing */
+/* Before speaking, Orbit looks up at your answer and nods once. */
+.obc-avatar--react { --orbit-lx: 10px; --orbit-ly: -8px; }
+.obc-avatar--react .orbit-react { animation: obc-nod .8s .12s cubic-bezier(.3, .7, .3, 1) 1 both; }
+@keyframes obc-nod { 0% { transform: none; } 35% { transform: translateY(16px) rotate(-6deg); } 70% { transform: translateY(-4px) rotate(1deg); } 100% { transform: none; } }
 .obc-typing { display: inline-flex; gap: 5px; padding: 14px 16px; }
 .obc-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3, #6B645A); animation: obc-dot 1s ease-in-out infinite; }
 .obc-typing i:nth-child(2) { animation-delay: .15s; }
 .obc-typing i:nth-child(3) { animation-delay: .3s; }
 
-.obc-end { height: 1px; scroll-margin-bottom: 260px; }
+.obc-end { height: 1px; }
 
 /* ---- answer dock ---- */
 .obc-dock {
@@ -108,7 +112,9 @@
 .obc-option[aria-pressed="true"] .obc-option-photo { box-shadow: 0 0 0 2px var(--obc-brand); }
 
 /* Eating style: a strip of photo tiles you can swipe. */
-.obc-photo-strip { display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px; padding: 2px 14px 4px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.obc-photo-strip { display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px; padding: 2px 14px 4px; scroll-padding-inline: 14px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+/* iPhone drops a scroll container's end padding; this spacer keeps the gap after the last photo. */
+.obc-photo-strip::after { content: ""; flex: 0 0 6px; }
 .obc-photo-strip::-webkit-scrollbar { display: none; }
 .obc-photo-tile {
   position: relative; flex: 0 0 104px; height: 112px; border-radius: 16px; overflow: hidden; padding: 0; cursor: pointer;
@@ -191,5 +197,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .obc-in, .obc-rise, .obc-me, .obc-option, .obc-photo-tile, .obc-typing i, .obc-box { animation: none !important; }
+  .obc-avatar--react .orbit-react { animation: none !important; }
+  .obc-avatar--react { --orbit-lx: 0px; --orbit-ly: 0px; }
   .obc-photo-tile img { transition: none; }
 }
