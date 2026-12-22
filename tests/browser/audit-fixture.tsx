@@ -6,9 +6,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { AccountContext, selectAccount } from "./audit-adapters";
 import { useRituals } from "@/lib/useRituals";
 import { useFocusTimer } from "@/lib/useFocusTimer";
-import { StepPhysical } from "@/components/onboarding/StepPhysical";
-import { StepConsent } from "@/components/onboarding/StepConsent";
-import { StepWorkoutEnv } from "@/components/onboarding/StepWorkoutEnv";
+import { ConsentComposer, EquipmentComposer, PhysicalComposer } from "@/components/onboarding/chat/Composers";
 import type { OnboardingFormValues } from "@/components/onboarding/types";
 function LocalState({ uid }: { uid: string }) {
   const { rituals, toggleRitual } = useRituals(uid, "2026-11-15");
@@ -27,11 +25,11 @@ function SetupSteps() {
   const [values, setValues] = useState<OnboardingFormValues>({ consentGivenAt: null, consentVersion: null, confirmedAge18Plus: false, focusGoal: null, heightCm: null, weightKg: null, age: null, biologicalSex: null, targetWeightKg: null, paceTier: null, activityLevel: null, includeWorkouts: true, workoutDaysPerWeek: null, availableTrainingTimeMinutes: null, preferredTrainingWindow: null, equipmentAccess: null, trainingExperience: null, dietaryPattern: null, foodAvoidances: [] });
   const [continued, setContinued] = useState(0);
   function update<K extends keyof OnboardingFormValues>(key: K, value: OnboardingFormValues[K]) { setValues(previous => ({ ...previous, [key]: value })); }
-  const next = () => setContinued(value => value + 1);
+  const next = (overrides?: Partial<OnboardingFormValues>) => { if (overrides) setValues(previous => ({ ...previous, ...overrides })); setContinued(value => value + 1); };
   return <section className="mx-auto max-w-2xl space-y-4">
     <nav className="flex gap-3"><button onClick={() => setStep("physical")}>Test physical step</button><button onClick={() => setStep("consent")}>Test consent step</button><button onClick={() => setStep("equipment")}>Test equipment step</button></nav>
     <output aria-label="Setup test state">Continued {continued}; equipment {values.equipmentAccess || "none"}; consent {values.confirmedAge18Plus && values.consentGivenAt ? "recorded" : "not recorded"}</output>
-    {step === "physical" ? <StepPhysical formValues={values} updateFormField={update} onNext={next} onBack={() => {}} onSkip={() => {}} isSaving={false} /> : step === "consent" ? <StepConsent formValues={values} updateFormField={update} onNext={next} isSaving={false} /> : <StepWorkoutEnv formValues={values} updateFormField={update} onNext={next} onBack={() => {}} isSaving={false} />}
+    {step === "physical" ? <PhysicalComposer values={values} update={update} onAnswer={next} onSkip={() => {}} isSaving={false} /> : step === "consent" ? <ConsentComposer values={values} update={update} onAnswer={next} isSaving={false} /> : <EquipmentComposer values={values} update={update} onAnswer={next} isSaving={false} />}
   </section>;
 }
 function App() {

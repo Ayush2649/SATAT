@@ -88,6 +88,20 @@ export function getStepPosition(
   return { position: idx === -1 ? 1 : idx + 1, total };
 }
 
+/** Whether the user may jump back to `target` to change that answer: only a visible step they have passed. */
+export function canJumpTo(
+  current: CanonicalStep,
+  target: CanonicalStep,
+  values: OnboardingFormValues,
+  isUpdateMode = false
+): boolean {
+  if (current === "step_9_reveal" || target === "step_9_reveal") return false;
+  const steps = getVisibleSteps(values, isUpdateMode);
+  const from = steps.indexOf(current);
+  const to = steps.indexOf(target);
+  return from > 0 && to >= 0 && to < from;
+}
+
 /**
  * Where "I entered the wrong age" (under-18 page) goes: back to the wizard's age step.
  * The under-18 age is never saved (the wizard routes away before any draft save, and

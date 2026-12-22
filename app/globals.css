@@ -3,6 +3,7 @@
 @import "../styles/orbit-halo.css";
 @import "../styles/orbit-chat.css";
 @import "../styles/demo-reel.css";
+@import "../styles/onboarding-chat.css";
 @import "../styles/motion.css";
 @tailwind base;
 @tailwind components;

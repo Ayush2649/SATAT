@@ -10,9 +10,6 @@ describe("onboarding in dark mode", () => {
   it("mint pills and banners become a dark green tint with light text", () => {
     expect(shell).toMatch(/html\.dark \.bg-\\\[\\#B7F0D0\\\],\nhtml\.dark \.bg-\\\[\\#B7F0D0\\\]\\\/80 \{\n  background-color: rgba\(45, 106, 79, 0\.30\) !important;\n  color: #A7F3D0 !important;/);
   });
-  it("eating-style cards use a dark overlay instead of a white one", () => {
-    expect(read("components/onboarding/StepDiet.tsx")).toContain("dark:from-[#141916]/95 dark:via-[#141916]/90 dark:to-[#141916]/75");
-  });
   it("the back button is not a white disc", () => {
     expect(read("app/onboarding/page.tsx")).toContain("bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20");
   });
@@ -24,19 +21,10 @@ describe("onboarding in dark mode", () => {
 });
 
 import { countUpValue } from "@/lib/countUp";
-import { stepSlideDirection } from "@/lib/onboarding/motion";
 
 describe("onboarding motion", () => {
-  it("a later step slides in from the right, an earlier one from the left", () => {
-    expect(stepSlideDirection(2, 3)).toBe(1);
-    expect(stepSlideDirection(3, 2)).toBe(-1);
-    expect(stepSlideDirection(4, 4)).toBe(1);
-  });
-  it("the step container is keyed by step and carries the direction", () => {
-    const page = read("app/onboarding/page.tsx");
-    expect(page).toContain("key={state.currentStep}");
-    expect(page).toContain('className="ob-step w-full flex-1 flex flex-col justify-between"');
-    expect(page).toContain('["--ob-dir" as string]: slideDirRef.current');
+  it("the plan reveal still animates in as its own screen", () => {
+    expect(read("app/onboarding/page.tsx")).toContain('className="ob-step w-full flex-1 flex flex-col justify-between pt-4 pb-5"');
   });
   it("defines the step, section, tick and progress animations, all off under reduced motion", () => {
     for (const k of ["ob-step-in", "ob-rise", "ob-pop", "ob-seg"]) expect(css).toContain(`@keyframes ${k} {`);
