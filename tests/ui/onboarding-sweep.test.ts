@@ -16,8 +16,7 @@ import {
   wrongAgeReturnUrl,
 } from "@/components/onboarding/fieldRules";
 import { resolveBack, under18Url } from "@/components/onboarding/useOnboardingWizard";
-import { StepHealth } from "@/components/onboarding/StepHealth";
-import { StepPhysical } from "@/components/onboarding/StepPhysical";
+import { HealthComposer, PhysicalComposer } from "@/components/onboarding/chat/Composers";
 import { StepReveal } from "@/components/onboarding/StepReveal";
 import type { OnboardingFormValues } from "@/components/onboarding/types";
 
@@ -68,11 +67,10 @@ describe("O4 steppers and range errors", () => {
 
   it("marks an out-of-range height invalid and blocks Continue with a reason", () => {
     const html = renderToStaticMarkup(
-      React.createElement(StepPhysical, {
-        formValues: { ...base, heightCm: 300 },
-        updateFormField: vi.fn(),
-        onNext: vi.fn(),
-        onBack: vi.fn(),
+      React.createElement(PhysicalComposer, {
+        values: { ...base, heightCm: 300 },
+        update: vi.fn(),
+        onAnswer: vi.fn(),
         onSkip: vi.fn(),
         isSaving: false,
       })
@@ -85,11 +83,10 @@ describe("O4 steppers and range errors", () => {
 
   it("uses plain sex options with aria-pressed and no 'Neutral'/'Metabolism' jargon", () => {
     const html = renderToStaticMarkup(
-      React.createElement(StepPhysical, {
-        formValues: { ...base, biologicalSex: "prefer_not_to_say" },
-        updateFormField: vi.fn(),
-        onNext: vi.fn(),
-        onBack: vi.fn(),
+      React.createElement(PhysicalComposer, {
+        values: { ...base, biologicalSex: "prefer_not_to_say" },
+        update: vi.fn(),
+        onAnswer: vi.fn(),
         onSkip: vi.fn(),
         isSaving: false,
       })
@@ -104,25 +101,24 @@ describe("O4 steppers and range errors", () => {
 describe("O3/O5 health step requires an explicit choice", () => {
   const render = (conditions: string[]) =>
     renderToStaticMarkup(
-      React.createElement(StepHealth, {
-        healthConditions: conditions as never,
-        setHealthConditions: vi.fn(),
-        onNext: vi.fn(),
-        onBack: vi.fn(),
+      React.createElement(HealthComposer, {
+        health: conditions as never,
+        setHealth: vi.fn(),
+        onAnswer: vi.fn(),
         isSaving: false,
       })
     );
 
   it("does not pre-tick 'None' and disables Continue with a visible reason", () => {
     const html = render([]);
-    expect(html).not.toContain("checked");
+    expect(html).not.toContain('aria-checked="true"');
     expect(html).toContain('aria-describedby="health-continue-reason"');
     expect(html).toContain('id="health-continue-reason"');
   });
 
   it("enables Continue once the user has chosen", () => {
     const html = render(["none"]);
-    expect(html).toContain("checked");
+    expect(html).toContain('aria-checked="true"');
     expect(html).not.toContain("health-continue-reason");
   });
 
@@ -192,7 +188,7 @@ describe("O10/O15 errors and progress semantics", () => {
     expect(page.match(/\{state\.error && \(/g)).toHaveLength(1);
     expect(page).toContain('role="progressbar"');
     expect(page).toContain("aria-valuenow={position}");
-    expect(read("components/onboarding/StepHealth.tsx")).not.toMatch(/\{error && \(/);
+    expect(read("components/onboarding/chat/Composers.tsx")).not.toMatch(/\{error && \(/);
   });
 });
 

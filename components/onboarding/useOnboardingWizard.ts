@@ -8,6 +8,7 @@ import { composeStarterWorkout } from "@/lib/workouts/composition";
 import type { OnboardingFormValues, OnboardingWizardState } from "./types";
 import type { HealthCondition } from "@/lib/onboarding/validation";
 import { REEL_SEEN_KEY } from "@/lib/onboarding/demoReel";
+import { canJumpTo } from "./fieldRules";
 
 const initialFormValues: OnboardingFormValues = {
   consentGivenAt: null,
@@ -620,6 +621,16 @@ export function useOnboardingWizard({
     performBack();
   }, [performBack]);
 
+  // Tapping an earlier answer in the chat: go straight back to that question.
+  const goToStep = useCallback(
+    (target: CanonicalStep) => {
+      if (busyRef.current) return;
+      if (!canJumpTo(state.currentStep, target, state.formValues, isUpdateMode)) return;
+      setState((prev) => ({ ...prev, currentStep: target, error: null }));
+    },
+    [state.currentStep, state.formValues, isUpdateMode]
+  );
+
   // Phone Back / browser Back: while the wizard is open keep one extra history entry
   // above the page, so Back pops that entry (handled here as "previous step") instead
   // of leaving the funnel. Same idea as lib/useSheet.ts.
@@ -680,6 +691,7 @@ export function useOnboardingWizard({
     handleNext,
     handleBack,
     handleSkip,
+    goToStep,
     handleConfirmUpdate,
     retryLoad,
   };
