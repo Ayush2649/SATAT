@@ -54,17 +54,24 @@ describe("cron sends a reminder only when the thing is not done", () => {
   });
   afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
-  it("skips lunch when lunch is logged today, and reads only that user's meals for their own day", async () => {
+  it("cheers instead of nagging when lunch is logged today, and reads only that user's own day", async () => {
     const queries = fakeDb({
       push_subscriptions: [sub("u1")],
       notificationPrefs: [prefs("u1", { lunchTime: "13:00" })],
       meals: [{ userId: "u1", date: "2026-12-16", mealType: "lunch" }, { userId: "u2", date: "2026-12-16", mealType: "lunch" }],
+      tasks: [{ userId: "u1", status: "pending" }, { userId: "u2", status: "pending" }],
     });
     const body = await run();
-    expect(webpush.sendNotification).not.toHaveBeenCalled();
-    expect(body.sent).toBe(0);
-    expect(body.notNeeded).toBe(1);
-    expect(queries).toEqual([{ col: "meals", filters: { userId: "u1", date: "2026-12-16" } }]);
+    expect(webpush.sendNotification).toHaveBeenCalledTimes(1);
+    expect(sentBodies()[0]).toMatchObject({
+      title: "🥗 Lunch logged, well done!",
+      body: "Keep it up. Still left today: 1 task, your workout and dinner.",
+      url: "/dashboard",
+    });
+    expect(body.sent).toBe(1);
+    expect(body.cheered).toBe(1);
+    expect(queries.every((q) => q.filters.userId === "u1")).toBe(true);
+    expect(queries).toContainEqual({ col: "meals", filters: { userId: "u1", date: "2026-12-16" } });
   });
 
   it("sends lunch when only breakfast is logged, or when the lunch was logged yesterday", async () => {
@@ -78,17 +85,18 @@ describe("cron sends a reminder only when the thing is not done", () => {
     expect(sentBodies()[0].url).toBe("/dashboard/diet");
   });
 
-  it("skips the workout reminder when a session is dated today", async () => {
+  it("cheers the workout instead of reminding when a session is dated today", async () => {
     fakeDb({
       push_subscriptions: [sub("u1")],
       notificationPrefs: [prefs("u1", { workoutTime: "13:00", lunchTime: "09:00" })],
       workouts: [{ userId: "u1", date: "2026-12-16", status: "in-progress" }],
     });
     await run();
-    expect(webpush.sendNotification).not.toHaveBeenCalled();
+    expect(webpush.sendNotification).toHaveBeenCalledTimes(1);
+    expect(sentBodies()[0].title).toBe("💪 Workout done!");
   });
 
-  it("task reminder: silent with nothing due, otherwise says how many, on every device", async () => {
+  it("task reminder: says how many on every device, and cheers a user with nothing due", async () => {
     fakeDb({
       push_subscriptions: [sub("u1", 1), sub("u1", 2), sub("u2")],
       notificationPrefs: [prefs("u1", { taskReminderTime: "13:00", lunchTime: "09:00" }), prefs("u2", { taskReminderTime: "13:00", lunchTime: "09:00" })],
@@ -99,8 +107,9 @@ describe("cron sends a reminder only when the thing is not done", () => {
       ],
     });
     await run();
-    expect(webpush.sendNotification).toHaveBeenCalledTimes(2);
-    for (const b of sentBodies()) expect(b.body).toBe("You have 2 tasks pending. Knock them out before bed.");
+    expect(webpush.sendNotification).toHaveBeenCalledTimes(3);
+    expect(sentBodies().filter((b) => b.body === "You have 2 tasks pending. Knock them out before bed.")).toHaveLength(2);
+    expect(sentBodies().filter((b) => b.title === "✅ Tasks all clear!")).toHaveLength(1);
   });
 
   it("ignores saved off switches: a user who turned meals off still gets the lunch reminder", async () => {
@@ -129,8 +138,8 @@ describe("cron sends a reminder only when the thing is not done", () => {
       meals: [{ userId: "u1", date: "2026-12-15", mealType: "dinner" }],
     });
     await run();
-    expect(queries[0].filters.date).toBe("2026-12-15");
-    expect(webpush.sendNotification).not.toHaveBeenCalled();
+    expect(queries.find((q) => q.col === "meals")!.filters.date).toBe("2026-12-15");
+    expect(sentBodies().map((b) => b.title)).toEqual(["🍽️ Dinner logged!"]);
   });
 });
 
@@ -169,5 +178,69 @@ describe("cron run stays on the minute it started in, and one user cannot stop a
     const body = await run();
     expect(body.ok).toBe(true);
     expect(webpush.sendNotification).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("cron catches up on late or missed scheduler calls", () => {
+  const AT = (iso: string) => { vi.setSystemTime(new Date(iso)); };
+  const subSent = (userId: string, lastSent: Record<string, string>) => ({
+    id: `sub-${userId}-1`,
+    data: () => ({ userId, lastSent, subscription: { endpoint: `https://fcm.googleapis.com/fcm/send/${userId}-1`, keys: { p256dh: "k", auth: "a" } } }),
+  });
+  const lunchSent = () => sentBodies().filter((b) => b.url === "/dashboard/diet").length;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    process.env.CRON_SECRET = "s3cret";
+    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = "pub";
+    process.env.VAPID_PRIVATE_KEY = "priv";
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+
+  it("a call 10 minutes late still sends the reminder that was due", async () => {
+    AT("2026-12-16T07:30:00Z"); // 13:00 India
+    fakeDb({ push_subscriptions: [sub("u1")], notificationPrefs: [prefs("u1", { lunchTime: "12:50" })] });
+    const body = await run();
+    expect(lunchSent()).toBe(1);
+    expect(body.sent).toBe(1);
+  });
+
+  it("does not send a reminder older than the catch-up window", async () => {
+    AT("2026-12-16T07:30:00Z");
+    fakeDb({ push_subscriptions: [sub("u1")], notificationPrefs: [prefs("u1", { lunchTime: "12:40" })] });
+    await run();
+    expect(lunchSent()).toBe(0);
+  });
+
+  it("sends each reminder once: later calls in the window skip it", async () => {
+    AT("2026-12-16T07:30:00Z");
+    // Sent at 12:51 India for the 12:50 lunch.
+    fakeDb({ push_subscriptions: [subSent("u1", { lunch: "2026-12-16T07:21" })], notificationPrefs: [prefs("u1", { lunchTime: "12:50" })] });
+    const body = await run();
+    expect(lunchSent()).toBe(0);
+    expect(body.skipped).toBe(1);
+  });
+
+  it("yesterday's send does not block today's reminder", async () => {
+    AT("2026-12-16T07:30:00Z");
+    fakeDb({ push_subscriptions: [subSent("u1", { lunch: "2026-12-15T07:21" })], notificationPrefs: [prefs("u1", { lunchTime: "12:50" })] });
+    await run();
+    expect(lunchSent()).toBe(1);
+  });
+
+  it("a reminder just before midnight is caught up just after midnight", async () => {
+    AT("2026-12-16T18:35:00Z"); // 00:05 on the 17th in India
+    fakeDb({ push_subscriptions: [sub("u1")], notificationPrefs: [prefs("u1", { dinnerTime: "23:55" })] });
+    await run();
+    expect(lunchSent()).toBe(1);
+  });
+
+  it("a reminder set for later today is not sent early", async () => {
+    AT("2026-12-16T07:30:00Z");
+    fakeDb({ push_subscriptions: [sub("u1")], notificationPrefs: [prefs("u1", { lunchTime: "13:05" })] });
+    await run();
+    expect(lunchSent()).toBe(0);
   });
 });
