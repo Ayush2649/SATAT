@@ -348,7 +348,7 @@ describe("Consent & Completion Contract (§5 Fix)", () => {
       trainingExperience: "beginner",
       dietaryPattern: "anything",
       foodAvoidances: [],
-      heardFrom: null,
+      heardFrom: null, setupRating: null,
     };
 
     const healthConditions: HealthCondition[] = ["none"];
@@ -406,7 +406,7 @@ describe("Consent & Completion Contract (§5 Fix)", () => {
       equipmentAccess: null,
       dietaryPattern: "anything",
       foodAvoidances: [],
-      heardFrom: null,
+      heardFrom: null, setupRating: null,
     };
 
     // Even with adult age entered, Step 0 legal confirmation remains false
@@ -472,7 +472,7 @@ describe("Consent & Completion Contract (§5 Fix)", () => {
       trainingExperience: null,
       dietaryPattern: null,
       foodAvoidances: [],
-      heardFrom: null,
+      heardFrom: null, setupRating: null,
     };
 
     // Step 1: User selects focus goal

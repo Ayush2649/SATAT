@@ -13,8 +13,46 @@ import {
   Check,
   Sprout,
   Camera,
+  Share2,
 } from "lucide-react";
 import type { OnboardingFormValues } from "./types";
+
+/** People who gave setup 4 or 5 stars get a Share SATAT button on their first plan screen. */
+export const shouldOfferShare = (v: OnboardingFormValues, isUpdateMode: boolean) =>
+  !isUpdateMode && typeof v.setupRating === "number" && v.setupRating >= 4;
+
+const SHARE_TEXT = "I just set up my plan on SATAT: meals, workouts and habits in one calm app. Try it:";
+
+/** The phone's share sheet where there is one; otherwise copies the link. */
+function ShareButton() {
+  const [note, setNote] = useState<string | null>(null);
+  const share = async () => {
+    const url = window.location.origin;
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share({ title: "SATAT", text: SHARE_TEXT, url });
+        return;
+      }
+      await navigator.clipboard.writeText(`${SHARE_TEXT} ${url}`);
+      setNote("Link copied. Paste it anywhere to share.");
+    } catch (err) {
+      // Closing the share sheet is not an error worth showing.
+      if ((err as Error)?.name !== "AbortError") setNote("Couldn't open sharing. Copy satat's address from your browser instead.");
+    }
+  };
+  return (
+    <div className="mt-2.5">
+      <button type="button" onClick={share}
+        className="w-full py-3.5 px-6 rounded-full border border-stone-300 bg-white text-[#1C1917] font-bold text-sm flex items-center justify-center gap-2 cursor-pointer press whitespace-nowrap">
+        <Share2 className="w-4 h-4" aria-hidden="true" />
+        <span>Share SATAT</span>
+      </button>
+      <p className="mt-1.5 text-center text-xs text-[#57534E]" aria-live="polite">
+        {note ?? "Glad you enjoyed it! Know someone who'd like it too?"}
+      </p>
+    </div>
+  );
+}
 
 interface StepRevealProps {
   formValues: OnboardingFormValues;
@@ -336,6 +374,7 @@ export function StepReveal({
             <ArrowRight className="w-4 h-4" />
           </button>
         )}
+        {shouldOfferShare(formValues, isUpdateMode) && <ShareButton />}
       </div>
     </div>
   );

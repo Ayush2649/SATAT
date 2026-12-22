@@ -101,6 +101,22 @@ export function sourceSummary(v: OnboardingFormValues): string {
   return SOURCE_CHOICES.find((c) => c.id === v.heardFrom)?.summary ?? SKIPPED;
 }
 
+/** "How's this going so far?", asked right after the workouts question on first setup. */
+export function ratingLines(): { lines: string[]; mood: OrbitMood } {
+  return { mood: "happy", lines: ["Halfway there!", "How's this going so far?"] };
+}
+
+export function ratingSummary(v: OnboardingFormValues): string {
+  const n = v.setupRating;
+  return n && n >= 1 && n <= 5 ? `${n} out of 5 stars` : SKIPPED;
+}
+
+/** Orbit's reply to the stars, said at the start of the next question. */
+function ratingReaction(v: OnboardingFormValues, isUpdateMode?: boolean): string | null {
+  if (isUpdateMode || !v.setupRating) return null;
+  return v.setupRating >= 4 ? "Glad you're enjoying it!" : "Thanks for telling me. I'll keep the rest quick.";
+}
+
 const labelOf = <T extends { id: string; label: string }>(list: readonly T[], id: unknown) =>
   list.find((c) => c.id === id)?.label ?? null;
 
@@ -161,11 +177,13 @@ export function orbitLines(
     case "step_5_workout_rhythm":
       return { mood: "happy", lines: ["Got it. Should I plan workouts for you too?"] };
     case "step_6_workout_env":
-      return { mood: "listening", lines: ["Where will you train?"] };
+      return { mood: "listening", lines: lead(ratingReaction(v, opts.isUpdateMode), "Where will you train?") };
     case "step_7_diet":
       return {
         mood: "happy",
-        lines: lead(v.includeWorkouts === false ? "No problem, we can add workouts any time." : "Your training's sorted.", "Now food. How do you usually eat?"),
+        lines: v.includeWorkouts === false
+          ? lead(ratingReaction(v, opts.isUpdateMode), "No problem, we can add workouts any time.", "Now food. How do you usually eat?")
+          : lead("Your training's sorted.", "Now food. How do you usually eat?"),
       };
     case "step_8_health":
       return { mood: "encouraging", lines: ["Last one, and it stays private.", "Do any of these apply? I'll keep your plan safe around them."] };

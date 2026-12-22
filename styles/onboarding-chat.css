@@ -65,6 +65,16 @@
 .obc-stack { display: flex; flex-direction: column; gap: 12px; }
 .obc-group { display: flex; flex-direction: column; gap: 7px; }
 .obc-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); }
+/* "How's this going?" stars */
+.obc-stars { display: flex; justify-content: center; gap: 6px; padding: 4px 0; }
+.obc-star { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; color: var(--text-3); background: transparent; transition: color .15s ease, transform .15s ease; }
+.obc-star svg { width: 34px; height: 34px; stroke-width: 1.6; }
+.obc-star[data-on="true"] { color: #F5B83D; }
+.obc-star[data-on="true"] svg { fill: currentColor; }
+.obc-star:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (hover: hover) { .obc-star:hover { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .obc-star, .obc-star:hover { transition: none; transform: none; } }
+
 .obc-chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .obc-chips--big .obc-chip { flex: 1; min-height: 52px; font-size: 15px; }
 

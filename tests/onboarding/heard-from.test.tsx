@@ -17,7 +17,7 @@ const blank: OnboardingFormValues = {
   focusGoal: null, heightCm: null, weightKg: null, age: null, biologicalSex: null,
   targetWeightKg: null, paceTier: null, activityLevel: null,
   includeWorkouts: null, workoutDaysPerWeek: null, availableTrainingTimeMinutes: null, preferredTrainingWindow: null,
-  equipmentAccess: null, trainingExperience: null, dietaryPattern: null, foodAvoidances: [], heardFrom: null,
+  equipmentAccess: null, trainingExperience: null, dietaryPattern: null, foodAvoidances: [], heardFrom: null, setupRating: null,
 };
 const v = (o: Partial<OnboardingFormValues>) => ({ ...blank, ...o });
 

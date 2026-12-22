@@ -5,21 +5,23 @@ import { Pencil } from "lucide-react";
 import type { CanonicalStep } from "@/lib/onboarding/constants";
 import type { HealthCondition } from "@/lib/onboarding/validation";
 import { OrbitMark } from "@/components/orbit/OrbitMark";
-import { answerSummary, orbitLines, sourceLines, sourceSummary } from "@/lib/onboarding/chatScript";
+import { answerSummary, orbitLines, ratingLines, ratingSummary, sourceLines, sourceSummary } from "@/lib/onboarding/chatScript";
 import type { OnboardingFormValues } from "../types";
 import { getVisibleSteps } from "../fieldRules";
 import {
   ActivityComposer, ConsentComposer, DietComposer, EquipmentComposer, FocusComposer,
-  HealthComposer, PaceComposer, PhysicalComposer, RhythmComposer, SourceComposer,
+  HealthComposer, PaceComposer, PhysicalComposer, RatingComposer, RhythmComposer, SourceComposer,
 } from "./Composers";
 
 /** How long Orbit "types" before a new question appears. */
 const TYPING_MS = 750;
 
+type FollowUp = "source" | "rating";
+
 function OrbitSays({ step, values, isUpdateMode, current }: {
-  step: CanonicalStep | "source"; values: OnboardingFormValues; isUpdateMode: boolean; current: boolean;
+  step: CanonicalStep | FollowUp; values: OnboardingFormValues; isUpdateMode: boolean; current: boolean;
 }) {
-  const { lines, mood } = step === "source" ? sourceLines() : orbitLines(step, values, { isUpdateMode });
+  const { lines, mood } = step === "source" ? sourceLines() : step === "rating" ? ratingLines() : orbitLines(step, values, { isUpdateMode });
   return (
     <div className={`obc-row${current ? " obc-row--current" : ""}`}>
       <span className="obc-avatar" aria-hidden="true">
@@ -46,11 +48,20 @@ function Answer({ text, onClick }: { text: string; onClick: () => void }) {
   );
 }
 
-/** "Where did you hear about us?" is asked once, after the goal, on first setup only. */
-const asksSource = (isUpdateMode: boolean) => !isUpdateMode;
+/**
+ * Quick extra questions asked straight after a step, on first setup only:
+ * "Where did you hear about SATAT?" after the goal, "How's this going?" after workouts.
+ * The step's answer is held until the follow-up is answered or skipped, then both save together.
+ */
+const FOLLOW_UPS: Partial<Record<CanonicalStep, FollowUp>> = {
+  step_1_focus: "source",
+  step_5_workout_rhythm: "rating",
+};
+const followUpFor = (step: CanonicalStep, isUpdateMode: boolean): FollowUp | null => (isUpdateMode ? null : FOLLOW_UPS[step] ?? null);
+const followUpSummary = (f: FollowUp, values: OnboardingFormValues) => (f === "source" ? sourceSummary(values) : ratingSummary(values));
 
 /** The conversation so far: every answered question, then Orbit's current one. */
-export function OnboardingThread({ currentStep, values, health, isUpdateMode, typing, onJump, askingSource = false }: {
+export function OnboardingThread({ currentStep, values, health, isUpdateMode, typing, onJump, askingSource = false, askingRating = false }: {
   currentStep: CanonicalStep;
   values: OnboardingFormValues;
   health: HealthCondition[];
@@ -59,24 +70,28 @@ export function OnboardingThread({ currentStep, values, health, isUpdateMode, ty
   onJump: (step: CanonicalStep) => void;
   /** The goal is answered and Orbit is now asking where they heard about SATAT. */
   askingSource?: boolean;
+  /** The workouts question is answered and Orbit is now asking for stars. */
+  askingRating?: boolean;
 }) {
+  const asking: FollowUp | null = askingSource ? "source" : askingRating ? "rating" : null;
   const steps = getVisibleSteps(values, isUpdateMode);
   const idx = steps.indexOf(currentStep);
   const past = idx > 0 ? steps.slice(0, idx) : [];
-  if (askingSource) past.push(currentStep);
+  if (asking) past.push(currentStep);
 
   return (
     <div className="obc-thread" role="log" aria-live="polite" aria-label="Setup chat with Orbit">
       {past.map((step) => {
         const summary = answerSummary(step, values, health);
+        const follow = followUpFor(step, isUpdateMode);
         return (
           <div key={step} className="obc-turn">
             <OrbitSays step={step} values={values} isUpdateMode={isUpdateMode} current={false} />
             <Answer text={summary} onClick={() => onJump(step)} />
-            {step === "step_1_focus" && asksSource(isUpdateMode) && !askingSource && (
+            {follow && !(asking && step === currentStep) && (
               <>
-                <OrbitSays step="source" values={values} isUpdateMode={isUpdateMode} current={false} />
-                <Answer text={sourceSummary(values)} onClick={() => onJump("step_1_focus")} />
+                <OrbitSays step={follow} values={values} isUpdateMode={isUpdateMode} current={false} />
+                <Answer text={followUpSummary(follow, values)} onClick={() => onJump(step)} />
               </>
             )}
           </div>
@@ -88,7 +103,7 @@ export function OnboardingThread({ currentStep, values, health, isUpdateMode, ty
           <div className="obc-bubble obc-typing" aria-label="Orbit is typing"><i /><i /><i /></div>
         </div>
       ) : (
-        <OrbitSays key={askingSource ? "source" : currentStep} step={askingSource ? "source" : currentStep} values={values} isUpdateMode={isUpdateMode} current />
+        <OrbitSays key={asking ?? currentStep} step={asking ?? currentStep} values={values} isUpdateMode={isUpdateMode} current />
       )}
     </div>
   );
@@ -117,9 +132,10 @@ function prefersReducedMotion() {
 export function OnboardingChat(props: OnboardingChatProps) {
   const { currentStep, values, health, isUpdateMode, isSaving, error, update, setHealth, onAnswer, onSkip, onJump } = props;
   const [typing, setTyping] = useState(false);
-  // The goal answer, held while Orbit asks where they heard about SATAT; both are saved together.
-  const [pendingGoal, setPendingGoal] = useState<Partial<OnboardingFormValues> | null>(null);
-  const askingSource = currentStep === "step_1_focus" && pendingGoal !== null;
+  // A step's answer, held while Orbit asks that step's follow-up; both are saved together.
+  const [pending, setPending] = useState<{ step: CanonicalStep; overrides: Partial<OnboardingFormValues> } | null>(null);
+  const followUp = followUpFor(currentStep, isUpdateMode);
+  const asking: FollowUp | null = followUp && pending?.step === currentStep ? followUp : null;
   const firstRef = useRef(true);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -130,31 +146,43 @@ export function OnboardingChat(props: OnboardingChatProps) {
     setTyping(true);
     const t = window.setTimeout(() => setTyping(false), TYPING_MS);
     return () => window.clearTimeout(t);
-  }, [currentStep, askingSource]);
+  }, [currentStep, asking]);
 
-  // Leaving the goal question (Back, or a jump) drops a half-finished goal + source pair.
-  useEffect(() => { if (currentStep !== "step_1_focus") setPendingGoal(null); }, [currentStep]);
+  // Leaving the step (Back, or a jump) drops a half-finished answer + follow-up pair.
+  useEffect(() => { setPending((p) => (p && p.step !== currentStep ? null : p)); }, [currentStep]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end", behavior: prefersReducedMotion() ? "auto" : "smooth" });
-  }, [currentStep, typing, askingSource]);
+  }, [currentStep, typing, asking]);
 
-  const base = { values, update, onAnswer, isSaving };
+  // With a follow-up, a step's answer is shown in the thread and held instead of saved.
+  const hold = (o?: Partial<OnboardingFormValues>) => {
+    const overrides = o ?? {};
+    for (const [k, val] of Object.entries(overrides)) update(k as keyof OnboardingFormValues, val as never);
+    setPending({ step: currentStep, overrides });
+  };
+  const held = pending?.overrides ?? {};
+  // Tapping the held answer while its follow-up shows reopens that question.
+  const jump = (step: CanonicalStep) => (step === currentStep ? setPending(null) : onJump(step));
+  const base = { values, update, onAnswer: followUp ? hold : onAnswer, isSaving };
   const composer = (() => {
+    if (asking === "source") {
+      return (
+        <SourceComposer values={values} isSaving={isSaving}
+          onPick={(heardFrom) => { update("heardFrom", heardFrom); onAnswer({ ...held, heardFrom }); }}
+          onSkip={() => onAnswer({ ...held })} />
+      );
+    }
+    if (asking === "rating") {
+      return (
+        <RatingComposer values={values} isSaving={isSaving}
+          onPick={(setupRating) => { update("setupRating", setupRating); onAnswer({ ...held, setupRating }); }}
+          onSkip={() => onAnswer({ ...held })} />
+      );
+    }
     switch (currentStep) {
       case "step_0_consent": return <ConsentComposer {...base} />;
-      case "step_1_focus":
-        if (!asksSource(isUpdateMode)) return <FocusComposer {...base} />;
-        return askingSource ? (
-          <SourceComposer values={values} isSaving={isSaving}
-            onPick={(heardFrom) => { update("heardFrom", heardFrom); onAnswer({ ...pendingGoal, heardFrom }); }}
-            onSkip={() => onAnswer({ ...pendingGoal })} />
-        ) : (
-          <FocusComposer {...base} onAnswer={(o) => {
-            if (o?.focusGoal) update("focusGoal", o.focusGoal);
-            setPendingGoal(o ?? {});
-          }} />
-        );
+      case "step_1_focus": return <FocusComposer {...base} />;
       case "step_2_physical": return <PhysicalComposer {...base} onSkip={onSkip} />;
       case "step_3_pace": return <PaceComposer {...base} onSkip={onSkip} />;
       case "step_4_activity": return <ActivityComposer {...base} onSkip={onSkip} />;
@@ -168,14 +196,14 @@ export function OnboardingChat(props: OnboardingChatProps) {
 
   return (
     <div className="obc-chat">
-      <OnboardingThread currentStep={currentStep} values={values} health={health} isUpdateMode={isUpdateMode} typing={typing} onJump={onJump} askingSource={askingSource} />
+      <OnboardingThread currentStep={currentStep} values={values} health={health} isUpdateMode={isUpdateMode} typing={typing} onJump={jump} askingSource={asking === "source"} askingRating={asking === "rating"} />
       <div ref={endRef} className="obc-end" />
       <div className="obc-dock">
         {error && (
           <div role="alert" className="obc-error">{error}</div>
         )}
         {!typing && composer && (
-          <div key={askingSource ? "source" : currentStep} className="obc-card obc-rise">{composer}</div>
+          <div key={asking ?? currentStep} className="obc-card obc-rise">{composer}</div>
         )}
       </div>
     </div>

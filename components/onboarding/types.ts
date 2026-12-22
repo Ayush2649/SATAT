@@ -53,6 +53,9 @@ export interface OnboardingFormValues {
 
   // Where they heard about SATAT (optional)
   heardFrom: HeardFrom | null;
+
+  // "How's this going so far?" 1-5 stars (optional)
+  setupRating: number | null;
 }
 
 export interface OnboardingWizardState {
