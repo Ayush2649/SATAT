@@ -24,3 +24,10 @@ describe("your last answer stays visible above the new question", () => {
     expect(chat).toMatch(/\}, \[currentStep, typing, asking, dockHeight, revealed\]\);/);
   });
 });
+
+describe("the plan reveal opens at its top", () => {
+  it("scrolls to the top when the chat gives way to the reveal", () => {
+    const src = fs.readFileSync("app/onboarding/page.tsx", "utf8");
+    expect(src).toMatch(/useEffect\(\(\) => \{\s*if \(isReveal\) window\.scrollTo\(\{ top: 0, behavior: "auto" \}\);\s*\}, \[isReveal\]\);/);
+  });
+});

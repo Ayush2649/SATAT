@@ -164,3 +164,33 @@ describe("swipe", () => {
     expect(swipeDirection(-70, 60)).toBe(0);
   });
 });
+
+describe("the reel fits the space it is given", () => {
+  it("lays out at 390px wide and scales to fit, never cropping the height it needs", async () => {
+    const { fitReel, REEL_DESIGN_W, REEL_MIN_H } = await import("@/lib/onboarding/demoReel");
+    expect(REEL_DESIGN_W).toBe(390);
+    // A standard phone: drawn at its own size.
+    expect(fitReel(390, 844)).toEqual({ scale: 1, width: 390, height: 844 });
+    // A small phone is width-bound: everything shrinks together, nothing is cut.
+    const se = fitReel(320, 568);
+    expect(se.scale).toBeCloseTo(Math.min(320 / 390, 568 / REEL_MIN_H), 5);
+    expect(se.width * se.scale).toBeCloseTo(320, 5);
+    expect(se.height * se.scale).toBeCloseTo(568, 5);
+    expect(se.height).toBeGreaterThanOrEqual(REEL_MIN_H - 1e-9);
+    expect(se.width).toBeGreaterThanOrEqual(REEL_DESIGN_W - 1e-9);
+    // A short, wide window is height-bound.
+    const short = fitReel(1000, 500);
+    expect(short.scale).toBeCloseTo(500 / REEL_MIN_H, 5);
+    // Big screens grow it a little, not without limit.
+    expect(fitReel(2000, 2000).scale).toBe(1.2);
+    // A zero-size box (not laid out yet) never divides by zero.
+    expect(fitReel(0, 0)).toEqual({ scale: 1, width: 390, height: REEL_MIN_H });
+  });
+
+  it("draws every scene inside a canvas scaled to the dialog", () => {
+    const src = fs.readFileSync("components/ui/ProductTour.tsx", "utf8");
+    expect(src).toContain('className="reel-canvas');
+    expect(src).toMatch(/transform: `scale\(\$\{fit\.scale\}\)`/);
+    expect(src).toContain("new ResizeObserver");
+  });
+});

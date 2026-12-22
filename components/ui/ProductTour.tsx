@@ -1,11 +1,11 @@
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowRight, Check, CheckSquare, Droplets, Dumbbell, Footprints, Moon, RotateCcw, Sparkles, Trophy, TrendingUp, Utensils, Volume2, VolumeX, Zap,
 } from "lucide-react";
 import { OrbitMark } from "@/components/orbit/OrbitMark";
 import { useReducedMotion } from "@/lib/useReducedMotion";
-import { REEL_PACE, REEL_SCENES, REEL_SEEN_KEY, reelCuesBetween, reelPosition, sceneStartMs, type ReelScene } from "@/lib/onboarding/demoReel";
+import { REEL_PACE, REEL_SCENES, REEL_SEEN_KEY, fitReel, reelCuesBetween, reelPosition, sceneStartMs, type ReelScene } from "@/lib/onboarding/demoReel";
 import { createReelSound, reelSoundOn, saveReelSoundOn, type ReelSound } from "@/lib/onboarding/reelSound";
 
 const TOUR_KEYS = [REEL_SEEN_KEY];
@@ -49,6 +49,22 @@ export function DemoReel({ onClose }: { onClose: () => void }) {
   const elapsed = useRef(0);
   const fills = useRef<(HTMLSpanElement | null)[]>([]);
   const dialogRef = useRef<HTMLDivElement>(null);
+  // The reel is laid out at a phone's width and scaled as a whole to the space it gets,
+  // so a small phone or a short window shrinks it evenly instead of cropping or overlapping.
+  const [fit, setFit] = useState(() => fitReel(0, 0));
+  useLayoutEffect(() => {
+    const el = dialogRef.current;
+    if (!el) return;
+    const measure = () => {
+      const next = fitReel(el.clientWidth, el.clientHeight);
+      setFit((f) => (f.scale === next.scale && f.width === next.width && f.height === next.height ? f : next));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   // Sound: on unless muted on this device. Audio starts on the first tap if the browser held it back.
   const [soundOn, setSoundOn] = useState(true);
   const soundOnRef = useRef(true);
@@ -169,6 +185,8 @@ export function DemoReel({ onClose }: { onClose: () => void }) {
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="SATAT in 30 seconds" onPointerDownCapture={unlockSound} onKeyDownCapture={unlockSound}
         className="reel relative isolate flex flex-col w-full h-[100dvh] sm:h-[min(800px,calc(100dvh-2rem))] sm:max-w-[420px] sm:rounded-[36px] overflow-hidden"
         data-theme={finished ? "finale" : scene.id} data-paused={paused ? "true" : "false"}>
+        <div className="reel-canvas absolute left-0 top-0 flex flex-col"
+          style={{ width: fit.width, height: fit.height, transform: `scale(${fit.scale})`, transformOrigin: "0 0" }}>
 
         <div className="relative px-4 pt-[max(14px,env(safe-area-inset-top))]">
           <div className="flex gap-1.5" aria-hidden="true">
@@ -214,6 +232,7 @@ export function DemoReel({ onClose }: { onClose: () => void }) {
             <button type="button" onClick={next} className="reel-cta whitespace-nowrap min-h-11 px-5 text-sm">Next<ArrowRight className="w-3.5 h-3.5" /></button>
           </div>}
         </>}
+        </div>
       </div>
     </div>
   );

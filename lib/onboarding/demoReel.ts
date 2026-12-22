@@ -82,3 +82,21 @@ export function reelPosition(elapsedMs: number): { index: number; progress: numb
   }
   return { index: last, progress: 1, done: true };
 }
+
+/** The reel is laid out once, at a phone's width, and scaled as a whole to fit its box. */
+export const REEL_DESIGN_W = 390;
+/** The height every scene needs at that width; shorter boxes scale the reel down instead of cropping it. */
+export const REEL_MIN_H = 770;
+/** Largest scale on big screens, so the reel grows a little but never becomes a poster. */
+const REEL_MAX_SCALE = 1.2;
+
+/**
+ * How to fit the reel into a box `boxW` × `boxH` (CSS px): lay it out at `width` × `height`,
+ * then scale by `scale`. The layout is never narrower than the design width or shorter than
+ * the minimum height, and scaled up it fills the box exactly.
+ */
+export function fitReel(boxW: number, boxH: number): { scale: number; width: number; height: number } {
+  if (!(boxW > 0) || !(boxH > 0)) return { scale: 1, width: REEL_DESIGN_W, height: REEL_MIN_H };
+  const scale = Math.min(boxW / REEL_DESIGN_W, boxH / REEL_MIN_H, REEL_MAX_SCALE);
+  return { scale, width: boxW / scale, height: boxH / scale };
+}
