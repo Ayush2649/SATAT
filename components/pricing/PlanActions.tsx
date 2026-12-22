@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLandingAuth } from "@/hooks/useLandingAuth";
-import type { PricingPlan } from "@/lib/pricing";
+import { BILLING_CHANGED_EVENT, type PricingPlan } from "@/lib/pricing";
 import { formatUntil, type PassId, type ProStatus } from "@/lib/billing/passes";
 import { buyPass } from "@/lib/billing/checkout";
 
@@ -22,9 +22,8 @@ export default function PlanActions({ plan }: { plan: PricingPlan }) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  // Whether payments are open, and what this account already has.
+  // Whether payments are open, and what this account already has (the Free card too, for "Included in Pro").
   useEffect(() => {
-    if (plan.id === "free") return;
     let alive = true;
     fetch("/api/billing/status", { cache: "no-store" })
       .then(r => (r.ok ? r.json() : null))
@@ -70,6 +69,7 @@ export default function PlanActions({ plan }: { plan: PricingPlan }) {
     setWorking(null);
     if (result.outcome === "paid") {
       setBilling(b => ({ signedIn: true, paymentsReady: true, ...b, ...result.status }));
+      window.dispatchEvent(new Event(BILLING_CHANGED_EVENT));
       setDialog({ kind: "done", title: "You're on Pro", body: result.status.proUntil ? `Pro is on until ${formatUntil(result.status.proUntil)}. Thank you for supporting SATAT.` : "Pro is on. Thank you for supporting SATAT." });
     } else if (result.outcome === "error") {
       setError(result.message);
@@ -88,6 +88,7 @@ export default function PlanActions({ plan }: { plan: PricingPlan }) {
         return;
       }
       setBilling(b => ({ signedIn: true, paymentsReady: true, ...b, ...body }));
+      window.dispatchEvent(new Event(BILLING_CHANGED_EVENT));
       setDialog({ kind: "done", title: "Your 7-day trial has started", body: body?.proUntil ? `You have Pro until ${formatUntil(body.proUntil)}. Nothing will be charged; afterwards you can buy a pass or stay on Free.` : "You have Pro for 7 days. Nothing will be charged." });
     } catch {
       setError("We couldn't start your trial. Please try again.");

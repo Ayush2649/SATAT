@@ -28,26 +28,48 @@ export const PRICING_PLANS: PricingPlan[] = [
     note: `${MONTHLY_LIMITS.free.scan} meal scans and ${MONTHLY_LIMITS.free.orbit} Orbit messages a month`,
   },
   {
-    id: "pro",
-    name: "Pro",
-    tagline: "For logging every day with AI",
-    price: inr(PRO_MONTHLY_INR),
-    period: "a month",
-    note: "30 days of Pro. No auto-renewal",
-    badge: "Most popular",
-    featured: true,
-  },
-  {
     id: "pro-yearly",
     name: "Pro Yearly",
     tagline: "Everything in Pro, paid once a year",
     price: inr(PRO_YEARLY_INR),
     period: "a year",
-    note: `${inr(Math.floor(PRO_YEARLY_INR / 12))} a month, billed yearly`,
+    note: `${inr(Math.floor(PRO_YEARLY_INR / 12))} a month, billed yearly. 2 months free`,
     strikePrice: inr(PRO_MONTHLY_INR * 12),
-    badge: "2 months free",
+    badge: "Best value",
+    featured: true,
+  },
+  {
+    id: "pro",
+    name: "Pro Monthly",
+    tagline: "For logging every day with AI",
+    price: inr(PRO_MONTHLY_INR),
+    period: "a month",
+    note: "30 days of Pro. No auto-renewal",
   },
 ];
+
+/** "Try Pro free for 7 days" is offered once per device when someone leaves /pricing without buying. */
+export const TRIAL_OFFER_SEEN_KEY = "satat_trial_offer_v1";
+/** PlanActions fires this after a purchase or trial, so the leave offer stands down. */
+export const BILLING_CHANGED_EVENT = "satat:billing-changed";
+
+export type OfferBilling = { signedIn: boolean; paymentsReady: boolean; trialAvailable?: boolean; plan?: "free" | "pro" };
+
+export function shouldOfferTrial(b: OfferBilling | null, seen: boolean): boolean {
+  return !!b && !seen && b.signedIn && b.paymentsReady && b.trialAvailable === true && b.plan !== "pro";
+}
+
+/** A click on this link takes the person off /pricing in this tab. */
+export function leavesPricing(href: string, origin: string, target: string): boolean {
+  if (target && target !== "_self") return false;
+  if (href.startsWith("#")) return false;
+  try {
+    const url = new URL(href, origin + "/pricing");
+    return url.origin === origin && url.pathname !== "/pricing";
+  } catch {
+    return false;
+  }
+}
 
 export interface ComparisonRow {
   label: string;
@@ -73,7 +95,7 @@ const all = (v: string): [string, string, string] => [v, v, v];
 export const COMPARISON: ComparisonGroup[] = [
   {
     group: "Price",
-    rows: [{ label: "You pay", values: [inr(0), `${inr(PRO_MONTHLY_INR)} a month`, `${inr(PRO_YEARLY_INR)} a year`] }],
+    rows: [{ label: "You pay", values: [inr(0), `${inr(PRO_YEARLY_INR)} a year`, `${inr(PRO_MONTHLY_INR)} a month`] }],
   },
   {
     group: "Logging",

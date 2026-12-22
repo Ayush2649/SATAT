@@ -9,7 +9,7 @@ import type { HealthCondition } from "@/lib/onboarding/validation";
 import type { OnboardingFormValues } from "../types";
 import { AGE_RANGE, HEIGHT_RANGE_CM, WEIGHT_RANGE_KG, heightRangeError, weightRangeError } from "../fieldRules";
 import {
-  ACTIVITY_CHOICES, AVOIDANCE_CHOICES, DAY_CHOICES, DIET_CHOICES, EQUIPMENT_CHOICES, EXPERIENCE_CHOICES,
+  SOURCE_CHOICES, ACTIVITY_CHOICES, AVOIDANCE_CHOICES, DAY_CHOICES, DIET_CHOICES, EQUIPMENT_CHOICES, EXPERIENCE_CHOICES,
   FOCUS_CHOICES, HEALTH_CHOICES, PACE_CHOICES, SEX_CHOICES, TIME_CHOICES, WINDOW_CHOICES,
 } from "@/lib/onboarding/chatScript";
 
@@ -130,6 +130,21 @@ export function FocusComposer({ values, onAnswer, isSaving }: BaseProps) {
     <OptionList label="Your goal" disabled={isSaving} selected={values.focusGoal}
       options={[...FOCUS_CHOICES]}
       onPick={(id) => onAnswer({ focusGoal: id as OnboardingFormValues["focusGoal"] })} />
+  );
+}
+
+export function SourceComposer({ values, onPick, onSkip, isSaving }: {
+  values: OnboardingFormValues; onPick: (id: NonNullable<OnboardingFormValues["heardFrom"]>) => void; onSkip: () => void; isSaving: boolean;
+}) {
+  return (
+    <div className="obc-stack">
+      <div role="group" aria-label="Where you heard about SATAT" className="obc-chips">
+        {SOURCE_CHOICES.map((c) => (
+          <Chip key={c.id} pressed={values.heardFrom === c.id} disabled={isSaving} onClick={() => onPick(c.id)}>{c.label}</Chip>
+        ))}
+      </div>
+      <div className="obc-actions obc-actions--end"><Skip onSkip={onSkip} disabled={isSaving} /></div>
+    </div>
   );
 }
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BackToAppLink, PublicPageHeader } from "@/components/PublicPageNav";
 import PricingCards from "@/components/pricing/PricingCards";
 import ComparisonTable from "@/components/pricing/ComparisonTable";
+import TrialExitOffer from "@/components/pricing/TrialExitOffer";
 import { PRICING_FAQ } from "@/lib/pricing";
 
 export const metadata: Metadata = {
@@ -42,6 +43,7 @@ export default function PricingPage() {
           <BackToAppLink />
         </nav>
       </div>
+      <TrialExitOffer />
     </main>
   );
 }

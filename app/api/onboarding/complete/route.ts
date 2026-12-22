@@ -156,6 +156,8 @@ export async function POST(req: NextRequest) {
         preferredTrainingWindow: baseline.preferredTrainingWindow ?? null,
         trainingExperience: baseline.trainingExperience ?? null,
         equipmentAccess: baseline.equipmentAccess ?? null,
+        // Only written when answered, so editing the setup later never wipes it (merge write).
+        ...(baseline.heardFrom ? { heardFrom: baseline.heardFrom } : {}),
       },
       safety: {
         healthSensitivityMode,

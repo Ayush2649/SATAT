@@ -10,14 +10,25 @@ describe("pricing data", () => {
     expect(PRO_MONTHLY_INR).toBe(59);
     expect(PRO_YEARLY_INR).toBe(590);
     expect(PRO_YEARLY_INR).toBe(PRO_MONTHLY_INR * 10);
-    expect(PRICING_PLANS.map(p => p.id)).toEqual(["free", "pro", "pro-yearly"]);
+    expect(PRICING_PLANS.map(p => p.id)).toEqual(["free", "pro-yearly", "pro"]);
     expect(plan("free").price).toBe("₹0");
     expect(plan("pro").price).toBe("₹59");
     const yearly = plan("pro-yearly");
     expect(yearly.price).toBe("₹590");
     expect(yearly.note).toContain("₹49");
     expect(yearly.strikePrice).toBe("₹708");
-    expect(yearly.badge).toBe("2 months free");
+    expect(yearly.badge).toBe("Best value");
+    expect(yearly.featured).toBe(true);
+    expect(yearly.note).toContain("2 months free");
+    expect(plan("pro").name).toBe("Pro Monthly");
+    expect(plan("pro").badge).toBeUndefined();
+    expect(plan("pro").featured).toBeFalsy();
+    expect(PRICING_PLANS.filter(p => p.featured)).toHaveLength(1);
+  });
+
+  it("the comparison columns follow the card order", () => {
+    const price = COMPARISON.find(g => g.group === "Price")!.rows[0].values;
+    expect(price).toEqual(["₹0", "₹590 a year", "₹59 a month"]);
   });
 
   it("the page and the server use the same limits", () => {

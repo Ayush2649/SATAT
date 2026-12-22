@@ -23,6 +23,7 @@ export function PublicPageHeader() {
     <div className="flex items-center gap-2">
       <button
         type="button"
+        data-leaves-page
         onClick={() => goBack(home)}
         className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-[#44403C] dark:text-[#D6D3CC] transition-colors hover:bg-[#1C1917]/5 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]/40"
       >

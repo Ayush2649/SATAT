@@ -21,7 +21,7 @@ describe("/pricing page", () => {
 
   it("shows the three plans with their prices", () => {
     const html = renderToStaticMarkup(<PricingPage />);
-    for (const s of ["Free", "Pro", "Pro Yearly", "₹0", "₹59", "₹590", "₹708", "2 months free", "₹49 a month, billed yearly"]) expect(html).toContain(s);
+    for (const s of ["Free", "Pro", "Pro Yearly", "₹0", "₹59", "₹590", "₹708", "Best value", "2 months free", "₹49 a month, billed yearly"]) expect(html).toContain(s);
     expect(count(html, "Start 7-day free trial")).toBe(2);
     expect(html).not.toMatch(/offer ends/i);
   });
@@ -42,6 +42,12 @@ describe("/pricing page", () => {
     const html = renderToStaticMarkup(<PricingPage />);
     expect(html).not.toContain("Start free");
     expect(html).toContain("Your current plan");
+  });
+
+  it("the Free card also loads the account status, so Pro members see Included in Pro", () => {
+    const src = read("components/pricing/PlanActions.tsx");
+    expect(src).not.toContain(`if (plan.id === "free") return;`);
+    expect(src).toContain("Included in Pro");
   });
 
   it("Pro buttons open an accessible coming-soon dialog", () => {

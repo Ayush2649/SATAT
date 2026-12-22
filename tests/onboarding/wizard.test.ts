@@ -22,6 +22,7 @@ const baseValues: OnboardingFormValues = {
   trainingExperience: null,
   dietaryPattern: null,
   foodAvoidances: [],
+  heardFrom: null,
 };
 
 describe("Onboarding Wizard Step Navigation & Branching Logic", () => {
