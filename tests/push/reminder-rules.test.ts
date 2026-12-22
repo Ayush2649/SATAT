@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { dateInTz, hourInTz, mealLogged, pendingTaskCount, decideReminder, effectivePrefs } from "@/lib/push/reminderRules";
+import { dateInTz, hourInTz, mealLogged, pendingTaskCount, decideReminder, effectivePrefs, praiseReminder } from "@/lib/push/reminderRules";
 
 const at = (iso: string) => new Date(iso).getTime();
 
@@ -63,6 +63,31 @@ describe("decideReminder", () => {
   it("sends when the day's data could not be read", () => {
     expect(decideReminder("dinner", null).send).toBe(true);
     expect(decideReminder("tasks", null)).toEqual({ send: true });
+  });
+});
+
+describe("praiseReminder: a well-done note with what's left today", () => {
+  const base = { meals: [], workouts: [], tasks: [], today: "2026-12-16", tz: "Asia/Kolkata" };
+  const times = { breakfast: "08:00", lunch: "13:00", dinner: "19:30" };
+  it("lists pending tasks, the workout and later meals that aren't logged", () => {
+    const day = { ...base, meals: [{ mealType: "lunch" }], tasks: [{ status: "pending" }, { status: "pending", dueDate: "2026-12-16" }] };
+    expect(praiseReminder("lunch", day, "13:00", times)).toEqual({
+      title: "🥗 Lunch logged, well done!",
+      body: "Keep it up. Still left today: 2 tasks, your workout and dinner.",
+    });
+  });
+  it("never nags about a meal whose time has passed, or tasks due later", () => {
+    const day = { ...base, meals: [{ mealType: "dinner" }], workouts: [{}], tasks: [{ status: "pending", dueDate: "2026-12-20" }] };
+    expect(praiseReminder("dinner", day, "19:30", times).body).toBe("That's all your meals logged today. You've done everything for today 🙌");
+  });
+  it("uses one task in the singular and one item without a list", () => {
+    const day = { ...base, workouts: [{}], tasks: [{ status: "pending" }] };
+    expect(praiseReminder("workout", day, "20:30", times)).toEqual({ title: "💪 Workout done!", body: "Strong work. Still left today: 1 task." });
+  });
+  it("has a note for every reminder", () => {
+    const done = { ...base, meals: [{ mealType: "breakfast" }, { mealType: "lunch" }, { mealType: "dinner" }], workouts: [{}] };
+    expect(praiseReminder("breakfast", done, "08:00", times).title).toBe("🍳 Breakfast logged, nice!");
+    expect(praiseReminder("tasks", done, "20:00", times)).toEqual({ title: "✅ Tasks all clear!", body: "Nothing pending. You've done everything for today 🙌" });
   });
 });
 

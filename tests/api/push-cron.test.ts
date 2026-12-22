@@ -637,7 +637,7 @@ describe("GET /api/push/cron - Authentication", () => {
       expect(body.sent).toBe(0);
     });
 
-    it("returns counts only in the response JSON: { ok, due, sent, failed, removed, skipped, notNeeded, time }", async () => {
+    it("returns counts only in the response JSON: { ok, due, sent, failed, removed, skipped, cheered, time }", async () => {
       process.env.CRON_SECRET = "super-secret-cron-key-123";
 
       const req = new NextRequest("http://localhost/api/push/cron", {
@@ -649,7 +649,7 @@ describe("GET /api/push/cron - Authentication", () => {
       expect(res.status).toBe(200);
       const body = await res.json();
       expect(Object.keys(body).sort()).toEqual(
-        ["due", "failed", "notNeeded", "ok", "removed", "sent", "skipped", "time"].sort()
+        ["cheered", "due", "failed", "ok", "removed", "sent", "skipped", "time"].sort()
       );
     });
   });

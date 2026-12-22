@@ -5,7 +5,7 @@ import { adminDb } from "@/lib/firebaseAdmin";
 import { getUserKey } from "@/lib/auth/userKey";
 import { validatePushEndpoint } from "@/lib/push/allowlist";
 import type { NotificationPrefs } from "@/types";
-import { dateInTz, decideReminder, effectivePrefs, type DayData, type ReminderKey } from "@/lib/push/reminderRules";
+import { dateInTz, decideReminder, effectivePrefs, praiseReminder, type DayData, type ReminderKey } from "@/lib/push/reminderRules";
 
 function initVapid() {
   const pubKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -35,9 +35,19 @@ function nowHHMM(tz: string, now: Date): string {
   }).format(now);
 }
 
-/** Check if a reminder time matches the minute this run started in, in the user's timezone */
-function matchesNow(time: string, tz: string, now: Date): boolean {
-  return nowHHMM(tz, now) === time;
+/**
+ * A reminder is still sent if the scheduler calls up to this many minutes late or skips
+ * calls, as long as it has not already gone out for that day's time.
+ */
+const CATCH_UP_MINUTES = 15;
+
+/** Minutes since the reminder's most recent "HH:MM" in the user's timezone (0–1439), or null for a bad time. */
+function minutesSince(time: string, tz: string, now: Date): number | null {
+  const m = /^(\d{2}):(\d{2})$/.exec(time ?? "");
+  if (!m) return null;
+  const [h, min] = nowHHMM(tz, now).split(":").map(Number);
+  const nowMin = (h % 24) * 60 + min; // some engines format midnight as "24:00"
+  return (((nowMin - (Number(m[1]) * 60 + Number(m[2]))) % 1440) + 1440) % 1440;
 }
 
 interface StoredSubscriptionDoc {
@@ -147,7 +157,7 @@ export async function GET(req: NextRequest) {
   let failed = 0;
   let removed = 0;
   let skipped = 0;
-  let notNeeded = 0;
+  let cheered = 0;
 
   const now = new Date();
   const currentMinute = now.toISOString().slice(0, 16); // e.g. "2026-10-05T10:45"
@@ -204,6 +214,12 @@ export async function GET(req: NextRequest) {
         if (!rows) return null; // could not read: the reminder is sent
         return { meals: col === "meals" ? rows : [], workouts: col === "workouts" ? rows : [], tasks: col === "tasks" ? rows : [], today, tz };
       };
+      // The whole day, for a well-done note's "still left today". An unreadable part counts as empty.
+      const fullDay = async (): Promise<DayData> => {
+        const safe = (col: "meals" | "workouts" | "tasks") => readDay(col).catch(() => null).then((rows) => rows ?? []);
+        const [meals, workouts, tasks] = await Promise.all([safe("meals"), safe("workouts"), safe("tasks")]);
+        return { meals, workouts, tasks, today, tz };
+      };
 
       const reminders: Array<{
         enabled: boolean;
@@ -220,13 +236,30 @@ export async function GET(req: NextRequest) {
       ];
 
       for (const r of reminders) {
-        if (!r.enabled || !matchesNow(r.time, tz, now)) continue;
+        if (!r.enabled) continue;
+        const since = minutesSince(r.time, tz, now);
+        if (since === null || since >= CATCH_UP_MINUTES) continue;
+        // The UTC minute this occurrence was due: anything sent at or after it already covered it.
+        const dueMinute = new Date(Math.floor(now.getTime() / 60_000) * 60_000 - since * 60_000).toISOString().slice(0, 16);
+        const alreadySent = (subDoc: StoredSubscriptionDoc) => (subDoc.lastSent?.[r.key] ?? "") >= dueMinute;
+        if (subs.every(alreadySent)) { skipped += subs.length; due += subs.length; continue; }
         // Skip a reminder for something already done today.
         const decision = decideReminder(r.key, await dayDataFor(r.key));
-        if (!decision.send) { notNeeded++; continue; }
-        const picked = pick(r.key);
-        const title = picked.title;
-        const body = decision.body ?? picked.body;
+        // Already done: send a well-done note with what is still left today instead of a nudge.
+        let title: string, body: string, url = r.url, actions = r.actions;
+        const cheer = !decision.send;
+        if (cheer) {
+          const praise = praiseReminder(r.key, await fullDay(), nowHHMM(tz, now).replace(/^24/, "00"), {
+            breakfast: prefs.breakfastTime, lunch: prefs.lunchTime, dinner: prefs.dinnerTime,
+          });
+          ({ title, body } = praise);
+          url = "/dashboard";
+          actions = [];
+        } else {
+          const picked = pick(r.key);
+          title = picked.title;
+          body = decision.body ?? picked.body;
+        }
 
         // Send to EVERY subscription of the user whose reminder is due, one by one;
         // one failure must not stop the others.
@@ -234,12 +267,12 @@ export async function GET(req: NextRequest) {
           due++;
           const sub = subDoc.subscription;
           const docId = subDoc.id;
-          const inMemoryDocKey = `${docId}_${r.key}_${currentMinute}`;
-          const inMemoryEndpointKey = `${sub?.endpoint}_${r.key}_${currentMinute}`;
+          const inMemoryDocKey = `${docId}_${r.key}_${dueMinute}`;
+          const inMemoryEndpointKey = `${sub?.endpoint}_${r.key}_${dueMinute}`;
 
           // Deduplication: do not send same reminder to same subscription twice in same minute
           if (
-            subDoc.lastSent?.[r.key] === currentMinute ||
+            alreadySent(subDoc) ||
             sentInRun.has(inMemoryDocKey) ||
             sentInRun.has(inMemoryEndpointKey)
           ) {
@@ -260,14 +293,15 @@ export async function GET(req: NextRequest) {
           const payload = JSON.stringify({
             title,
             body,
-            url: r.url,
-            actions: r.actions,
+            url,
+            actions,
             tag: `${r.url}-${Date.now()}`,
           });
 
           try {
             await webpush.sendNotification(sub, payload);
             sent++;
+            if (cheer) cheered++;
             sentInRun.add(inMemoryDocKey);
             if (sub?.endpoint) sentInRun.add(inMemoryEndpointKey);
 
@@ -351,7 +385,7 @@ export async function GET(req: NextRequest) {
     failed,
     removed,
     skipped,
-    notNeeded,
+    cheered,
     time: now.toISOString(),
   });
 }

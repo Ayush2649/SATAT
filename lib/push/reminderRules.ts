@@ -78,3 +78,38 @@ export function effectivePrefs(stored: Partial<NotificationPrefs> | undefined | 
   out.timezone = safeTz(typeof out.timezone === "string" ? out.timezone : undefined);
   return out;
 }
+
+const PRAISE: Record<ReminderKey, { title: string; line: string }> = {
+  breakfast: { title: "🍳 Breakfast logged, nice!", line: "Great start to the day." },
+  lunch: { title: "🥗 Lunch logged, well done!", line: "Keep it up." },
+  dinner: { title: "🍽️ Dinner logged!", line: "That's all your meals logged today." },
+  workout: { title: "💪 Workout done!", line: "Strong work." },
+  tasks: { title: "✅ Tasks all clear!", line: "Nothing pending." },
+};
+
+/** "a", "a and b", "a, b and c". */
+function listOf(items: string[]): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/**
+ * Sent at a reminder's time when the thing is already done: a well-done note, then what is
+ * still left today. Meals only count as left if their reminder time is still ahead, so a
+ * missed breakfast is never brought up at dinner.
+ */
+export function praiseReminder(
+  key: ReminderKey,
+  data: DayData,
+  nowTime: string,
+  mealTimes: Record<"breakfast" | "lunch" | "dinner", string>
+): { title: string; body: string } {
+  const left: string[] = [];
+  const n = pendingTaskCount(data.tasks, data.today);
+  if (key !== "tasks" && n > 0) left.push(`${n} task${n === 1 ? "" : "s"}`);
+  if (key !== "workout" && data.workouts.length === 0) left.push("your workout");
+  for (const slot of ["breakfast", "lunch", "dinner"] as const) {
+    if (slot !== key && mealTimes[slot] > nowTime && !mealLogged(data.meals, slot, data.tz)) left.push(slot);
+  }
+  const { title, line } = PRAISE[key];
+  return { title, body: left.length ? `${line} Still left today: ${listOf(left)}.` : `${line} You've done everything for today 🙌` };
+}
