@@ -7,6 +7,7 @@ import { calculateNutritionTargets } from "@/lib/nutrition/calculations";
 import { composeStarterWorkout } from "@/lib/workouts/composition";
 import type { OnboardingFormValues, OnboardingWizardState } from "./types";
 import type { HealthCondition } from "@/lib/onboarding/validation";
+import { REEL_SEEN_KEY } from "@/lib/onboarding/demoReel";
 
 const initialFormValues: OnboardingFormValues = {
   consentGivenAt: null,
@@ -586,8 +587,7 @@ export function useOnboardingWizard({
       // A first-time finish must NOT set these, so new users get the tour.
       if (typeof window !== "undefined") {
         try {
-          localStorage.setItem("satat_tour_v1", "1");
-          localStorage.setItem("dailyos_tour_v1", "1");
+          localStorage.setItem(REEL_SEEN_KEY, "1");
         } catch {}
       }
 

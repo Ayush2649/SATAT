@@ -2,6 +2,7 @@
 @import "../styles/satat.tokens.css";
 @import "../styles/orbit-halo.css";
 @import "../styles/orbit-chat.css";
+@import "../styles/demo-reel.css";
 @import "../styles/motion.css";
 @tailwind base;
 @tailwind components;
@@ -618,26 +619,6 @@ button:disabled { cursor: not-allowed; }
   [class*="rounded"]:is(:has(> :is(input, textarea, select)[class*="bg-transparent"]:focus-visible), :has(> * > :is(input, textarea, select)[class*="bg-transparent"]:focus-visible)):not(:has(> [class*="rounded"] > :is(input, textarea, select)[class*="bg-transparent"]:focus-visible)) { transition: none; }
 }
 /* ── end text fields ── */
-
-/* ── Welcome tour motion ── */
-@keyframes tour-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes tour-pop { from { opacity: 0; transform: translateY(28px) scale(0.96); } to { opacity: 1; transform: none; } }
-@keyframes tour-slide { from { opacity: 0; transform: translateX(calc(var(--tour-dir, 1) * 28px)); } to { opacity: 1; transform: none; } }
-@keyframes tour-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes tour-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes tour-ring { from { stroke-dashoffset: var(--tour-circ); } }
-@keyframes tour-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
-.tour-backdrop { animation: tour-fade 0.28s ease both; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.tour-panel { animation: tour-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.tour-step { animation: tour-slide 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.tour-item { animation: tour-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 90ms); }
-.tour-bar { transform-origin: left center; animation: tour-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 220ms); }
-.tour-ring { animation: tour-ring 1s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 0.2s; }
-.tour-float { animation: tour-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both, tour-float 4s ease-in-out 0.6s infinite; }
-.tour-hero { background: radial-gradient(ellipse 90% 80% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent) 0%, transparent 100%); }
-@media (prefers-reduced-motion: reduce) {
-  .tour-backdrop, .tour-panel, .tour-step, .tour-item, .tour-bar, .tour-ring, .tour-float { animation: none !important; }
-}
 
 /* ── Onboarding motion ── */
 @keyframes ob-step-in { from { opacity: 0; transform: translateX(calc(var(--ob-dir, 1) * 24px)); } to { opacity: 1; transform: none; } }

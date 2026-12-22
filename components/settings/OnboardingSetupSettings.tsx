@@ -8,6 +8,7 @@ import Sheet, { useSheetControls } from "@/components/ui/Sheet";
 import { cardClass } from "@/components/ui/Card";
 import { buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { REEL_SEEN_KEY } from "@/lib/onboarding/demoReel";
 
 interface OnboardingSetupSettingsProps {
   isDevAuthorized?: boolean;
@@ -37,8 +38,7 @@ function ResetFooter({ onCancel }: { onCancel: () => void }) {
 
       // Purge tour dismiss flags so fresh onboarding tour is reset
       try {
-        localStorage.removeItem("satat_tour_v1");
-        localStorage.removeItem("dailyos_tour_v1");
+        localStorage.removeItem(REEL_SEEN_KEY);
       } catch {
         /* storage restricted */
       }
