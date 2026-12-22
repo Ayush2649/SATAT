@@ -56,6 +56,9 @@ export const DietaryPatternSchema = z.enum([
 /** "Where did you hear about us?" Optional; asked once in the chat after the goal. */
 export const HeardFromSchema = z.enum(["instagram", "youtube", "friend", "google", "whatsapp", "other"]);
 
+/** "How's this going so far?" Optional 1-5 stars, asked once mid-chat on first setup. */
+export const SetupRatingSchema = z.number().int().min(1).max(5);
+
 export const KnownHealthConditions = [
   "pregnant_breastfeeding",
   "diabetes",
@@ -95,6 +98,7 @@ export const OnboardingProgressPayloadSchema = z
       dietaryPattern: DietaryPatternSchema.nullable().optional(),
       foodAvoidances: z.array(z.string()).optional(),
       heardFrom: HeardFromSchema.nullable().optional(),
+      setupRating: SetupRatingSchema.nullable().optional(),
     }),
     // Sensitive health keys explicitly rejected
     healthConditions: z.never({ message: "Health screening answers must never be saved to draft." }).optional(),
@@ -132,6 +136,7 @@ export const OnboardingCompletePayloadSchema = z
       dietaryPattern: DietaryPatternSchema.nullable().optional(),
       foodAvoidances: z.array(z.string()).optional().default([]),
       heardFrom: HeardFromSchema.nullable().optional(),
+      setupRating: SetupRatingSchema.nullable().optional(),
     }),
     healthScreening: z.object({
       selectedConditions: z

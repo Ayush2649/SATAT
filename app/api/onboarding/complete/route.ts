@@ -158,6 +158,7 @@ export async function POST(req: NextRequest) {
         equipmentAccess: baseline.equipmentAccess ?? null,
         // Only written when answered, so editing the setup later never wipes it (merge write).
         ...(baseline.heardFrom ? { heardFrom: baseline.heardFrom } : {}),
+        ...(baseline.setupRating ? { setupRating: baseline.setupRating } : {}),
       },
       safety: {
         healthSensitivityMode,

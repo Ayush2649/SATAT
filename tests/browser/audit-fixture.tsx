@@ -22,7 +22,7 @@ function LocalState({ uid }: { uid: string }) {
 }
 function SetupSteps() {
   const [step, setStep] = useState("physical");
-  const [values, setValues] = useState<OnboardingFormValues>({ consentGivenAt: null, consentVersion: null, confirmedAge18Plus: false, focusGoal: null, heightCm: null, weightKg: null, age: null, biologicalSex: null, targetWeightKg: null, paceTier: null, activityLevel: null, includeWorkouts: true, workoutDaysPerWeek: null, availableTrainingTimeMinutes: null, preferredTrainingWindow: null, equipmentAccess: null, trainingExperience: null, dietaryPattern: null, foodAvoidances: [], heardFrom: null });
+  const [values, setValues] = useState<OnboardingFormValues>({ consentGivenAt: null, consentVersion: null, confirmedAge18Plus: false, focusGoal: null, heightCm: null, weightKg: null, age: null, biologicalSex: null, targetWeightKg: null, paceTier: null, activityLevel: null, includeWorkouts: true, workoutDaysPerWeek: null, availableTrainingTimeMinutes: null, preferredTrainingWindow: null, equipmentAccess: null, trainingExperience: null, dietaryPattern: null, foodAvoidances: [], heardFrom: null, setupRating: null });
   const [continued, setContinued] = useState(0);
   function update<K extends keyof OnboardingFormValues>(key: K, value: OnboardingFormValues[K]) { setValues(previous => ({ ...previous, [key]: value })); }
   const next = (overrides?: Partial<OnboardingFormValues>) => { if (overrides) setValues(previous => ({ ...previous, ...overrides })); setContinued(value => value + 1); };

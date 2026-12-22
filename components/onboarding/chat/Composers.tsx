@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import {
-  ArrowRight, Armchair, Check, Footprints, HardHat, Activity,
+  ArrowRight, Star, Armchair, Check, Footprints, HardHat, Activity,
 } from "lucide-react";
 import { CONSENT_VERSION } from "@/lib/onboarding/constants";
 import type { HealthCondition } from "@/lib/onboarding/validation";
@@ -130,6 +130,27 @@ export function FocusComposer({ values, onAnswer, isSaving }: BaseProps) {
     <OptionList label="Your goal" disabled={isSaving} selected={values.focusGoal}
       options={[...FOCUS_CHOICES]}
       onPick={(id) => onAnswer({ focusGoal: id as OnboardingFormValues["focusGoal"] })} />
+  );
+}
+
+export function RatingComposer({ values, onPick, onSkip, isSaving }: {
+  values: OnboardingFormValues; onPick: (stars: number) => void; onSkip: () => void; isSaving: boolean;
+}) {
+  const [hover, setHover] = useState<number | null>(null);
+  const shown = hover ?? values.setupRating ?? 0;
+  return (
+    <div className="obc-stack">
+      <div role="group" aria-label="How is setup going, from 1 to 5 stars" className="obc-stars" onMouseLeave={() => setHover(null)}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button key={n} type="button" className="obc-star press" data-on={n <= shown} disabled={isSaving}
+            aria-label={`${n} out of 5 stars`} aria-pressed={values.setupRating === n}
+            onMouseEnter={() => setHover(n)} onFocus={() => setHover(n)} onBlur={() => setHover(null)} onClick={() => onPick(n)}>
+            <Star aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+      <div className="obc-actions obc-actions--end"><Skip onSkip={onSkip} disabled={isSaving} /></div>
+    </div>
   );
 }
 
