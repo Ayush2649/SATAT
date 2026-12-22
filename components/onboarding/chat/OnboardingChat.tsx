@@ -138,6 +138,17 @@ export function OnboardingChat(props: OnboardingChatProps) {
   const asking: FollowUp | null = followUp && pending?.step === currentStep ? followUp : null;
   const firstRef = useRef(true);
   const endRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  // The answer card's real height: it ranges from one row of chips to the full health checklist.
+  const [dockHeight, setDockHeight] = useState(0);
+
+  useEffect(() => {
+    const dock = dockRef.current;
+    if (!dock || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([entry]) => setDockHeight(Math.round(entry.borderBoxSize?.[0]?.blockSize ?? dock.offsetHeight)));
+    ro.observe(dock);
+    return () => ro.disconnect();
+  }, []);
 
   // Orbit "types" for a moment before each new question (not on first load).
   useEffect(() => {
@@ -151,9 +162,14 @@ export function OnboardingChat(props: OnboardingChatProps) {
   // Leaving the step (Back, or a jump) drops a half-finished answer + follow-up pair.
   useEffect(() => { setPending((p) => (p && p.step !== currentStep ? null : p)); }, [currentStep]);
 
+  // Keep the end of the conversation (your last answer, then Orbit's question) just above the
+  // answer card. Runs again once the card appears after the typing dots, and when it changes size.
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end", behavior: prefersReducedMotion() ? "auto" : "smooth" });
-  }, [currentStep, typing, asking]);
+    const end = endRef.current;
+    if (!end) return;
+    end.style.scrollMarginBottom = `${dockHeight + 12}px`;
+    end.scrollIntoView({ block: "end", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }, [currentStep, typing, asking, dockHeight]);
 
   // With a follow-up, a step's answer is shown in the thread and held instead of saved.
   const hold = (o?: Partial<OnboardingFormValues>) => {
@@ -198,7 +214,7 @@ export function OnboardingChat(props: OnboardingChatProps) {
     <div className="obc-chat">
       <OnboardingThread currentStep={currentStep} values={values} health={health} isUpdateMode={isUpdateMode} typing={typing} onJump={jump} askingSource={asking === "source"} askingRating={asking === "rating"} />
       <div ref={endRef} className="obc-end" />
-      <div className="obc-dock">
+      <div ref={dockRef} className="obc-dock">
         {error && (
           <div role="alert" className="obc-error">{error}</div>
         )}

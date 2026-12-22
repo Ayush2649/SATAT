@@ -46,7 +46,7 @@
 .obc-typing i:nth-child(2) { animation-delay: .15s; }
 .obc-typing i:nth-child(3) { animation-delay: .3s; }
 
-.obc-end { height: 1px; scroll-margin-bottom: 260px; }
+.obc-end { height: 1px; }
 
 /* ---- answer dock ---- */
 .obc-dock {
@@ -108,7 +108,9 @@
 .obc-option[aria-pressed="true"] .obc-option-photo { box-shadow: 0 0 0 2px var(--obc-brand); }
 
 /* Eating style: a strip of photo tiles you can swipe. */
-.obc-photo-strip { display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px; padding: 2px 14px 4px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.obc-photo-strip { display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px; padding: 2px 14px 4px; scroll-padding-inline: 14px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+/* iPhone drops a scroll container's end padding; this spacer keeps the gap after the last photo. */
+.obc-photo-strip::after { content: ""; flex: 0 0 6px; }
 .obc-photo-strip::-webkit-scrollbar { display: none; }
 .obc-photo-tile {
   position: relative; flex: 0 0 104px; height: 112px; border-radius: 16px; overflow: hidden; padding: 0; cursor: pointer;
