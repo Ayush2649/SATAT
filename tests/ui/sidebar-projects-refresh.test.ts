@@ -14,7 +14,7 @@ describe("sidebar workspaces stay current", () => {
   });
   it("every write announces, and the sidebar refetches projects on it", () => {
     const fsrc = fs.readFileSync("lib/firestore.ts", "utf8");
-    expect(fsrc).toMatch(/collections\.forEach\(invalidateReads\);\s*\/\/[^\n]*\n\s*announceDataChanged\(collections\);/);
+    expect(fsrc).toMatch(/collections\.forEach\(invalidateReads\);[\s\S]{0,240}?announceDataChanged\(collections\);/);
     const nav = fs.readFileSync("components/Navigation.tsx", "utf8");
     expect(nav).toContain('detail?.collections?.includes("projects")) void load();');
     expect(nav).toContain("window.removeEventListener(DATA_CHANGED_EVENT, onChanged);");

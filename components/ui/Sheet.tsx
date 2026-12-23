@@ -185,7 +185,7 @@ function SheetInner({
           aria-label={hideHeader ? label : undefined}
           aria-labelledby={hideHeader ? undefined : titleId}
           className={cn(
-            "sheet-panel pointer-events-auto relative w-full flex flex-col overflow-hidden outline-none",
+            "sheet-panel popup pointer-events-auto relative w-full flex flex-col overflow-hidden outline-none",
             "bg-[#FCFBF9] dark:bg-[#141916] text-[#1C1917] dark:text-[#F4F1EA]",
             "border border-[#1C1917]/10 dark:border-white/10 shadow-2xl",
             isSheet

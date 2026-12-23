@@ -131,7 +131,7 @@ export default function PlanActions({ plan }: { plan: PricingPlan }) {
       {dialog && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-4" onClick={close}>
           <div role="dialog" aria-modal="true" aria-labelledby={`dialog-${plan.id}`} onClick={e => e.stopPropagation()}
-            className="w-full max-w-sm rounded-3xl bg-[#FCFBF9] dark:bg-[#141916] p-6 text-left shadow-2xl">
+            className="popup w-full max-w-sm rounded-3xl bg-[#FCFBF9] dark:bg-[#141916] p-6 text-left shadow-2xl">
             {dialog.kind === "soon" ? (
               <>
                 <h2 id={`dialog-${plan.id}`} className="font-serif text-xl font-semibold text-[#1C1917] dark:text-[#F4F1EA]">Pro is coming soon</h2>

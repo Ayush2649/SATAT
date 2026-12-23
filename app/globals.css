@@ -805,6 +805,15 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
+/* In the app only the content scrolls. Without this a phone also drags the page
+   behind it, taking the header and tab bar along. Landing and onboarding still scroll. */
+html:has(.app-shell-main),
+html:has(.app-shell-main) body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 .app-shell-main {
   min-width: 0;
   min-height: 0;
@@ -830,6 +839,7 @@ button:disabled { cursor: not-allowed; }
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   padding-top: calc(var(--mobile-header-height) + var(--space-3));
   padding-inline: clamp(0.75rem, 3vw, 1.25rem);
   padding-bottom: calc(var(--bottom-nav-total-height) + env(safe-area-inset-bottom, 0px) + var(--spacing-page-bottom));

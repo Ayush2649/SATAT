@@ -47,7 +47,7 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
 
       {/* Sheet Content */}
       <div
-        className="relative w-full sm:max-w-md bg-[#191D1A] text-[#FCFBF9] rounded-t-[32px] sm:rounded-[32px] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 z-10 max-h-[94dvh] overflow-y-auto overscroll-contain no-scrollbar shadow-2xl border border-white/[0.08] animate-slide-up"
+        className="popup relative w-full sm:max-w-md bg-[#191D1A] text-[#FCFBF9] rounded-t-[32px] sm:rounded-[32px] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 z-10 max-h-[94dvh] overflow-y-auto overscroll-contain no-scrollbar shadow-2xl border border-white/[0.08] animate-slide-up"
         role="dialog"
         aria-modal="true"
         aria-label="Quick track"

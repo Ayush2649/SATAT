@@ -50,6 +50,8 @@ import {
   deleteWorkoutTemplate,
   getUserProfile,
 } from "@/lib/firestore";
+import { saved } from "@/lib/firestore";
+import { readSettled } from "@/lib/readCache";
 import { WORKOUT_PRESETS } from "@/lib/workoutPresets";
 import { TrainPageSkeleton } from "@/components/ui/PageSkeletons";
 import { partitionWorkoutTemplates } from "@/lib/workouts/classification";
@@ -203,8 +205,8 @@ const VoiceLogModal = lazySafe(() => import("@/components/workout/VoiceLogModal"
 export default function WorkoutPage() {
   useEffect(() => preloadWhenIdle(() => import("@/components/workout/VoiceLogModal")), []);
   const { data: session } = useSession();
-  const { firebaseUser, isReady } = useFirebaseAuth();
-  const userId = firebaseUser?.uid ?? (session?.user as any)?.id ?? session?.user?.email ?? "";
+  const { firebaseUser, isReady, knownUid } = useFirebaseAuth();
+  const userId = firebaseUser?.uid ?? knownUid ?? (session?.user as any)?.id ?? session?.user?.email ?? "";
   const { toast } = useToast();
 
   const [view, setView] = useState<"log" | "templates" | "history">("log");
@@ -214,9 +216,22 @@ export default function WorkoutPage() {
     window.addEventListener(OPEN_WORKOUT_LOGGER_EVENT, open);
     return () => window.removeEventListener(OPEN_WORKOUT_LOGGER_EVENT, open);
   }, []);
-  const [pastSessions, setPastSessions] = useState<WorkoutSession[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [bodyWeightEntries, setBodyWeightEntries] = useState<BodyWeightEntry[]>([]);
+  // Opens with what this device already has; the load below replaces it. Not when a
+  // workout is in progress today: the logger must start from the server's copy of that.
+  const [opening] = useState(() => {
+    const sessions = userId ? saved.workouts(userId) : undefined;
+    const templates = userId ? saved.workoutTemplates(userId) : undefined;
+    if (!sessions || !templates) return null;
+    if (sessions.some((s) => s.date === todayString() && s.status !== "completed")) return null;
+    return {
+      sessions, templates,
+      bodyWeight: saved.bodyWeight(userId) ?? [],
+      routine: saved.profile(userId)?.workoutPlanAssignment ?? null,
+    };
+  });
+  const [pastSessions, setPastSessions] = useState<WorkoutSession[]>(opening?.sessions ?? []);
+  const [loading, setLoading] = useState(!opening);
+  const [bodyWeightEntries, setBodyWeightEntries] = useState<BodyWeightEntry[]>(opening?.bodyWeight ?? []);
   const bodyWeightEntriesRef = useRef<BodyWeightEntry[]>(bodyWeightEntries);
 
   useEffect(() => {
@@ -224,12 +239,12 @@ export default function WorkoutPage() {
   }, [bodyWeightEntries]);
 
   // Templates & Routine
-  const [userTemplates, setUserTemplates] = useState<WorkoutTemplate[]>([]);
+  const [userTemplates, setUserTemplates] = useState<WorkoutTemplate[]>(opening?.templates ?? []);
   const [assignedRoutine, setAssignedRoutine] = useState<{
     planName: string;
     templateIds: string[];
     daysPerWeek: number;
-  } | null>(null);
+  } | null>(opening?.routine ?? null);
 
   const { assignedTemplates, starterLibrary, customTemplates } = useMemo(() => {
     return partitionWorkoutTemplates({
@@ -373,7 +388,7 @@ export default function WorkoutPage() {
     let isCancelled = false;
     if (!userId || !firebaseUser || !isReady) return;
 
-    getWorkoutSessions(userId)
+    readSettled(["workouts"], () => getWorkoutSessions(userId))
       .then((sessions) => {
         if (isCancelled) return;
         setLoadErrors((prev) => ({ ...prev, sessions: false }));
@@ -424,7 +439,7 @@ export default function WorkoutPage() {
         if (!isCancelled) setLoading(false);
       });
 
-    getWorkoutTemplates(userId)
+    readSettled(["workoutTemplates"], () => getWorkoutTemplates(userId))
       .then((templates) => {
         if (isCancelled) return;
         setUserTemplates(templates);
@@ -446,7 +461,7 @@ export default function WorkoutPage() {
         if (!isCancelled) console.error("Error loading profile:", err);
       });
 
-    getBodyWeightEntries(userId)
+    readSettled(["bodyweight"], () => getBodyWeightEntries(userId))
       .then((entries) => {
         if (isCancelled) return;
         setLoadErrors((prev) => ({ ...prev, bodyWeight: false }));

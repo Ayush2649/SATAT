@@ -31,7 +31,7 @@ export default function UpgradePrompt() {
   return (
     <div className="tour-backdrop fixed inset-0 z-[210] flex items-end sm:items-center justify-center bg-black/55 p-3 sm:p-4" onClick={() => setOffer(null)}>
       <div role="dialog" aria-modal="true" aria-labelledby="upgrade-title" onClick={e => e.stopPropagation()}
-        className="tour-panel w-full max-w-sm rounded-[28px] bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.06] dark:border-white/[0.08] p-6 text-left shadow-2xl">
+        className="tour-panel popup w-full max-w-sm rounded-[28px] bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.06] dark:border-white/[0.08] p-6 text-left shadow-2xl">
         <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#2D6A4F]/10 dark:bg-[#34D399]/15">
           <Sparkles className="w-6 h-6 text-[#2D6A4F] dark:text-[#34D399]" aria-hidden />
         </div>

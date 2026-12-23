@@ -108,7 +108,7 @@ export default function TrialExitOffer() {
   return (
     <div data-trial-offer className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-4" onClick={dismiss}>
       <div role="dialog" aria-modal="true" aria-labelledby="trial-offer-title" onClick={e => e.stopPropagation()}
-        className="rise-in w-full max-w-sm rounded-3xl bg-[#FCFBF9] dark:bg-[#141916] p-6 text-left shadow-2xl">
+        className="rise-in popup w-full max-w-sm rounded-3xl bg-[#FCFBF9] dark:bg-[#141916] p-6 text-left shadow-2xl">
         {state === "done" ? (
           <>
             <h2 id="trial-offer-title" className="font-serif text-xl font-semibold text-[#1C1917] dark:text-[#F4F1EA]">Your 7-day trial has started</h2>

@@ -53,6 +53,8 @@ import {
   updateMealTemplate,
   deleteMealTemplate,
 } from "@/lib/firestore";
+import { saved, savedMealsOn } from "@/lib/firestore";
+import { readSettled } from "@/lib/readCache";
 import { setDietContext } from "@/lib/orbitContext";
 // import { useToast } from "@/components/ui/Toast";
 import type { MealEntry, MealMacros, MacroGoals, MealTemplate } from "@/types";
@@ -95,12 +97,18 @@ export default function DietPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { data: session } = useSession();
-  const { firebaseUser, isReady } = useFirebaseAuth();
-  const userId = firebaseUser?.uid ?? (session?.user as any)?.id ?? session?.user?.email ?? "";
+  const { firebaseUser, isReady, knownUid } = useFirebaseAuth();
+  const userId = firebaseUser?.uid ?? knownUid ?? (session?.user as any)?.id ?? session?.user?.email ?? "";
   // const { toast } = useToast();
 
   const [date, setDate] = useState(todayString());
-  const [meals, setMeals] = useState<MealEntry[]>([]);
+  // Opens with what this device already has; the load below replaces it.
+  const [opening] = useState(() => {
+    const meals = userId ? savedMealsOn(userId, date) : undefined;
+    const goals = userId ? saved.macroGoals(userId) : undefined;
+    return meals && goals !== undefined ? { meals, goals, templates: saved.mealTemplates(userId) ?? [] } : null;
+  });
+  const [meals, setMeals] = useState<MealEntry[]>(opening?.meals ?? []);
   // Meals deleted in the last few seconds (Undo still possible); refetches skip them.
   const pendingDeleteIds = useRef(new Set<string>());
   const dateRef = useRef(date);
@@ -109,10 +117,12 @@ export default function DietPage() {
     pendingDeleteIds.current.size ? list.filter((m) => !pendingDeleteIds.current.has(m.id)) : list;
   // Leaving the page writes any pending deletes so other screens agree.
   useEffect(() => () => flushUndoables(), []);
-  const [goals, setGoals] = useState<MacroGoals | null>(null);
+  const [goals, setGoals] = useState<MacroGoals | null>(
+    opening ? (opening.goals ? { ...defaultGoals, ...opening.goals } : defaultGoals) : null,
+  );
   // False until the user has saved their own goals; defaults are never shown as theirs.
-  const [goalsSet, setGoalsSet] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [goalsSet, setGoalsSet] = useState(Boolean(opening?.goals));
+  const [loading, setLoading] = useState(!opening);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const mealSavePending = useRef(false);
@@ -126,7 +136,7 @@ export default function DietPage() {
   const [scannerMode, setScannerMode] = useState<"plate" | "barcode">("plate");
   const [showSaved, setShowSaved] = useState(false);
   const [showVoiceMeal, setShowVoiceMeal] = useState(false);
-  const [templates, setTemplates] = useState<MealTemplate[]>([]);
+  const [templates, setTemplates] = useState<MealTemplate[]>(opening?.templates ?? []);
   const [savingTemplate, setSavingTemplate] = useState<{ name: string; macros: MealMacros } | null>(null);
 
   useEffect(() => {
@@ -143,25 +153,31 @@ export default function DietPage() {
 
   // Load the selected day's meals, goals, and saved meal templates.
   useEffect(() => {
-    if (!userId || !firebaseUser || !isReady) {
+    if (!userId) {
       setMeals([]);
       return;
     }
-
     let cancelled = false;
     const requestedDate = date;
+    // The saved copy of this day, if there is one, is on screen while the day loads.
+    const before = savedMealsOn(userId, requestedDate);
+    if (!firebaseUser || !isReady) {
+      if (before) setMeals(withoutPendingDeletes(before));
+      return;
+    }
     // A slow answer for a day the user has already left must not overwrite the new day.
     const stale = () => cancelled || requestedDate !== dateRef.current;
 
     const loadDietData = async () => {
-      setLoading(true);
+      if (before) setMeals(withoutPendingDeletes(before));
+      setLoading(!before);
       setLoadError(false);
       setExpandedMealId(null);
-      const [mealResult, goalResult, templateResult] = await Promise.allSettled([
+      const [mealResult, goalResult, templateResult] = await readSettled(["meals", "macroGoals", "mealTemplates"], () => Promise.allSettled([
         (getMeals as any)(userId, requestedDate),
         (getMacroGoals as any)(userId),
         (getMealTemplates as any)(userId),
-      ]);
+      ]));
       if (stale()) return;
 
       if (mealResult.status === "fulfilled") {
@@ -169,8 +185,12 @@ export default function DietPage() {
         setMeals(withoutPendingDeletes(loadedMeals));
       } else {
         console.error("Failed to load meals:", mealResult.reason);
-        setMeals([]);
-        setLoadError(true);
+        if (before) {
+          toast("Couldn't refresh this day. This is what was last saved on this device.", "error");
+        } else {
+          setMeals([]);
+          setLoadError(true);
+        }
       }
 
       if (goalResult.status === "fulfilled") {
@@ -195,6 +215,7 @@ export default function DietPage() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, date, firebaseUser, isReady, reloadKey]);
 
   // Listen for real-time Orbit / studio mutations across windows or copilot

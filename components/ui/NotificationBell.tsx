@@ -123,7 +123,7 @@ export default function NotificationBell({ className }: { className?: string }) 
       {/* Tooltip */}
       {showTooltip && (
         <div
-          className="absolute right-0 top-full mt-2 w-64 rounded-lg p-4 z-50 animate-scale-in"
+          className="popup absolute right-0 top-full mt-2 w-64 rounded-lg p-4 z-50 animate-scale-in"
           style={{
             background: "var(--satat-surface, #0D0F11)",
             border: "1px solid var(--satat-border, rgba(255,255,255,0.08))",

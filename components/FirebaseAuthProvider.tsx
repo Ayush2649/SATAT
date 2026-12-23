@@ -8,6 +8,8 @@ import { createFirebaseSessionSync } from "@/lib/auth/firebase-session";
 import { setOrbitContextOwner } from "@/lib/orbitContext";
 import { getUserKey } from "@/lib/auth/userKey";
 import { getServerUid, resolveIdentity, setServerUid, subscribeServerUid } from "@/lib/auth/serverIdentity";
+import { setSigningIn } from "@/lib/auth/whenSignedIn";
+import { clearSavedCopies, keepOnlyCopiesOf } from "@/lib/savedCopy";
 import { Loader2 } from "lucide-react";
 
 export type FirebaseAuthStatus = "idle" | "loading" | "authenticated" | "unauthenticated" | "error";
@@ -15,6 +17,8 @@ export type FirebaseAuthStatus = "idle" | "loading" | "authenticated" | "unauthe
 export interface FirebaseAuthContextType {
   firebaseUser: User | null;
   userId: string | null;
+  /** Who is signed in according to our own server; known before the database sign-in finishes. */
+  knownUid: string | null;
   status: FirebaseAuthStatus;
   isReady: boolean;
   error: string | null;
@@ -24,6 +28,7 @@ export interface FirebaseAuthContextType {
 const defaultContext: FirebaseAuthContextType = {
   firebaseUser: null,
   userId: null,
+  knownUid: null,
   status: "idle",
   isReady: false,
   error: null,
@@ -91,6 +96,17 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
     return () => syncRef.current!.cancel();
   }, [expectedUid, phase]);
 
+  // Changes made before the database sign-in settles wait for it.
+  useEffect(() => {
+    setSigningIn(!!expectedUid && !isReady);
+    return () => setSigningIn(false);
+  }, [expectedUid, isReady]);
+  // Saved copies belong to one account: dropped on sign-out and when another signs in.
+  useEffect(() => {
+    if (expectedUid) keepOnlyCopiesOf(expectedUid);
+    else if (phase === "unauthenticated") clearSavedCopies();
+  }, [expectedUid, phase]);
+
   const syncToken = useCallback(async () => {
     if (expectedUid) await syncRef.current!.sync(expectedUid);
   }, [expectedUid]);
@@ -102,6 +118,7 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
       value={{
         firebaseUser: visibleUser,
         userId: visibleUser?.uid ?? null,
+        knownUid: expectedUid,
         status,
         isReady,
         error,

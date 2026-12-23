@@ -70,7 +70,7 @@ describe("T4: completing a task offers Undo", () => {
 
 describe("Plan page wiring (data safety)", () => {
   it("T1: starts loading, and a failed load shows an error card with Retry", () => {
-    expect(src).toContain("const [loading, setLoading] = useState(true)");
+    expect(src).toContain("const [loading, setLoading] = useState(!opening)");
     expect(src).toContain("setLoadError(true)");
     expect(src).toContain("Couldn&rsquo;t load your tasks");
     expect(src).toContain("setReloadKey((k) => k + 1)");

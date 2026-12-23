@@ -626,7 +626,7 @@ export default function Navigation() {
               {/* Profile dropdown */}
               {showProfileMenu && (
                 <div
-                  className="absolute right-0 top-full mt-2 w-56 rounded-2xl overflow-hidden z-50 animate-scale-in bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.08] shadow-lg"
+                  className="popup absolute right-0 top-full mt-2 w-56 rounded-2xl overflow-hidden z-50 animate-scale-in bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.08] shadow-lg"
                 >
                   <div className="px-4 py-3 border-b border-[#1C1917]/[0.06] dark:border-white/[0.06]">
                     <p className="text-xs font-semibold text-[#1C1917] dark:text-[#F4F1EA] truncate">
@@ -722,7 +722,7 @@ export default function Navigation() {
                 {/* Profile dropdown */}
                 {showProfileMenu && (
                   <div
-                    className="absolute right-0 top-full mt-2 w-56 rounded-xl overflow-hidden z-50 animate-scale-in"
+                    className="popup absolute right-0 top-full mt-2 w-56 rounded-xl overflow-hidden z-50 animate-scale-in"
                     style={{
                       background: "var(--surface)",
                       border: "1px solid var(--border)",
