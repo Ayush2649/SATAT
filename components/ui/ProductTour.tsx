@@ -372,7 +372,7 @@ function TodayScene() {
 
 function FuelScene() {
   const pins: [string, number, number, number, boolean][] = [
-    ["Banana", 24, 42, 1.75, false], ["Dark chocolate", 70, 20, 1.9, true], ["Peanut butter", 47, 56, 2.05, false], ["Rolled oats", 22, 80, 2.2, false],
+    ["Figs", 36, 42, 1.75, true], ["Blueberries", 54, 28, 1.9, false], ["Nut butter", 67, 48, 2.05, false], ["Banana", 48, 63, 2.2, false],
   ];
   const macros: [string, number, string, number, string][] = [
     ["Protein", 16, "g", 0.5, "var(--macro-protein)"], ["Carbs", 62, "g", 0.78, "var(--macro-carbs)"], ["Fat", 26, "g", 0.72, "var(--macro-fat)"],
@@ -385,7 +385,7 @@ function FuelScene() {
         <div className="reel-land relative" style={d(0.1)}>
           <div className="reel-photo relative overflow-hidden rounded-[22px] aspect-[4/3]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/reel/oatmeal.webp" alt="" className="reel-kenburns absolute inset-0 w-full h-full object-cover" draggable={false} />
+            <img src="/reel/oat-bowl.webp" alt="" className="reel-kenburns absolute inset-0 w-full h-full object-cover" draggable={false} />
             <span className="reel-scan" aria-hidden="true" />
             {["top-3 left-3 border-t-[3px] border-l-[3px] rounded-tl-[10px]", "top-3 right-3 border-t-[3px] border-r-[3px] rounded-tr-[10px]",
               "bottom-3 left-3 border-b-[3px] border-l-[3px] rounded-bl-[10px]", "bottom-3 right-3 border-b-[3px] border-r-[3px] rounded-br-[10px]"].map((c, i) => (
@@ -404,7 +404,7 @@ function FuelScene() {
         <div className="reel-sheet reel-card p-3.5" style={d(2.45)}>
           <div className="flex items-end justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[.12em] reel-ink-3">Banana PB oatmeal</p>
+              <p className="text-[11px] font-bold uppercase tracking-[.12em] reel-ink-3">Fig &amp; banana oatmeal</p>
               <p className="text-[30px] font-bold leading-none mt-1 tabular-nums"><Count to={540} at={2.6} dur={1.3} /><span className="text-[15px] font-semibold reel-ink-2 ml-1">kcal</span></p>
             </div>
             <span className="reel-pill reel-pill--solid reel-pop whitespace-nowrap shrink-0" style={d(3.3)}><Sparkles className="w-3 h-3" />98% sure</span>

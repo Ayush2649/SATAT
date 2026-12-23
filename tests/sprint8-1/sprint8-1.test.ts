@@ -50,7 +50,7 @@ describe("Sprint 8.1: Landing Page UX, Typography, Timeline Spine, Non-Repeating
 
     // Verify specific unique photos
     expect(heroSource).toContain("/photos/goal-leaner"); // gym floor
-    expect(heroSource).toContain("/photos/landing-oatmeal"); // protein oatmeal
+    expect(heroSource).toContain("/photos/landing-oat-bowl"); // protein oatmeal
     expect(problemSource).toContain("/photos/landing-morning"); // morning runner
     expect(problemSource).toContain("/photos/diet-vegan"); // nourish lunch
     expect(problemSource).toContain("/photos/goal-strength"); // kettlebell lift

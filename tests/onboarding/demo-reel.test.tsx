@@ -101,12 +101,12 @@ describe("demo reel screen", () => {
     const src = read("components/ui/ProductTour.tsx");
     expect(src).not.toMatch(/text-gray-\d/);
   });
-  it("scans a sharp, real oatmeal bowl and names what's in it", () => {
+  it("scans a sharp, bowl of oatmeal and names what's in it", () => {
     const src = read("components/ui/ProductTour.tsx");
-    expect(src).toContain("/reel/oatmeal.webp");
+    expect(src).toContain("/reel/oat-bowl.webp");
     expect(src).not.toMatch(/thali/i);
-    for (const item of ["Banana", "Peanut butter", "Dark chocolate", "Rolled oats", "Banana PB oatmeal", "Added to breakfast"]) expect(src).toContain(item);
-    expect(fs.existsSync("public/reel/oatmeal.webp")).toBe(true);
+    for (const item of ["Figs", "Blueberries", "Nut butter", "Banana", "Fig &amp; banana oatmeal", "Added to breakfast"]) expect(src).toContain(item);
+    expect(fs.existsSync("public/reel/oat-bowl.webp")).toBe(true);
     expect(fs.existsSync("public/reel/thali.webp")).toBe(false);
   });
   it("uses its own seen-flag, so everyone (old-tour users too) sees the reel once", () => {
