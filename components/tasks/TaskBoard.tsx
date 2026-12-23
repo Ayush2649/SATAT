@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useUrlAction } from "@/lib/useUrlAction";
 import { useFirebaseAuth } from "@/components/FirebaseAuthProvider";
 import {
   Plus,
@@ -284,11 +285,12 @@ export default function TaskBoard() {
   // Leaving the page writes any pending deletes so other screens agree.
   useEffect(() => () => flushUndoables(), []);
 
-  useEffect(() => {
-    const action = searchParams?.get("action");
+  useUrlAction("/dashboard/tasks", ["new", "new_project"], (action) => {
     if (action === "new") setShowAddTask(true);
-    if (action === "new_project") setShowAddProject(true);
-    if (action === "new" || action === "new_project") router.replace("/dashboard/tasks", { scroll: false });
+    else setShowAddProject(true);
+  });
+
+  useEffect(() => {
     // A sidebar workspace link opens that project.
     const project = searchParams?.get("project");
     if (project) {

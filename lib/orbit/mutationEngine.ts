@@ -12,6 +12,7 @@
 import { adminDb } from "@/lib/firebaseAdmin";
 import { cleanDate } from "@/lib/health/steps";
 import { addManualSteps } from "@/lib/health/stepsStore";
+import { readDayWater, saveDayHabits } from "@/lib/health/waterStore";
 import type { MealEntry, MealMacros, WorkoutSession, Task } from "@/types";
 import type {
   OrbitEntityContext,
@@ -1649,18 +1650,6 @@ export async function log_ritual_entry(params: LogRitualParams): Promise<{
 
   const todayStr = date || new Date().toLocaleDateString("en-CA");
 
-  const snap = await adminDb
-    .collection("habits")
-    .where("userId", "==", userId)
-    .where("date", "==", todayStr)
-    .get();
-
-  const existingDoc = snap.docs[0];
-  const existing = existingDoc ? (existingDoc.data() as any) : {};
-
-  const updatedWater = (existing.waterMl || 0) + (amountMl || 0);
-  const updatedReflection = reflection || existing.reflection;
-
   // Steps live in one place (healthActivity), shared with watch sync and Home.
   let currentTotalSteps: number | undefined;
   let stepsFromWatch = false;
@@ -1672,21 +1661,9 @@ export async function log_ritual_entry(params: LogRitualParams): Promise<{
   }
 
   // A steps-only log has nothing to store in habits.
-  if (ritualType !== "steps") {
-    const docData = {
-      userId,
-      date: todayStr,
-      waterMl: updatedWater,
-      reflection: updatedReflection || "",
-      updatedAt: Date.now(),
-    };
-
-    if (existingDoc) {
-      await adminDb.collection("habits").doc(existingDoc.id).update(docData);
-    } else {
-      await adminDb.collection("habits").add(docData);
-    }
-  }
+  const updatedWater = ritualType === "steps"
+    ? await readDayWater(userId, todayStr)
+    : (await saveDayHabits(userId, todayStr, { changeMl: amountMl, reflection })).waterMl;
 
   const activeHabitType =
     ritualType === "hydration_and_steps"

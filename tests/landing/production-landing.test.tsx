@@ -31,7 +31,7 @@ describe("Stitch Editorial Landing Page with Header, Footer & Continuous Proof",
     expect(html).toContain("Upper Body");
     expect(html).toContain("moved to 6PM · Sleep was light");
     expect(html).toContain("Upper body dumbbell strength training session");
-    expect(html).toContain("Warm protein oatmeal bowl");
+    expect(html).toContain("Oatmeal with figs, berries, banana and nut butter");
     expect(html).toContain("Oatmeal &amp; Whey");
     expect(html).toContain("420 kcal · 34g Protein");
 

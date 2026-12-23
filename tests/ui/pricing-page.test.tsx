@@ -59,7 +59,7 @@ describe("/pricing page", () => {
   });
 
   it("is public and linked from the landing page, the footer, legal pages and Settings", () => {
-    expect(read("middleware.ts")).toContain('matcher: ["/dashboard/:path*"]');
+    expect(read("middleware.ts")).toContain('matcher: ["/dashboard/:path*", "/onboarding"]');
     for (const f of ["components/landing/LandingNav.tsx", "components/landing/Footer.tsx", "components/legal/LegalPage.tsx", "components/settings/AccountPrivacySettings.tsx"]) {
       expect(read(f), f).toContain('href="/pricing"');
     }

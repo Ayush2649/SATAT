@@ -101,8 +101,8 @@ describe("Sprint 8.2: Fix Start Free CTA Redirect Loop, Orbit 3D Aura Stage, Sna
 
   it("4. All landing page imagery matches text 1:1 with exact verified food and fitness photography", () => {
     // Oatmeal & Whey matches real oatmeal photo
-    expect(heroSource).toContain("/photos/landing-oatmeal");
-    expect(heroSceneSource).toContain("/photos/landing-oatmeal");
+    expect(heroSource).toContain("/photos/landing-oat-bowl");
+    expect(heroSceneSource).toContain("/photos/landing-oat-bowl");
 
     // 07:30 AM Dawn Check-in matches morning runner
     expect(problemSource).toContain("/photos/landing-morning");

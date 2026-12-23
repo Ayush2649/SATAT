@@ -162,7 +162,7 @@ export default function AccountPrivacySettings() {
           }
         >
           <div className="space-y-3 text-sm text-[#57534E] dark:text-[#9CA39E]">
-            <p>This permanently deletes your profile, goals, meals, workouts, body weight, tasks, projects, health sync data and reminders. <strong className="text-[#1C1917] dark:text-[#F4F1EA]">It can&apos;t be undone.</strong></p>
+            <p>This permanently deletes your profile, goals, meals, workouts, body weight, water and daily notes, tasks, projects, health sync data and reminders. <strong className="text-[#1C1917] dark:text-[#F4F1EA]">It can&apos;t be undone.</strong></p>
             <p>Want a copy first? Use <strong className="text-[#1C1917] dark:text-[#F4F1EA]">Download my data</strong> before deleting.</p>
             <label className="block text-xs font-semibold text-[#1C1917] dark:text-[#F4F1EA]">
               Type DELETE to confirm

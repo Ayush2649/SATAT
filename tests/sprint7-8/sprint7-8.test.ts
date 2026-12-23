@@ -46,7 +46,7 @@ describe("Sprint 7.8: Landing Page Complete Overhaul Verification", () => {
 
   it("1. Floating Glassmorphic Pill Header renders non-clipping fixed container with seamless navigation links", () => {
     expect(landingNavSource).toContain("fixed top-4 inset-x-0 z-50 px-4 sm:px-8 pointer-events-none");
-    expect(landingNavSource).toContain("pointer-events-auto max-w-[1440px] mx-auto bg-[#FCFBF9]/88 dark:bg-[#141916]/88 backdrop-blur-xl");
+    expect(landingNavSource).toContain("pointer-events-auto max-w-[1440px] mx-auto bg-[#FCFBF9]/[0.88] dark:bg-[#141916]/[0.88] backdrop-blur-xl");
     expect(landingNavSource).toContain("rounded-full px-4 sm:px-6 py-2.5");
     expect(landingNavSource).toContain('href="#rhythm"');
     expect(landingNavSource).toContain('href="#snap"');

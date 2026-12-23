@@ -3,7 +3,10 @@ import { makeFakeDb } from "../health/fakeDb";
 
 const holder = vi.hoisted(() => ({ fake: null as any }));
 vi.mock("@/lib/firebaseAdmin", () => ({
-  adminDb: { collection: (name: string) => holder.fake.db.collection(name) },
+  adminDb: {
+    collection: (name: string) => holder.fake.db.collection(name),
+    runTransaction: (work: any) => holder.fake.db.runTransaction(work),
+  },
 }));
 
 import { log_ritual_entry, ritualNote } from "@/lib/orbit/mutationEngine";

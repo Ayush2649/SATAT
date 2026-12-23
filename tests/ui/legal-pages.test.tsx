@@ -22,7 +22,7 @@ describe("Privacy Policy and Terms", () => {
     expect(renderToStaticMarkup(<TermsPage />)).toContain("Not medical advice");
   });
   it("pages are public, and linked from setup consent, the landing footer and Settings", () => {
-    expect(read("middleware.ts")).toContain('matcher: ["/dashboard/:path*"]');
+    expect(read("middleware.ts")).toContain('matcher: ["/dashboard/:path*", "/onboarding"]');
     expect(read("components/onboarding/chat/Composers.tsx")).toMatch(/href="\/terms"[\s\S]*href="\/privacy"/);
     expect(read("components/landing/Footer.tsx")).toContain('href="/privacy"');
     expect(read("components/settings/AccountPrivacySettings.tsx")).toContain('href="/privacy"');

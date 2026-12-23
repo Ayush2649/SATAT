@@ -7,5 +7,6 @@ export default withAuth({
 });
 
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  // /onboarding only: /onboarding/under-18 stays open to everyone.
+  matcher: ["/dashboard/:path*", "/onboarding"],
 };

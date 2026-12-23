@@ -116,11 +116,11 @@ export default function Hero() {
         <div className="absolute bottom-5 right-5 sm:bottom-7 sm:right-7 bg-[#FCFBF9] dark:bg-[#141916] rounded-2xl p-3 sm:p-3.5 shadow-2xl border border-[#1C1917]/[0.08] dark:border-white/[0.10] flex items-center gap-3 text-left animate-[satatFloatDelayed_5s_ease-in-out_0.8s_infinite] hover:scale-105 transition-transform cursor-default">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/photos/landing-oatmeal-lg.webp"
+            src="/photos/landing-oat-bowl-lg.webp"
             loading="lazy"
             width={56}
             height={56}
-            alt="Warm protein oatmeal bowl"
+            alt="Oatmeal with figs, berries, banana and nut butter"
             className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl rounded-l-[92px] object-cover"
           />
           <div>
