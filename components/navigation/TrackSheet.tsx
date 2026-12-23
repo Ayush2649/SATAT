@@ -86,7 +86,7 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
             className="group relative h-32 rounded-2xl overflow-hidden p-3 text-left border border-white/[0.08] flex flex-col justify-between transition-transform active:scale-[0.98] cursor-pointer"
           >
             <img
-              src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=75"
+              src="/photos/diet-vegetarian.webp"
               alt=""
               loading="lazy"
               onError={(e) => { e.currentTarget.style.display = "none"; }}
@@ -108,7 +108,7 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
             className="group relative h-32 rounded-2xl overflow-hidden p-3 text-left border border-white/[0.08] flex flex-col justify-between transition-transform active:scale-[0.98] cursor-pointer"
           >
             <img
-              src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=300&q=75"
+              src="/photos/goal-strength.webp"
               alt=""
               loading="lazy"
               onError={(e) => { e.currentTarget.style.display = "none"; }}
@@ -130,7 +130,7 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
             className="group relative h-32 rounded-2xl overflow-hidden p-3 text-left border border-white/[0.08] flex flex-col justify-between transition-transform active:scale-[0.98] cursor-pointer"
           >
             <img
-              src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=300&q=75"
+              src="/photos/task-deep-work.webp"
               alt=""
               loading="lazy"
               onError={(e) => { e.currentTarget.style.display = "none"; }}
@@ -153,13 +153,10 @@ export default function TrackSheet({ isOpen, onClose }: TrackSheetProps) {
           >
             {/* Real high-contrast atmospheric deep-space / neural photograph */}
             <img
-              src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80"
+              src="/photos/track-orbit-lg.webp"
               alt=""
               loading="lazy"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src =
-                  "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80";
-              }}
+              onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
               className="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500 pointer-events-none"
             />
             {/* Dark botanical gradient overlay */}

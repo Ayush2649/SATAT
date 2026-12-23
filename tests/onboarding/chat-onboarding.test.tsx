@@ -167,7 +167,7 @@ describe("answer composers", () => {
   });
 
   it("goal, equipment and eating style use the onboarding photos, not icons", () => {
-    for (const c of [...FOCUS_CHOICES, ...EQUIPMENT_CHOICES, ...DIET_CHOICES]) expect(c.image, c.id).toMatch(/^https:\/\/images\.unsplash\.com\/photo-/);
+    for (const c of [...FOCUS_CHOICES, ...EQUIPMENT_CHOICES, ...DIET_CHOICES]) expect(c.image, c.id).toMatch(/^\/photos\/[a-z-]+\.webp$/);
     const props = { values: blank, update: noop, onAnswer: noop, isSaving: false };
     for (const html of [renderToStaticMarkup(<FocusComposer {...props} />), renderToStaticMarkup(<EquipmentComposer {...props} />)]) {
       expect(html.match(/class="obc-option-photo"/g)?.length).toBeGreaterThanOrEqual(3);

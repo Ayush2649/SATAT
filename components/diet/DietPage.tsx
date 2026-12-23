@@ -694,7 +694,7 @@ export default function DietPage() {
           {/* Thumbnail with viewfinder corners */}
           <div className="w-16 h-16 rounded-2xl overflow-hidden relative shrink-0 shadow-xs bg-[#EFECE4]">
             <img
-              src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=75"
+              src="/photos/diet-vegetarian.webp"
               alt=""
               className="w-full h-full object-cover"
               onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
@@ -895,7 +895,7 @@ export default function DietPage() {
               <div className="flex items-center gap-3.5">
                 <div className="w-16 h-16 rounded-2xl overflow-hidden relative shrink-0 shadow-xs bg-[#EFECE4]">
                   <img
-                    src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=75"
+                    src="/photos/diet-vegetarian.webp"
                     alt=""
                     className="w-full h-full object-cover"
                     onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}

@@ -61,25 +61,25 @@ const DESKTOP_RITUALS = [
     id: "deep_work_90",
     title: "90m Deep Work",
     category: "FOCUS",
-    photo: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=300&q=75",
+    photo: "/photos/task-deep-work.webp",
   },
   {
     id: "creatine_water",
     title: "3g Creatine & 3L Water",
     category: "DAILY HABITS",
-    photo: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=300&q=75",
+    photo: "/photos/ritual-water.webp",
   },
   {
     id: "steps_zone2",
     title: "8,000 Steps & Zone 2",
     category: "MOVEMENT",
-    photo: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=300&q=75",
+    photo: "/photos/ritual-steps.webp",
   },
   {
     id: "evening_journal",
     title: "Evening Journal & Plan",
     category: "RESTORATION",
-    photo: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=300&q=75",
+    photo: "/photos/task-study.webp",
   },
 ];
 
@@ -1425,9 +1425,7 @@ export default function HomeView() {
                           alt={ritual.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           loading="lazy"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=300&q=75";
-                          }}
+                          onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
                         />
                       </div>
                       <div

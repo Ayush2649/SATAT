@@ -24,7 +24,7 @@ const STAGES: TimelineStage[] = [
     desc: "Wake up to a gentle plan already calibrated to your 7h 45m sleep score. Deep work is locked into your 10:00 AM peak dopamine window.",
     telemetry: "✓ 7h 45m Sleep Synced · 92% Readiness",
     badgeClass: "bg-[#2D6A4F]/15 dark:bg-[#2D6A4F]/25 text-[#2D6A4F] dark:text-[#6EE7B7] border border-[#34D399]/25",
-    photo: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=800&q=80",
+    photo: "/photos/landing-morning-lg.webp",
   },
   {
     id: 2,
@@ -35,7 +35,7 @@ const STAGES: TimelineStage[] = [
     desc: "Point your camera at your lunch thali or rice bowl. Macros, protein gaps, and glycemic load are logged in 2 seconds flat.",
     telemetry: "✦ 640 kcal · 42g Protein Logged in 2s",
     badgeClass: "bg-[#F59E0B]/15 text-[#92400E] dark:text-[#FBBF24] border border-[#F59E0B]/25",
-    photo: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80",
+    photo: "/photos/diet-vegan-lg.webp",
   },
   {
     id: 3,
@@ -46,7 +46,7 @@ const STAGES: TimelineStage[] = [
     desc: "Late team call ran over? Instead of a broken streak, SATAT condenses your 60-minute Upper Body lift into a high-density 35-minute compound session.",
     telemetry: "⚡ Upper Body A Condensed → 35m Compound Focus",
     badgeClass: "bg-[#C94A38]/15 text-[#9F3625] dark:text-[#F87171] border border-[#E05A47]/25",
-    photo: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80",
+    photo: "/photos/goal-strength-lg.webp",
   },
   {
     id: 4,
@@ -57,7 +57,7 @@ const STAGES: TimelineStage[] = [
     desc: "Orbit notices a 28g protein gap before bed and suggests a light bowl of Greek yogurt & berries while priming your tomorrow split.",
     telemetry: "☾ 135g Protein Target Closed · 24-Day Flow Intact",
     badgeClass: "bg-[#1E2621] text-[#6EE7B7] border border-[#34D399]/30",
-    photo: "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=800&q=80",
+    photo: "/photos/landing-evening-lg.webp",
   },
 ];
 

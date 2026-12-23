@@ -36,11 +36,11 @@ describe("Sprint 8.1: Landing Page UX, Typography, Timeline Spine, Non-Repeating
     expect(problemSource).toContain("md:whitespace-nowrap");
   });
 
-  it("2. Landing page uses 7 unique, verified Unsplash photos with zero duplicates across Hero, Rhythm, and Snap", () => {
-    const unsplashRegex = /https:\/\/images\.unsplash\.com\/photo-[a-zA-Z0-9-]+/g;
-    const heroMatches = heroSource.match(unsplashRegex) || [];
-    const problemMatches = problemSource.match(unsplashRegex) || [];
-    const mealScanMatches = mealScanSource.match(unsplashRegex) || [];
+  it("2. Landing page uses 7 unique, verified photos with zero duplicates across Hero, Rhythm, and Snap", () => {
+    const photoRegex = /\/photos\/[a-z-]+?(?=(?:-lg|-xl)?\.webp)/g;
+    const heroMatches = heroSource.match(photoRegex) || [];
+    const problemMatches = problemSource.match(photoRegex) || [];
+    const mealScanMatches = mealScanSource.match(photoRegex) || [];
 
     const allMatches = [...heroMatches, ...problemMatches, ...mealScanMatches];
     const uniqueIds = new Set(allMatches.map((url) => url.split("?")[0]));
@@ -49,13 +49,13 @@ describe("Sprint 8.1: Landing Page UX, Typography, Timeline Spine, Non-Repeating
     expect(uniqueIds.size).toBeGreaterThanOrEqual(7);
 
     // Verify specific unique photos
-    expect(heroSource).toContain("photo-1517838277536-f5f99be501cd"); // gym floor
-    expect(heroSource).toContain("photo-1511690743698-d9d85f2fbf38"); // protein oatmeal
-    expect(problemSource).toContain("photo-1476480862126-209bfaa8edc8"); // morning runner
-    expect(problemSource).toContain("photo-1512621776951-a57141f2eefd"); // nourish lunch
-    expect(problemSource).toContain("photo-1581009146145-b5ef050c2e1e"); // kettlebell lift
-    expect(problemSource).toContain("photo-1488477181946-6428a0291777"); // Greek yogurt & berries
-    expect(mealScanSource).toContain("photo-1546069901-ba9599a7e63c"); // paneer bowl
+    expect(heroSource).toContain("/photos/goal-leaner"); // gym floor
+    expect(heroSource).toContain("/photos/landing-oatmeal"); // protein oatmeal
+    expect(problemSource).toContain("/photos/landing-morning"); // morning runner
+    expect(problemSource).toContain("/photos/diet-vegan"); // nourish lunch
+    expect(problemSource).toContain("/photos/goal-strength"); // kettlebell lift
+    expect(problemSource).toContain("/photos/landing-evening"); // Greek yogurt & berries
+    expect(mealScanSource).toContain("/photos/diet-vegetarian"); // paneer bowl
   });
 
   it("3. Orbit Section renders <Orbit3DCore /> on the clean Halo stage with the widened headline", () => {

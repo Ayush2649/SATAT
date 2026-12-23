@@ -40,8 +40,7 @@ describe("Sprint 7.2 & 7.4: Quick Track (+) Modal Translucent Backdrop & Orbit A
   });
 
   it("5. Renders high-contrast deep space photo background on 4th tile with gradient overlay", () => {
-    expect(trackSheetSource).toContain("photo-1451187580459-43490279c0fa");
-    expect(trackSheetSource).toContain("photo-1518770660439-4636190af475");
+    expect(trackSheetSource).toContain("/photos/track-orbit-lg.webp");
     expect(trackSheetSource).toContain("bg-gradient-to-t from-[#0D1310] via-[#121C17]/75 to-[#192820]/40");
   });
 });

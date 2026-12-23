@@ -55,7 +55,7 @@ describe("Sprint 7.9: SATAT Geometric Logo Mark, HealthifySnap Sticky Scroll & O
 
   it("4. Right column features iPhone mockup, 2 scroll-driven auto-popping cards, and cross-fading caption", () => {
     // Phone Mockup & Photo
-    expect(mealScanSource).toContain("photo-1546069901-ba9599a7e63c");
+    expect(mealScanSource).toContain("/photos/diet-vegetarian");
     expect(mealScanSource).toContain("VIDEO");
     expect(mealScanSource).toContain("PHOTO");
     expect(mealScanSource).toContain("PORTRAIT");

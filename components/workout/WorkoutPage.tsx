@@ -1922,7 +1922,7 @@ export default function WorkoutPage() {
                   <div className="flex items-center gap-3.5 mb-4">
                     <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-white/10 relative">
                       <img
-                        src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=300&q=75"
+                        src="/photos/goal-strength.webp"
                         alt="Gym session"
                         className="w-full h-full object-cover"
                         loading="lazy"
@@ -2234,7 +2234,7 @@ export default function WorkoutPage() {
               {/* Wide h-40 gym photography banner with badge */}
               <div className="h-40 rounded-2xl overflow-hidden relative border border-white/10 mb-3.5">
                 <img
-                  src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=600&q=75"
+                  src="/photos/goal-strength-lg.webp"
                   alt="Dumbbell workout studio"
                   className="reveal-mask w-full h-full object-cover"
                   loading="lazy"

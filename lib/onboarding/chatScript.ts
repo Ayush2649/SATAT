@@ -10,10 +10,10 @@ import type { OrbitMood } from "@/components/orbit/OrbitHalo";
 export const SKIPPED = "Skipped for now";
 
 export const FOCUS_CHOICES = [
-  { id: "fat_loss", label: "Build a leaner body", hint: "Lose fat, keep your energy", image: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=300&q=70" },
-  { id: "muscle_gain", label: "Build strength and muscle", hint: "Get stronger, week by week", image: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=300&q=70" },
-  { id: "habit_routine", label: "Build consistent habits", hint: "Meals, sleep and a steady routine", image: "https://images.unsplash.com/photo-1495214783159-3503fd1b572d?auto=format&fit=crop&w=300&q=70" },
-  { id: "vitality_health", label: "Boost daily energy", hint: "Eat well, no afternoon crash", image: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=300&q=70" },
+  { id: "fat_loss", label: "Build a leaner body", hint: "Lose fat, keep your energy", image: "/photos/goal-leaner.webp" },
+  { id: "muscle_gain", label: "Build strength and muscle", hint: "Get stronger, week by week", image: "/photos/goal-strength.webp" },
+  { id: "habit_routine", label: "Build consistent habits", hint: "Meals, sleep and a steady routine", image: "/photos/goal-habits.webp" },
+  { id: "vitality_health", label: "Boost daily energy", hint: "Eat well, no afternoon crash", image: "/photos/goal-energy.webp" },
 ] as const;
 
 export const SEX_CHOICES = [
@@ -59,17 +59,17 @@ export const EXPERIENCE_CHOICES = [
 ] as const;
 
 export const EQUIPMENT_CHOICES = [
-  { id: "commercial_gym", label: "A full gym", hint: "Machines, racks and free weights", image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=300&q=70" },
-  { id: "home_dumbbells", label: "Home, with dumbbells", hint: "Dumbbells and a bench", image: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=300&q=70" },
-  { id: "bodyweight_only", label: "Anywhere, no equipment", hint: "Bodyweight only", image: "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=300&q=70" },
+  { id: "commercial_gym", label: "A full gym", hint: "Machines, racks and free weights", image: "/photos/train-gym.webp" },
+  { id: "home_dumbbells", label: "Home, with dumbbells", hint: "Dumbbells and a bench", image: "/photos/train-home.webp" },
+  { id: "bodyweight_only", label: "Anywhere, no equipment", hint: "Bodyweight only", image: "/photos/train-bodyweight.webp" },
 ] as const;
 
 export const DIET_CHOICES = [
-  { id: "vegetarian", label: "Vegetarian", image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=70" },
-  { id: "eggetarian", label: "Eggetarian", image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=300&q=70" },
-  { id: "non_vegetarian", label: "Non-vegetarian", image: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=300&q=70" },
-  { id: "vegan", label: "Vegan", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=300&q=70" },
-  { id: "anything", label: "I eat everything", image: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=300&q=70" },
+  { id: "vegetarian", label: "Vegetarian", image: "/photos/diet-vegetarian.webp" },
+  { id: "eggetarian", label: "Eggetarian", image: "/photos/diet-eggetarian.webp" },
+  { id: "non_vegetarian", label: "Non-vegetarian", image: "/photos/diet-non-veg.webp" },
+  { id: "vegan", label: "Vegan", image: "/photos/diet-vegan.webp" },
+  { id: "anything", label: "I eat everything", image: "/photos/diet-everything.webp" },
 ] as const;
 
 export const AVOIDANCE_CHOICES = ["Lactose / Dairy", "Gluten", "Nuts", "Soy", "Seafood"] as const;

@@ -405,18 +405,18 @@ export function describeLoggedWork(session?: WorkoutSession | null): string {
 export function getTemplateCoverPhoto(templateName: string, category?: string): string {
   const nameLower = (templateName || "").toLowerCase();
   if (nameLower.includes("lower") || nameLower.includes("leg") || nameLower.includes("quad")) {
-    return "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=400&q=75";
+    return "/photos/train-gym-lg.webp";
   }
   if (nameLower.includes("pull") || nameLower.includes("back")) {
-    return "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=400&q=75";
+    return "/photos/goal-leaner-lg.webp";
   }
   if (nameLower.includes("push") || nameLower.includes("hypertrophy")) {
-    return "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=400&q=75";
+    return "/photos/template-push-lg.webp";
   }
   if (nameLower.includes("full") || nameLower.includes("calisthenics")) {
-    return "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=400&q=75";
+    return "/photos/train-bodyweight-lg.webp";
   }
-  return "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=400&q=75";
+  return "/photos/goal-strength-lg.webp";
 }
 
 /**

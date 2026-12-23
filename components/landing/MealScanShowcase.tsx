@@ -220,9 +220,9 @@ function applyFrame(
 }
 
 const FOOD_PHOTO =
-  "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80";
+  "/photos/diet-vegetarian-lg.webp";
 const FOOD_THUMB =
-  "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=120&q=75";
+  "/photos/diet-vegetarian.webp";
 
 function FoodRow({ detail, children }: { detail: string; children: React.ReactNode }) {
   return (

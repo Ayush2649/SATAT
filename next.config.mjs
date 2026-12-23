@@ -31,6 +31,11 @@ const nextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       {
+        // Stock photos: kept for a week. Give a changed photo a new file name.
+        source: "/photos/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
+      },
+      {
         // Browsers must always revalidate the service worker so fixes ship immediately.
         source: "/sw.js",
         headers: [

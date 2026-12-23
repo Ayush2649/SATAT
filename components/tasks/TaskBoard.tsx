@@ -68,21 +68,21 @@ type ViewMode = "schedule" | "history";
 export function resolveTaskThumbnail(title: string = "", projectName: string = ""): string {
   const q = `${title} ${projectName}`.toLowerCase();
   if (/code|api|bug|refactor|build|test|sprint|dailyos|system|backend|frontend|dev|git/i.test(q)) {
-    return "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=300&q=75";
+    return "/photos/task-coding.webp";
   }
   if (/dsa|graph|dp|leetcode|interview|algorithm|study|prep|math|book|read/i.test(q)) {
-    return "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=300&q=75";
+    return "/photos/task-study.webp";
   }
   if (/design|ui|stitch|token|figma|css|frontend|visual|brand|mockup/i.test(q)) {
-    return "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=300&q=75";
+    return "/photos/task-design.webp";
   }
   if (/video|youtube|record|content|bit by bit|script|audio|podcast|mic/i.test(q)) {
-    return "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=300&q=75";
+    return "/photos/task-recording.webp";
   }
   if (/workout|gym|run|step|cardio|creatine|health|stretch|lift|walk|jog/i.test(q)) {
-    return "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=300&q=75";
+    return "/photos/goal-leaner.webp";
   }
-  return "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=300&q=75";
+  return "/photos/task-deep-work.webp";
 }
 
 // ── Non-Negotiable Rituals Blueprint (ZERO Emojis, Photo-Backed) ───────────────
@@ -104,7 +104,7 @@ const RITUAL_DEFS: RitualDef[] = [
     categoryColor: "text-[#2D6A4F]",
     pendingSubtitle: "90m target block",
     doneSubtitle: "Marked done on this device",
-    photoUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=200&q=75",
+    photoUrl: "/photos/task-deep-work.webp",
   },
   {
     id: "creatine_water",
@@ -113,7 +113,7 @@ const RITUAL_DEFS: RitualDef[] = [
     categoryColor: "text-[#2D6A4F]",
     pendingSubtitle: "Daily supplementation",
     doneSubtitle: "Marked done on this device",
-    photoUrl: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=200&q=75",
+    photoUrl: "/photos/ritual-water.webp",
   },
   {
     id: "steps_zone2",
@@ -122,7 +122,7 @@ const RITUAL_DEFS: RitualDef[] = [
     categoryColor: "text-[#57534E]",
     pendingSubtitle: "Active movement",
     doneSubtitle: "Marked done on this device",
-    photoUrl: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=200&q=75",
+    photoUrl: "/photos/ritual-steps.webp",
   },
   {
     id: "evening_journal",
@@ -131,7 +131,7 @@ const RITUAL_DEFS: RitualDef[] = [
     categoryColor: "text-[#57534E]",
     pendingSubtitle: "Scheduled · 21:30",
     doneSubtitle: "Reflection Complete",
-    photoUrl: "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=200&q=75",
+    photoUrl: "/photos/ritual-journal.webp",
   },
 ];
 
@@ -848,7 +848,7 @@ export default function TaskBoard() {
           <div className={cn(cardClass({ tone: "ink", size: "lg" }), "relative overflow-hidden text-[#FCFBF9] p-5 mb-6")}>
             {/* Subtle Moody Desk Photo Background Overlay */}
             <img
-              src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=800&q=70"
+              src="/photos/task-deep-work-lg.webp"
               alt=""
               className="absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-luminosity pointer-events-none"
             />
@@ -1292,9 +1292,7 @@ export default function TaskBoard() {
                                     alt=""
                                     className="w-full h-full object-cover"
                                     loading="lazy"
-                                    onError={(e) => {
-                                      (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=300&q=75";
-                                    }}
+                                    onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
                                   />
                                   <div className="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-[#2D6A4F] text-white flex items-center justify-center">
                                     <Check className="w-2.5 h-2.5 stroke-[3]" />
@@ -1889,9 +1887,7 @@ export default function TaskBoard() {
                                     alt=""
                                     className="w-full h-full object-cover"
                                     loading="lazy"
-                                    onError={(e) => {
-                                      (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=300&q=75";
-                                    }}
+                                    onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
                                   />
                                   <div className="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-[#2D6A4F] text-white flex items-center justify-center">
                                     <Check className="w-2.5 h-2.5 stroke-[3]" />
@@ -2065,9 +2061,7 @@ export default function TaskBoard() {
                             alt={ritual.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             loading="lazy"
-                            onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=300&q=75";
-                            }}
+                            onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
                           />
                         </div>
                         <div
@@ -2309,9 +2303,7 @@ function TaskCardItem({
           alt=""
           className="w-full h-full object-cover"
           loading="lazy"
-          onError={(e) => {
-            (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=300&q=75";
-          }}
+          onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
         />
       </div>
 
