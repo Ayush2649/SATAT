@@ -778,7 +778,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
       {/* One compact breadcrumb header on phones; the shared app header handles larger screens. */}
       <header className={cn("orbit-chat-header", !isOverlay && "md:hidden")} aria-label="Orbit header">
         <div className="flex items-center gap-2 min-w-0">
-          <Logo size={22} className="shrink-0" priority />
+          <Logo size={32} priority />
           <span className="text-sm whitespace-nowrap"><strong>SATAT</strong><span className="mx-1.5 opacity-50">/</span>Orbit</span>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">

@@ -7,48 +7,25 @@ import { Logo } from "@/components/Logo";
 describe("logo files", () => {
   it("every icon the app, manifest and notifications point to exists", () => {
     const files = ["components/Logo.tsx", "app/layout.tsx", "public/manifest.json", "public/sw.js", "lib/notifications/display.ts"];
-    const paths = files.flatMap((f) => readFileSync(f, "utf8").match(/\/(?:satat-|apple-touch-|favicon)[\w.-]+\.(?:png|svg|ico)/g) ?? []);
+    const paths = files.flatMap((f) => readFileSync(f, "utf8").match(/\/(?:satat-|apple-touch-|favicon)[\w.-]+\.(?:png|svg|webp|ico)/g) ?? []);
     expect(paths.length).toBeGreaterThan(8);
     for (const p of paths) expect(existsSync("public" + p), p).toBe(true);
   });
 });
 
-describe("SATAT Centralized Logo Component", () => {
-  it("renders both light and dark logo sources in auto mode with responsive theme classes", () => {
-    const html = renderToStaticMarkup(React.createElement(Logo, { size: 28 }));
+describe("Logo", () => {
+  const html = renderToStaticMarkup(React.createElement(Logo, { size: 48, alt: "SATAT Brand Mark" }));
 
-    // Renders light mode logo with block dark:hidden
-    expect(html).toContain("satat-mark-light.svg");
-    expect(html).toContain("block dark:hidden");
-
-    // Renders dark mode logo with hidden dark:block
-    expect(html).toContain("satat-mark-dark.svg");
-    expect(html).toContain("hidden dark:block");
-
-    // Default alt text
-    expect(html).toContain('alt="SATAT"');
-  });
-
-  it("renders only light logo when variant='light'", () => {
-    const html = renderToStaticMarkup(React.createElement(Logo, { size: 32, variant: "light" }));
-
-    expect(html).toContain("satat-mark-light.svg");
-    expect(html).not.toContain("satat-mark-dark.svg");
-  });
-
-  it("renders only dark logo when variant='dark'", () => {
-    const html = renderToStaticMarkup(React.createElement(Logo, { size: 32, variant: "dark" }));
-
-    expect(html).toContain("satat-mark-dark.svg");
-    expect(html).not.toContain("satat-mark-light.svg");
-  });
-
-  it("respects custom size and alt attributes", () => {
-    const html = renderToStaticMarkup(React.createElement(Logo, { size: 48, alt: "SATAT Brand Mark" }));
-
+  it("shows the ribbon at the requested size with its name", () => {
+    expect(html).toContain("satat-ribbon-192.webp");
     expect(html).toContain('alt="SATAT Brand Mark"');
     expect(html).toContain('width="48"');
     expect(html).toContain('height="48"');
   });
-});
 
+  it("offers copies sharp enough for 3x phone screens", () => {
+    expect(html).toContain("satat-ribbon-96.webp 96w");
+    expect(html).toContain("satat-ribbon-192.webp 192w");
+    expect(html).toContain('sizes="48px"');
+  });
+});

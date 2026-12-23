@@ -16,7 +16,7 @@ export default function LandingNav() {
       >
         {/* Left: SATAT Geometric S Emblem Mark + satat. wordmark */}
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-          <Logo size={24} className="rounded-md transition-transform duration-200 group-hover:scale-105" priority />
+          <Logo size={34} className="transition-transform duration-200 group-hover:scale-105" priority />
           <span className="font-serif font-bold text-lg sm:text-xl text-[#1C1917] dark:text-[#F4F1EA]">
             satat.
           </span>

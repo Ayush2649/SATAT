@@ -145,7 +145,7 @@ export default function AdaptationSection() {
             {/* Stage 2: Reality */}
             <div className="p-6 rounded-[26px] bg-[#FCFBF9] border border-[rgba(28,25,23,0.07)] shadow-[0_14px_34px_-12px_rgba(28,25,23,0.06)] flex flex-col justify-between">
               <div>
-                <span className="font-mono text-xs uppercase tracking-wider text-[#D97706] font-semibold">
+                <span className="font-mono text-xs uppercase tracking-wider text-[#92400E] font-semibold">
                   Step 02 · Reality
                 </span>
                 <h3 className="text-lg font-display font-bold text-[#1C1917] mt-1 mb-2">
@@ -157,7 +157,7 @@ export default function AdaptationSection() {
                   <div className="text-[#6B645A]">Mental fatigue high · Sleep window preserved</div>
                 </div>
               </div>
-              <div className="mt-5 pt-3 border-t border-[rgba(28,25,23,0.06)] text-xs font-mono text-[#D97706] flex items-center justify-between">
+              <div className="mt-5 pt-3 border-t border-[rgba(28,25,23,0.06)] text-xs font-mono text-[#92400E] flex items-center justify-between">
                 <span>Workout Skipped</span>
                 <span>⚡ Real Life</span>
               </div>

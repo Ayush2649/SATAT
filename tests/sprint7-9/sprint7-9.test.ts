@@ -23,12 +23,12 @@ describe("Sprint 7.9: SATAT Geometric Logo Mark, HealthifySnap Sticky Scroll & O
   it("1. Navbar & Footer render the exact SATAT Geometric S Logo component without plain text 'S' circle", () => {
     // LandingNav uses Logo from @/components/Logo
     expect(landingNavSource).toContain('import Logo from "@/components/Logo"');
-    expect(landingNavSource).toContain("<Logo size={24}");
+    expect(landingNavSource).toContain("<Logo size={34}");
     expect(landingNavSource).not.toContain(">S</div>");
 
     // Footer uses Logo from @/components/Logo
     expect(footerSource).toContain('import Logo from "@/components/Logo"');
-    expect(footerSource).toContain("<Logo size={18}");
+    expect(footerSource).toContain("<Logo size={26}");
   });
 
   it("2. HealthifySnap #snap section uses a sticky clip stage below floating header and scroll progress listener", () => {

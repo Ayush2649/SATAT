@@ -88,6 +88,8 @@ export default function Hero() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1600&q=85"
+          width={1600}
+          height={1067}
           alt="Upper body dumbbell strength training session"
           className="w-full h-full object-cover object-center contrast-[1.03]"
         />
@@ -114,6 +116,8 @@ export default function Hero() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?auto=format&fit=crop&w=400&q=80"
+            width={56}
+            height={56}
             alt="Warm protein oatmeal bowl"
             className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl rounded-l-[92px] object-cover"
           />
