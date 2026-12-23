@@ -19,9 +19,9 @@ export interface LogoProps {
   priority?: boolean;
   /**
    * Theme variant:
-   * - "auto" (default): CSS-driven theme responsiveness (white logo on dark background, black logo on light background)
-   * - "light": forces light mode logo (black mark on light background)
-   * - "dark": forces dark mode logo (white mark on dark background)
+   * - "auto" (default): CSS-driven theme responsiveness (bright ribbon on dark, deep green ribbon on light)
+   * - "light": forces light mode logo (deep green ribbon)
+   * - "dark": forces dark mode logo (bright ribbon)
    */
   variant?: "auto" | "light" | "dark";
 }
@@ -29,9 +29,9 @@ export interface LogoProps {
 /**
  * Standard SATAT Logo Component
  * 
- * Renders the official SATAT origami-style folded ribbon mark with:
- * - White ribbon mark on dark backgrounds
- * - Black ribbon mark on light backgrounds
+ * Renders the SATAT folded ribbon mark, in its bold version for small sizes:
+ * - Mint and coral on dark backgrounds
+ * - Deep green and coral on light backgrounds
  * - Full aspect ratio preservation with zero distortion or cropping
  * - Zero hydration mismatch via CSS display classes matching the application theme
  */
@@ -49,8 +49,8 @@ export function Logo({
   const h = height ?? size;
 
   // Paths to official SATAT brand mark assets
-  const lightSrc = "/satat-icon-light-512.png";
-  const darkSrc = "/satat-icon-512.png";
+  const lightSrc = "/satat-mark-light.svg";
+  const darkSrc = "/satat-mark-dark.svg";
 
   if (variant === "light") {
     return (

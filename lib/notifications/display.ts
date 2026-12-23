@@ -21,6 +21,8 @@ export interface NotificationEnv {
 }
 
 const ICON = "/satat-icon-192.png";
+// Android draws only the outline of a badge, so it needs a see-through image.
+const BADGE = "/satat-badge-96.png";
 
 export function browserNotificationEnv(): NotificationEnv {
   return {
@@ -54,7 +56,7 @@ export async function displayNotification(
   const options: NotificationOptions & { vibrate?: number[] } = {
     body: n.body,
     icon: ICON,
-    badge: ICON,
+    badge: BADGE,
     tag: n.tag ?? `satat-${Date.now()}`,
     data: { url },
     vibrate: [100, 50, 100],
