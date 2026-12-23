@@ -3,7 +3,7 @@
  * A starting draft for the owner to review (ideally with a lawyer) before launch.
  * Keep it in step with lib/account/userData.ts and the AI providers in lib/ai.
  */
-export const LEGAL_UPDATED = "22 December 2026";
+export const LEGAL_UPDATED = "23 December 2026";
 
 /** Set NEXT_PUBLIC_SUPPORT_EMAIL in the deploy settings; the pages show it as the contact. */
 export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || "";
@@ -35,6 +35,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "If you turn on health sync: steps and workouts sent from your watch or phone.",
       "If you turn on reminders: a notification address for your browser or phone.",
       "How many AI requests you made today, so we can keep fair-use limits.",
+      "If you buy Pro on the website: which pass, the amount, and the payment reference. Razorpay takes the payment under its own policy; we never see your card or UPI details.",
     ],
   },
   {
@@ -49,7 +50,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "Ads on the Free plan",
     body: [
-      "Free accounts see a few ads, shown by Google (AdSense on the web, AdMob in the app stores). We ask Google for non-personalised ads only: they are chosen from the screen you are on, not from your profile, history or interests.",
+      "Free accounts see a few ads, shown by Google (AdSense). We ask Google for non-personalised ads only: they are chosen from the screen you are on, not from your profile, history or interests.",
       "Google may still use cookies or a device identifier to limit how often an ad repeats, count views and prevent fraud, under its own privacy policy.",
       "We never share what you log (meals, workouts, weight, health answers or messages to Orbit) with advertisers or Google's ad services.",
       "Pro accounts see no ads.",
@@ -65,7 +66,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     heading: "Your choices and rights",
     body: [
       "Download your data: Settings → Data & privacy → Download my data gives you a JSON file of everything in your account.",
-      "Delete your account: Settings → Data & privacy → Delete account permanently removes your data and sign-in record. This can't be undone.",
+      "Delete your account: Settings → Data & privacy → Delete account permanently removes your data and sign-in record. This can't be undone. You can also do it in any browser on the Delete your account page linked below, without the app.",
       "Correct your data: you can edit or delete any entry in the app, and change your profile in Settings.",
       "Health information you log is sensitive. Only you can see it; we use it only to run the features you use.",
     ],

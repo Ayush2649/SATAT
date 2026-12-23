@@ -6,6 +6,7 @@ import AuthProvider from "@/components/AuthProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import KeyboardViewport from "@/components/KeyboardViewport";
+import { PLAY_APP_SCRIPT } from "@/lib/playApp";
 
 // Editorial Serif font for distinctive headings and milestones
 const instrumentSerif = Instrument_Serif({
@@ -130,6 +131,9 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${jakarta.variable} ${inter.variable} ${instrumentSerif.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PLAY_APP_SCRIPT }} />
+      </head>
       <body suppressHydrationWarning>
         <KeyboardViewport />
         <ThemeProvider

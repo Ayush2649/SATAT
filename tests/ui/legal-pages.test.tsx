@@ -36,10 +36,12 @@ describe("Privacy Policy and Terms", () => {
 
 describe("Settings: download and delete", () => {
   it("offers both, and deleting needs the typed DELETE", () => {
-    const src = read("components/settings/AccountPrivacySettings.tsx");
-    expect(src).toContain('fetch("/api/account/export"');
+    const settings = read("components/settings/AccountPrivacySettings.tsx");
+    expect(settings).toContain('fetch("/api/account/export"');
+    expect(settings).toContain("<DeleteAccountDialog");
+    const src = read("components/settings/DeleteAccountDialog.tsx");
     expect(src).toContain('fetch("/api/account/delete"');
     expect(src).toContain('disabled={deleting || deleteText.trim() !== "DELETE"}');
-    expect(src).toContain("localStorage.clear()");
+    expect(src).toContain("clearBrowserStorage()");
   });
 });

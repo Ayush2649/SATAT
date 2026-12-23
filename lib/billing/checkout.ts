@@ -1,6 +1,8 @@
 /** Browser side of buying a pass: load Razorpay Checkout, take the payment, have the server confirm it. */
 import type { PassId, ProStatus } from "@/lib/billing/passes";
 import { PASSES } from "@/lib/billing/passes";
+import { inPlayApp } from "@/lib/playApp";
+import { PLAY_PRO_NOTE } from "@/lib/pricing";
 
 const CHECKOUT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
 
@@ -34,6 +36,8 @@ const messageFrom = async (res: Response, fallback: string) =>
   ((await res.json().catch(() => null)) as { error?: string } | null)?.error || fallback;
 
 export async function buyPass(passId: PassId): Promise<BuyResult> {
+  // The buttons are hidden there; this makes sure Razorpay can never open in the Google Play app.
+  if (inPlayApp()) return { outcome: "error", message: PLAY_PRO_NOTE };
   try {
     await loadCheckout();
   } catch {

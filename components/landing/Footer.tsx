@@ -39,7 +39,7 @@ export default function Footer() {
             <a href="#proof" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Proof
             </a>
-            <Link href="/pricing" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+            <Link href="/pricing" className="web-only inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Pricing
             </Link>
             <Link href="/privacy" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">

@@ -1808,7 +1808,7 @@ export default function WorkoutPage() {
                             {note.upgrade && (
                               <>
                                 {" "}
-                                <a href="/pricing" className="font-semibold text-[#2D6A4F] dark:text-[#34D399] underline underline-offset-2">
+                                <a href="/pricing" className="web-only font-semibold text-[#2D6A4F] dark:text-[#34D399] underline underline-offset-2">
                                   See Pro
                                 </a>
                               </>
