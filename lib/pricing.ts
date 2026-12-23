@@ -48,6 +48,9 @@ export const PRICING_PLANS: PricingPlan[] = [
   },
 ];
 
+/** Shown instead of prices in the Google Play app. Google allows naming the website, but not linking to it. */
+export const PLAY_PRO_NOTE = "Pro isn't sold in this app. If you get it on the SATAT website, sign in here with the same Google account to use it.";
+
 /** "Try Pro free for 7 days" is offered once per device when someone leaves /pricing without buying. */
 export const TRIAL_OFFER_SEEN_KEY = "satat_trial_offer_v1";
 /** PlanActions fires this after a purchase or trial, so the leave offer stands down. */

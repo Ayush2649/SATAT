@@ -32,7 +32,7 @@ describe("Free has a few non-personalised ads, Pro has none", () => {
     expect(privacy).toMatch(/Google/);
     expect(privacy).toMatch(/never share what you log/);
     expect(privacy).toMatch(/We don't sell your data/);
-    expect(LEGAL_UPDATED).toBe("22 December 2026");
+    expect(LEGAL_UPDATED).toBe("23 December 2026");
   });
 
   it("Settings no longer claims no ads", () => {

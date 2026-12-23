@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
+import { inPlayApp } from "@/lib/playApp";
 import { AI_LIMIT_EVENT, type UpgradeOffer } from "@/lib/ai/limitPrompt";
 
 const BUTTON = "inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 text-sm font-semibold transition-colors";
@@ -11,6 +12,7 @@ const BUTTON = "inline-flex min-h-12 w-full items-center justify-center rounded-
 export default function UpgradePrompt() {
   const [offer, setOffer] = useState<UpgradeOffer | null>(null);
   const primaryRef = useRef<HTMLAnchorElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onLimit = (e: Event) => setOffer((e as CustomEvent<UpgradeOffer>).detail ?? null);
@@ -20,7 +22,7 @@ export default function UpgradePrompt() {
 
   useEffect(() => {
     if (!offer) return;
-    primaryRef.current?.focus();
+    (inPlayApp() ? closeRef : primaryRef).current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOffer(null); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -42,11 +44,11 @@ export default function UpgradePrompt() {
           Free includes {offer.freeLimit} {offer.label} a month. Pro includes {offer.proLimit}. Everything you&apos;ve logged is safe, and you can keep adding entries by hand.
         </p>
         <div className="mt-5 flex flex-col gap-2">
-          <Link ref={primaryRef} href="/pricing" onClick={() => setOffer(null)} className={`${BUTTON} bg-[#2D6A4F] text-white hover:bg-[#23533D]`}>
+          <Link ref={primaryRef} href="/pricing" onClick={() => setOffer(null)} className={`${BUTTON} web-only bg-[#2D6A4F] text-white hover:bg-[#23533D]`}>
             See Pro
           </Link>
-          <button type="button" onClick={() => setOffer(null)} className={`${BUTTON} text-[#1C1917] dark:text-[#F4F1EA] hover:bg-black/5 dark:hover:bg-white/5`}>
-            Not now
+          <button ref={closeRef} type="button" onClick={() => setOffer(null)} className={`${BUTTON} text-[#1C1917] dark:text-[#F4F1EA] hover:bg-black/5 dark:hover:bg-white/5`}>
+            <span className="web-only">Not now</span><span className="play-only">Got it</span>
           </button>
         </div>
       </div>

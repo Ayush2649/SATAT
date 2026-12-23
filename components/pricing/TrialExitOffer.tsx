@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { formatUntil } from "@/lib/billing/passes";
+import { inPlayApp } from "@/lib/playApp";
 import { BILLING_CHANGED_EVENT, TRIAL_OFFER_SEEN_KEY, leavesPricing, shouldOfferTrial, type OfferBilling } from "@/lib/pricing";
 
 const BUTTON = "press whitespace-nowrap inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2D6A4F]";
@@ -36,7 +37,7 @@ export default function TrialExitOffer() {
     return () => { alive = false; window.removeEventListener(BILLING_CHANGED_EVENT, stand); };
   }, []);
 
-  useEffect(() => { eligibleRef.current = shouldOfferTrial(billing, seenBefore()); }, [billing]);
+  useEffect(() => { eligibleRef.current = !inPlayApp() && shouldOfferTrial(billing, seenBefore()); }, [billing]);
 
   const show = useCallback((proceed: (() => void) | null) => {
     eligibleRef.current = false;

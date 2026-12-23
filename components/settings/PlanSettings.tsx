@@ -4,6 +4,7 @@ import type { PlanSummary } from "@/lib/ai/planSummary";
 import { formatUntil, type ProStatus } from "@/lib/billing/passes";
 import { cardClass } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
+import { PLAY_PRO_NOTE } from "@/lib/pricing";
 
 /** The account's plan and how much of this month's AI allowance is used. */
 export default function PlanSettings({ summary, access = null }: { summary: PlanSummary; access?: ProStatus | null }) {
@@ -51,8 +52,11 @@ export default function PlanSettings({ summary, access = null }: { summary: Plan
       </ul>
 
       <div className="pt-3 border-t border-[#1C1917]/[0.05] dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <p className="text-xs text-[#57534E] dark:text-[#9CA39E]">Allowances reset on {summary.resetsOn}.</p>
-        <Link href="/pricing" className={`inline-flex min-h-11 items-center justify-center rounded-full px-4 text-xs font-bold ${isPro
+        <p className="text-xs text-[#57534E] dark:text-[#9CA39E]">
+          Allowances reset on {summary.resetsOn}.
+          <span className="play-only">{" "}{PLAY_PRO_NOTE}</span>
+        </p>
+        <Link href="/pricing" className={`web-only inline-flex min-h-11 items-center justify-center rounded-full px-4 text-xs font-bold ${isPro
           ? "text-[#2D6A4F] dark:text-[#34D399] border border-[#2D6A4F]/30 hover:bg-[#2D6A4F]/10"
           : "bg-[#2D6A4F] text-white hover:bg-[#23533D]"}`}>
           {until ? (access?.onTrial ? "Get Pro" : "Add more time") : isPro ? "View plans" : "See Pro"}

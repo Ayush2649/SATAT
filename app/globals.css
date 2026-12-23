@@ -1050,3 +1050,7 @@ code, pre, kbd, samp, .slashed-zero { font-variant-numeric: slashed-zero; }
     white-space: nowrap;
   }
 }
+
+/* Google Play version (lib/playApp.ts): prices and buying show only on the website. */
+html[data-app="play"] .web-only,
+html:not([data-app="play"]) .play-only { display: none !important; }

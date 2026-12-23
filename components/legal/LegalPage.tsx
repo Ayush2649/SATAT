@@ -18,9 +18,10 @@ export default function LegalPage({ title, sections }: { title: string; sections
           </section>
         ))}
         <nav aria-label="Legal" className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#1C1917]/10 dark:border-white/10 pt-6 text-sm font-semibold">
-          <Link href="/pricing" className="min-h-11 inline-flex items-center underline underline-offset-4">Pricing</Link>
+          <Link href="/pricing" className="web-only min-h-11 inline-flex items-center underline underline-offset-4">Pricing</Link>
           <Link href="/privacy" className="min-h-11 inline-flex items-center underline underline-offset-4">Privacy Policy</Link>
           <Link href="/terms" className="min-h-11 inline-flex items-center underline underline-offset-4">Terms of Service</Link>
+          <Link href="/delete-account" className="min-h-11 inline-flex items-center underline underline-offset-4">Delete your account</Link>
           <Link href="/credits" className="min-h-11 inline-flex items-center underline underline-offset-4">Photo credits</Link>
           <BackToAppLink />
         </nav>
