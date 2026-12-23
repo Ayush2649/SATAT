@@ -73,3 +73,6 @@ artifacts/indian-meal-starter.zip
 artifacts/khana-pilot-review/
 # Private scanner reproductions, supplied-photo responses and local UI harness.
 /artifacts/scan-diagnosis/
+
+# Lighthouse reports from scripts/test-screens.mjs
+/screen-reports/

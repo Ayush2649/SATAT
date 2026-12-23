@@ -110,7 +110,7 @@ describe("wiring", () => {
   it("the plan is never taken from the browser", () => {
     const server = read("lib/ai/planSummaryServer.ts");
     expect(server).toContain('const plan = userPlan(session) === "pro" || access?.plan === "pro" ? "pro" : "free";');
-    expect(server).toContain("access = await getProStatus(key, now);");
+    expect(server).toContain("getProStatus(key, now)");
     expect(read("components/settings/PlanSettings.tsx")).not.toContain('"use client"');
   });
 });

@@ -5,6 +5,7 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
 import { todayString } from "@/lib/utils";
+import { readSavedDay, saveDay } from "@/lib/health/savedDay";
 import { WATER_GOAL_ML, WATER_STEP_ML, formatWater, waterProgress } from "@/lib/health/water";
 
 export type WaterState =
@@ -37,11 +38,10 @@ export function fetchDayWater(date: string, fetchImpl: typeof fetch = fetch): Pr
       return toState(res.ok ? await res.json().catch(() => null) : null);
     } catch {
       return { status: "error" };
-    } finally {
-      inFlight.delete(date);
     }
   })();
   inFlight.set(date, load);
+  load.finally(() => { if (inFlight.get(date) === load) inFlight.delete(date); });
   return load;
 }
 
@@ -160,9 +160,12 @@ export function WaterCardView({
   );
 }
 
-export default function WaterCard({ date, isToday }: { date: string; isToday: boolean }) {
+/** The last numbers seen for this day on this device, shown while fresh ones load. */
+const savedState = (userId: string | undefined, date: string) => readSavedDay<WaterState>("water", userId, date);
+
+export default function WaterCard({ date, isToday, userId }: { date: string; isToday: boolean; userId?: string }) {
   const { toast } = useToast();
-  const [state, setState] = useState<WaterState>({ status: "loading" });
+  const [state, setState] = useState<WaterState>(() => savedState(userId, date) ?? { status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -171,14 +174,16 @@ export default function WaterCard({ date, isToday }: { date: string; isToday: bo
 
   useEffect(() => {
     let stale = false;
-    setState((prev) => (prev.status === "ready" && loadedDate.current === date ? prev : { status: "loading" }));
+    setState((prev) => (prev.status === "ready" && loadedDate.current === date ? prev : savedState(userId, date) ?? { status: "loading" }));
     fetchDayWater(date).then((next) => {
-      if (stale) return;
+      // A save in progress knows more than a load that started before it.
+      if (stale || busyRef.current) return;
       loadedDate.current = date;
       setState(next);
+      if (isToday && next.status === "ready") saveDay("water", userId, date, next);
     });
     return () => { stale = true; };
-  }, [date, reloadKey]);
+  }, [date, reloadKey, userId, isToday]);
 
   // Reload when the other card saves, when Orbit logs water, or when the app comes back to the front.
   useEffect(() => {
@@ -204,7 +209,8 @@ export default function WaterCard({ date, isToday }: { date: string; isToday: bo
     const result = await changeWater(date, changeMl);
     busyRef.current = false;
     setBusy(false);
-    if (!result.ok) { setState(before); toast(result.msg, "error"); return; }
+    inFlight.delete(date); // anything still loading was asked for before this change
+    if (!result.ok) { setState(before); toast(result.msg, "error"); setReloadKey((k) => k + 1); return; }
     setState({ status: "ready", ml: result.ml, goal: result.goal });
     setConfirmed((c) => ({ ml: changeMl, n: (c?.n ?? 0) + 1 }));
     window.dispatchEvent(new Event(WATER_UPDATED));

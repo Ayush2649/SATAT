@@ -32,7 +32,9 @@ export async function GET(req: NextRequest) {
   if (raw !== null && !isIsoDate(raw)) return json({ error: "Invalid date" }, 400);
   const date = raw ?? todayIST();
 
-  const day = await readDaySteps(userId, date);
+  // Settings asks for the last watch sync; Home does not, so Home reads a single document.
+  const wantsSync = req.nextUrl.searchParams.get("lastSync") === "1";
+  const [day, last] = await Promise.all([readDaySteps(userId, date), wantsSync ? lastWatchSync(userId) : null]);
   const body: Record<string, unknown> = {
     date: day.date,
     steps: day.steps,
@@ -40,11 +42,7 @@ export async function GET(req: NextRequest) {
     updatedAt: day.updatedAt,
     goal: STEP_GOAL,
   };
-  // Settings asks for this; Home does not, so Home reads a single document.
-  if (req.nextUrl.searchParams.get("lastSync") === "1") {
-    const last = await lastWatchSync(userId);
-    body.lastSync = last ? { date: last.date, steps: last.steps } : null;
-  }
+  if (wantsSync) body.lastSync = last ? { date: last.date, steps: last.steps } : null;
   return json(body);
 }
 
