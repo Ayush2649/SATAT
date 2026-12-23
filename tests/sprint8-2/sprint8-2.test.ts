@@ -101,19 +101,19 @@ describe("Sprint 8.2: Fix Start Free CTA Redirect Loop, Orbit 3D Aura Stage, Sna
 
   it("4. All landing page imagery matches text 1:1 with exact verified food and fitness photography", () => {
     // Oatmeal & Whey matches real oatmeal photo
-    expect(heroSource).toContain("photo-1511690743698-d9d85f2fbf38");
-    expect(heroSceneSource).toContain("photo-1511690743698-d9d85f2fbf38");
+    expect(heroSource).toContain("/photos/landing-oatmeal");
+    expect(heroSceneSource).toContain("/photos/landing-oatmeal");
 
     // 07:30 AM Dawn Check-in matches morning runner
-    expect(problemSource).toContain("photo-1476480862126-209bfaa8edc8");
+    expect(problemSource).toContain("/photos/landing-morning");
 
     // 01:15 PM Midday Fuel matches healthy lunch bowl
-    expect(problemSource).toContain("photo-1512621776951-a57141f2eefd");
+    expect(problemSource).toContain("/photos/diet-vegan");
 
     // 06:30 PM Dusk Recalibration matches hypertrophy session
-    expect(problemSource).toContain("photo-1581009146145-b5ef050c2e1e");
+    expect(problemSource).toContain("/photos/goal-strength");
 
     // 10:15 PM Nocturnal Recovery matches Greek yogurt & berries
-    expect(problemSource).toContain("photo-1488477181946-6428a0291777");
+    expect(problemSource).toContain("/photos/landing-evening");
   });
 });
