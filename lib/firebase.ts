@@ -1,7 +1,7 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
-import { getAuth, type Auth } from "firebase/auth";
+import { browserLocalPersistence, getAuth, indexedDBLocalPersistence, initializeAuth, type Auth } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -18,6 +18,21 @@ export const storage = getStorage(app);
 
 let _authInstance: Auth | null = null;
 
+/**
+ * getAuth() also sets up pop-up sign-in, and on phones it loads a Google frame for that
+ * and waits for it before restoring the saved sign-in. SATAT signs in with a token from
+ * its own server and never uses pop-ups, so that part is left out. Sign-ins are saved in
+ * the same place as before, so nobody has to sign in again.
+ */
+function createAuth(): Auth {
+  if (typeof window === "undefined") return getAuth(app);
+  try {
+    return initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
+  } catch {
+    return getAuth(app); // already set up, for example after a hot reload
+  }
+}
+
 export function getClientAuth(): Auth {
   if (!_authInstance) {
     if (!firebaseConfig.apiKey) {
@@ -31,7 +46,7 @@ export function getClientAuth(): Auth {
         "Please ensure all NEXT_PUBLIC_FIREBASE_* environment variables are configured in your deployment settings."
       );
     }
-    _authInstance = getAuth(app);
+    _authInstance = createAuth();
   }
   return _authInstance;
 }

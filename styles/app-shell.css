@@ -865,3 +865,17 @@ html.dark .macro-bar-protein, .macro-on-dark .macro-bar-protein { background-col
 html.dark .macro-chip-carbs { background-color: rgba(245, 158, 11, 0.16); color: #FBBF24; }
 html.dark .macro-chip-fat { background-color: rgba(224, 90, 71, 0.18); color: #F28B7B; }
 html.dark .macro-chip-protein { background-color: rgba(52, 211, 153, 0.16); color: #6EE7B7; }
+
+/* Depth in dark mode: the nearer a surface, the lighter it is.
+   page #0A0D0B < cards #141916 < pop-ups #1E2521 < wells #28302B and cards #2F3832 inside a pop-up.
+   .popup marks every sheet, dialog and menu that floats above the page.
+   :not(#_) matches everything; it only makes these rules outrank the card rules above. */
+html.dark .popup { background-color: #1E2521 !important; border-color: rgba(255, 255, 255, 0.1) !important; }
+html.dark .popup [data-sheet-footer] { background-color: #1E2521 !important; }
+html.dark .popup:not(#_) :is([class~="bg-[#F6F3EC]"], [class*="bg-[#F6F3EC]/"], [class~="dark:bg-[#0A0D0B]"], [class~="dark:bg-[#101412]"], [class~="bg-[#EFECE4]"], [class*="bg-[#EFECE4]/"], [class~="dark:bg-[#1C221E]"], [class~="dark:bg-[#1E2621]"], [class~="dark:bg-[#1C2420]"]):not([class*="hover:bg-[#EFECE4]"]):not([class*="hover:bg-[#F6F3EC]"]) { background-color: #28302B !important; }
+html.dark .popup:not(#_) :is([class~="bg-[#FCFBF9]"], [class~="bg-white"], [class~="dark:bg-[#141916]"], [class~="dark:bg-[#181E1A]"], [class~="dark:bg-[#18201C]"]):not([data-sheet-footer]):not([class~="rounded-full"][class~="bg-white"]) { background-color: #2F3832 !important; }
+/* Amber labels: the light-mode amber is too dark to read on any dark surface. */
+html.dark [class~="text-[#B45309]"] { color: #FBBF24 !important; }
+/* Muted labels and hints, lifted to stay readable on the lighter pop-up surfaces. */
+html.dark .popup:not(#_) :is([class*="text-[#6B645A]"]) { color: #A3ADA7 !important; }
+html.dark .popup:not(#_) input::placeholder, html.dark .popup:not(#_) textarea::placeholder { color: #A3ADA7 !important; }

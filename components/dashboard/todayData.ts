@@ -19,15 +19,26 @@ export interface TodayLoad {
   profile: UserProfileDocument | null;
   /** Reads that failed. Their values above are empty and must not be shown as real. */
   failed: TodaySource[];
+  /** Reads that failed but had a value from before, which is still shown. */
+  outdated: TodaySource[];
 }
 
+/** What is already on screen, or saved on this device, for each read. */
+export type TodayBefore = Partial<Omit<TodayLoad, "failed" | "outdated">>;
+
 /** Turns Promise.allSettled results (in TODAY_SOURCES order) into data plus a list of failed reads. */
-export function settleTodayLoad(results: PromiseSettledResult<unknown>[]): TodayLoad {
+export function settleTodayLoad(results: PromiseSettledResult<unknown>[], before: TodayBefore = {}): TodayLoad {
   const failed: TodaySource[] = [];
+  const outdated: TodaySource[] = [];
   const value = <T,>(i: number, fallback: T): T => {
     const r = results[i];
     if (!r || r.status === "rejected") {
-      failed.push(TODAY_SOURCES[i]);
+      const source = TODAY_SOURCES[i];
+      if (before[source] !== undefined) {
+        outdated.push(source);
+        return before[source] as T;
+      }
+      failed.push(source);
       return fallback;
     }
     return (r.value ?? fallback) as T;
@@ -41,7 +52,14 @@ export function settleTodayLoad(results: PromiseSettledResult<unknown>[]): Today
     allMeals: value<MealEntry[]>(5, []),
     profile: value<UserProfileDocument | null>(6, null),
     failed,
+    outdated,
   };
+}
+
+/** The day's meals, each with its photo: history leaves photos out, the day's own read has them. */
+export function mealsWithPhotos(history: MealEntry[], day: MealEntry[]): MealEntry[] {
+  const full = new Map(day.map((m) => [m.id, m]));
+  return history.map((m) => full.get(m.id) ?? m);
 }
 
 export interface TodayUnknowns {

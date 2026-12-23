@@ -10,7 +10,8 @@ vi.mock("firebase/firestore", () => ({
   query: (c: unknown, ...w: unknown[]) => ({ c, w }),
   where: (...a: unknown[]) => a,
   deleteField: () => "__delete__",
-  getDocs, addDoc, updateDoc, deleteDoc, getDoc, setDoc,
+  getDocsFromServer: getDocs, getDocFromServer: getDoc, addDoc, updateDoc, deleteDoc, setDoc,
+  disableNetwork: vi.fn(async () => {}), enableNetwork: vi.fn(async () => {}),
 }));
 vi.mock("@/lib/firebase", () => ({ db: {} }));
 
@@ -33,7 +34,7 @@ describe("lib/firestore reads are shared and writes refresh them", () => {
   });
 
   it("another user's request is never answered from the first user's data", async () => {
-    await store.getAllMeals("u1"); await store.getAllMeals("u2");
+    await store.getWorkoutSessions("u1"); await store.getWorkoutSessions("u2");
     expect(getDocs).toHaveBeenCalledTimes(2);
   });
 
@@ -47,7 +48,7 @@ describe("lib/firestore reads are shared and writes refresh them", () => {
     ["updateTask", () => store.updateTask("id0", { status: "completed" } as any), () => store.getAllTasks("u1")],
     ["deleteTask", () => store.deleteTask("id0"), () => store.getTasks("u1", "p1")],
     ["addMeal", () => store.addMeal({ name: "dal", macros: { calories: 100, proteinG: 5, carbsG: 10, fatG: 2 } } as any), () => store.getMeals("u1", "2026-12-16")],
-    ["deleteMeal", () => store.deleteMeal("id0"), () => store.getAllMeals("u1")],
+    ["deleteMeal", () => store.deleteMeal("id0"), () => store.getMeals("u1", "2026-12-16")],
     ["saveWorkoutSession", () => store.saveWorkoutSession({ date: "2026-12-16" } as any), () => store.getWorkoutSessions("u1")],
     ["updateWorkoutSession", () => store.updateWorkoutSession("id0", {}), () => store.getWorkoutSessions("u1")],
     ["logBodyWeight", () => store.logBodyWeight({ weightKg: 70 } as any), () => store.getBodyWeightEntries("u1")],

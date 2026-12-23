@@ -11,7 +11,7 @@ import NotificationScheduler from "@/components/NotificationScheduler";
 import ReminderPrompt from "@/components/ReminderPrompt";
 import ServerIdentity from "@/components/ServerIdentity";
 import PageBackground from "@/components/ui/PageBackground";
-import { FirebaseAuthGate } from "@/components/FirebaseAuthProvider";
+import DashboardGate from "@/components/DashboardGate";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions);
@@ -40,9 +40,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <Navigation />
         <main className="app-shell-main">
           <div className="app-shell-content">
-            <FirebaseAuthGate>
+            <DashboardGate>
               {children}
-            </FirebaseAuthGate>
+            </DashboardGate>
           </div>
         </main>
       </div>

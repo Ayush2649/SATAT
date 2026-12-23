@@ -43,6 +43,8 @@ import {
   deleteProject,
   ensureStarterProject,
 } from "@/lib/firestore";
+import { saved } from "@/lib/firestore";
+import { readSettled } from "@/lib/readCache";
 import Sheet from "@/components/ui/Sheet";
 import { useRituals } from "@/lib/useRituals";
 import { taskFocusMinutes, withFocusTarget } from "@/lib/tasks/focus";
@@ -235,9 +237,9 @@ function groupByCompletionDate(tasks: Task[]): [string, Task[]][] {
 // ── Main Component ────────────────────────────────────────────────────────────
 export default function TaskBoard() {
   const { data: session } = useSession();
-  const { firebaseUser, isReady } = useFirebaseAuth();
+  const { firebaseUser, isReady, knownUid } = useFirebaseAuth();
   const userId =
-    firebaseUser?.uid ?? (session?.user as any)?.id ?? session?.user?.email ?? "";
+    firebaseUser?.uid ?? knownUid ?? (session?.user as any)?.id ?? session?.user?.email ?? "";
   const { toast } = useToast();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -245,15 +247,22 @@ export default function TaskBoard() {
 
   // ── State ──
   const [view, setView] = useState<ViewMode>("schedule");
-  const [projects, setProjects] = useState<Project[]>([]);
+  // Opens with what this device already has; the load below replaces it.
+  const [opening] = useState(() => {
+    const projects = userId ? saved.projects(userId) : undefined;
+    const tasks = userId ? saved.tasks(userId) : undefined;
+    return projects && tasks ? { projects, tasks } : null;
+  });
+  const hasData = useRef(!!opening);
+  const [projects, setProjects] = useState<Project[]>(opening?.projects ?? []);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
-  const [allTasks, setAllTasks] = useState<Task[]>([]);
+  const [allTasks, setAllTasks] = useState<Task[]>(opening?.tasks ?? []);
   // The latest list, for code that runs after an await.
   const allTasksRef = useRef<Task[]>([]);
   allTasksRef.current = allTasks;
   // Starts true: until auth is ready and the first read finishes we show the
   // skeleton, never a premature "No tasks scheduled".
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!opening);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
@@ -328,13 +337,14 @@ export default function TaskBoard() {
   // ── Unified Data loading (Single Source of Truth) ──
   useEffect(() => {
     if (!userId || !firebaseUser || !isReady) return;
-    setLoading(true);
+    if (!hasData.current) setLoading(true);
     setLoadError(false);
     let cancelled = false;
 
-    Promise.all([getProjects(userId), getAllTasks(userId)])
+    readSettled(["projects", "tasks"], () => Promise.all([getProjects(userId), getAllTasks(userId)]))
       .then(([ps, loadedTasks]) => {
         if (cancelled) return;
+        hasData.current = true;
         setProjects(ps);
         setAllTasks(withoutPendingDeletes(loadedTasks));
         setTaskContext(computeTaskContext(loadedTasks, ps, todayString()), userId);
@@ -342,7 +352,8 @@ export default function TaskBoard() {
       .catch((err) => {
         if (cancelled) return;
         console.error("Error loading task board data:", err);
-        setLoadError(true);
+        if (hasData.current) toast("Couldn't refresh your plan. This is what was last saved on this device.", "error");
+        else setLoadError(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -351,6 +362,7 @@ export default function TaskBoard() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, firebaseUser, isReady, reloadKey]);
 
   // Listen for real-time Orbit / studio mutations across windows or copilot

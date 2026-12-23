@@ -1,11 +1,60 @@
 import { validMealMacros } from "@/lib/nutrition/goals";
 import {
   collection, doc, addDoc, updateDoc, deleteDoc,
-  getDocs, getDoc, query, where, setDoc, deleteField,
+  getDocsFromServer, getDocFromServer, query, where, setDoc, deleteField,
+  disableNetwork, enableNetwork,
+  type DocumentReference, type Query,
 } from "firebase/firestore";
 import { db } from "./firebase";
-import { announceDataChanged, cachedRead, invalidateReads } from "./readCache";
+import { announceDataChanged, cachedRead, invalidateReads, noteChange, refreshSavedSoon, trackWrite } from "./readCache";
+import { readCopy, saveCopy } from "./savedCopy";
+import { whenSignedIn } from "./auth/whenSignedIn";
 import type { Task, Project, WorkoutSession, BodyWeightEntry, MealEntry, MacroGoals, WorkoutTemplate, NotificationPrefs, MealTemplate, UserProfileDocument } from "@/types";
+
+// ── Reads that cannot hang ────────────────────────────────────────────────────
+// Phones often resume with a dead connection, and a plain read then waits on it
+// forever. Each read gets a time limit; the first to pass it restarts the connection
+// and tries once more, and after that the screen shows its Retry.
+// They ask the server only: offline, the library would otherwise answer "no data",
+// which looks the same as an account with nothing in it.
+export const READ_LIMIT_MS = 8_000;
+/** Longer, so a slow connection that is still delivering can finish. */
+export const SECOND_READ_LIMIT_MS = 20_000;
+const TIMED_OUT = "read-timed-out";
+let restarts = 0;
+let restarting: Promise<unknown> | null = null;
+
+function withLimit<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error("The connection timed out."), { code: TIMED_OUT })), ms);
+  });
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer));
+}
+
+function restartConnection(): Promise<unknown> {
+  restarting ??= withLimit(disableNetwork(db).then(() => enableNetwork(db)), 2_000)
+    .catch(() => { /* the second try decides */ })
+    .finally(() => { restarting = null; });
+  restarts++;
+  return restarting;
+}
+
+async function bounded<T>(read: () => Promise<T>): Promise<T> {
+  const before = restarts;
+  try {
+    return await withLimit(read(), READ_LIMIT_MS);
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    if (code === TIMED_OUT) await (restarts === before ? restartConnection() : restarting);
+    // Cut off by another read's restart: that is not this read's failure.
+    else if (code === "unavailable" && restarts !== before) await restarting;
+    else throw err;
+    return withLimit(read(), SECOND_READ_LIMIT_MS);
+  }
+}
+const getDocs = (q: Query) => bounded(() => getDocsFromServer(q));
+const getDoc = (ref: DocumentReference) => bounded(() => getDocFromServer(ref));
 
 // ── Projects ───────────────────────────────────────────────────────────────────
 async function getProjectsDirect(userId: string): Promise<Project[]> {
@@ -126,11 +175,35 @@ async function logBodyWeightDirect(entry: Omit<BodyWeightEntry, "id">): Promise<
 }
 
 // ── Meals ──────────────────────────────────────────────────────────────────────
-async function getAllMealsDirect(userId: string): Promise<MealEntry[]> {
-  const q = query(collection(db, "meals"), where("userId", "==", userId));
-  const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as MealEntry));
+// Scanned meals keep their photo inside the meal, and this library can only download
+// whole records. History comes from our server instead, which leaves the photos out;
+// the day on screen is still read in full by getMeals.
+async function fetchMealHistory(userId: string, since?: string): Promise<MealEntry[]> {
+  const attempt = async (ms: number): Promise<MealEntry[]> => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    try {
+      const res = await fetch(`/api/meals/history${since ? `?since=${since}` : ""}`, { cache: "no-store", signal: controller.signal });
+      if (!res.ok) throw Object.assign(new Error(`Meal history failed (${res.status})`), { status: res.status });
+      const body = await res.json();
+      // The server answers for its own session; never file that under another account.
+      if (body?.userId !== userId || !Array.isArray(body.meals)) throw Object.assign(new Error("Meal history is not for this account"), { status: 403 });
+      return body.meals;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  try {
+    return await attempt(READ_LIMIT_MS);
+  } catch (err) {
+    const status = (err as { status?: number })?.status;
+    if (status && status < 500) throw err;
+    return attempt(SECOND_READ_LIMIT_MS);
+  }
 }
+
+/** Every meal ever logged, without photos. */
+const getAllMealsDirect = (userId: string) => fetchMealHistory(userId);
 
 // How far back Home looks: a year of history for the charts, plus a margin.
 const HISTORY_DAYS = 400;
@@ -142,28 +215,8 @@ export function historyStartDate(now: Date = new Date()): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-// The limited query needs a database index (firestore.indexes.json). Until it is
-// deployed Firestore refuses the query; remember that so it is not tried on every load.
-// Tried again after a while, so an open tab picks the index up once it is deployed.
-const INDEX_RETRY_MS = 10 * 60_000;
-let mealsIndexMissingAt = 0;
-export function __resetIndexMemory(): void { mealsIndexMissingAt = 0; }
-
-/** Meals dated on or after `since`. Falls back to all meals while the index is missing. */
-async function getMealsSinceDirect(userId: string, since: string): Promise<MealEntry[]> {
-  if (!mealsIndexMissingAt || Date.now() - mealsIndexMissingAt > INDEX_RETRY_MS) {
-    try {
-      const q = query(collection(db, "meals"), where("userId", "==", userId), where("date", ">=", since));
-      const snap = await getDocs(q);
-      return snap.docs.map((d) => ({ id: d.id, ...d.data() } as MealEntry));
-    } catch (err) {
-      if ((err as { code?: string })?.code !== "failed-precondition") throw err;
-      mealsIndexMissingAt = Date.now();
-    }
-  }
-  const all = await getAllMealsDirect(userId);
-  return all.filter((m) => typeof m.date === "string" && m.date >= since);
-}
+/** Meals dated on or after `since`, without photos. */
+const getMealsSinceDirect = (userId: string, since: string) => fetchMealHistory(userId, since);
 
 // ── Habits ─────────────────────────────────────────────────────────────────────
 export async function getAllHabits(userId: string): Promise<any[]> {
@@ -267,8 +320,9 @@ export async function saveNotificationPrefs(userId: string, prefs: NotificationP
 // ── User Profile / Baseline ───────────────────────────────────────────────────
 export async function getUserProfile(userId: string): Promise<UserProfileDocument | null> {
   const snap = await getDoc(doc(db, "userProfiles", userId));
-  if (!snap.exists()) return null;
-  return snap.data() as UserProfileDocument;
+  const profile = snap.exists() ? (snap.data() as UserProfileDocument) : null;
+  saveCopy(`userProfiles:getUserProfile:${userId}`, profile);
+  return profile;
 }
 
 // ── Shared reads ──────────────────────────────────────────────────────────────
@@ -278,29 +332,39 @@ export async function getUserProfile(userId: string): Promise<UserProfileDocumen
 function reads<A extends string[], R>(collectionName: string, name: string, fn: (...args: A) => Promise<R>) {
   return (...args: A): Promise<R> => cachedRead(`${collectionName}:${name}:${args.join("|")}`, () => fn(...args));
 }
+/** Same, and the result is kept on this device under the user's id (the first argument). */
+function savedReads<A extends [string, ...string[]], R>(collectionName: string, name: string, fn: (...args: A) => Promise<R>) {
+  return (...args: A): Promise<R> =>
+    cachedRead(`${collectionName}:${name}:${args.join("|")}`, () => fn(...args), `${collectionName}:${name}:${args[0]}`);
+}
 function writes<A extends unknown[], R>(collections: string[], fn: (...args: A) => Promise<R>) {
   return async (...args: A): Promise<R> => {
+    noteChange(collections);
     try {
-      return await fn(...args);
+      const write = whenSignedIn().then(() => fn(...args));
+      trackWrite(collections, write);
+      return await write;
     } finally {
       collections.forEach(invalidateReads);
+      collections.forEach(refreshSavedSoon);
+      noteChange(collections);
       // Screens that show this data elsewhere (the sidebar's projects) refresh themselves.
       announceDataChanged(collections);
     }
   };
 }
 
-export const getProjects = reads("projects", "getProjects", getProjectsDirect);
-export const getAllTasks = reads("tasks", "getAllTasks", getAllTasksDirect);
+export const getProjects = savedReads("projects", "getProjects", getProjectsDirect);
+export const getAllTasks = savedReads("tasks", "getAllTasks", getAllTasksDirect);
 export const getTasks = reads("tasks", "getTasks", getTasksDirect);
-export const getWorkoutSessions = reads("workouts", "getWorkoutSessions", getWorkoutSessionsDirect);
-export const getBodyWeightEntries = reads("bodyweight", "getBodyWeightEntries", getBodyWeightEntriesDirect);
+export const getWorkoutSessions = savedReads("workouts", "getWorkoutSessions", getWorkoutSessionsDirect);
+export const getBodyWeightEntries = savedReads("bodyweight", "getBodyWeightEntries", getBodyWeightEntriesDirect);
 export const getAllMeals = reads("meals", "getAllMeals", getAllMealsDirect);
 export const getMeals = reads("meals", "getMeals", getMealsDirect);
-export const getMealsSince = reads("meals", "getMealsSince", getMealsSinceDirect);
-export const getMealTemplates = reads("mealTemplates", "getMealTemplates", getMealTemplatesDirect);
-export const getMacroGoals = reads("macroGoals", "getMacroGoals", getMacroGoalsDirect);
-export const getWorkoutTemplates = reads("workoutTemplates", "getWorkoutTemplates", getWorkoutTemplatesDirect);
+export const getMealsSince = savedReads("meals", "getMealsSince", getMealsSinceDirect);
+export const getMealTemplates = savedReads("mealTemplates", "getMealTemplates", getMealTemplatesDirect);
+export const getMacroGoals = savedReads("macroGoals", "getMacroGoals", getMacroGoalsDirect);
+export const getWorkoutTemplates = savedReads("workoutTemplates", "getWorkoutTemplates", getWorkoutTemplatesDirect);
 
 export const createProject = writes(["projects"], createProjectDirect);
 export const ensureStarterProject = writes(["projects"], ensureStarterProjectDirect);
@@ -321,3 +385,22 @@ export const deleteMealTemplate = writes(["mealTemplates"], deleteMealTemplateDi
 export const saveMacroGoals = writes(["macroGoals"], saveMacroGoalsDirect);
 export const saveWorkoutTemplate = writes(["workoutTemplates"], saveWorkoutTemplateDirect);
 export const deleteWorkoutTemplate = writes(["workoutTemplates"], deleteWorkoutTemplateDirect);
+
+// ── What this device already has ──────────────────────────────────────────────
+// Screens show these at once and refresh behind them; undefined means nothing is saved.
+export const saved = {
+  projects: (uid: string) => readCopy<Project[]>(`projects:getProjects:${uid}`),
+  tasks: (uid: string) => readCopy<Task[]>(`tasks:getAllTasks:${uid}`),
+  workouts: (uid: string) => readCopy<WorkoutSession[]>(`workouts:getWorkoutSessions:${uid}`),
+  bodyWeight: (uid: string) => readCopy<BodyWeightEntry[]>(`bodyweight:getBodyWeightEntries:${uid}`),
+  recentMeals: (uid: string) => readCopy<MealEntry[]>(`meals:getMealsSince:${uid}`),
+  mealTemplates: (uid: string) => readCopy<MealTemplate[]>(`mealTemplates:getMealTemplates:${uid}`),
+  macroGoals: (uid: string) => readCopy<MacroGoals | null>(`macroGoals:getMacroGoals:${uid}`),
+  workoutTemplates: (uid: string) => readCopy<WorkoutTemplate[]>(`workoutTemplates:getWorkoutTemplates:${uid}`),
+  profile: (uid: string) => readCopy<UserProfileDocument | null>(`userProfiles:getUserProfile:${uid}`),
+};
+/** One day's saved meals, taken from the recent ones; undefined when that day is not covered. */
+export function savedMealsOn(uid: string, date: string): MealEntry[] | undefined {
+  if (date < historyStartDate()) return undefined;
+  return saved.recentMeals(uid)?.filter((m) => m.date === date);
+}

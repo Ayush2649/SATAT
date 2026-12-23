@@ -17,7 +17,7 @@ import { setDietContext, setWorkoutContext, setTaskContext } from "@/lib/orbitCo
 import {
   getAllTasks, getMeals, getMacroGoals,
   getWorkoutSessions, getBodyWeightEntries, getMealsSince, historyStartDate, getUserProfile,
-  updateTask,
+  updateTask, saved, savedMealsOn,
 } from "@/lib/firestore";
 import ProgressTrendChart from "@/components/dashboard/ProgressTrendChart";
 import ConsistencyHeatmap from "@/components/dashboard/ConsistencyHeatmap";
@@ -32,9 +32,10 @@ import { buttonClass } from "@/components/ui/Button";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { extractOrComputeWorkoutCalories } from "@/lib/workouts/workoutMeta";
 import {
-  settleTodayLoad, todayUnknowns, shownNumber, dailyNote, computeStreak,
+  settleTodayLoad, mealsWithPhotos, type TodayBefore, todayUnknowns, shownNumber, dailyNote, computeStreak,
   weekDatesFor, formatDayLong, UNKNOWN, type TodaySource,
 } from "@/components/dashboard/todayData";
+import { readSettled } from "@/lib/readCache";
 import type { Task, MealEntry, MacroGoals, WorkoutSession, BodyWeightEntry, UserProfileDocument } from "@/types";
 
 /* ── Date Helpers ── */
@@ -90,11 +91,20 @@ type RhythmItem =
   | { type: "workout"; id: string; title: string; subtitle: string; duration?: number; caloriesBurned: number }
   | { type: "task"; id: string; title: string; description?: string; status: string; priority?: any; dueDate?: string };
 
+/** Everything Today needs, if all of it is saved on this device. */
+function savedToday(userId: string | undefined): TodayBefore | null {
+  if (!userId) return null;
+  const goals = saved.macroGoals(userId), tasks = saved.tasks(userId), sessions = saved.workouts(userId);
+  const allMeals = saved.recentMeals(userId), weights = saved.bodyWeight(userId), profile = saved.profile(userId);
+  if (goals === undefined || !tasks || !sessions || !allMeals || !weights || profile === undefined) return null;
+  return { goals, tasks, sessions, allMeals, weights, profile, meals: savedMealsOn(userId, todayString()) ?? [] };
+}
+
 export default function HomeView() {
   const { data: session, status: sessionStatus } = useSession();
-  const { firebaseUser, isReady } = useFirebaseAuth();
+  const { firebaseUser, isReady, knownUid } = useFirebaseAuth();
   const { toast } = useToast();
-  const userId = firebaseUser?.uid ?? (session?.user as any)?.id as string | undefined;
+  const userId = firebaseUser?.uid ?? knownUid ?? (session?.user as any)?.id as string | undefined;
   // No made-up fallback name: without a name the greeting is just "Good afternoon".
   // The name is remembered per user so the greeting does not appear without it while the session loads.
   const [cachedName, setCachedName] = useState("");
@@ -104,14 +114,21 @@ export default function HomeView() {
     if (userId && sessionStatus === "authenticated" && firstName) rememberName(userId, firstName);
   }, [userId, sessionStatus, firstName]);
 
-  const [meals, setMeals] = useState<MealEntry[]>([]);
-  const [goals, setGoals] = useState<MacroGoals | null>(null);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [sessions, setSessions] = useState<WorkoutSession[]>([]);
-  const [weights, setWeights] = useState<BodyWeightEntry[]>([]);
-  const [allMeals, setAllMeals] = useState<MealEntry[]>([]);
-  const [profile, setProfile] = useState<UserProfileDocument | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Opens with what this device already has; the load below replaces it.
+  const [opening] = useState(() => savedToday(userId));
+  const [meals, setMeals] = useState<MealEntry[]>(opening?.meals ?? []);
+  const [goals, setGoals] = useState<MacroGoals | null>(opening?.goals ?? null);
+  const [tasks, setTasks] = useState<Task[]>(opening?.tasks ?? []);
+  const [sessions, setSessions] = useState<WorkoutSession[]>(opening?.sessions ?? []);
+  const [weights, setWeights] = useState<BodyWeightEntry[]>(opening?.weights ?? []);
+  const [allMeals, setAllMeals] = useState<MealEntry[]>(opening?.allMeals ?? []);
+  const [profile, setProfile] = useState<UserProfileDocument | null>(opening?.profile ?? null);
+  // What is on screen now, kept if a refresh fails.
+  const shown = useRef<TodayBefore>(opening ?? {});
+  const [loading, setLoading] = useState(!opening);
+  const [outdated, setOutdated] = useState(false);
+  // An earlier day's meals in full (with photos), read when that day is opened.
+  const [pastDay, setPastDay] = useState<{ date: string; meals: MealEntry[] }>({ date: "", meals: [] });
   // Reads that failed on the last load; their numbers show as "–", never as 0.
   const [failed, setFailed] = useState<TodaySource[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
@@ -151,8 +168,8 @@ export default function HomeView() {
     if (!userId || !firebaseUser || !isReady) return;
     let cancelled = false;
     const tDay = todayString();
-    if (reloadKey === 0) setLoading(true);
-    Promise.allSettled([
+    if (reloadKey === 0 && !opening) setLoading(true);
+    readSettled(["meals", "macroGoals", "tasks", "workouts", "bodyweight"], () => Promise.allSettled([
       getMeals(userId, tDay),
       getMacroGoals(userId),
       getAllTasks(userId),
@@ -160,12 +177,19 @@ export default function HomeView() {
       getBodyWeightEntries(userId),
       getMealsSince(userId, historyStartDate()),
       getUserProfile(userId),
-    ])
+    ]))
       .then((results) => {
         if (cancelled) return;
-        const { meals: m, goals: g, tasks: t, sessions: s, weights: w, allMeals: am, profile: p, failed: bad } =
-          settleTodayLoad(results);
-        if (bad.length > 0) console.error("Some Today data failed to load:", bad);
+        const { meals: m, goals: g, tasks: t, sessions: s, weights: w, allMeals: am, profile: p, failed: bad, outdated: old } =
+          settleTodayLoad(results, shown.current);
+        if (bad.length + old.length > 0) console.error("Some Today data failed to load:", [...bad, ...old]);
+        shown.current = {
+          ...(!bad.includes("meals") && { meals: m }), ...(!bad.includes("goals") && { goals: g }),
+          ...(!bad.includes("tasks") && { tasks: t }), ...(!bad.includes("sessions") && { sessions: s }),
+          ...(!bad.includes("weights") && { weights: w }), ...(!bad.includes("allMeals") && { allMeals: am }),
+          ...(!bad.includes("profile") && { profile: p }),
+        };
+        setOutdated(old.length > 0);
         setMeals(m);
         setGoals(g);
         setTasks(t);
@@ -233,7 +257,18 @@ export default function HomeView() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, firebaseUser, isReady, reloadKey]);
+
+  // Photos for an earlier day. If this fails the dish photo is shown instead.
+  useEffect(() => {
+    if (!userId || !firebaseUser || !isReady || selectedDate === today) return;
+    let cancelled = false;
+    getMeals(userId, selectedDate)
+      .then((list) => { if (!cancelled) setPastDay({ date: selectedDate, meals: list }); })
+      .catch(() => { /* the day is already on screen without them */ });
+    return () => { cancelled = true; };
+  }, [userId, firebaseUser, isReady, selectedDate, today]);
 
   const retryLoad = useCallback(() => {
     setRetrying(true);
@@ -247,10 +282,13 @@ export default function HomeView() {
 
   const displayedMeals = useMemo(() => {
     const list = allMeals.length > 0
-      ? allMeals.filter((m) => m.date === selectedDate)
+      ? mealsWithPhotos(
+          allMeals.filter((m) => m.date === selectedDate),
+          isSelectedDateToday ? meals : pastDay.date === selectedDate ? pastDay.meals : [],
+        )
       : isSelectedDateToday ? meals : [];
     return [...list].sort((a, b) => a.createdAt - b.createdAt);
-  }, [allMeals, meals, selectedDate, isSelectedDateToday]);
+  }, [allMeals, meals, pastDay, selectedDate, isSelectedDateToday]);
 
   const displayedSession = useMemo(() => {
     return sessions.find((s) => s.date === selectedDate);
@@ -520,11 +558,13 @@ export default function HomeView() {
   return (
     <div className="w-full max-w-none mx-auto px-0 sm:px-2 pt-2 pb-8 animate-fade-in">
       {/* Load failure: say so (with Retry) instead of showing zeros */}
-      {unknown.any && (
+      {(unknown.any || outdated) && (
         <div role="alert" className="max-w-md lg:max-w-none mx-auto mb-4 bg-[#FDF2F0] dark:bg-[#2A1816] border border-[#E05A47]/25 rounded-[20px] p-4 flex items-center gap-3">
           <AlertTriangle aria-hidden="true" className="w-5 h-5 text-[#B8432F] shrink-0" />
           <p className="flex-1 min-w-0 text-sm text-[#1C1917] dark:text-[#F4F1EA]">
-            Couldn&apos;t load all of today. Check your connection. Numbers we couldn&apos;t load show as &ldquo;–&rdquo;.
+            {unknown.any
+              ? <>Couldn&apos;t load all of today. Check your connection. Numbers we couldn&apos;t load show as &ldquo;–&rdquo;.</>
+              : <>Couldn&apos;t refresh today. This is what was last saved on this device.</>}
           </p>
           <button
             type="button"
