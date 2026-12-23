@@ -1,109 +1,36 @@
-"use client";
-
 import React from "react";
-import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export interface LogoProps {
-  /**
-   * Width and height in pixels when rendering a square container.
-   * If width or height are explicitly provided, they override size.
-   * Defaults to 28.
-   */
+  /** Width and height in pixels. */
   size?: number;
-  width?: number;
-  height?: number;
   className?: string;
-  imageClassName?: string;
   alt?: string;
+  /** Set for logos visible as soon as the page opens. */
   priority?: boolean;
-  /**
-   * Theme variant:
-   * - "auto" (default): CSS-driven theme responsiveness (bright ribbon on dark, deep green ribbon on light)
-   * - "light": forces light mode logo (deep green ribbon)
-   * - "dark": forces dark mode logo (bright ribbon)
-   */
-  variant?: "auto" | "light" | "dark";
 }
 
 /**
- * Standard SATAT Logo Component
- * 
- * Renders the SATAT folded ribbon mark, in its bold version for small sizes:
- * - Mint and coral on dark backgrounds
- * - Deep green and coral on light backgrounds
- * - Full aspect ratio preservation with zero distortion or cropping
- * - Zero hydration mismatch via CSS display classes matching the application theme
+ * The SATAT ribbon, cut from the original artwork in branding-drafts.
+ *
+ * A plain img on purpose: next/image only prepares 1x and 2x copies of a small
+ * picture, which looks soft on phones with 3x screens.
  */
-export function Logo({
-  size = 28,
-  width,
-  height,
-  className,
-  imageClassName,
-  alt = "SATAT",
-  priority = false,
-  variant = "auto",
-}: LogoProps) {
-  const w = width ?? size;
-  const h = height ?? size;
-
-  // Paths to official SATAT brand mark assets
-  const lightSrc = "/satat-mark-light.svg";
-  const darkSrc = "/satat-mark-dark.svg";
-
-  if (variant === "light") {
-    return (
-      <span className={cn("inline-flex items-center justify-center shrink-0 overflow-hidden", className)}>
-        <Image
-          src={lightSrc}
-          alt={alt}
-          width={w}
-          height={h}
-          priority={priority}
-          className={cn("object-contain rounded-md select-none", imageClassName)}
-        />
-      </span>
-    );
-  }
-
-  if (variant === "dark") {
-    return (
-      <span className={cn("inline-flex items-center justify-center shrink-0 overflow-hidden", className)}>
-        <Image
-          src={darkSrc}
-          alt={alt}
-          width={w}
-          height={h}
-          priority={priority}
-          className={cn("object-contain rounded-md select-none", imageClassName)}
-        />
-      </span>
-    );
-  }
-
-  // "auto": Zero-hydration-mismatch CSS class-based switching responding to Tailwind's .dark class (next-themes)
+export function Logo({ size = 32, className, alt = "SATAT", priority = false }: LogoProps) {
   return (
-    <span className={cn("inline-flex items-center justify-center shrink-0 overflow-hidden relative", className)}>
-      <Image
-        src={lightSrc}
-        alt={alt}
-        width={w}
-        height={h}
-        priority={priority}
-        className={cn("object-contain rounded-md select-none block dark:hidden", imageClassName)}
-      />
-      <Image
-        src={darkSrc}
-        alt={alt}
-        width={w}
-        height={h}
-        priority={priority}
-        className={cn("object-contain rounded-md select-none hidden dark:block", imageClassName)}
-      />
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/satat-ribbon-192.webp"
+      srcSet="/satat-ribbon-64.webp 64w, /satat-ribbon-96.webp 96w, /satat-ribbon-192.webp 192w"
+      sizes={`${size}px`}
+      alt={alt}
+      width={size}
+      height={size}
+      loading={priority ? "eager" : "lazy"}
+      style={{ width: size, height: size }}
+      className={cn("inline-block shrink-0 select-none object-contain", className)}
+    />
   );
 }
 
 export default Logo;
-

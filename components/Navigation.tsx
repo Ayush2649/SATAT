@@ -357,7 +357,7 @@ export default function Navigation() {
             </div>
           </div>
           <div className={cn(collapsed ? "flex mx-auto" : "flex lg:hidden")}>
-            <Logo size={24} className="rounded-md" priority />
+            <Logo size={32} priority />
           </div>
         </div>
 
@@ -673,7 +673,7 @@ export default function Navigation() {
       {pathname !== "/dashboard/orbit" && (
         <header className="app-mobile-header md:hidden">
           <div className="app-mobile-context flex items-center gap-2">
-            <Logo size={22} className="rounded-md" priority />
+            <Logo size={32} priority />
             <div className="app-mobile-page-title flex items-center gap-1.5 text-sm tracking-tight">
               <span className="font-bold tracking-tight text-[var(--text-primary)]">SATAT</span>
               {getMobileSection() && (

@@ -352,6 +352,8 @@ export default function MealScanShowcase() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={FOOD_PHOTO}
+              width={800}
+              height={800}
               alt="Nutrient-dense meal plate"
               loading="lazy"
               className="w-full h-full object-cover"
@@ -361,9 +363,9 @@ export default function MealScanShowcase() {
             Snap a photo of your meal.
           </p>
           <div className="w-[310px] rounded-2xl bg-[#FCFBF9] dark:bg-[#18201C] border border-[#1C1917]/10 dark:border-white/15 p-4 shadow-lg text-left">
-            <h4 className="font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA]">
+            <h3 className="font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA]">
               Rice &amp; Paneer Bowl · 454 Cal
-            </h4>
+            </h3>
             <div className="text-xs text-[#57534E] dark:text-[#9CA39E] mt-2 space-y-1">
               <div>Grilled Paneer · 1 katori · 242 Cal ✓</div>
               <div>Steamed Basmati Rice · 0.5 cup · 159 Cal ✓</div>
@@ -468,6 +470,8 @@ export default function MealScanShowcase() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={FOOD_PHOTO}
+              width={800}
+              height={800}
                 alt="Nutrient-dense meal plate"
                 loading="lazy"
                 decoding="async"
@@ -525,14 +529,16 @@ export default function MealScanShowcase() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={FOOD_THUMB}
+                  width={40}
+                  height={40}
                   alt="Rice & Paneer Bowl thumbnail"
                   loading="lazy"
                   className="w-10 h-10 rounded-xl object-cover shrink-0 bg-[#EFECE4] dark:bg-[#1C2420]"
                 />
                 <div className="flex-1 min-w-0">
-                  <h4 className="font-serif font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA] truncate">
+                  <h3 className="font-serif font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA] truncate">
                     Rice &amp; Paneer Bowl
-                  </h4>
+                  </h3>
                   <span className="text-xs font-semibold text-[#57534E] dark:text-[#9CA39E]">
                     454 Cal
                   </span>

@@ -34,7 +34,7 @@ const STAGES: TimelineStage[] = [
     subtitle: "Instant Macro Telemetry",
     desc: "Point your camera at your lunch thali or rice bowl. Macros, protein gaps, and glycemic load are logged in 2 seconds flat.",
     telemetry: "✦ 640 kcal · 42g Protein Logged in 2s",
-    badgeClass: "bg-[#F59E0B]/15 text-[#D97706] dark:text-[#FBBF24] border border-[#F59E0B]/25",
+    badgeClass: "bg-[#F59E0B]/15 text-[#92400E] dark:text-[#FBBF24] border border-[#F59E0B]/25",
     photo: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80",
   },
   {
@@ -45,7 +45,7 @@ const STAGES: TimelineStage[] = [
     subtitle: "Autonomous Time Condensation",
     desc: "Late team call ran over? Instead of a broken streak, SATAT condenses your 60-minute Upper Body lift into a high-density 35-minute compound session.",
     telemetry: "⚡ Upper Body A Condensed → 35m Compound Focus",
-    badgeClass: "bg-[#C94A38]/15 text-[#B8432F] dark:text-[#F87171] border border-[#E05A47]/25",
+    badgeClass: "bg-[#C94A38]/15 text-[#9F3625] dark:text-[#F87171] border border-[#E05A47]/25",
     photo: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80",
   },
   {
@@ -152,6 +152,8 @@ export default function ProblemSection() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={stage.photo}
+                  width={600}
+                  height={400}
                       alt={stage.title}
                       className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                       loading="lazy"
@@ -206,6 +208,8 @@ export default function ProblemSection() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={stage.photo}
+                  width={600}
+                  height={400}
                   alt={stage.title}
                   className="w-full h-full object-cover"
                   loading="lazy"

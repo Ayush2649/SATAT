@@ -30,7 +30,7 @@ export function PublicPageHeader() {
         <ArrowLeft size={18} aria-hidden="true" />Back
       </button>
       <Link href={home} className="inline-flex min-h-11 items-center gap-2 font-serif text-lg font-semibold">
-        <Logo size={20} className="rounded" /> satat.
+        <Logo size={30} priority /> satat.
       </Link>
     </div>
   );

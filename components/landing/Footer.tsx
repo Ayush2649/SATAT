@@ -13,7 +13,7 @@ export default function Footer() {
         <div className="flex flex-col lg:flex-row items-center justify-between gap-4">
           {/* Left: Brand identity + inline philosophical lineage note on the exact same row */}
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-xs">
-            <Logo size={18} className="rounded shrink-0" />
+            <Logo size={26} />
             <span className="font-serif text-base tracking-tight text-[#1C1917] dark:text-[#F4F1EA] font-semibold">
               satat.
             </span>
@@ -26,32 +26,32 @@ export default function Footer() {
           </div>
 
           {/* Right: Navigation links */}
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 font-medium text-xs">
-            <a href="#rhythm" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0 font-medium text-xs">
+            <a href="#rhythm" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Timeline
             </a>
-            <a href="#snap" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+            <a href="#snap" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               AI Snap
             </a>
-            <a href="#orbit" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+            <a href="#orbit" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Orbit
             </a>
-            <a href="#proof" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+            <a href="#proof" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Proof
             </a>
-            <Link href="/pricing" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+            <Link href="/pricing" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Pricing
             </Link>
-            <Link href="/privacy" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+            <Link href="/privacy" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Privacy
             </Link>
-            <Link href="/terms" className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+            <Link href="/terms" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Terms
             </Link>
             <button
               type="button"
               onClick={() => handleStartOrSignIn("/dashboard")}
-              className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors cursor-pointer bg-transparent border-0 p-0 text-xs font-medium"
+              className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors cursor-pointer bg-transparent border-0 p-0 text-xs font-medium"
             >
               Sign in
             </button>
