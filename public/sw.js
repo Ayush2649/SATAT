@@ -24,7 +24,7 @@ self.addEventListener("push", (event) => {
   const options = {
     body: data.body || "Time to check your daily goals!",
     icon: "/satat-icon-192.png",
-    badge: "/satat-icon-192.png",
+    badge: "/satat-badge-96.png",
     data: { url: data.url || "/dashboard" },
     vibrate: [100, 50, 100],
     actions: data.actions || [
