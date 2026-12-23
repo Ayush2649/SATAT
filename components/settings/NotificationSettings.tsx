@@ -214,7 +214,7 @@ function IOSInstallGuide() {
       style={{ background: "var(--accent-soft)", border: "1px solid var(--accent-glow)" }}
     >
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-indigo-500/12">
+        <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-indigo-500/[0.12]">
           <Bell style={{ width: 18, height: 18 }} className="text-indigo-400" />
         </div>
         <div>

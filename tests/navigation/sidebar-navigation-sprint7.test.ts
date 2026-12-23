@@ -27,8 +27,8 @@ describe("Sprint 7.3, 7.4 & 7.5: Navigation, Profile Menu, Streak Positioning, &
   });
 
   it("2. Orbit AI sidebar button is styled with Coral Ember (#E05A47) and not green", () => {
-    expect(navSource).toContain("bg-[#C94A38]/12 dark:bg-[#C94A38]/18");
-    expect(navSource).toContain("text-[#B8432F] dark:text-[#FF7A68]");
+    expect(navSource).toContain("bg-[#C94A38]/[0.12] dark:bg-[#C94A38]/[0.18]");
+    expect(navSource).toContain("text-[#9F3625] dark:text-[#FF7A68]");
     expect(navSource).toContain("border-[#E05A47]/30");
     expect(navSource).toContain("bg-[#C94A38] text-white border border-[#F87171]/40");
     expect(cssSource).toContain("aside nav a[data-orbit=\"true\"]:not([aria-current=\"page\"])");
