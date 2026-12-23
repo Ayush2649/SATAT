@@ -755,10 +755,10 @@ export default function HomeView() {
         </div>
 
         {/* Steps for the selected day (watch sync or typed in) */}
-        <StepsCard date={selectedDate} isToday={isSelectedDateToday} />
+        <StepsCard date={selectedDate} isToday={isSelectedDateToday} userId={userId} />
 
         {/* Water for the selected day (tap to add, or ask Orbit) */}
-        <WaterCard date={selectedDate} isToday={isSelectedDateToday} />
+        <WaterCard date={selectedDate} isToday={isSelectedDateToday} userId={userId} />
 
         {/* Section 3: Daily note (computed from the user's log only) */}
         {note && (
@@ -1388,10 +1388,10 @@ export default function HomeView() {
           </div>
 
           {/* Steps for the selected day (watch sync or typed in) */}
-          <StepsCard date={selectedDate} isToday={isSelectedDateToday} />
+          <StepsCard date={selectedDate} isToday={isSelectedDateToday} userId={userId} />
 
           {/* Water for the selected day (tap to add, or ask Orbit) */}
-          <WaterCard date={selectedDate} isToday={isSelectedDateToday} />
+          <WaterCard date={selectedDate} isToday={isSelectedDateToday} userId={userId} />
 
           {/* 2. Daily Rituals 2×2 Photo-Backed Grid */}
           <div className={cn(cardClass({ size: "lg" }), "p-5")}>

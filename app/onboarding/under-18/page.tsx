@@ -10,7 +10,7 @@ import { wrongAgeReturnUrl } from "@/components/onboarding/fieldRules";
 export default function Under18TerminalPage() {
   const router = useRouter();
   return (
-    <div
+    <main
       className="min-h-[100svh] flex items-center justify-center p-4 sm:p-6"
       style={{ background: "var(--surface-1)" }}
     >
@@ -113,7 +113,7 @@ export default function Under18TerminalPage() {
           </a>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

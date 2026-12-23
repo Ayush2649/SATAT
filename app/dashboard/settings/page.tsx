@@ -1,4 +1,5 @@
-import { getServerSession } from "next-auth";
+import { Suspense } from "react";
+import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getUserKey } from "@/lib/auth/userKey";
 import { PRELAUNCH_EXEMPT_USER_IDS } from "@/lib/onboarding/constants";
@@ -9,16 +10,21 @@ import AppearanceSettings from "@/components/settings/AppearanceSettings";
 import AccountPrivacySettings from "@/components/settings/AccountPrivacySettings";
 import ProfileAvatar from "@/components/settings/ProfileAvatar";
 import PlanSettings from "@/components/settings/PlanSettings";
+import PlanSettingsSkeleton from "@/components/settings/PlanSettingsSkeleton";
 import { getPlanSummary } from "@/lib/ai/planSummaryServer";
 import { Bell, Watch, Sliders, Palette, Shield } from "lucide-react";
 import { cardClass } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
+/** On its own so the rest of Settings never waits for the plan and usage lookup. */
+async function PlanSection({ session }: { session: Session | null }) {
+  const planSummary = await getPlanSummary(session);
+  return <PlanSettings summary={planSummary} access={planSummary.access} />;
+}
+
 export default async function SettingsPage() {
   const session = await getServerSession(authOptions);
   const userId = getUserKey(session);
-
-  const planSummary = await getPlanSummary(session);
 
   const isDev = process.env.NODE_ENV === "development";
   const isExplicitAllowed = process.env.ALLOW_DEV_RESET === "true";
@@ -76,7 +82,9 @@ export default async function SettingsPage() {
           </div>
 
           {/* Plan and this month's AI allowance */}
-          <PlanSettings summary={planSummary} access={planSummary.access} />
+          <Suspense fallback={<PlanSettingsSkeleton />}>
+            <PlanSection session={session} />
+          </Suspense>
 
           {/* Card 2: Interface Appearance Card (3-column visual theme selector) */}
           <div className="space-y-2">

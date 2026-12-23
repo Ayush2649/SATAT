@@ -6,6 +6,7 @@ import Card from "@/components/ui/Card";
 import Sheet from "@/components/ui/Sheet";
 import { useToast } from "@/components/ui/Toast";
 import { todayString } from "@/lib/utils";
+import { readSavedDay, saveDay } from "@/lib/health/savedDay";
 import {
   STEP_GOAL, STEPS_INPUT_MESSAGE, WATCH_DAY_MESSAGE, canEditManually, parseSteps, stepProgress,
   type StepSource,
@@ -68,11 +69,10 @@ export function fetchDaySteps(date: string, fetchImpl: typeof fetch = fetch): Pr
       };
     } catch {
       return { status: "error" };
-    } finally {
-      inFlight.delete(date);
     }
   })();
   inFlight.set(date, load);
+  load.finally(() => { if (inFlight.get(date) === load) inFlight.delete(date); });
   return load;
 }
 
@@ -193,9 +193,12 @@ export function StepsCardView({
   );
 }
 
-export default function StepsCard({ date, isToday }: { date: string; isToday: boolean }) {
+/** The last numbers seen for this day on this device, shown while fresh ones load. */
+const savedState = (userId: string | undefined, date: string) => readSavedDay<StepsState>("steps", userId, date);
+
+export default function StepsCard({ date, isToday, userId }: { date: string; isToday: boolean; userId?: string }) {
   const { toast } = useToast();
-  const [state, setState] = useState<StepsState>({ status: "loading" });
+  const [state, setState] = useState<StepsState>(() => savedState(userId, date) ?? { status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
@@ -209,14 +212,16 @@ export default function StepsCard({ date, isToday }: { date: string; isToday: bo
 
   useEffect(() => {
     let stale = false;
-    setState((prev) => (prev.status === "ready" && loadedDate.current === date ? prev : { status: "loading" }));
+    setState((prev) => (prev.status === "ready" && loadedDate.current === date ? prev : savedState(userId, date) ?? { status: "loading" }));
     fetchDaySteps(date).then((next) => {
-      if (stale) return;
+      // A save in progress knows more than a load that started before it.
+      if (stale || savingRef.current) return;
       loadedDate.current = date;
       setState(next);
+      if (isToday && next.status === "ready") saveDay("steps", userId, date, next);
     });
     return () => { stale = true; };
-  }, [date, reloadKey]);
+  }, [date, reloadKey, userId, isToday]);
 
   // Reload when another card saves, when Orbit changes data, or when the app comes back to the front.
   useEffect(() => {
@@ -248,8 +253,10 @@ export default function StepsCard({ date, isToday }: { date: string; isToday: bo
     setError(null);
     try {
       const result = await saveSteps(date, value);
+      inFlight.delete(date); // anything still loading was asked for before this save
       if (!result.ok) {
         setError(result.msg);
+        if (result.msg === SAVE_FAILED) setReloadKey((k) => k + 1);
         // A watch sync landed meanwhile: show its value behind the sheet.
         if (result.msg === WATCH_DAY_MESSAGE) window.dispatchEvent(new Event(STEPS_UPDATED));
         return;
