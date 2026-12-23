@@ -4,11 +4,15 @@ import { usageDocId } from "@/lib/ai/usageLimit";
 /**
  * Every place SATAT stores a person's data. Sign-in is Google with JWT
  * sessions (no auth database), so this list plus the Firebase Auth user is
- * the whole account. tests/account checks it against firestore.rules.
+ * the whole account. tests/account checks it against firestore.rules and
+ * against every collection the code names.
  */
 export const OWNED_BY_FIELD = [
   "workouts", "tasks", "meals", "projects", "bodyweight", "mealTemplates", "workoutTemplates",
   "push_subscriptions", "healthTokens", "healthActivity", "payments",
+  // Written only by the server, so firestore.rules does not name them: water and
+  // daily notes, and the practice logs Orbit keeps.
+  "habits", "sprints",
 ] as const;
 /** Collections whose document id is the user id. */
 export const KEYED_BY_USER_ID = ["userProfiles", "macroGoals", "notificationPrefs", "billing"] as const;

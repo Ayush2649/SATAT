@@ -41,6 +41,19 @@ describe("account data: delete", () => {
     expect(store.aiUsage[B]).toBeDefined();
     expect(store.healthTokens["secret-token-b"]).toBeDefined();
   });
+  it("covers every collection the code names, including ones only the server writes", async () => {
+    const fs = await import("node:fs"), path = await import("node:path");
+    const files = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e =>
+      e.isDirectory() ? files(path.join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(dir, e.name)] : []);
+    const used = new Set<string>();
+    for (const file of ["app", "components", "lib"].flatMap(files)) {
+      const src = fs.readFileSync(file, "utf8");
+      for (const m of Array.from(src.matchAll(/\bcollection\((?:db,\s*)?["'`](\w+)["'`]|\bdoc\(db,\s*["'](\w+)["']|\bCOLLECTION = "(\w+)"/g))) used.add(m[1] ?? m[2] ?? m[3]);
+    }
+    expect(used.size).toBeGreaterThan(15);
+    // aiUsage holds only daily request counts: deleted with the account, not part of the download.
+    expect(Array.from(used).filter(n => ![...OWNED_BY_FIELD, ...KEYED_BY_USER_ID, "aiUsage"].includes(n))).toEqual([]);
+  });
   it("covers every collection the Firestore rules know about", async () => {
     const fs = await import("node:fs");
     const rules = fs.readFileSync("firestore.rules", "utf8");

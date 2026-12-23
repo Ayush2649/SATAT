@@ -37,6 +37,11 @@ export function makeFakeDb(seed: Record<string, Record<string, Row>> = {}) {
         data[name][id] = { ...(data[name][id] ?? {}), ...row };
         writes.push({ collection: name, id, data: row });
       },
+      create: async (row: Row) => {
+        if (data[name]?.[id]) throw Object.assign(new Error("ALREADY_EXISTS"), { code: 6 });
+        data[name] = { ...(data[name] ?? {}), [id]: { ...row } };
+        writes.push({ collection: name, id, data: row });
+      },
       delete: async () => { if (data[name]) delete data[name][id]; },
     };
   }
@@ -48,6 +53,17 @@ export function makeFakeDb(seed: Record<string, Record<string, Row>> = {}) {
       add: async (row: Row) => { const id = `auto_${++auto}`; await docRef(name, id).set(row); return { id }; },
       get: async () => query(name, []).get(),
     }),
+    // One at a time. Real simultaneous writes are covered in tests/integration.
+    runTransaction: async (work: (tx: any) => Promise<any>) => {
+      const later: Array<() => Promise<void>> = [];
+      const result = await work({
+        get: (target: any) => target.get(),
+        set: (ref: any, row: Row, opts?: { merge?: boolean }) => { later.push(() => ref.set(row, opts)); },
+        delete: (ref: any) => { later.push(() => ref.delete()); },
+      });
+      for (const write of later) await write();
+      return result;
+    },
   };
   return { db, data, writes };
 }

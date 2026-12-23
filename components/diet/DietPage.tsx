@@ -1,6 +1,6 @@
 "use client";
 import { notifyAiLimit } from "@/lib/ai/limitPrompt";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useUrlAction } from "@/lib/useUrlAction";
 import { useToast } from "@/components/ui/Toast";
 import { DEFAULT_MACRO_GOALS, validMealMacros } from "@/lib/nutrition/goals";
 
@@ -93,8 +93,6 @@ const VoiceMealModal = lazySafe(() => import("@/components/diet/VoiceMealModal")
 
 export default function DietPage() {
   useEffect(() => preloadWhenIdle(() => import("@/components/diet/MealScannerModal"), () => import("@/components/diet/VoiceMealModal")), []);
-  const searchParams = useSearchParams();
-  const router = useRouter();
   const { toast } = useToast();
   const { data: session } = useSession();
   const { firebaseUser, isReady, knownUid } = useFirebaseAuth();
@@ -139,13 +137,11 @@ export default function DietPage() {
   const [templates, setTemplates] = useState<MealTemplate[]>(opening?.templates ?? []);
   const [savingTemplate, setSavingTemplate] = useState<{ name: string; macros: MealMacros } | null>(null);
 
-  useEffect(() => {
-    const action = searchParams?.get("action");
+  useUrlAction("/dashboard/diet", ["scan", "voice", "manual"], (action) => {
     if (action === "scan") { setScannerMode("plate"); setShowScanner(true); }
-    if (action === "voice") setShowVoiceMeal(true);
-    if (action === "manual") setShowAddMeal(true);
-    if (["scan", "voice", "manual"].includes(action || "")) router.replace("/dashboard/diet", { scroll: false });
-  }, [searchParams, router]);
+    else if (action === "voice") setShowVoiceMeal(true);
+    else setShowAddMeal(true);
+  });
 
   // Expanded meal card accordion
   const [expandedMealId, setExpandedMealId] = useState<string | null>(null);

@@ -21,6 +21,7 @@ function createMockCollection(store: Map<string, any>) {
       return { id };
     }),
     doc: vi.fn((id: string) => ({
+      id,
       get: vi.fn(async () => ({
         id,
         exists: store.has(id),
@@ -76,6 +77,11 @@ const mockSprintsCol = createMockCollection(mockSprintStore);
 
 vi.mock("@/lib/firebaseAdmin", () => ({
   adminDb: {
+    runTransaction: async (work: any) => work({
+      get: (target: any) => target.get(),
+      set: (ref: any, row: any) => { void ref.set(row); },
+      delete: (ref: any) => { void ref.delete(); },
+    }),
     collection: vi.fn((colName: string) => {
       if (colName === "meals") return mockMealsCol;
       if (colName === "workouts") return mockWorkoutsCol;
