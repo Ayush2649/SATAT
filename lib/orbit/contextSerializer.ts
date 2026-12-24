@@ -6,6 +6,7 @@ import { STEP_GOAL } from "@/lib/health/steps";
  */
 import type { OrbitContext } from '@/types';
 import { dishLine, mealDishes } from '@/lib/nutrition/dish-breakdown';
+import { isTimedExercise, setSeconds } from '@/lib/workouts/sets';
 
 /** Compute aggregated nutrition totals from an array of MealEntry. */
 function computeNutritionTotals(meals: any[]) {
@@ -64,6 +65,7 @@ function sanitizeWorkout(w: any) {
       sets: Array.isArray(e.sets)
         ? e.sets.map((s: any) => {
             if (typeof s === "string") return s;
+            if (s && isTimedExercise(e) && setSeconds(s)) return `${setSeconds(s)}s hold`;
             const wt = s.weight !== undefined ? `x${s.weight}${s.unit || 'kg'}` : '';
             return `${s.reps}${wt}`;
           }).join(', ')

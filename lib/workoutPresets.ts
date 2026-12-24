@@ -87,7 +87,7 @@ export const WORKOUT_PRESETS: WorkoutTemplate[] = [
       ex("fb-3", "Deadlift",       3, 5, 100),
       ex("fb-4", "Pull-ups",       3, 8,   0, "bodyweight"),
       ex("fb-5", "Overhead Press", 3, 8,  40),
-      ex("fb-6", "Plank",          3, 1,   0, "bodyweight"),
+      ex("fb-6", "Plank",          3, 30,  0, "bodyweight"),
     ],
   },
 ];

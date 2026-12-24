@@ -6,11 +6,14 @@
  * a review are never a guess.
  */
 
-interface SetLike { reps?: number | string; weight?: number | string; unit?: string; completed?: boolean }
-interface ExerciseLike { name?: string; sets?: SetLike[] }
+import { isTimedExercise, setSeconds } from "@/lib/workouts/sets";
+
+interface SetLike { reps?: number | string; weight?: number | string; unit?: string; completed?: boolean; durationSeconds?: number }
+interface ExerciseLike { name?: string; type?: string; sets?: SetLike[] }
 interface SessionLike { id?: string; date?: string; createdAt?: number; exercises?: ExerciseLike[]; movements?: ExerciseLike[] }
 
-export interface TopSet { weight: number; reps: number; unit: string }
+/** For a hold, `timed` is true and `reps` is the seconds it was held. */
+export interface TopSet { weight: number; reps: number; unit: string; timed?: boolean }
 export interface ExerciseSnapshot { top: TopSet; sets: number; volumeKg: number }
 export type Trend = "up" | "same" | "down" | "new";
 
@@ -20,9 +23,9 @@ export interface ExerciseProgress {
   /** The last earlier session that had this exercise. Null the first time it is logged. */
   previous: (ExerciseSnapshot & { date: string }) | null;
   trend: Trend;
-  /** Change in estimated one-rep max (reps alone for bodyweight work), in percent. */
+  /** Change in estimated one-rep max (reps alone for bodyweight work, seconds for holds), in percent. */
   strengthPct: number | null;
-  /** Change in total weight moved, in percent. Null for bodyweight work. */
+  /** Change in total weight moved, in percent. Null for bodyweight work and holds. */
   volumePct: number | null;
   /** "Last Monday you did 100 kg × 12 reps; today 100 kg × 15 reps. That's 3 more reps at the same weight, up 8%." */
   line: string;
@@ -43,10 +46,12 @@ const toKg = (s: { weight: number; unit: string }) => (isBodyweight(s) ? 0 : /^l
 const trim = (n: number) => String(Math.round(n * 100) / 100);
 const pct = (now: number, before: number): number | null => (before > 0 ? Math.round(((now - before) / before) * 1000) / 10 : null);
 const reps = (n: number) => `${n} rep${n === 1 ? "" : "s"}`;
+const seconds = (n: number) => `${n} second${n === 1 ? "" : "s"}`;
 
 export const progressKey = (name: string | undefined): string => (name ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 export function formatTopSet(top: TopSet): string {
+  if (top.timed) return isBodyweight(top) ? seconds(top.reps) : `${trim(top.weight)} ${top.unit} × ${seconds(top.reps)}`;
   return isBodyweight(top) ? `bodyweight × ${reps(top.reps)}` : `${trim(top.weight)} ${top.unit} × ${reps(top.reps)}`;
 }
 
@@ -54,14 +59,15 @@ export function formatTopSet(top: TopSet): string {
 const estimatedMaxKg = (top: TopSet) => toKg(top) * (1 + top.reps / 30);
 
 function snapshot(exercise: ExerciseLike): ExerciseSnapshot | null {
+  const timed = isTimedExercise(exercise);
   const done = (exercise.sets ?? [])
     .filter(s => s && s.completed !== false)
-    .map(s => ({ weight: s.unit === "bodyweight" ? 0 : num(s.weight), reps: Math.round(num(s.reps)), unit: s.unit || "kg" }))
+    .map(s => ({ weight: s.unit === "bodyweight" ? 0 : num(s.weight), reps: timed ? setSeconds(s) : Math.round(num(s.reps)), unit: s.unit || "kg", ...(timed ? { timed } : {}) }))
     .filter(s => s.reps > 0);
   if (done.length === 0) return null;
   // Top set: the heaviest, and among equally heavy sets the one with most reps.
   const top = done.reduce((best, s) => (toKg(s) > toKg(best) || (toKg(s) === toKg(best) && s.reps > best.reps) ? s : best));
-  return { top, sets: done.length, volumeKg: Math.round(done.reduce((sum, s) => sum + toKg(s) * s.reps, 0)) };
+  return { top, sets: done.length, volumeKg: timed ? 0 : Math.round(done.reduce((sum, s) => sum + toKg(s) * s.reps, 0)) };
 }
 
 const exercisesOf = (s: SessionLike): ExerciseLike[] => (s.exercises && s.exercises.length > 0 ? s.exercises : s.movements ?? []);
@@ -79,6 +85,7 @@ export function whenLabel(date: string, today: string): string {
 }
 
 function nextTarget(top: TopSet): string {
+  if (top.timed) return `Next target: ${formatTopSet({ ...top, reps: top.reps + (top.reps >= 60 ? 10 : 5) })}.`;
   if (isBodyweight(top)) return `Next target: ${reps(top.reps + (top.reps >= 15 ? 2 : 1))}, or add weight once ${reps(Math.max(top.reps, 15))} feels easy.`;
   const step = /^lb/i.test(top.unit) ? 5 : 2.5;
   // Double progression: add reps up to 12, then add weight and build the reps back up.
@@ -89,19 +96,20 @@ function nextTarget(top: TopSet): string {
 
 function verdict(now: ExerciseSnapshot, before: ExerciseSnapshot, strengthPct: number | null, volumePct: number | null): string {
   const a = before.top, b = now.top;
+  const amount = b.timed ? seconds : reps;
   const repDiff = b.reps - a.reps;
   const strength = strengthPct === null || Math.abs(strengthPct) < 0.5 ? "" : strengthPct > 0 ? `, up ${trim(strengthPct)}%` : `, down ${trim(Math.abs(strengthPct))}%`;
   let text: string;
   if (Math.abs(toKg(b) - toKg(a)) < 0.01) {
     const where = isBodyweight(b) ? "" : " at the same weight";
     text = repDiff === 0 ? "Same top set as last time"
-      : repDiff > 0 ? `That's ${reps(repDiff).replace(/^(\d+) /, "$1 more ")}${where}${strength}`
-      : `That's ${reps(-repDiff).replace(/^(\d+) /, "$1 fewer ")}${where}${strength}`;
+      : repDiff > 0 ? `That's ${amount(repDiff).replace(/^(\d+) /, "$1 more ")}${where}${strength}`
+      : `That's ${amount(-repDiff).replace(/^(\d+) /, "$1 fewer ")}${where}${strength}`;
   } else {
     const heavier = toKg(b) > toKg(a);
     const diff = b.unit === a.unit ? `${trim(Math.abs(b.weight - a.weight))} ${b.unit}` : `${trim(Math.abs(toKg(b) - toKg(a)))} kg`;
-    const repPart = repDiff === 0 ? "for the same reps" : repDiff > 0 ? `and ${reps(repDiff).replace(/^(\d+) /, "$1 more ")}` : `for ${reps(-repDiff).replace(/^(\d+) /, "$1 fewer ")}`;
-    text = `That's ${diff} ${heavier ? "heavier" : "lighter"} ${repPart}${strength ? `${strength} on estimated max` : ", about level on estimated max"}`;
+    const repPart = repDiff === 0 ? (b.timed ? "for the same time" : "for the same reps") : repDiff > 0 ? `and ${amount(repDiff).replace(/^(\d+) /, "$1 more ")}` : `for ${amount(-repDiff).replace(/^(\d+) /, "$1 fewer ")}`;
+    text = `That's ${diff} ${heavier ? "heavier" : "lighter"} ${repPart}${b.timed ? "" : strength ? `${strength} on estimated max` : ", about level on estimated max"}`;
   }
   if (volumePct !== null && Math.abs(volumePct) >= 1) {
     text += `. Total volume ${volumePct > 0 ? "up" : "down"} ${trim(Math.abs(volumePct))}% (${before.volumeKg.toLocaleString("en-IN")} → ${now.volumeKg.toLocaleString("en-IN")} kg)`;
@@ -138,7 +146,8 @@ export function compareWithLastTime(
     for (const past of earlier) {
       const match = exercisesOf(past).find(e => progressKey(e.name) === key);
       const snap = match ? snapshot(match) : null;
-      if (snap) { previous = { ...snap, date: past.date! }; break; }
+      // Seconds are never compared with reps.
+      if (snap && Boolean(snap.top.timed) === Boolean(current.top.timed)) { previous = { ...snap, date: past.date! }; break; }
     }
 
     if (!previous) {
@@ -151,10 +160,14 @@ export function compareWithLastTime(
     }
 
     const bodyweight = isBodyweight(current.top) || isBodyweight(previous.top);
-    const strengthPct = bodyweight && isBodyweight(current.top) && isBodyweight(previous.top)
+    const timed = Boolean(current.top.timed);
+    const sameLoad = Math.abs(toKg(current.top) - toKg(previous.top)) < 0.01;
+    const strengthPct = timed
+      ? (sameLoad ? pct(current.top.reps, previous.top.reps) : pct(toKg(current.top), toKg(previous.top)))
+      : bodyweight && isBodyweight(current.top) && isBodyweight(previous.top)
       ? pct(current.top.reps, previous.top.reps)
       : bodyweight ? null : pct(estimatedMaxKg(current.top), estimatedMaxKg(previous.top));
-    const volumePct = bodyweight ? null : pct(current.volumeKg, previous.volumeKg);
+    const volumePct = bodyweight || timed ? null : pct(current.volumeKg, previous.volumeKg);
     const lead = strengthPct ?? volumePct ?? 0;
     const trend: Trend = lead > 0.5 ? "up" : lead < -0.5 ? "down" : (volumePct ?? 0) >= 5 ? "up" : (volumePct ?? 0) <= -5 ? "down" : "same";
     const when = whenLabel(previous.date, today);
@@ -165,6 +178,12 @@ export function compareWithLastTime(
     });
   }
   return out;
+}
+
+/** The number beside the ▲ or ▼: the change in strength, or in total volume when that is what moved. */
+export function trendPercent(p: ExerciseProgress): number {
+  const strength = p.strengthPct ?? 0;
+  return Math.abs(Math.abs(strength) > 0.5 ? strength : p.volumePct ?? strength);
 }
 
 /** Plain lines for the AI prompt: the exact comparisons it must build its review on. */

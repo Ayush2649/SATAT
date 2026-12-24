@@ -1,6 +1,7 @@
 import type { WorkoutTemplate, ExerciseLog, SetLog, TemplateExercise } from "@/types";
 import { generateId } from "@/lib/utils";
 import { exerciseKey, previousSetFor } from "@/lib/workouts/history";
+import { DEFAULT_HOLD_SECONDS, isTimedExercise, setSeconds } from "@/lib/workouts/sets";
 
 /**
  * Normalizes a WorkoutTemplate into canonical ExerciseLog[] for an active workout logger session.
@@ -19,15 +20,20 @@ export function normalizeTemplateToExercises(
 
   return template.exercises.map((te) => {
     const lastSets = lastSetsByExercise?.get(exerciseKey(te.name));
+    // Plans keep a hold's seconds in defaultReps.
+    const holdSeconds = isTimedExercise({ name: te.name })
+      ? setSeconds({ reps: te.defaultReps }) || DEFAULT_HOLD_SECONDS
+      : 0;
     const exercise: ExerciseLog = {
       id: idGenerator(),
       name: te.name,
       sets: Array.from({ length: te.defaultSets }, (_, setIndex) => {
         const set: SetLog = {
           id: idGenerator(),
-          reps: te.defaultReps,
+          reps: holdSeconds || te.defaultReps,
           unit: te.defaultUnit,
           completed: false,
+          ...(holdSeconds ? { durationSeconds: holdSeconds } : {}),
         };
 
         // For bodyweight exercises, weight is not applicable and must NEVER be set to undefined.
@@ -66,7 +72,7 @@ export function normalizeExercisesToTemplateExercises(
       id: idGenerator(),
       name: ex.name,
       defaultSets: ex.sets.length,
-      defaultReps: firstSet?.reps ?? 8,
+      defaultReps: (firstSet && isTimedExercise(ex) && setSeconds(firstSet)) || (firstSet?.reps ?? 8),
       defaultUnit: firstSet?.unit ?? "kg",
     };
 

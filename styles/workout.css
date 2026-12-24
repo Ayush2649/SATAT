@@ -1,0 +1,63 @@
+/* Workout logger: set rows. */
+
+/* A number box. The box is the wrapper; the input inside fills it. */
+.set-field { position: relative; display: block; height: 2.75rem; overflow: hidden; }
+.set-input {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 0.5rem;
+  border: 0; outline: none; text-align: center;
+  font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums;
+}
+/* No up/down arrows: they push the number off centre. */
+.set-input { appearance: textfield; -moz-appearance: textfield; }
+.set-input::-webkit-inner-spin-button, .set-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+/* iPhones zoom the page when a field under 16px gets focus. So the real size
+   stays 16px and the whole input is drawn at 87.5%, which reads as 14px. */
+@media (max-width: 767px), (pointer: coarse) {
+  .set-input {
+    right: auto; bottom: auto; width: calc(100% / 0.875); height: calc(100% / 0.875);
+    font-size: 16px;
+    transform: scale(0.875); transform-origin: 0 0;
+  }
+}
+
+/* The round tick: green spreads from the middle, then the tick draws itself. */
+.done-tick { --tick-ring: #8A8378; --tick-hint: #C9C2B4; --tick-fill: #2D6A4F; }
+html.dark .done-tick { --tick-ring: #7C8781; --tick-hint: #46504B; --tick-fill: #2F8F66; }
+.done-tick svg { width: 1.875rem; height: 1.875rem; overflow: visible; }
+.done-tick .tick-ring { fill: none; stroke: var(--tick-ring); stroke-width: 1.5; transition: stroke 180ms ease; }
+.done-tick .tick-hint { fill: none; stroke: var(--tick-hint); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity 120ms ease; }
+.done-tick .tick-fill {
+  fill: var(--tick-fill); transform: scale(0); transform-origin: center; transform-box: fill-box;
+  transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.done-tick .tick-mark {
+  fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
+  transition: stroke-dashoffset 120ms ease-in, opacity 60ms linear 80ms;
+}
+.done-tick .tick-ripple { fill: none; stroke: var(--tick-fill); stroke-width: 2; opacity: 0; transform-origin: center; transform-box: fill-box; }
+.done-tick:hover .tick-ring { stroke: var(--tick-fill); }
+.done-tick[aria-pressed="true"] .tick-ring { stroke: var(--tick-fill); }
+.done-tick[aria-pressed="true"] .tick-hint { opacity: 0; }
+.done-tick[aria-pressed="true"] .tick-fill { transform: scale(1); transition: transform 360ms var(--spring-bouncy); }
+.done-tick[aria-pressed="true"] .tick-mark {
+  stroke-dashoffset: 0; opacity: 1;
+  transition: stroke-dashoffset 260ms cubic-bezier(0.3, 0, 0.2, 1) 130ms, opacity 1ms linear 130ms;
+}
+@keyframes tick-ripple { from { opacity: 0.5; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+.done-tick[data-just-done="true"] .tick-ripple { animation: tick-ripple 480ms cubic-bezier(0.2, 0.7, 0.3, 1) 80ms both; }
+
+/* Bullets in Orbit's review. Kept out of the markup: the dark theme repaints
+   any element whose class names mention the brand green. */
+.review-bullet { position: relative; padding-left: 0.75rem; }
+.review-bullet::before {
+  content: ""; position: absolute; left: 0; top: 0.65em; width: 4px; height: 4px;
+  border-radius: 50%; background: #2D6A4F;
+}
+html.dark .review-bullet::before { background: #34D399; }
+
+@media (prefers-reduced-motion: reduce) {
+  .done-tick .tick-ring, .done-tick .tick-hint, .done-tick .tick-fill, .done-tick .tick-mark,
+  .done-tick[aria-pressed="true"] .tick-fill, .done-tick[aria-pressed="true"] .tick-mark { transition: none; }
+  .done-tick[data-just-done="true"] .tick-ripple { animation: none; }
+}

@@ -6,6 +6,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { callText } from "@/lib/ai/groq";
 import { MODELS, MAX_TOKENS } from "@/lib/ai/models";
+import { isTimedExercise, setSeconds } from "@/lib/workouts/sets";
 
 const CARDIO_MET: Record<string, number> = {
   walking: 3.5, running: 9.8, cycling: 7.5, hiking: 5.3,
@@ -20,7 +21,10 @@ const num = z.coerce.number();
 const Body = z.object({
   exercises: z.array(z.object({
     name: z.string().max(200),
-    sets: z.array(z.object({ reps: num.nullish(), weight: num.nullish(), unit: z.string().max(20).nullish() })).max(100),
+    type: z.string().max(40).nullish(),
+    sets: z.array(z.object({
+      reps: num.nullish(), weight: num.nullish(), unit: z.string().max(20).nullish(), durationSeconds: num.nullish(),
+    })).max(100),
   })).max(60).nullish(),
   cardioLogs: z.array(z.object({
     activity: z.string().max(60), durationMinutes: num, distanceKm: num.nullish(),
@@ -59,9 +63,12 @@ export async function POST(req: NextRequest) {
 
   const exerciseText = (exercises ?? [])
     .map((ex: any) => {
+      const timed = isTimedExercise(ex);
       const setsText = ex.sets
         .map((s: any, i: number) => {
           const weightStr = s.unit === "bodyweight" ? "bodyweight" : `${s.weight}${s.unit}`;
+          const seconds = timed ? setSeconds(s) : 0;
+          if (seconds) return `  Set ${i + 1}: held ${seconds} seconds${s.unit !== "bodyweight" && s.weight ? ` with ${weightStr}` : ""}`;
           return `  Set ${i + 1}: ${s.reps} reps × ${weightStr}`;
         })
         .join("\n");
@@ -89,6 +96,7 @@ ${progressLines.length > 0 ? `\nCOMPARISON WITH THE LAST TIME EACH EXERCISE WAS 
 Rules:
 - Past numbers may come ONLY from the comparison above. Never invent a previous weight, rep count, date or percentage.
 - Say plainly where they improved, where they stayed level and where they dropped, with the before and after numbers and the change.
+- Holds such as planks are timed: talk about them in seconds, never reps.
 - Address the athlete as "you".
 
 Write exactly these sections:

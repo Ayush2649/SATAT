@@ -29,6 +29,7 @@ import {
   parseStructuredLlmResponse,
   extractJsonSnippet, forcedReply } from "@/lib/orbit/mutationEngine";
 import type { OrbitEntityContext, OrbitActionExecuted, OrbitSuggestedAction } from "@/types/orbit";
+import { isTimedExercise, setSeconds } from "@/lib/workouts/sets";
 
 function formatDetailedWorkoutSessions(workouts: any[]): string {
   if (!workouts || workouts.length === 0) {
@@ -50,17 +51,21 @@ function formatDetailedWorkoutSessions(workouts: any[]): string {
         let setStr = "";
         if (Array.isArray(e.sets) && e.sets.length > 0) {
           const first = e.sets[0];
+          const timed = isTimedExercise({ ...e, sets: e.sets.filter((st: any) => st && typeof st === "object") });
           const allSame = e.sets.length > 1 && e.sets.every((st: any) =>
             st && typeof st === "object" &&
-            st.reps === first.reps && st.weight === first.weight && st.unit === first.unit
+            st.reps === first.reps && st.weight === first.weight && st.unit === first.unit && st.durationSeconds === first.durationSeconds
           );
           if (allSame) {
             const wtPart = first.weight !== undefined && first.weight !== null ? `@${first.weight}${first.unit || 'kg'}` : '';
-            setStr = `${e.sets.length}x${first.reps || 0}${wtPart}`;
+            setStr = timed && setSeconds(first)
+              ? `${e.sets.length}x${setSeconds(first)}s hold`
+              : `${e.sets.length}x${first.reps || 0}${wtPart}`;
           } else {
             setStr = e.sets.map((st: any) => {
               if (typeof st === "string") return st;
               if (!st) return "";
+              if (timed && setSeconds(st)) return `${setSeconds(st)}s hold`;
               const wt = st.weight !== undefined && st.weight !== null ? `@${st.weight}${st.unit || 'kg'}` : '';
               return `${st.reps || 0}${wt}`;
             }).filter(Boolean).join(', ');
