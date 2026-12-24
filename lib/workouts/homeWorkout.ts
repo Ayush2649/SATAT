@@ -19,9 +19,18 @@ export interface HomeWorkout {
 export function homeWorkout(p: {
   plan: WorkoutTemplate[];
   sessions: WorkoutSession[];
-  draft: { exercises: ExerciseLog[]; cardioLogs?: CardioLog[]; title?: string } | null;
+  draft: { exercises: ExerciseLog[]; cardioLogs?: CardioLog[]; title?: string; editingSessionId?: string | null } | null;
 }): HomeWorkout | null {
   if (p.draft) {
+    if (p.draft.editingSessionId) {
+      return {
+        kind: "continue",
+        title: p.draft.title || "Your workout",
+        subtitle: "Changes not saved yet",
+        cta: "Continue editing",
+        href: "/dashboard/workout",
+      };
+    }
     const { done, total } = workoutProgress(p.draft.exercises);
     return {
       kind: "continue",

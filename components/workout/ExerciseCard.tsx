@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Minus, Plus, Target, Trash2 } from "lucide-react";
+import { ChevronDown, Minus, Pencil, Plus, Target, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/ui/haptics";
 import { cardClass } from "@/components/ui/Card";
@@ -32,11 +32,12 @@ export interface ExerciseCardProps {
   onAddSet: () => void;
   onRemoveSet: (setId: string) => void;
   onAddWeight: () => void;
+  onRename: () => void;
   onRemove: () => void;
 }
 
 export default function ExerciseCard({
-  exercise: ex, lastSets, activeSetId, autoFold, onChangeSet, onToggleSet, onAddSet, onRemoveSet, onAddWeight, onRemove,
+  exercise: ex, lastSets, activeSetId, autoFold, onChangeSet, onToggleSet, onAddSet, onRemoveSet, onAddWeight, onRename, onRemove,
 }: ExerciseCardProps) {
   const done = isExerciseDone(ex);
   const [folded, setFolded] = useState(autoFold && done);
@@ -74,12 +75,25 @@ export default function ExerciseCard({
     <div role="group" aria-label={ex.name} data-exercise={ex.id} className={cn(cardClass({ size: "md" }), "exercise-card p-3.5 lg:p-5")}>
       <div className="flex items-center gap-3">
         <ExerciseThumb name={ex.name} />
-        <div className="min-w-0 flex-1">
-          <h3 className="font-sans font-semibold text-sm text-[#1C1917] truncate">{ex.name}</h3>
-          <p className="text-xs text-[#6B645A] truncate">
-            {folded ? `${plural(ex.sets.length, "set")} · ${lastTimeText(ex)}` : mainMuscle(ex.name)}
-          </p>
-        </div>
+        {folded ? (
+          <div className="min-w-0 flex-1">
+            <h3 className="font-sans font-semibold text-sm text-[#1C1917] truncate">{ex.name}</h3>
+            <p className="text-xs text-[#6B645A] truncate">{plural(ex.sets.length, "set")} · {lastTimeText(ex)}</p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={onRename}
+            aria-label={`Edit name of ${ex.name}`}
+            className="press press-soft min-w-0 flex-1 min-h-11 flex flex-col justify-center text-left cursor-pointer"
+          >
+            <span className="flex items-center gap-1.5 max-w-full">
+              <span role="heading" aria-level={3} className="font-sans font-semibold text-sm text-[#1C1917] truncate">{ex.name}</span>
+              <Pencil className="w-3 h-3 shrink-0 text-[#6B645A]" aria-hidden="true" />
+            </span>
+            {mainMuscle(ex.name) && <span className="block max-w-full text-xs text-[#6B645A] truncate">{mainMuscle(ex.name)}</span>}
+          </button>
+        )}
         {done && autoFold ? (
           <button
             type="button"
@@ -216,12 +230,13 @@ const QUIET = "press min-h-11 px-3 rounded-full text-xs font-medium text-[#6B645
 
 function Stepper({ what, step, onStep }: { what: string; step: number; onStep: (by: number) => void }) {
   const press = (by: number) => { haptic("tap"); onStep(by); };
+  const amount = `${step} ${step === 1 ? what.replace(/s$/, "") : what}`;
   return (
     <span className="grid grid-cols-2 gap-1.5">
-      <button type="button" aria-label={`${step} ${what} less`} onClick={() => press(-step)} className="step-button press">
+      <button type="button" aria-label={`${amount} less`} onClick={() => press(-step)} className="step-button press">
         <Minus className="w-4 h-4" aria-hidden="true" />
       </button>
-      <button type="button" aria-label={`${step} ${what} more`} onClick={() => press(step)} className="step-button press">
+      <button type="button" aria-label={`${amount} more`} onClick={() => press(step)} className="step-button press">
         <Plus className="w-4 h-4" aria-hidden="true" />
       </button>
     </span>

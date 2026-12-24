@@ -1,31 +1,55 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Dumbbell, Plus, Search } from "lucide-react";
+import { Dumbbell, Plus, Search, X } from "lucide-react";
+import { buttonClass } from "@/components/ui/Button";
 import Sheet from "@/components/ui/Sheet";
+import { cn } from "@/lib/utils";
 import { findExerciseGuide, normalizeExerciseName } from "@/lib/workouts/exerciseGuides";
 import { mainMuscle, suggestExercises } from "@/lib/workouts/exerciseSearch";
 
 const ROW = "press press-soft w-full min-h-14 px-2 py-1.5 rounded-2xl flex items-center gap-3 text-left cursor-pointer hover:bg-[#EFECE4]/70 dark:hover:bg-white/[0.06]";
 
-/** Pick an exercise from the list, or type one that is not in it. */
-export default function AddExerciseSheet({ own, onAdd, onClose }: {
+/** Pick an exercise from the list, or type one that is not in it. With `renaming`, it changes that exercise's name instead. */
+export default function AddExerciseSheet({ own, renaming, onAdd, onClose }: {
   /** Exercises the user has logged before, newest first. */
   own: string[];
+  /** The name being changed. */
+  renaming?: string;
   onAdd: (name: string) => void;
   onClose: () => void;
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(renaming ?? "");
   const typed = query.trim();
-  const found = useMemo(() => suggestExercises(typed, own, typed ? 12 : 20), [typed, own]);
+  const searched = typed === renaming ? "" : typed;
+  const found = useMemo(
+    () => suggestExercises(searched, own, searched ? 12 : 20).filter((s) => s.name !== renaming),
+    [searched, own, renaming],
+  );
   const exact = found.some((s) => normalizeExerciseName(s.name) === normalizeExerciseName(typed));
 
   return (
-    <Sheet title="Add exercise" onClose={onClose}>
+    <Sheet
+      title={renaming ? "Edit exercise name" : "Add exercise"}
+      description={renaming ? "Your sets and ticks are kept." : undefined}
+      onClose={onClose}
+      footer={renaming ? (
+        <button
+          type="submit"
+          form="exercise-name"
+          disabled={!typed || typed === renaming}
+          className={cn(buttonClass({ variant: "accent" }), "w-full min-h-12 whitespace-nowrap")}
+        >
+          Save name
+        </button>
+      ) : undefined}
+    >
       <form
+        id="exercise-name"
         onSubmit={(e) => {
           e.preventDefault();
           if (!typed) return;
+          if (renaming) return onAdd(typed);
           onAdd(exact ? found.find((s) => normalizeExerciseName(s.name) === normalizeExerciseName(typed))!.name : typed);
         }}
       >
@@ -43,10 +67,24 @@ export default function AddExerciseSheet({ own, onAdd, onClose }: {
             onChange={(e) => setQuery(e.target.value)}
             className="min-w-0 flex-1 bg-transparent text-base text-[#1C1917] dark:text-[#F4F1EA] outline-none"
           />
+          {renaming && query && (
+            <button
+              type="button"
+              aria-label="Clear name"
+              onClick={(e) => {
+                setQuery("");
+                e.currentTarget.closest("form")?.querySelector("input")?.focus();
+              }}
+              className="press min-h-11 min-w-11 -mr-2.5 flex items-center justify-center text-[#6B645A] cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
         </label>
       </form>
 
-      <ul className="mt-3 -mx-2 space-y-0.5">
+      {renaming && found.length > 0 && <p className="mt-4 text-xs font-semibold text-[#6B645A] dark:text-[#A8A29E]">Or pick another exercise</p>}
+      <ul className={cn("-mx-2 space-y-0.5", renaming ? "mt-1" : "mt-3")}>
         {found.map((s) => {
           const photo = findExerciseGuide(s.name)?.photos[0];
           return (
@@ -64,12 +102,12 @@ export default function AddExerciseSheet({ own, onAdd, onClose }: {
                     {[mainMuscle(s.name), s.mine && "Done before"].filter(Boolean).join(" · ")}
                   </span>
                 </span>
-                <Plus className="w-4 h-4 shrink-0 text-[#2D6A4F]" aria-hidden="true" />
+                {!renaming && <Plus className="w-4 h-4 shrink-0 text-[#2D6A4F]" aria-hidden="true" />}
               </button>
             </li>
           );
         })}
-        {typed && !exact && (
+        {typed && !exact && !renaming && (
           <li>
             <button type="button" onClick={() => onAdd(typed)} className={ROW}>
               <span className="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center bg-[#EFECE4] dark:bg-[#1E2621] text-[#57534E] dark:text-[#F4F1EA]">

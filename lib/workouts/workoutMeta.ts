@@ -321,9 +321,9 @@ export function parseCoachReport(
   // Detect intensity
   let intensityLevel = "";
   const lower = clean.toLowerCase();
-  if (lower.includes("very high")) intensityLevel = "Peak Intensity";
-  else if (lower.includes("moderate")) intensityLevel = "Moderate Cadence";
-  else if (lower.includes("low")) intensityLevel = "Low Strain / Deload";
+  if (lower.includes("very high")) intensityLevel = "Very hard";
+  else if (lower.includes("moderate")) intensityLevel = "Moderate effort";
+  else if (lower.includes("low")) intensityLevel = "Light day";
 
   // Section parsing
   let volumeHighlight = "";
@@ -417,25 +417,5 @@ export function getTemplateCoverPhoto(templateName: string, category?: string): 
     return "/photos/train-bodyweight-lg.webp";
   }
   return "/photos/goal-strength-lg.webp";
-}
-
-/**
- * Returns target muscle for an exercise
- */
-export function getExerciseTargetMuscle(exerciseName: string): string {
-  const name = (exerciseName || "").toLowerCase();
-  if (name.includes("bench") || name.includes("chest fly") || name.includes("push up")) return "Chest & Front Delts";
-  if (name.includes("incline")) return "Upper Chest & Shoulders";
-  if (name.includes("overhead press") || name.includes("shoulder press")) return "Anterior & Lateral Delts";
-  if (name.includes("lateral raise")) return "Lateral Deltoids";
-  if (name.includes("tricep") || name.includes("dip")) return "Triceps Brachii";
-  if (name.includes("pull-up") || name.includes("chin-up") || name.includes("lat pulldown")) return "Latissimus Dorsi & Biceps";
-  if (name.includes("row")) return "Rhomboids, Lats & Mid-Back";
-  if (name.includes("bicep") || name.includes("curl")) return "Biceps Brachii";
-  if (name.includes("squat") || name.includes("leg press") || name.includes("leg ext")) return "Quadriceps & Gluteals";
-  if (name.includes("rdl") || name.includes("deadlift") || name.includes("hamstring")) return "Hamstrings & Posterior Chain";
-  if (name.includes("calf")) return "Gastrocnemius & Soleus";
-  if (name.includes("plank") || name.includes("crunch") || name.includes("ab")) return "Core Stability & Rectus Abdominis";
-  return "Target Musculature";
 }
 
