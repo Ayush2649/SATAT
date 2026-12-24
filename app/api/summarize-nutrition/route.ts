@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { aiLimitGuard } from "@/lib/ai/usageLimit";
+import { AI_FAILED, readAiRequest } from "@/lib/ai/safeRequest";
+import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { callText } from "@/lib/ai/groq";
@@ -7,13 +9,24 @@ import { MODELS, MAX_TOKENS } from "@/lib/ai/models";
 
 export const maxDuration = 30;
 
+const num = z.coerce.number();
+const Macros = z.object({ calories: num, proteinG: num, carbsG: num, fatG: num });
+const Body = z.object({
+  meals: z.array(z.object({ name: z.string().max(500), macros: Macros })).max(60),
+  goals: Macros.partial().nullish(),
+  totals: Macros,
+});
+
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const read = await readAiRequest(req, Body, 60_000);
+  if (read.response) return read.response;
   const limited = await aiLimitGuard(session, "summary");
   if (limited) return limited;
 
-  const { meals, goals, totals } = await req.json();
+  const { meals, totals } = read.data;
+  const goals = read.data.goals ? { calories: 0, proteinG: 0, carbsG: 0, fatG: 0, ...read.data.goals } : null;
 
   const mealList = meals.length > 0
     ? meals.map((m: any) =>
@@ -97,7 +110,7 @@ Be warm, concise, and grounded. Under 220 words.`;
     return NextResponse.json({ summary: result.data });
   } catch (err: any) {
     console.error("[summarize-nutrition] AI error:", err?.code, err?.message);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: AI_FAILED }, { status: 500 });
   }
 }
 

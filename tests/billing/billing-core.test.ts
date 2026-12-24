@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import fs from "node:fs";
 import {
   isProAt, trialAvailable, proStatus, extendedUntil, startTrial, grantPass,
-  verifyPaymentSignature, verifyWebhookSignature, paidOrderFromWebhook, type PaymentRecord,
+  verifyPaymentSignature, verifyWebhookSignature, paidOrderFromWebhook, refundPass, refundedPaymentFromWebhook, paymentState, type PaymentRecord,
 } from "@/lib/billing/core";
 import { PASSES, TRIAL_DAYS, isPassId, formatUntil } from "@/lib/billing/passes";
 import { PRO_MONTHLY_INR, PRO_YEARLY_INR } from "@/lib/pricing";
@@ -126,6 +126,51 @@ describe("webhook events", () => {
     for (const e of [null, {}, "x", { event: "payment.failed", payload: captured.payload }, { event: "payment.authorized", payload: captured.payload },
       { event: "payment.captured" }, { event: "payment.captured", payload: { payment: { entity: { id: "pay_1" } } } }]) {
       expect(paidOrderFromWebhook(e), JSON.stringify(e)).toBeNull();
+    }
+  });
+});
+
+describe("refunds", () => {
+  const buy = (billing: Parameters<typeof grantPass>[0], id: string, at: number) => grantPass(billing, order({ createdAt: at }), id, "webhook", at)!;
+  it("gives back only what is left of the refunded pass", () => {
+    const a = buy(undefined, "pay_a", NOW);
+    const r = refundPass(a.billing, a.payment, "pay_a", NOW + 10 * DAY)!;
+    expect(r.billing!.proUntil).toBe(NOW + 10 * DAY);
+    expect(isProAt(r.billing, NOW + 10 * DAY)).toBe(false);
+    expect(r.payment.status).toBe("refunded");
+    expect(refundPass(r.billing, r.payment, "pay_a", NOW + 11 * DAY)).toBeNull();
+  });
+  it("never touches a newer pass when an old, used-up one is refunded", () => {
+    const a = buy(undefined, "pay_a", NOW);
+    const b = buy(a.billing, "pay_b", NOW + 60 * DAY);
+    const r = refundPass(b.billing, a.payment, "pay_a", NOW + 61 * DAY)!;
+    expect(r.billing).toBeNull();
+    expect(r.payment.status).toBe("refunded");
+  });
+  it("with two passes in a row, refunding the first leaves the second its full 30 days", () => {
+    const a = buy(undefined, "pay_a", NOW);
+    const b = buy(a.billing, "pay_b", NOW + DAY);
+    expect(refundPass(b.billing, a.payment, "pay_a", NOW + 5 * DAY)!.billing!.proUntil).toBe(NOW + 35 * DAY);
+  });
+  it("works for payments made before the dates were stored", () => {
+    const { coversFrom: _f, coversUntil: _u, ...old } = buy(undefined, "pay_a", NOW).payment;
+    expect(refundPass({ proUntil: NOW + 30 * DAY, paidOnce: true }, old, "pay_a", NOW + 3 * DAY)!.billing!.proUntil).toBe(NOW + 3 * DAY);
+  });
+  it("only a finished, full refund counts", () => {
+    const e = (event: string, p: object) => ({ event, payload: { payment: { entity: { id: "pay_1", order_id: "order_1", amount: 5900, ...p } } } });
+    expect(refundedPaymentFromWebhook(e("refund.processed", { refund_status: "full" }))).toEqual({ orderId: "order_1", paymentId: "pay_1" });
+    expect(refundedPaymentFromWebhook(e("refund.processed", { amount_refunded: 5900 }))).not.toBeNull();
+    for (const bad of [e("refund.processed", { refund_status: "partial", amount_refunded: 100 }), e("refund.created", { refund_status: "full" }), e("refund.processed", { refund_status: "full", order_id: null }), e("refund.processed", {}), null, {}]) {
+      expect(refundedPaymentFromWebhook(bad), JSON.stringify(bad)).toBeNull();
+    }
+  });
+  it("money counts as collected only when Razorpay says so for this exact payment", () => {
+    const want = { orderId: "order_1", paymentId: "pay_1", amountPaise: 5900 };
+    const p = { id: "pay_1", order_id: "order_1", amount: 5900 };
+    expect(paymentState({ ...p, status: "captured" }, want)).toBe("captured");
+    expect(paymentState({ ...p, status: "authorized" }, want)).toBe("pending");
+    for (const bad of [{ ...p, status: "failed" }, { ...p, status: "refunded" }, { ...p, status: "captured", id: "pay_2" }, { ...p, status: "captured", amount: 1 }, p, null]) {
+      expect(paymentState(bad, want), JSON.stringify(bad)).toBe("refused");
     }
   });
 });

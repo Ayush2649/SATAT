@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { aiLimitGuard } from "@/lib/ai/usageLimit";
+import { AI_FAILED } from "@/lib/ai/safeRequest";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getUserKey } from "@/lib/auth/userKey";
@@ -1184,6 +1185,6 @@ STRICT ENTITY EXTRACTION & DATE RULES:
         },
       })
     );
-    return NextResponse.json({ error: err.message || "AI response failed" }, { status: 500 });
+    return NextResponse.json({ error: AI_FAILED }, { status: 500 });
   }
 }

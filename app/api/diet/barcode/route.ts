@@ -13,6 +13,9 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { aiLimitGuard } from "@/lib/ai/usageLimit";
+import { AI_FAILED, MAX_DISH_CHARS, readAiRequest } from "@/lib/ai/safeRequest";
+import { MAX_IMAGE_BASE64_CHARS } from "@/lib/ai/uploadLimits";
+import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
@@ -435,19 +438,30 @@ async function ocrUnifiedImageWithGemini(
 
 // ── Route Handler ─────────────────────────────────────────────────────────────
 
+const code = z.union([z.string(), z.number()]).nullish().transform(v => (v ?? "").toString().trim()).pipe(z.string().max(60));
+const Body = z.object({
+  barcode: code,
+  barcodeDigits: code,
+  imageBase64: z.string().max(MAX_IMAGE_BASE64_CHARS).nullish(),
+  mimeType: z.string().max(60).nullish(),
+  query: z.string().max(MAX_DISH_CHARS).nullish(),
+});
+
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const read = await readAiRequest(req, Body, MAX_IMAGE_BASE64_CHARS + 5_000);
+  if (read.response) return read.response;
   const limited = await aiLimitGuard(session, "estimate");
   if (limited) return limited;
 
   try {
-    const body = await req.json();
-    const { barcode, barcodeDigits, imageBase64, mimeType = "image/jpeg", query } = body;
+    const { barcode, barcodeDigits, imageBase64, query } = read.data;
+    const mimeType = read.data.mimeType || "image/jpeg";
 
-    const effectiveBarcode = (barcode || barcodeDigits || "").toString().trim();
+    const effectiveBarcode = barcode || barcodeDigits;
 
     // ── Mode 1: Direct Barcode Lookup (from ZXing, BarcodeDetector, or manual input) ──
     if (effectiveBarcode && !imageBase64) {
@@ -676,7 +690,7 @@ export async function POST(req: NextRequest) {
   } catch (err: any) {
     console.error("[barcode] Error:", err);
     return NextResponse.json(
-      { error: err?.message || "Internal server error" },
+      { error: AI_FAILED },
       { status: 500 }
     );
   }

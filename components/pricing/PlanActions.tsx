@@ -19,6 +19,8 @@ export default function PlanActions({ plan }: { plan: PricingPlan }) {
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [working, setWorking] = useState<"trial" | "pay" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Paid, waiting for the money to be collected: no second payment, and Pro shows as soon as it is on.
+  const [confirming, setConfirming] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -39,6 +41,21 @@ export default function PlanActions({ plan }: { plan: PricingPlan }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [dialog]);
+
+  const heldUntil = billing?.proUntil ?? 0;
+  useEffect(() => {
+    if (!confirming) return;
+    let checks = 0;
+    const timer = setInterval(async () => {
+      if (++checks >= 30) clearInterval(timer);
+      const next = await fetch("/api/billing/status", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+      if (next?.plan !== "pro" || (next.proUntil ?? 0) <= heldUntil) return;
+      setBilling(next);
+      setConfirming(false);
+      window.dispatchEvent(new Event(BILLING_CHANGED_EVENT));
+    }, 10_000);
+    return () => clearInterval(timer);
+  }, [confirming, heldUntil]);
 
   const close = () => { setDialog(null); triggerRef.current?.focus(); };
 
@@ -71,6 +88,9 @@ export default function PlanActions({ plan }: { plan: PricingPlan }) {
       setBilling(b => ({ signedIn: true, paymentsReady: true, ...b, ...result.status }));
       window.dispatchEvent(new Event(BILLING_CHANGED_EVENT));
       setDialog({ kind: "done", title: "You're on Pro", body: result.status.proUntil ? `Pro is on until ${formatUntil(result.status.proUntil)}. Thank you for supporting SATAT.` : "Pro is on. Thank you for supporting SATAT." });
+    } else if (result.outcome === "pending") {
+      setConfirming(true);
+      setDialog({ kind: "done", title: "Payment received", body: "Your bank is still confirming it. Pro will switch on by itself, usually within a few minutes. Please don't pay again." });
     } else if (result.outcome === "error") {
       setError(result.message);
     }
@@ -105,16 +125,16 @@ export default function PlanActions({ plan }: { plan: PricingPlan }) {
 
   return (
     <>
-      <button ref={triggerRef} type="button" onClick={onPrimary} disabled={working !== null || busy} aria-busy={working !== null}
+      <button ref={triggerRef} type="button" onClick={onPrimary} disabled={working !== null || busy || confirming} aria-busy={working !== null || confirming}
         aria-haspopup={ready ? undefined : "dialog"}
         className={`${BUTTON} disabled:opacity-60 ${plan.featured
           ? "bg-[#2D6A4F] text-white hover:bg-[#23533D]"
           : "bg-[#1A1410] text-white hover:bg-[#2A221C] dark:bg-[#F4F1EA] dark:text-[#1A1410] dark:hover:bg-white"}`}>
-        {working === "trial" ? "Starting your trial…" : working === "pay" ? "Opening payment…" : label}
+        {confirming ? "Confirming payment…" : working === "trial" ? "Starting your trial…" : working === "pay" ? "Opening payment…" : label}
       </button>
 
       {canTrial && (
-        <button type="button" onClick={pay} disabled={working !== null}
+        <button type="button" onClick={pay} disabled={working !== null || confirming}
           className="mt-2 inline-flex min-h-11 w-full items-center justify-center text-xs font-semibold text-[#44403C] dark:text-[#D6D3CC] underline underline-offset-4 disabled:opacity-60">
           Or pay {plan.price} now
         </button>

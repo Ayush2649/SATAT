@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { paidOrderFromWebhook, verifyWebhookSignature } from "@/lib/billing/core";
-import { getPayment, markPaid, razorpayConfig } from "@/lib/billing/store";
+import { paidOrderFromWebhook, refundedPaymentFromWebhook, verifyWebhookSignature } from "@/lib/billing/core";
+import { getPayment, markPaid, markRefunded, razorpayConfig } from "@/lib/billing/store";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Razorpay calls this when a payment is captured. It is the safety net for a
- * buyer whose browser closed before checkout could report back. No sign-in:
+ * Razorpay calls this when a payment is captured or refunded. It is the safety
+ * net for a buyer whose browser closed before checkout could report back, and
+ * the only way a refund takes Pro away again. No sign-in:
  * the signature on the raw body is the proof.
  */
 export async function POST(req: NextRequest) {
@@ -20,6 +21,16 @@ export async function POST(req: NextRequest) {
 
   let event: unknown;
   try { event = JSON.parse(raw); } catch { return NextResponse.json({ error: "Bad body." }, { status: 400 }); }
+
+  const refund = refundedPaymentFromWebhook(event);
+  if (refund) {
+    try {
+      return NextResponse.json({ ok: true, result: await markRefunded(refund.orderId, refund.paymentId) });
+    } catch (err) {
+      console.error("[billing/webhook] refund failed:", (err as Error)?.message);
+      return NextResponse.json({ error: "Try again." }, { status: 500 });
+    }
+  }
 
   const paid = paidOrderFromWebhook(event);
   // Other events, and orders this app did not create, are acknowledged so Razorpay stops retrying.
