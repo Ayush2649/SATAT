@@ -57,8 +57,9 @@ describe("Sprint 7.5: Full Verification Suite", () => {
   // Workout page round 1: the button is a round tick with no word on it;
   // its name for screen readers and its pressed state stay.
   it("4. Workout sets render a labelled round tick, checked when completed", () => {
-    expect(workoutSource).toContain("label={`Mark set ${n} done`}");
-    expect(workoutSource).toContain("done={Boolean(set.completed)}");
+    const card = fs.readFileSync(path.resolve(__dirname, "../../components/workout/ExerciseCard.tsx"), "utf8");
+    expect(card).toContain("label={`Mark set ${n} done`}");
+    expect(card).toContain("done={Boolean(set.completed)}");
   });
 
   // Updated in the UI/UX sweep (W1): unticked sets with reps are no longer

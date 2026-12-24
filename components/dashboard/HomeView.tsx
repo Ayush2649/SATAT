@@ -17,7 +17,7 @@ import { setDietContext, setWorkoutContext, setTaskContext } from "@/lib/orbitCo
 import {
   getAllTasks, getMeals, getMacroGoals,
   getWorkoutSessions, getBodyWeightEntries, getMealsSince, historyStartDate, getUserProfile,
-  updateTask, saved, savedMealsOn,
+  getWorkoutTemplates, updateTask, saved, savedMealsOn,
 } from "@/lib/firestore";
 import ProgressTrendChart from "@/components/dashboard/ProgressTrendChart";
 import ConsistencyHeatmap from "@/components/dashboard/ConsistencyHeatmap";
@@ -31,12 +31,15 @@ import MealPhoto from "@/components/diet/MealPhoto";
 import { buttonClass } from "@/components/ui/Button";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { extractOrComputeWorkoutCalories } from "@/lib/workouts/workoutMeta";
+import { partitionWorkoutTemplates } from "@/lib/workouts/classification";
+import { homeWorkout } from "@/lib/workouts/homeWorkout";
+import { hasDraftContent, parseWorkoutDraft, workoutDraftKey, type WorkoutDraft } from "@/lib/workouts/draft";
 import {
   settleTodayLoad, mealsWithPhotos, type TodayBefore, todayUnknowns, shownNumber, dailyNote, computeStreak,
   weekDatesFor, formatDayLong, UNKNOWN, type TodaySource,
 } from "@/components/dashboard/todayData";
 import { readSettled } from "@/lib/readCache";
-import type { Task, MealEntry, MacroGoals, WorkoutSession, BodyWeightEntry, UserProfileDocument } from "@/types";
+import type { Task, MealEntry, MacroGoals, WorkoutSession, WorkoutTemplate, BodyWeightEntry, UserProfileDocument } from "@/types";
 
 /* ── Date Helpers ── */
 function getGreetingPrefix() {
@@ -123,6 +126,9 @@ export default function HomeView() {
   const [weights, setWeights] = useState<BodyWeightEntry[]>(opening?.weights ?? []);
   const [allMeals, setAllMeals] = useState<MealEntry[]>(opening?.allMeals ?? []);
   const [profile, setProfile] = useState<UserProfileDocument | null>(opening?.profile ?? null);
+  // The plan's workouts and the workout left open on this device, for the workout card.
+  const [templates, setTemplates] = useState<WorkoutTemplate[]>(() => (userId && saved.workoutTemplates(userId)) || []);
+  const [openWorkout, setOpenWorkout] = useState<WorkoutDraft | null>(null);
   // What is on screen now, kept if a refresh fails.
   const shown = useRef<TodayBefore>(opening ?? {});
   const [loading, setLoading] = useState(!opening);
@@ -162,6 +168,26 @@ export default function HomeView() {
       window.removeEventListener("focus", check);
     };
   }, []);
+
+  // Kept apart from the main load: if the plan cannot be read, only the workout's name is missing.
+  useEffect(() => {
+    if (!userId || !firebaseUser || !isReady) return;
+    let cancelled = false;
+    getWorkoutTemplates(userId)
+      .then((list) => { if (!cancelled) setTemplates(list); })
+      .catch((err) => console.error("Couldn't load the workout plan for Today:", err));
+    return () => { cancelled = true; };
+  }, [userId, firebaseUser, isReady, reloadKey]);
+
+  useEffect(() => {
+    if (!userId) return;
+    try {
+      const draft = parseWorkoutDraft(window.localStorage.getItem(workoutDraftKey(userId)), { userId, today, now: Date.now() });
+      setOpenWorkout(draft && hasDraftContent(draft) ? draft : null);
+    } catch {
+      setOpenWorkout(null); // storage unavailable
+    }
+  }, [userId, today]);
 
   // Load production data. allSettled: cards whose data loaded still render.
   useEffect(() => {
@@ -397,6 +423,13 @@ export default function HomeView() {
 
   // Workout details with strict sanitization
   const isWorkoutCompleted = !!displayedSession;
+  const upNext = useMemo(() => {
+    if (unknown.sessions || isWorkoutCompleted || !isSelectedDateToday) return null;
+    const { assignedTemplates } = partitionWorkoutTemplates({
+      userTemplates: templates, systemPresets: [], assignedRoutine: profile?.workoutPlanAssignment, userId,
+    });
+    return homeWorkout({ plan: assignedTemplates, sessions, draft: openWorkout });
+  }, [unknown.sessions, isWorkoutCompleted, isSelectedDateToday, templates, profile, userId, sessions, openWorkout]);
   const todayWorkoutTitle = useMemo(() => {
     if (unknown.sessions) return "Workout";
     if (isWorkoutCompleted && displayedSession) {
@@ -405,8 +438,8 @@ export default function HomeView() {
       }
       return "Workout Completed";
     }
-    return "Choose a workout";
-  }, [unknown.sessions, isWorkoutCompleted, displayedSession]);
+    return upNext?.title ?? "Choose a workout";
+  }, [unknown.sessions, isWorkoutCompleted, displayedSession, upNext]);
 
   const todayWorkoutSubtitle = useMemo(() => {
     if (unknown.sessions) return "Couldn't load your workouts.";
@@ -418,15 +451,18 @@ export default function HomeView() {
       if (count > 0) parts.push(`${count} ${count === 1 ? "exercise" : "exercises"}`);
       return parts.join(" · ");
     }
-    return "Choose a saved routine or build your own in Train.";
-  }, [unknown.sessions, isWorkoutCompleted, displayedSession]);
+    return upNext?.subtitle ?? "Choose a saved routine or build your own in Train.";
+  }, [unknown.sessions, isWorkoutCompleted, displayedSession, upNext]);
 
   // Only show a duration that was actually recorded
   const workoutMetaText = unknown.sessions
     ? "WORKOUT"
     : isWorkoutCompleted && displayedSession
     ? (displayedSession.durationMinutes ? `COMPLETED · ${displayedSession.durationMinutes} MIN` : "COMPLETED")
-    : "YOUR NEXT SESSION";
+    : upNext?.kind === "continue"
+    ? "IN PROGRESS"
+    : "UP NEXT";
+  const workoutHref = upNext?.href ?? "/dashboard/workout";
 
   // Daily note: only sentences computed from the user's own log (null hides the card)
   const note = dailyNote({
@@ -680,10 +716,10 @@ export default function HomeView() {
               </p>
             </div>
             <Link
-              href="/dashboard/workout"
-              className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-md transition-all relative z-10"
+              href={workoutHref}
+              className="w-full min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-md transition-all relative z-10"
             >
-              <span>{isWorkoutCompleted ? "View Summary" : "Start Session"}</span>
+              <span>{isWorkoutCompleted ? "View Summary" : upNext?.cta ?? "Start Session"}</span>
               <span aria-hidden="true" className="text-xs">▷</span>
             </Link>
           </div>
@@ -1075,18 +1111,18 @@ export default function HomeView() {
                       </span>
                     ))}
                   </div>
-                ) : (
+                ) : !upNext ? (
                   <div className="flex flex-wrap gap-1.5 mt-3.5">
                     <span className="text-xs text-stone-300">Your saved routines are available in Train.</span>
                   </div>
-                )}
+                ) : null}
               </div>
 
               <Link
-                href="/dashboard/workout"
-                className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] mt-4"
+                href={workoutHref}
+                className="w-full min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] mt-4"
               >
-                <span>{isWorkoutCompleted ? "Review Completed Session" : "Start Session"}</span>
+                <span>{isWorkoutCompleted ? "Review Completed Session" : upNext?.cta ?? "Start Session"}</span>
                 <span aria-hidden="true" className="text-xs">▷</span>
               </Link>
             </div>

@@ -22,6 +22,8 @@ export interface ExerciseGuideMatch {
   name: string;
   /** True when the photos show a close stand-in, not the exact exercise. */
   similar: boolean;
+  /** The main muscle, in plain words. */
+  muscle: string;
   /** Start and end position; a single image when only one exists. */
   photos: string[];
   /** Attribution to show with the images; absent for public-domain photos. */
@@ -58,6 +60,8 @@ interface IndexEntry {
   name: string;
   aliases: string[];
   similar: string[];
+  /** The main muscle, in plain words. */
+  muscle: string;
   /** Number of images; defaults to 2. */
   photos?: number;
   credit?: ExerciseGuideCredit;
@@ -67,6 +71,13 @@ interface IndexEntry {
 
 const ENTRIES = guideIndex as IndexEntry[];
 export const EXERCISE_GUIDE_IDS: string[] = ENTRIES.map((e) => e.id);
+
+/** Every exercise with its everyday name ("Bench Press") and the other names it goes by. */
+export const EXERCISE_LIST: { id: string; name: string; aliases: string[] }[] = ENTRIES.map((e) => ({
+  id: e.id,
+  name: e.aliases[1] ?? e.name,
+  aliases: e.aliases,
+}));
 
 const SWAPS: [RegExp, string][] = [
   [/&/g, " and "],
@@ -84,17 +95,21 @@ function singular(word: string): string {
   return word;
 }
 
-/** A word-order-free key: "Bench Press (Barbell)" == "barbell bench press". */
-export function normalizeExerciseName(name: string): string {
+/** The words of a name in order, with case, plurals and abbreviations evened out. */
+export function exerciseWords(name: string): string[] {
   let s = (name || "").toLowerCase();
   for (const [re, to] of SWAPS) s = s.replace(re, to);
-  const words = s
+  return s
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean)
     .map(singular);
-  return Array.from(new Set(words)).sort().join(" ");
+}
+
+/** A word-order-free key: "Bench Press (Barbell)" == "barbell bench press". */
+export function normalizeExerciseName(name: string): string {
+  return Array.from(new Set(exerciseWords(name))).sort().join(" ");
 }
 
 let lookup: Map<string, { entry: IndexEntry; similar: boolean }> | null = null;
@@ -119,6 +134,7 @@ export function findExerciseGuide(exerciseName: string): ExerciseGuideMatch | nu
     id: entry.id,
     name: entry.name,
     similar,
+    muscle: entry.muscle,
     photos: Array.from({ length: entry.photos ?? 2 }, (_, i) => `/exercises/${entry.id}/${i}.webp`),
     credit: entry.credit ?? null,
     video: entry.video ? { id: entry.video, short: entry.videoShape === "short" } : null,

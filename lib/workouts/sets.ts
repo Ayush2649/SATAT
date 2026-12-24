@@ -76,6 +76,30 @@ export function formatSet(set: SetFacts, ex: ExerciseFacts): string {
   return set.unit === "bodyweight" ? `BW × ${reps}` : `${reps} ${reps === 1 ? "rep" : "reps"}`;
 }
 
+/** All of an exercise's sets on one line: "60kg × 9, 9, 8", "8, 7 reps", "30, 25 sec". */
+export function lastTimeText(ex: ExerciseFacts): string {
+  const sets = (ex.sets ?? []).filter(hasWork);
+  if (setColumns(ex).amount === "distance") return sets.map((s) => formatSet(s, ex)).join(" · ");
+  const timed = isTimedExercise(ex);
+  const runs: { load: string; amounts: number[] }[] = [];
+  for (const s of sets) {
+    const amount = timed ? setSeconds(s) : num(s.reps);
+    if (amount <= 0) continue;
+    const weight = s.unit === "bodyweight" ? 0 : num(s.weight);
+    const load = weight > 0 ? `${weight}${/^lb/i.test(s.unit ?? "") ? "lb" : "kg"}` : "";
+    const run = runs[runs.length - 1];
+    if (run && run.load === load) run.amounts.push(amount);
+    else runs.push({ load, amounts: [amount] });
+  }
+  return runs
+    .map(({ load, amounts }) => {
+      const list = amounts.join(", ");
+      const unit = timed ? " sec" : load ? "" : amounts.length === 1 && amounts[0] === 1 ? " rep" : " reps";
+      return load ? `${load} × ${list}${unit}` : `${list}${unit}`;
+    })
+    .join(" · ");
+}
+
 /** Which boxes a set row needs: no kg box for bodyweight work, seconds for holds. */
 export function setColumns(ex: ExerciseFacts): { weight: boolean; amount: "reps" | "seconds" | "distance" } {
   const sets = ex.sets ?? [];

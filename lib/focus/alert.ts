@@ -22,10 +22,17 @@ function playChime() {
     typeof window === "undefined" ? undefined : window.AudioContext ?? (window as any).webkitAudioContext;
   if (!Ctx) return;
   const ctx = new Ctx();
-  [0, 0.35].forEach((at, i) => {
+  chimeOn(ctx, [660, 880]);
+  setTimeout(() => void ctx.close().catch(() => {}), 1200);
+}
+
+/** Plays the tones one after another on a sound channel that is already open. */
+export function chimeOn(ctx: AudioContext, tones: number[]) {
+  tones.forEach((tone, i) => {
+    const at = i * 0.35;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.frequency.value = i === 0 ? 660 : 880;
+    osc.frequency.value = tone;
     gain.gain.setValueAtTime(0.0001, ctx.currentTime + at);
     gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + at + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + at + 0.3);
@@ -33,7 +40,6 @@ function playChime() {
     osc.start(ctx.currentTime + at);
     osc.stop(ctx.currentTime + at + 0.32);
   });
-  setTimeout(() => void ctx.close().catch(() => {}), 1200);
 }
 
 const browserDeps = (): FocusAlertDeps => ({

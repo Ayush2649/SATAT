@@ -178,8 +178,10 @@ describe("exercise guides: wired into Train", () => {
   const src = fs.readFileSync(path.join(process.cwd(), "components/workout/WorkoutPage.tsx"), "utf8");
   const thumb = fs.readFileSync(path.join(process.cwd(), "components/workout/ExerciseGuide.tsx"), "utf8");
 
-  it("both exercise cards use the guide thumbnail instead of a bare dumbbell tile", () => {
-    expect(src.match(/<ExerciseThumb\b/g)?.length).toBe(2);
+  // The phone and desktop layouts draw the same card (components/workout/ExerciseCard.tsx).
+  it("both layouts use the card with the guide thumbnail instead of a bare dumbbell tile", () => {
+    expect(src.match(/exercises\.map\(renderExercise\)/g)?.length).toBe(2);
+    expect(fs.readFileSync(path.join(process.cwd(), "components/workout/ExerciseCard.tsx"), "utf8")).toContain("<ExerciseThumb name={ex.name} />");
   });
 
   it("the thumbnail is a labelled button that opens the How to sheet", () => {
