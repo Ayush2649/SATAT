@@ -1,4 +1,5 @@
 import type { SetLog, WorkoutSession } from "@/types";
+import { formatSet, hasWork } from "@/lib/workouts/sets";
 
 /** Exercise names are matched case- and space-insensitively. */
 export function exerciseKey(name: string): string {
@@ -23,7 +24,7 @@ export function buildLastSetsByExercise(
     for (const ex of session.exercises ?? []) {
       const key = exerciseKey(ex.name);
       if (!key || last.has(key)) continue;
-      const sets = (ex.sets ?? []).filter((s) => (s.reps || 0) > 0 || (s.weight || 0) > 0);
+      const sets = (ex.sets ?? []).filter((s) => hasWork(s) || (s.weight || 0) > 0);
       if (sets.length > 0) last.set(key, sets);
     }
   }
@@ -36,9 +37,6 @@ export function previousSetFor(lastSets: SetLog[] | undefined, setIndex: number)
   return lastSets[setIndex] ?? lastSets[lastSets.length - 1];
 }
 
-export function formatPreviousSet(set: SetLog | undefined): string {
-  if (!set) return "—";
-  if (set.unit === "bodyweight" || !(set.weight && set.weight > 0)) return `BW × ${set.reps || 0}`;
-  const unit = set.unit === "lbs" ? "lb" : "kg";
-  return `${set.weight}${unit} × ${set.reps || 0}`;
+export function formatPreviousSet(set: SetLog | undefined, exercise: { name?: string; type?: string } = {}): string {
+  return set ? formatSet(set, exercise) : "—";
 }

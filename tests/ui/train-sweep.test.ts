@@ -67,8 +67,8 @@ describe("W1/W5 finishing never drops typed sets silently", () => {
   it("the page asks with a confirm instead of filtering silently", () => {
     const src = read("components/workout/WorkoutPage.tsx");
     expect(src).toContain("setFinishConfirm(counts)");
-    expect(src).toContain("Save all sets with reps");
-    expect(src).toContain("Save only ticked");
+    expect(src).toContain('plural(finishConfirm.ticked, "ticked set")');
+    expect(src).toContain("I did them all, save");
     expect(src).toContain("Keep editing");
     expect(src).not.toContain("sets.filter((s) => Boolean(s.completed))");
   });

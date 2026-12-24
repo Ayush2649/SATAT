@@ -1,5 +1,6 @@
 import type { ExerciseLog, SetLog } from "@/types";
 import { generateId } from "@/lib/utils";
+import { hasWork } from "@/lib/workouts/sets";
 
 /**
  * Pure rules for the Train logger, kept free of React so they can be tested.
@@ -45,7 +46,8 @@ export function clampDuration(n: number): number {
 
 /**
  * A new set after `last`: copies its weight only when a real weight was
- * entered (> 0) and its reps only when > 0. Nothing is invented.
+ * entered (> 0), its reps only when > 0, and the seconds of a hold. Nothing is
+ * invented.
  */
 export function nextSetAfter(last: SetLog | undefined, id: string = generateId()): SetLog {
   const set: SetLog = {
@@ -57,15 +59,13 @@ export function nextSetAfter(last: SetLog | undefined, id: string = generateId()
   if (set.unit !== "bodyweight") {
     set.weight = last && (last.weight ?? 0) > 0 ? last.weight : 0;
   }
+  if (last && (last.durationSeconds ?? 0) > 0) set.durationSeconds = last.durationSeconds;
   return set;
-}
-
-function hasReps(set: SetLog): boolean {
-  return (Number(set.reps) || 0) > 0;
 }
 
 export interface SetCounts {
   total: number;
+  /** Ticked, with something in them: exactly the sets that will be saved. */
   ticked: number;
   /** Not ticked, but reps are typed in: these would be lost if only ticked sets were saved. */
   untickedWithReps: number;
@@ -78,8 +78,9 @@ export function countSets(exercises: ExerciseLog[]): SetCounts {
   for (const ex of exercises) {
     for (const set of ex.sets ?? []) {
       total += 1;
+      if (!hasWork(set)) continue;
       if (set.completed) ticked += 1;
-      else if (hasReps(set)) untickedWithReps += 1;
+      else untickedWithReps += 1;
     }
   }
   return { total, ticked, untickedWithReps };
@@ -97,8 +98,8 @@ export function selectSetsToSave(exercises: ExerciseLog[], mode: FinishMode): Ex
     .map((ex) => ({
       ...ex,
       sets: (ex.sets ?? [])
-        // A set with no reps is never saved, even if it was ticked Done by mistake.
-        .filter((s) => hasReps(s) && (Boolean(s.completed) || mode === "all-with-reps"))
+        // An empty set is never saved, even if it was ticked by mistake.
+        .filter((s) => hasWork(s) && (Boolean(s.completed) || mode === "all-with-reps"))
         .map((s) => ({ ...s, completed: true })),
     }))
     .filter((ex) => ex.sets.length > 0);

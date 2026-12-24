@@ -17,6 +17,7 @@ import {
 import { generateId } from "@/lib/utils";
 import { plural } from "@/lib/plural";
 import { voiceSetToKg } from "@/lib/workouts/logging";
+import { formatSet, isTimedExercise } from "@/lib/workouts/sets";
 import { useAudioRecorder, audioExt } from "@/hooks/useAudioRecorder";
 import AudioWaveformVisualizer from "@/components/ui/AudioWaveformVisualizer";
 import type { ExerciseLog, CardioActivity, SetLog } from "@/types";
@@ -38,8 +39,10 @@ export interface ParsedCardio {
   distanceKm?: number;
 }
 
-function setSummary(sets: ParsedSet[]): string {
+function setSummary(sets: ParsedSet[], name: string): string {
   if (!sets.length) return "no sets";
+  // Said in seconds, stored in the reps field by the voice reader.
+  if (isTimedExercise({ name })) return sets.map((s) => formatSet(s, { name })).join(", ");
   const allSame = sets.every(
     (s) => s.reps === sets[0].reps && s.weight === sets[0].weight && s.unit === sets[0].unit
   );
@@ -324,11 +327,11 @@ export default function VoiceLogModal({
                       >
                         <div className="min-w-0 flex-1">
                           <p className="font-bold text-xs text-[#1C1917] truncate">{ex.name}</p>
-                          <p className="text-xs text-[#57534E] mt-0.5">{setSummary(ex.sets)}</p>
+                          <p className="text-xs text-[#57534E] mt-0.5">{setSummary(ex.sets, ex.name)}</p>
                           {ex.sets.some((s) => voiceSetToKg(s).convertedFromLbs) && (
                             <p className="text-xs text-[#2D6A4F] font-semibold mt-0.5">
                               Will be added as{" "}
-                              {setSummary(ex.sets.map((s) => ({ ...s, ...voiceSetToKg(s) })))}
+                              {setSummary(ex.sets.map((s) => ({ ...s, ...voiceSetToKg(s) })), ex.name)}
                             </p>
                           )}
                         </div>

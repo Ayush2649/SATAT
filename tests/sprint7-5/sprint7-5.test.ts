@@ -54,13 +54,11 @@ describe("Sprint 7.5: Full Verification Suite", () => {
     expect(workoutSource).toContain("text-[#1C1917] dark:text-[#E6F4ED] leading-relaxed mt-1.5");
   });
 
-  // Updated in the UI/UX sweep (W4): the set button now always reads "Done"
-  // (a 44px toggle with aria-pressed), never "Click".
-  it("4. Workout sets render a labelled 'Done' toggle, checked when completed", () => {
-    expect(workoutSource).toContain("Done");
-    expect(workoutSource).toContain("aria-label={`Mark set ${n} done`}");
-    expect(workoutSource).toContain("aria-pressed={Boolean(set.completed)}");
-    expect(workoutSource).toContain("bg-[#2D6A4F] text-white border border-[#34D399]/40");
+  // Workout page round 1: the button is a round tick with no word on it;
+  // its name for screen readers and its pressed state stay.
+  it("4. Workout sets render a labelled round tick, checked when completed", () => {
+    expect(workoutSource).toContain("label={`Mark set ${n} done`}");
+    expect(workoutSource).toContain("done={Boolean(set.completed)}");
   });
 
   // Updated in the UI/UX sweep (W1): unticked sets with reps are no longer
@@ -68,7 +66,7 @@ describe("Sprint 7.5: Full Verification Suite", () => {
   it("5. Completing workout saves chosen sets and requires at least one set", () => {
     expect(workoutSource).toContain("selectSetsToSave(exercises, mode)");
     expect(workoutSource).toContain(
-      'toast("Please mark at least one completed set as Done before finishing your session.", "error")'
+      'toast("Tick at least one set you did before finishing.", "error")'
     );
   });
 

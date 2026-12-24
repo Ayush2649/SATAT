@@ -1,6 +1,6 @@
 "use client";
 
-import { compareWithLastTime, type ExerciseProgress } from "@/lib/workouts/progress";
+import { compareWithLastTime, trendPercent, type ExerciseProgress } from "@/lib/workouts/progress";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useFirebaseAuth } from "@/components/FirebaseAuthProvider";
@@ -61,6 +61,9 @@ import {
 } from "@/lib/workouts/normalization";
 import { parseWorkoutDraft, workoutDraftKey, hasDraftContent, type WorkoutDraft } from "@/lib/workouts/draft";
 import { buildLastSetsByExercise, exerciseKey, formatPreviousSet, previousSetFor } from "@/lib/workouts/history";
+import { DEFAULT_HOLD_SECONDS, formatSet, isTimedExercise, setColumns, setSeconds, toSavedExercises, topSetOf, workSignature } from "@/lib/workouts/sets";
+import { nextAssignedTemplate } from "@/lib/workouts/nextWorkout";
+import { reviewPreview } from "@/lib/workouts/review";
 import {
   inferWorkoutSplitMeta,
   extractOrComputeWorkoutCalories,
@@ -94,11 +97,14 @@ import {
   type SetCounts,
 } from "@/lib/workouts/logging";
 import { plural } from "@/lib/plural";
+import { haptic } from "@/lib/ui/haptics";
 import { runUndoable, flushUndoables } from "@/lib/undoableAction";
 import { setWorkoutContext, getWorkoutContext } from "@/lib/orbitContext";
 import { useToast } from "@/components/ui/Toast";
 import Sheet from "@/components/ui/Sheet";
 import { ExerciseThumb } from "@/components/workout/ExerciseGuide";
+import { DoneTick, NumberField, SetNumber } from "@/components/workout/SetControls";
+import SessionReview from "@/components/workout/SessionReview";
 import { lazySafe, LoadFailedSheet } from "@/lib/lazySafe";
 import { preloadWhenIdle } from "@/lib/preload";
 import type {
@@ -136,8 +142,9 @@ function calcCardioCals(activity: CardioActivity, durationMinutes: number, weigh
   return Math.round(met * weightKg * (durationMinutes / 60));
 }
 
-function newSet(): SetLog {
-  return { id: generateId(), reps: 0, weight: 0, unit: "kg", completed: false };
+function newSet(exerciseName = ""): SetLog {
+  const set: SetLog = { id: generateId(), reps: 0, unit: "kg", completed: false };
+  return isTimedExercise({ name: exerciseName }) ? { ...set, unit: "bodyweight" } : { ...set, weight: 0 };
 }
 
 function formatSessionForOrbit(s: WorkoutSession) {
@@ -281,6 +288,8 @@ export default function WorkoutPage() {
 
   // Finish confirm (unticked sets) and replace confirm (loading over logged sets)
   const [finishConfirm, setFinishConfirm] = useState<SetCounts | null>(null);
+  // The exercise whose sets are being removed: its set numbers turn into minus buttons.
+  const [removingSetsFor, setRemovingSetsFor] = useState<string | null>(null);
   const [pendingLoad, setPendingLoad] = useState<{ name: string; apply: () => void } | null>(null);
 
   // True while the open logger holds sets/cardio that are not saved yet.
@@ -605,31 +614,28 @@ export default function WorkoutPage() {
     setDurationSet(true);
   };
 
-  // Active primary session in assigned routine
-  const primarySession = useMemo(() => {
-    if (assignedTemplates.length > 0) {
-      const first = assignedTemplates[0];
-      const meta = inferWorkoutSplitMeta({ name: first.name, exercises: first.exercises as any });
-      return {
-        id: first.id,
-        name: first.name,
-        muscleSummary: meta.subtitle,
-        exercises: first.exercises,
-        rawTemplate: first,
-      };
-    }
-    const fallbackPreset = WORKOUT_PRESETS[0];
-    return {
-      id: fallbackPreset.id,
-      name: fallbackPreset.name,
-      muscleSummary: "Chest · Shoulders · Triceps",
-      exercises: fallbackPreset.exercises,
-      rawTemplate: fallbackPreset,
-    };
-  }, [assignedTemplates]);
-
-  // With no plan assigned, the first starter workout is only a suggestion.
+  // The workout to do next: the one after the last plan workout finished.
   const hasAssignedPlan = assignedTemplates.length > 0;
+  const primarySession = useMemo(() => {
+    const plan = assignedTemplates.length > 0 ? assignedTemplates : WORKOUT_PRESETS;
+    const next = nextAssignedTemplate(plan, pastSessions) ?? plan[0];
+    const meta = inferWorkoutSplitMeta({ name: next.name, exercises: next.exercises as any });
+    return {
+      id: next.id,
+      name: next.name,
+      muscleSummary: meta.subtitle,
+      exercises: next.exercises,
+      rawTemplate: next,
+    };
+  }, [assignedTemplates, pastSessions]);
+
+  // The rest of the plan, in the order it comes round.
+  const otherSessions = useMemo(() => {
+    const at = assignedTemplates.findIndex((t) => t.id === primarySession.id);
+    return at < 0 ? [] : [...assignedTemplates.slice(at + 1), ...assignedTemplates.slice(0, at)];
+  }, [assignedTemplates, primarySession.id]);
+
+  // With no plan assigned, a starter workout is only a suggestion.
   const splitBadge = hasAssignedPlan
     ? `ASSIGNED SPLIT${assignedRoutine?.daysPerWeek ? ` · ${assignedRoutine.daysPerWeek} DAYS / WK` : ""}`
     : "SUGGESTED SPLIT";
@@ -657,7 +663,7 @@ export default function WorkoutPage() {
     if (!newExerciseName.trim()) return;
     setExercises((prev) => [
       ...prev,
-      { id: generateId(), name: newExerciseName.trim(), sets: [newSet()] },
+      { id: generateId(), name: newExerciseName.trim(), sets: [newSet(newExerciseName)] },
     ]);
     setNewExerciseName("");
     setShowAddExercise(false);
@@ -721,11 +727,31 @@ export default function WorkoutPage() {
   };
 
   const removeSet = (exId: string, setId: string) => {
-    setExercises((prev) =>
-      prev.map((ex) =>
-        ex.id === exId ? { ...ex, sets: ex.sets.filter((s) => s.id !== setId) } : ex
-      )
-    );
+    const ex = exercises.find((e) => e.id === exId);
+    const index = ex ? ex.sets.findIndex((s) => s.id === setId) : -1;
+    if (!ex || index < 0) return;
+    const removed = ex.sets[index];
+    const change = (edit: (sets: SetLog[]) => SetLog[]) =>
+      setExercises((prev) => prev.map((e) => (e.id === exId ? { ...e, sets: edit(e.sets) } : e)));
+    change((sets) => sets.filter((s) => s.id !== setId));
+    if (ex.sets.length <= 2) setRemovingSetsFor(null);
+    haptic("warning");
+    // Nothing is written until Finish, so commit is a no-op; Undo puts it back.
+    const handle = runUndoable({
+      delayMs: 5000,
+      commit: () => Promise.resolve(),
+      restore: () =>
+        change((sets) => {
+          if (sets.some((s) => s.id === setId)) return sets;
+          const next = [...sets];
+          next.splice(Math.min(index, next.length), 0, removed);
+          return next;
+        }),
+    });
+    toast(`Removed set ${index + 1} of ${ex.name}`, "info", {
+      action: { label: "Undo", onClick: () => handle.undo() },
+      durationMs: 5000,
+    });
   };
 
   const updateSet = (exId: string, setId: string, updates: Partial<SetLog>) => {
@@ -973,7 +999,7 @@ export default function WorkoutPage() {
       return;
     }
     if (counts.ticked === 0 && cardioLogs.length === 0) {
-      toast("Add reps to at least one set and mark it Done before finishing.", "error");
+      toast("Fill in at least one set and tick it before finishing.", "error");
       return;
     }
     void saveWorkout("ticked");
@@ -983,7 +1009,7 @@ export default function WorkoutPage() {
     if (saving || savingRef.current) return;
     const validExercises = selectSetsToSave(exercises, mode);
     if (validExercises.length === 0 && cardioLogs.length === 0) {
-      toast("Please mark at least one completed set as Done before finishing your session.", "error");
+      toast("Tick at least one set you did before finishing.", "error");
       return;
     }
     setFinishConfirm(null);
@@ -992,17 +1018,7 @@ export default function WorkoutPage() {
     setSaving(true);
     try {
       // Guarantee clean Firestore document (no undefined fields) strictly from completed sets
-      const sanitizedExercises = validExercises.map((ex) => ({
-        id: ex.id || generateId(),
-        name: ex.name,
-        sets: ex.sets.map((s) => ({
-          id: s.id || generateId(),
-          reps: Number(s.reps) || 0,
-          weight: s.unit === "bodyweight" ? 0 : Number(s.weight) || 0,
-          unit: s.unit || "kg",
-          completed: true,
-        })),
-      }));
+      const sanitizedExercises = toSavedExercises(validExercises);
 
       const sessionCalories = extractOrComputeWorkoutCalories(
         {
@@ -1028,14 +1044,15 @@ export default function WorkoutPage() {
         movements: sanitizedExercises.map((ex) => ({
           id: ex.id,
           name: ex.name,
-          type: (ex as any).type || "strength",
+          type: ex.type || "strength",
           sets: ex.sets.map((s, idx) => ({
             setNumber: idx + 1,
             reps: s.reps,
             weight: s.weight,
             unit: s.unit,
             completed: s.completed,
-            ...((s as any).durationSeconds ? { duration: (s as any).durationSeconds, durationSeconds: (s as any).durationSeconds } : {}),
+            ...(s.durationSeconds ? { duration: s.durationSeconds, durationSeconds: s.durationSeconds } : {}),
+            ...(s.distance ? { distance: s.distance, distanceUnit: s.distanceUnit } : {}),
           })),
           completed: true,
         })),
@@ -1053,13 +1070,6 @@ export default function WorkoutPage() {
       if (cardioLogs.length > 0) session_data.cardioLogs = cardioLogs;
       if (bodyWeight) session_data.bodyWeightKg = parseFloat(bodyWeight);
       if (summaryResult) session_data.summary = summaryResult;
-      // What was actually done, to tell whether an edit changed it.
-      const workOf = (s: { exercises?: ExerciseLog[]; cardioLogs?: CardioLog[] }) =>
-        JSON.stringify([
-          (s.exercises ?? []).map((e) => [e.name, (e.sets ?? []).map((x) => [Number(x.reps) || 0, Number(x.weight) || 0, x.unit])]),
-          (s.cardioLogs ?? []).map((c) => [c.activity, c.durationMinutes, c.distanceKm ?? 0]),
-        ]);
-
       let saved: WorkoutSession;
       let updatedSessions: WorkoutSession[];
       // Only the record the user opened for editing is updated; anything else
@@ -1070,7 +1080,7 @@ export default function WorkoutPage() {
       let needsReview = true;
       if (targetId) {
         const before = pastSessions.find((s) => s.id === targetId);
-        if (before?.summary && workOf(before) === workOf(session_data)) {
+        if (before?.summary && workSignature(before) === workSignature(session_data)) {
           // Same work as before: the review already written still fits.
           session_data.summary = before.summary;
           needsReview = false;
@@ -1213,6 +1223,73 @@ export default function WorkoutPage() {
     const d = new Date(`${date}T12:00:00`);
     d.setDate(d.getDate() + days);
     setDate(localDateString(d));
+  };
+
+  const renderSetNumber = (ex: ExerciseLog, set: SetLog, n: number) => (
+    <SetNumber
+      n={n}
+      removing={removingSetsFor === ex.id}
+      label={`Remove set ${n} of ${ex.name}`}
+      onRemove={() => removeSet(ex.id, set.id)}
+    />
+  );
+
+  const renderWeight = (ex: ExerciseLog, set: SetLog, n: number) =>
+    set.unit === "bodyweight" ? (
+      <span className="h-11 flex items-center justify-center text-xs text-[#6B645A]">Bodyweight</span>
+    ) : (
+      <NumberField
+        decimal
+        max={WEIGHT_MAX_KG}
+        label={`Set ${n} weight in kg`}
+        value={set.weight || 0}
+        onChange={(raw) => updateSet(ex.id, set.id, { weight: clampWeight(raw) })}
+      />
+    );
+
+  const renderAmount = (ex: ExerciseLog, set: SetLog, n: number) => {
+    const { amount } = setColumns(ex);
+    if (amount === "distance") {
+      return <span className="h-11 flex items-center justify-center text-sm text-[#1C1917] tabular-nums">{formatSet(set, ex)}</span>;
+    }
+    const timed = amount === "seconds";
+    return (
+      <NumberField
+        max={REPS_MAX}
+        label={`Set ${n} ${timed ? "seconds held" : "reps"}`}
+        // Typed seconds show as they are; only old holds need reading out of the reps field.
+        value={timed ? set.durationSeconds ?? setSeconds(set) : set.reps || 0}
+        onChange={(raw) => {
+          const value = clampReps(raw);
+          updateSet(ex.id, set.id, timed ? { reps: value, durationSeconds: value } : { reps: value });
+        }}
+      />
+    );
+  };
+
+  const renderSetActions = (ex: ExerciseLog) => {
+    const removing = removingSetsFor === ex.id;
+    return (
+      <div className="flex items-center gap-2 mt-3 flex-1">
+        <button
+          type="button"
+          onClick={() => addSet(ex.id)}
+          className={cn(buttonClass({ variant: "soft" }), "flex-1 lg:flex-none px-4 gap-1 whitespace-nowrap")}
+        >
+          <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add set
+        </button>
+        {ex.sets.length > 1 && (
+          <button
+            type="button"
+            aria-pressed={removing}
+            onClick={() => setRemovingSetsFor(removing ? null : ex.id)}
+            className="press min-h-11 px-3 rounded-full text-xs font-medium text-[#6B645A] hover:text-[#1C1917] whitespace-nowrap cursor-pointer"
+          >
+            {removing ? "Stop removing" : "Remove a set"}
+          </button>
+        )}
+      </div>
+    );
   };
 
   const renderDateCard = (idSuffix: string) => (
@@ -1685,11 +1762,7 @@ export default function WorkoutPage() {
                                       className="bg-[#FCFBF9] border border-[#1C1917]/[0.07] text-[#1C1917] rounded-lg px-2.5 py-1 text-xs font-mono font-semibold shadow-2xs whitespace-nowrap shrink-0"
                                     >
                                       <span className="text-[#6B645A] mr-1">{idx + 1}</span>
-                                      {set.distance !== undefined || ex.type === "cardio"
-                                        ? `${set.distance ?? ex.distance ?? 0} ${set.distanceUnit ?? ex.distanceUnit ?? "km"}`
-                                        : set.unit === "bodyweight"
-                                        ? `BW × ${set.reps || 0}`
-                                        : `${set.weight || 0}kg × ${set.reps || 0}`}
+                                      {formatSet(set, ex)}
                                     </span>
                                   ))}
                                 </div>
@@ -1785,7 +1858,7 @@ export default function WorkoutPage() {
                                       ? "First time"
                                       : p.trend === "same"
                                         ? "Level"
-                                        : `${p.trend === "up" ? "▲" : "▼"} ${Math.abs(p.strengthPct ?? p.volumePct ?? 0)}%`}
+                                        : `${p.trend === "up" ? "▲" : "▼"} ${trendPercent(p)}%`}
                                   </span>
                                 </div>
                                 <p className="text-[#57534E] dark:text-[#9CA39E] mt-1">{p.line}</p>
@@ -1948,7 +2021,7 @@ export default function WorkoutPage() {
 
                   {/* Other Split Sessions Strip */}
                   <div className="flex items-center gap-2 overflow-x-auto no-scrollbar mt-3.5 pt-3 border-t border-white/[0.08]">
-                    {assignedTemplates.slice(1).map((tpl) => (
+                    {otherSessions.map((tpl) => (
                       <button
                         key={tpl.id}
                         type="button"
@@ -1959,7 +2032,7 @@ export default function WorkoutPage() {
                       </button>
                     ))}
                     {assignedTemplates.length <= 1 &&
-                      starterLibrary.slice(1, 4).map((tpl) => (
+                      starterLibrary.filter((t) => t.id !== primarySession.id).slice(0, 3).map((tpl) => (
                         <button
                           key={tpl.id}
                           type="button"
@@ -2076,7 +2149,7 @@ export default function WorkoutPage() {
                         <div className="flex items-center gap-3 min-w-0 flex-1">
                           <ExerciseThumb name={ex.name} />
                           <div className="min-w-0 flex-1">
-                            <h3 className="font-sans font-bold text-base text-[#1C1917] truncate">
+                            <h3 className="font-sans font-semibold text-sm text-[#1C1917] truncate">
                               {ex.name}
                             </h3>
                             <p className="text-xs text-[#6B645A] truncate">
@@ -2094,120 +2167,47 @@ export default function WorkoutPage() {
                         </button>
                       </div>
 
-                      {/* Set Table Header */}
-                      <div
-                        aria-hidden="true"
-                        className="grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1fr)_3.5rem_2.75rem] gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] mt-4 mb-2 px-1"
-                      >
-                        <div className="text-center">SET</div>
-                        <div className="text-center">KG</div>
-                        <div className="text-center">REPS</div>
-                        <div className="text-center">DONE</div>
-                        <div />
-                      </div>
-
-                      {/* Set Rows */}
-                      <div className="space-y-2">
-                        {ex.sets.map((set, setIdx) => {
-                          const prevText = formatPreviousSet(previousSetFor(lastSetsByExercise.get(exerciseKey(ex.name)), setIdx));
-                          const n = setIdx + 1;
-
-                          return (
-                            <div key={set.id}>
-                              <div className="grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1fr)_3.5rem_2.75rem] gap-2 items-center">
-                                {/* Set badge */}
-                                <div className="flex justify-center">
-                                  <span className="w-6 h-6 rounded-full bg-[#EFECE4] text-[#1C1917] text-xs font-bold flex items-center justify-center">
-                                    {n}
-                                  </span>
-                                </div>
-
-                                {/* KG Input or Distance or BW */}
-                                <div>
-                                  {ex.type === "cardio" || set.distance !== undefined ? (
-                                    <div className="min-h-11 bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-1.5 px-2 text-center text-xs font-bold text-[#1C1917] w-full truncate flex items-center justify-center">
-                                      {set.distance ?? ex.distance ?? 0} {set.distanceUnit ?? ex.distanceUnit ?? "km"}
-                                    </div>
-                                  ) : (
-                                    <input
-                                      type="number"
-                                      inputMode="decimal"
-                                      min={0}
-                                      max={WEIGHT_MAX_KG}
-                                      step="any"
-                                      aria-label={`Set ${n} weight in kg`}
-                                      placeholder={set.unit === "bodyweight" ? "BW" : "0"}
-                                      value={set.unit === "bodyweight" ? "" : set.weight || ""}
-                                      disabled={set.unit === "bodyweight"}
-                                      onChange={(e) =>
-                                        updateSet(ex.id, set.id, { weight: clampWeight(e.target.value) })
-                                      }
-                                      className="min-h-11 bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-1.5 px-2 text-center text-xs font-bold text-[#1C1917] w-full outline-none focus:border-[#2D6A4F] disabled:opacity-75 disabled:cursor-not-allowed"
-                                    />
-                                  )}
-                                </div>
-
-                                {/* Reps Input */}
-                                <div>
-                                  <input
-                                    type="number"
-                                    inputMode="numeric"
-                                    min={0}
-                                    max={REPS_MAX}
-                                    step={1}
-                                    aria-label={`Set ${n} reps`}
-                                    placeholder="0"
-                                    value={set.reps || ""}
-                                    onChange={(e) =>
-                                      updateSet(ex.id, set.id, { reps: clampReps(e.target.value) })
-                                    }
-                                    className="min-h-11 bg-[#F6F3EC] border border-[#1C1917]/[0.08] rounded-xl py-1.5 px-2 text-center text-xs font-bold text-[#1C1917] w-full outline-none focus:border-[#2D6A4F]"
-                                  />
-                                </div>
-
-                                {/* Done toggle */}
-                                <button
-                                  type="button"
-                                  onClick={() => updateSet(ex.id, set.id, { completed: !set.completed })}
-                                  aria-pressed={Boolean(set.completed)}
-                                  aria-label={`Mark set ${n} done`}
-                                  className={cn(
-                                    "min-h-11 w-full rounded-xl flex items-center justify-center gap-0.5 text-xs font-bold transition-all cursor-pointer",
-                                    set.completed
-                                      ? "bg-[#2D6A4F] text-white border border-[#34D399]/40 shadow-xs"
-                                      : "border border-[#1C1917]/20 dark:border-white/25 bg-[#F6F3EC] dark:bg-[#18201C] text-[#57534E] dark:text-[#9CA39E] hover:border-[#2D6A4F] hover:text-[#2D6A4F]"
-                                  )}
-                                >
-                                  {set.completed && <Check className="w-3 h-3 shrink-0" aria-hidden="true" />}
-                                  Done
-                                </button>
-
-                                {/* Remove set */}
-                                <button
-                                  type="button"
-                                  onClick={() => removeSet(ex.id, set.id)}
-                                  aria-label={`Remove set ${n} of ${ex.name}`}
-                                  className="press min-h-11 min-w-11 flex items-center justify-center rounded-xl text-[#6B645A] hover:text-[#B8432F] cursor-pointer"
-                                >
-                                  <X className="w-4 h-4" aria-hidden="true" />
-                                </button>
-                              </div>
-                              {prevText !== "—" && (
-                                <p className="text-xs text-[#6B645A] font-mono pl-9 mt-0.5">Last time: {prevText}</p>
-                              )}
+                      {/* Set rows */}
+                      {(() => {
+                        const cols = setColumns(ex);
+                        const grid = cols.weight
+                          ? "grid grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] gap-2.5 items-center"
+                          : "grid grid-cols-[1.5rem_minmax(0,1fr)_2.75rem] gap-2.5 items-center";
+                        return (
+                          <>
+                            <div aria-hidden="true" className={cn(grid, "text-xs font-medium text-[#6B645A] text-center mt-4 mb-1.5")}>
+                              <span>Set</span>
+                              {cols.weight && <span>kg</span>}
+                              <span>{cols.amount === "seconds" ? "seconds" : cols.amount}</span>
+                              <span />
                             </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* Add Set Button */}
-                      <button
-                        type="button"
-                        onClick={() => addSet(ex.id)}
-                        className="press w-full min-h-11 bg-[#F6F3EC] hover:bg-[#EFECE4] text-[#57534E] rounded-2xl py-2.5 text-xs font-semibold mt-3 flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        + Add set
-                      </button>
+                            <div className="space-y-1.5">
+                              {ex.sets.map((set, setIdx) => {
+                                const prevText = formatPreviousSet(previousSetFor(lastSetsByExercise.get(exerciseKey(ex.name)), setIdx), ex);
+                                const n = setIdx + 1;
+                                return (
+                                  <div key={set.id}>
+                                    <div className={grid}>
+                                      <div className="flex justify-center">{renderSetNumber(ex, set, n)}</div>
+                                      {cols.weight && renderWeight(ex, set, n)}
+                                      {renderAmount(ex, set, n)}
+                                      <DoneTick
+                                        done={Boolean(set.completed)}
+                                        label={`Mark set ${n} done`}
+                                        onToggle={() => updateSet(ex.id, set.id, { completed: !set.completed })}
+                                      />
+                                    </div>
+                                    {prevText !== "—" && (
+                                      <p className="text-xs text-[#6B645A] tabular-nums pl-[2.125rem] mt-0.5">Last time: {prevText}</p>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </>
+                        );
+                      })()}
+                      {renderSetActions(ex)}
                     </div>
                   ))}
                 </div>
@@ -2265,7 +2265,7 @@ export default function WorkoutPage() {
 
               {/* Quick Template Switch Pills */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-3.5 pt-3 border-t border-white/[0.08]">
-                {assignedTemplates.slice(1).map((tpl) => (
+                {otherSessions.map((tpl) => (
                   <button
                     key={tpl.id}
                     type="button"
@@ -2276,7 +2276,7 @@ export default function WorkoutPage() {
                   </button>
                 ))}
                 {assignedTemplates.length <= 1 &&
-                  starterLibrary.slice(1, 4).map((tpl) => (
+                  starterLibrary.filter((t) => t.id !== primarySession.id).slice(0, 3).map((tpl) => (
                     <button
                       key={tpl.id}
                       type="button"
@@ -2406,7 +2406,7 @@ export default function WorkoutPage() {
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <ExerciseThumb name={ex.name} size="md" />
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-sans font-bold text-base text-[#1C1917] truncate">
+                        <h3 className="font-sans font-semibold text-sm text-[#1C1917] truncate">
                           {ex.name}
                         </h3>
                         <p className="text-xs text-[#6B645A] truncate">
@@ -2433,85 +2433,29 @@ export default function WorkoutPage() {
                         <tr className="border-b border-[#1C1917]/[0.06] text-xs font-bold tracking-wider uppercase text-[#6B645A]">
                           <th scope="col" className="py-2 px-2 text-center w-12">SET</th>
                           <th scope="col" className="py-2 px-3 text-center">LAST TIME</th>
-                          <th scope="col" className="py-2 px-3 text-center">WEIGHT (KG)</th>
-                          <th scope="col" className="py-2 px-3 text-center">REPS</th>
+                          {setColumns(ex).weight && <th scope="col" className="py-2 px-3 text-center">WEIGHT (KG)</th>}
+                          <th scope="col" className="py-2 px-3 text-center uppercase">{setColumns(ex).amount}</th>
                           <th scope="col" className="py-2 px-2 text-center w-20">DONE</th>
-                          <th scope="col" className="py-2 px-2 w-12"><span className="sr-only">Remove</span></th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#1C1917]/[0.04]">
                         {ex.sets.map((set, setIdx) => {
-                          const prevText = formatPreviousSet(previousSetFor(lastSetsByExercise.get(exerciseKey(ex.name)), setIdx));
+                          const prevText = formatPreviousSet(previousSetFor(lastSetsByExercise.get(exerciseKey(ex.name)), setIdx), ex);
                           const n = setIdx + 1;
                           return (
                             <tr key={set.id} className="hover:bg-black/[0.01]">
+                              <td className="py-1.5 px-2 text-center">{renderSetNumber(ex, set, n)}</td>
+                              <td className="py-1.5 px-3 text-center tabular-nums text-[#6B645A]">{prevText}</td>
+                              {setColumns(ex).weight && (
+                                <td className="py-1.5 px-3"><div className="w-20 mx-auto">{renderWeight(ex, set, n)}</div></td>
+                              )}
+                              <td className="py-1.5 px-3"><div className="w-20 mx-auto">{renderAmount(ex, set, n)}</div></td>
                               <td className="py-1.5 px-2 text-center">
-                                <span className="w-6 h-6 rounded-full bg-[#EFECE4] text-[#1C1917] text-xs font-bold inline-flex items-center justify-center">
-                                  {n}
-                                </span>
-                              </td>
-                              <td className="py-1.5 px-3 text-center font-mono text-[#6B645A]">
-                                {prevText}
-                              </td>
-                              <td className="py-1.5 px-3 text-center">
-                                <input
-                                  type="number"
-                                  inputMode="decimal"
-                                  min={0}
-                                  max={WEIGHT_MAX_KG}
-                                  step="any"
-                                  aria-label={`Set ${n} weight in kg`}
-                                  value={set.unit === "bodyweight" ? "" : set.weight || ""}
-                                  disabled={set.unit === "bodyweight"}
-                                  onChange={(e) =>
-                                    updateSet(ex.id, set.id, { weight: clampWeight(e.target.value) })
-                                  }
-                                  placeholder={set.unit === "bodyweight" ? "BW" : "0"}
-                                  className="w-20 min-h-11 bg-[#F6F3EC] rounded-xl py-1 px-2 text-center font-bold text-[#1C1917] border border-[#1C1917]/[0.06] outline-none focus:border-[#2D6A4F] disabled:opacity-75 disabled:cursor-not-allowed"
+                                <DoneTick
+                                  done={Boolean(set.completed)}
+                                  label={`Mark set ${n} done`}
+                                  onToggle={() => updateSet(ex.id, set.id, { completed: !set.completed })}
                                 />
-                              </td>
-                              <td className="py-1.5 px-3 text-center">
-                                <input
-                                  type="number"
-                                  inputMode="numeric"
-                                  min={0}
-                                  max={REPS_MAX}
-                                  step={1}
-                                  aria-label={`Set ${n} reps`}
-                                  value={set.reps || ""}
-                                  onChange={(e) =>
-                                    updateSet(ex.id, set.id, { reps: clampReps(e.target.value) })
-                                  }
-                                  placeholder="0"
-                                  className="w-20 min-h-11 bg-[#F6F3EC] rounded-xl py-1 px-2 text-center font-bold text-[#1C1917] border border-[#1C1917]/[0.06] outline-none focus:border-[#2D6A4F]"
-                                />
-                              </td>
-                              <td className="py-1.5 px-2 text-center">
-                                <button
-                                  type="button"
-                                  onClick={() => updateSet(ex.id, set.id, { completed: !set.completed })}
-                                  aria-pressed={Boolean(set.completed)}
-                                  aria-label={`Mark set ${n} done`}
-                                  className={cn(
-                                    "min-h-11 min-w-[64px] px-2.5 rounded-xl flex items-center justify-center gap-1 text-xs font-bold transition-all cursor-pointer mx-auto",
-                                    set.completed
-                                      ? "bg-[#2D6A4F] text-white border border-[#34D399]/40 shadow-xs"
-                                      : "border border-[#1C1917]/20 dark:border-white/25 bg-[#F6F3EC] dark:bg-[#18201C] text-[#57534E] dark:text-[#9CA39E] hover:border-[#2D6A4F] hover:text-[#2D6A4F]"
-                                  )}
-                                >
-                                  {set.completed && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
-                                  Done
-                                </button>
-                              </td>
-                              <td className="py-1.5 px-2 text-center">
-                                <button
-                                  type="button"
-                                  onClick={() => removeSet(ex.id, set.id)}
-                                  aria-label={`Remove set ${n} of ${ex.name}`}
-                                  className="press min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-[#6B645A] hover:text-[#B8432F] cursor-pointer"
-                                >
-                                  <X className="w-4 h-4" aria-hidden="true" />
-                                </button>
                               </td>
                             </tr>
                           );
@@ -2520,15 +2464,9 @@ export default function WorkoutPage() {
                     </table>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 mt-2 border-t border-[#1C1917]/[0.06]">
-                    <button
-                      type="button"
-                      onClick={() => addSet(ex.id)}
-                      className={cn(buttonClass({ variant: "soft" }), "px-3 gap-1")}
-                    >
-                      <Plus className="w-3.5 h-3.5" /> Add set
-                    </button>
-                    <span className="text-xs text-[#6B645A] bg-[#EFECE4] px-2.5 py-0.5 rounded-full">
+                  <div className="flex items-center justify-between gap-3 mt-1 border-t border-[#1C1917]/[0.06]">
+                    {renderSetActions(ex)}
+                    <span className="text-xs text-[#6B645A] bg-[#EFECE4] px-2.5 py-0.5 rounded-full mt-3 whitespace-nowrap shrink-0">
                       Suggested rest: 90s
                     </span>
                   </div>
@@ -2657,7 +2595,7 @@ export default function WorkoutPage() {
                                 </span>
                               </div>
                               <div className="text-right shrink-0 font-medium text-[#1C1917]">
-                                {ex.defaultSets} × {ex.defaultReps}
+                                {ex.defaultSets} × {isTimedExercise({ name: ex.name }) ? `${setSeconds({ reps: ex.defaultReps }) || DEFAULT_HOLD_SECONDS} sec` : ex.defaultReps}
                               </div>
                             </div>
                           ))}
@@ -2908,12 +2846,14 @@ export default function WorkoutPage() {
                     ? `Today · ${formatDate(s.date)}`
                     : formatDate(s.date);
 
+                const preview = reviewPreview(s.summary);
+
                 // Top sets summary
                 const topSetsSummary = s.exercises
                   .slice(0, 3)
                   .map((ex) => {
-                    const topSet = ex.sets.reduce((max, set) => (set.weight || 0) > (max.weight || 0) ? set : max, ex.sets[0]);
-                    return `${ex.name} (${topSet ? `${topSet.weight || 0}kg × ${topSet.reps || 0}` : "—"})`;
+                    const top = topSetOf(ex);
+                    return `${ex.name} (${top ? formatSet(top, ex) : "—"})`;
                   })
                   .join(" · ");
 
@@ -2988,19 +2928,24 @@ export default function WorkoutPage() {
                       )}
                     </div>
 
-                    {/* Exercise Summary Box */}
-                    {topSetsSummary && (
-                      <div className="bg-[#F6F3EC] rounded-2xl p-3 mt-3 text-xs text-[#1C1917] leading-relaxed">
-                        <p className="text-stone-700">{topSetsSummary}</p>
-                        {s.summary && (
-                          <div className="text-xs font-medium text-[#2D6A4F] mt-1.5 flex items-center gap-1.5">
-                            <Sparkles className="w-3 h-3 text-[#2D6A4F] shrink-0" />
-                            <span className="truncate">
-                              {s.summary.replace(/\*\*/g, "").slice(0, 90)}...
+                    {/* Closed card: best sets, and the start of the review */}
+                    {!isExpanded && (topSetsSummary || preview) && (
+                      <button
+                        type="button"
+                        onClick={() => setExpandedHistoryIds((prev) => ({ ...prev, [s.id]: true }))}
+                        className="press press-soft block w-full text-left bg-[#F6F3EC] rounded-2xl p-3 mt-3 text-xs leading-relaxed cursor-pointer"
+                      >
+                        {topSetsSummary && <span className="block text-[#57534E]">{topSetsSummary}</span>}
+                        {preview && (
+                          <span className={cn("flex items-start gap-1.5 text-[#1C1917]", topSetsSummary && "mt-2")}>
+                            <Sparkles className="w-3 h-3 mt-1 text-[#2D6A4F] dark:text-[#34D399] shrink-0" aria-hidden="true" />
+                            <span className="min-w-0">
+                              <span className="line-clamp-2">{preview}</span>
+                              <span className="block mt-0.5 font-semibold text-[#2D6A4F] dark:text-[#34D399]">Read full review</span>
                             </span>
-                          </div>
+                          </span>
                         )}
-                      </div>
+                      </button>
                     )}
 
                     {/* Expand Details Drawer */}
@@ -3011,16 +2956,21 @@ export default function WorkoutPage() {
                             <span className="font-semibold text-[#1C1917]">{ex.name}:</span>{" "}
                             <span className="text-[#6B645A]">
                               {ex.sets
-                                .map((st) => (st.unit === "bodyweight" ? `BW × ${st.reps}` : `${st.weight || 0}kg × ${st.reps}`))
+                                .map((st) => formatSet(st, ex))
                                 .join(", ")}
                             </span>
                           </div>
                         ))}
+                        {s.summary && (
+                          <div className="pt-2">
+                            <SessionReview report={s.summary} />
+                          </div>
+                        )}
                         {s.exercises.length > 0 && (
                           <div className="pt-2 flex justify-end">
                             <button
                               type="button"
-                              onClick={() => handleRepeatSession(s, meta.title)}
+                              onClick={() => handleRepeatSession(s, s.name || meta.title)}
                               className={cn(buttonClass({ variant: "ink" }), "px-4")}
                             >
                               Do this workout again →
@@ -3219,38 +3169,50 @@ export default function WorkoutPage() {
           bodyClassName="space-y-3"
           footer={(
             <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                data-autofocus
-                onClick={() => void saveWorkout("all-with-reps")}
-                disabled={saving}
-                className={cn(buttonClass({ variant: "accent" }), "w-full")}
-              >
-                Save all sets with reps
-              </button>
-              {(finishConfirm.ticked > 0 || cardioLogs.length > 0) && (
+              {finishConfirm.ticked > 0 || cardioLogs.length > 0 ? (
                 <button
                   type="button"
+                  data-autofocus
                   onClick={() => void saveWorkout("ticked")}
                   disabled={saving}
-                  className={cn(buttonClass({ variant: "ink" }), "w-full")}
+                  className={cn(buttonClass({ variant: "accent" }), "w-full whitespace-nowrap")}
                 >
-                  Save only ticked{finishConfirm.ticked > 0 ? ` (${plural(finishConfirm.ticked, "set")})` : ""}
+                  {finishConfirm.ticked > 0 ? `Save ${plural(finishConfirm.ticked, "ticked set")}` : "Save only my cardio"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  data-autofocus
+                  onClick={() => setFinishConfirm(null)}
+                  className={cn(buttonClass({ variant: "accent" }), "w-full whitespace-nowrap")}
+                >
+                  Go back and tick my sets
                 </button>
               )}
               <button
                 type="button"
-                onClick={() => setFinishConfirm(null)}
-                className={cn(buttonClass({ variant: "soft" }), "w-full")}
+                onClick={() => void saveWorkout("all-with-reps")}
+                disabled={saving}
+                className={cn(buttonClass({ variant: "soft" }), "w-full whitespace-nowrap")}
               >
-                Keep editing
+                I did them all, save {plural(finishConfirm.ticked + finishConfirm.untickedWithReps, "set")}
               </button>
+              {(finishConfirm.ticked > 0 || cardioLogs.length > 0) && (
+                <button
+                  type="button"
+                  onClick={() => setFinishConfirm(null)}
+                  className="press min-h-11 w-full text-xs font-semibold text-[#57534E] whitespace-nowrap cursor-pointer"
+                >
+                  Keep editing
+                </button>
+              )}
             </div>
           )}
         >
           <p className="text-xs text-[#57534E] leading-relaxed">
-            You ticked {finishConfirm.ticked} of {plural(finishConfirm.total, "set")}. Sets with reps typed in can be
-            saved too, or you can save only the ones you ticked.
+            {finishConfirm.ticked > 0
+              ? "Only ticked sets are saved. The rest are left out, so your history shows what you really did."
+              : "Tick each set you did, then finish. If you did every one, you can save them all now."}
           </p>
         </Sheet>
       )}
