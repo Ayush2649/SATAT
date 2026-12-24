@@ -84,14 +84,26 @@ export function whenLabel(date: string, today: string): string {
   return `on ${d} ${MONTHS[m - 1]} (${back} days ago)`;
 }
 
-function nextTarget(top: TopSet): string {
-  if (top.timed) return `Next target: ${formatTopSet({ ...top, reps: top.reps + (top.reps >= 60 ? 10 : 5) })}.`;
-  if (isBodyweight(top)) return `Next target: ${reps(top.reps + (top.reps >= 15 ? 2 : 1))}, or add weight once ${reps(Math.max(top.reps, 15))} feels easy.`;
+/** What to aim for after `top`: "62.5 kg × 8–10 reps", "9 reps", "35 seconds". */
+function goalAfter(top: TopSet): string {
+  if (top.timed) return formatTopSet({ ...top, reps: top.reps + (top.reps >= 60 ? 10 : 5) });
+  if (isBodyweight(top)) return reps(top.reps + (top.reps >= 15 ? 2 : 1));
   const step = /^lb/i.test(top.unit) ? 5 : 2.5;
   // Double progression: add reps up to 12, then add weight and build the reps back up.
   return top.reps >= 12
-    ? `Next target: ${trim(top.weight + step)} ${top.unit} × 8–10 reps.`
-    : `Next target: ${trim(top.weight)} ${top.unit} × ${reps(top.reps + 1)}.`;
+    ? `${trim(top.weight + step)} ${top.unit} × 8–10 reps`
+    : `${trim(top.weight)} ${top.unit} × ${reps(top.reps + 1)}`;
+}
+
+function nextTarget(top: TopSet): string {
+  const orWeight = !top.timed && isBodyweight(top) ? `, or add weight once ${reps(Math.max(top.reps, 15))} feels easy` : "";
+  return `Next target: ${goalAfter(top)}${orWeight}.`;
+}
+
+/** Today's target, from the sets done last time. The same one that workout's summary gave. */
+export function goalFor(last: ExerciseLike): string | null {
+  const snap = snapshot(last);
+  return snap ? goalAfter(snap.top) : null;
 }
 
 function verdict(now: ExerciseSnapshot, before: ExerciseSnapshot, strengthPct: number | null, volumePct: number | null): string {

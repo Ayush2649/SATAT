@@ -139,8 +139,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        className="fixed right-4 left-4 sm:left-auto md:!bottom-6 z-[10000] flex flex-col gap-2 items-end pointer-events-none"
-        style={{ bottom: "calc(6.5rem + env(safe-area-inset-bottom, 0px))" }}
+        className="fixed right-4 left-4 sm:left-auto toast-stack z-[10000] flex flex-col gap-2 items-end pointer-events-none"
       >
         {toasts.map((t) => (
           <div key={t.id} className="pointer-events-auto">

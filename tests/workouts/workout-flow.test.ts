@@ -163,7 +163,9 @@ describe("set rows", () => {
   const controls = read("components/workout/SetControls.tsx");
   const css = read("styles/workout.css");
   it("both layouts use the round tick, and it has no text", () => {
-    expect(page.match(/<DoneTick\b/g)).toHaveLength(2);
+    // One card, drawn by both layouts.
+    expect(page.match(/exercises\.map\(renderExercise\)/g)).toHaveLength(2);
+    expect(read("components/workout/ExerciseCard.tsx").match(/<DoneTick\b/g)).toHaveLength(1);
     expect(controls).toContain("aria-pressed={done}");
     expect(controls).toContain("aria-label={label}");
     expect(controls).not.toMatch(/>\s*Done\s*</);

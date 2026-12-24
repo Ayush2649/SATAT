@@ -3,6 +3,7 @@
 import { compareWithLastTime, trendPercent, type ExerciseProgress } from "@/lib/workouts/progress";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useSession } from "next-auth/react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useFirebaseAuth } from "@/components/FirebaseAuthProvider";
 import {
   Plus,
@@ -14,7 +15,6 @@ import {
   Scale,
   Clock,
   Save,
-  X,
   Loader2,
   Flame,
   Activity,
@@ -23,7 +23,6 @@ import {
   Mountain,
   Waves,
   Footprints,
-  Timer,
   MapPin,
   TrendingUp,
   LayoutTemplate,
@@ -60,8 +59,8 @@ import {
   normalizeExercisesToTemplateExercises,
 } from "@/lib/workouts/normalization";
 import { parseWorkoutDraft, workoutDraftKey, hasDraftContent, type WorkoutDraft } from "@/lib/workouts/draft";
-import { buildLastSetsByExercise, exerciseKey, formatPreviousSet, previousSetFor } from "@/lib/workouts/history";
-import { DEFAULT_HOLD_SECONDS, formatSet, isTimedExercise, setColumns, setSeconds, toSavedExercises, topSetOf, workSignature } from "@/lib/workouts/sets";
+import { buildLastSetsByExercise, exerciseKey } from "@/lib/workouts/history";
+import { DEFAULT_HOLD_SECONDS, formatSet, hasWork, isTimedExercise, setSeconds, toSavedExercises, topSetOf, workSignature } from "@/lib/workouts/sets";
 import { nextAssignedTemplate } from "@/lib/workouts/nextWorkout";
 import { reviewPreview } from "@/lib/workouts/review";
 import {
@@ -72,8 +71,6 @@ import {
   getExerciseTargetMuscle,
 } from "@/lib/workouts/workoutMeta";
 import {
-  clampWeight,
-  clampReps,
   clampDuration,
   parseBodyWeightKg,
   nextSetAfter,
@@ -89,8 +86,6 @@ import {
   DURATION_MAX,
   CARDIO_DURATION_MAX,
   FALLBACK_BODY_WEIGHT_KG,
-  WEIGHT_MAX_KG,
-  REPS_MAX,
   BODY_WEIGHT_MIN_KG,
   BODY_WEIGHT_MAX_KG,
   type FinishMode,
@@ -102,8 +97,15 @@ import { runUndoable, flushUndoables } from "@/lib/undoableAction";
 import { setWorkoutContext, getWorkoutContext } from "@/lib/orbitContext";
 import { useToast } from "@/components/ui/Toast";
 import Sheet from "@/components/ui/Sheet";
-import { ExerciseThumb } from "@/components/workout/ExerciseGuide";
-import { DoneTick, NumberField, SetNumber } from "@/components/workout/SetControls";
+import ExerciseCard from "@/components/workout/ExerciseCard";
+import WorkoutBar, { type Rest } from "@/components/workout/WorkoutBar";
+import AddExerciseSheet from "@/components/workout/AddExerciseSheet";
+import SegmentedControl from "@/components/ui/SegmentedControl";
+import { activeSet, workoutProgress } from "@/lib/workouts/activeWorkout";
+import { buildExercise } from "@/lib/workouts/exerciseSearch";
+import { normalizeExerciseName } from "@/lib/workouts/exerciseGuides";
+import { closeRestSound, readyRestSound } from "@/lib/workouts/restAlert";
+import { DEFAULT_REST_SECONDS, REST_CHOICES, finishedMinutes, parseRestSeconds, startAfterFirstTick } from "@/lib/workouts/timers";
 import SessionReview from "@/components/workout/SessionReview";
 import { lazySafe, LoadFailedSheet } from "@/lib/lazySafe";
 import { preloadWhenIdle } from "@/lib/preload";
@@ -142,10 +144,8 @@ function calcCardioCals(activity: CardioActivity, durationMinutes: number, weigh
   return Math.round(met * weightKg * (durationMinutes / 60));
 }
 
-function newSet(exerciseName = ""): SetLog {
-  const set: SetLog = { id: generateId(), reps: 0, unit: "kg", completed: false };
-  return isTimedExercise({ name: exerciseName }) ? { ...set, unit: "bodyweight" } : { ...set, weight: 0 };
-}
+/** The rest length the user picked, kept on this device. */
+const REST_KEY = "satat:rest-seconds";
 
 function formatSessionForOrbit(s: WorkoutSession) {
   return {
@@ -219,7 +219,7 @@ export default function WorkoutPage() {
   const [view, setView] = useState<"log" | "templates" | "history">("log");
   // Quick Track's "Log a workout" while Train is already open (on History or Templates).
   useEffect(() => {
-    const open = () => { setView("log"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    const open = () => { setView("log"); pageRef.current?.closest(".app-shell-content")?.scrollTo({ top: 0, behavior: "smooth" }); };
     window.addEventListener(OPEN_WORKOUT_LOGGER_EVENT, open);
     return () => window.removeEventListener(OPEN_WORKOUT_LOGGER_EVENT, open);
   }, []);
@@ -272,8 +272,26 @@ export default function WorkoutPage() {
   // Blank input is ignored; future days snap back to today.
   const setDate = (value: string) => {
     const next = sanitizeSessionDate(value, todayString());
-    if (next) setDateRaw(next);
+    if (!next) return;
+    setDateRaw(next);
+    // A workout logged for another day was not timed.
+    if (next !== todayString()) resetClock();
   };
+  // Workout clock and rest timer. Both are kept as clock times, so they stay right
+  // while the phone is locked or the app is closed.
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [lastTickAt, setLastTickAt] = useState<number | null>(null);
+  const [rest, setRest] = useState<Rest | null>(null);
+  const [restSeconds, setRestSeconds] = useState(DEFAULT_REST_SECONDS);
+  const resetClock = () => {
+    setStartedAt(null);
+    setLastTickAt(null);
+    setRest(null);
+  };
+  const [lastUsedExerciseId, setLastUsedExerciseId] = useState<string | null>(null);
+  const [justAddedId, setJustAddedId] = useState<string | null>(null);
+  // Date, duration, rest length and the other workouts fold away once a workout is open.
+  const [showDetails, setShowDetails] = useState(false);
   const [bodyWeight, setBodyWeight] = useState<string>("");
   const [activeSessionTitle, setActiveSessionTitle] = useState<string>("");
   const [isEditingSession, setIsEditingSession] = useState<boolean>(false);
@@ -288,8 +306,6 @@ export default function WorkoutPage() {
 
   // Finish confirm (unticked sets) and replace confirm (loading over logged sets)
   const [finishConfirm, setFinishConfirm] = useState<SetCounts | null>(null);
-  // The exercise whose sets are being removed: its set numbers turn into minus buttons.
-  const [removingSetsFor, setRemovingSetsFor] = useState<string | null>(null);
   const [pendingLoad, setPendingLoad] = useState<{ name: string; apply: () => void } | null>(null);
 
   // True while the open logger holds sets/cardio that are not saved yet.
@@ -309,7 +325,6 @@ export default function WorkoutPage() {
 
   // Strength editing modals
   const [showAddExercise, setShowAddExercise] = useState(false);
-  const [newExerciseName, setNewExerciseName] = useState("");
   const [showVoice, setShowVoice] = useState(false);
 
   // Cardio state
@@ -352,9 +367,11 @@ export default function WorkoutPage() {
   // the server copy; only after that do we start writing, so the empty initial
   // state can never wipe a draft.
   const draftHydrated = useRef(false);
+  const [draftChecked, setDraftChecked] = useState(false);
   useEffect(() => {
     if (loading || !userId || draftHydrated.current) return;
     draftHydrated.current = true;
+    setDraftChecked(true);
     try {
       const key = workoutDraftKey(userId);
       const draft = parseWorkoutDraft(window.localStorage.getItem(key), {
@@ -377,6 +394,12 @@ export default function WorkoutPage() {
       // hide the draft and the persist effect must not delete it.
       setIsEditingSession(true);
       setEditingSessionId(draft.editingSessionId ?? null);
+      setStartedAt(draft.startedAt ?? null);
+      setLastTickAt(draft.lastTickAt ?? null);
+      if (draft.restEndsAt) {
+        const left = Math.ceil((draft.restEndsAt - Date.now()) / 1000);
+        setRest({ endsAt: draft.restEndsAt, total: Math.max(DEFAULT_REST_SECONDS, left), setId: null });
+      }
       setView("log");
       toast("Restored your unsaved workout", "info", {
         action: { label: "Discard", onClick: () => discardWorkout() },
@@ -541,6 +564,8 @@ export default function WorkoutPage() {
     return () => window.removeEventListener("satat:data-refresh", handleDataRefresh);
   }, [userId]);
 
+  const pageRef = useRef<HTMLDivElement>(null);
+
   // Today's session
   const todaySession = pastSessions.find((s) => s.date === todayString()) ?? null;
 
@@ -580,18 +605,57 @@ export default function WorkoutPage() {
         date,
         durationSet,
         editingSessionId,
+        startedAt,
+        lastTickAt,
+        restEndsAt: rest?.endsAt ?? null,
       };
       window.localStorage.setItem(key, JSON.stringify(draft));
     } catch {
       /* storage full or unavailable; the in-memory session still works */
     }
-  }, [userId, exercises, cardioLogs, duration, durationSet, date, editingSessionId, activeSessionTitle, isEditingSession, todaySession, showingTodaySummary]);
+  }, [userId, exercises, cardioLogs, duration, durationSet, date, editingSessionId, activeSessionTitle, isEditingSession, todaySession, showingTodaySummary, startedAt, lastTickAt, rest]);
+
+  // Home's "Start workout" names the workout to load: /dashboard/workout?start=<id>.
+  // Never over an open workout, and not once today's is finished.
+  const router = useRouter();
+  const startId = useSearchParams()?.get("start") ?? null;
+  useEffect(() => {
+    if (!startId || loading || !draftChecked) return;
+    const tpl = [...assignedTemplates, ...starterLibrary, ...customTemplates].find((t) => t.id === startId);
+    const blocked = hasUnsavedWorkRef.current || showingTodaySummary;
+    if (!tpl && !blocked) return; // the plan is still loading
+    router.replace("/dashboard/workout", { scroll: false });
+    if (tpl && !blocked) handleLoadTemplate(tpl);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startId, loading, draftChecked, assignedTemplates, starterLibrary, customTemplates]);
 
   // Leaving the page writes any pending template deletes.
-  useEffect(() => () => flushUndoables(), []);
+  useEffect(() => () => { flushUndoables(); closeRestSound(); }, []);
+
+  useEffect(() => {
+    try { setRestSeconds(parseRestSeconds(window.localStorage.getItem(REST_KEY))); } catch { /* storage unavailable */ }
+  }, []);
+  const changeRestSeconds = (seconds: number) => {
+    setRestSeconds(seconds);
+    if (seconds === 0) setRest(null);
+    try { window.localStorage.setItem(REST_KEY, String(seconds)); } catch { /* kept for this visit only */ }
+  };
+
+  // Only a new workout for today is timed; editing a saved one or logging a past day is not.
+  const live = !editingSessionId && (date === todayString() || startedAt !== null);
+  const startClock = () => {
+    if (live) setStartedAt((at) => at ?? Date.now());
+  };
+  const restartClock = () => {
+    resetClock();
+    if (date === todayString()) setStartedAt(Date.now());
+  };
+  const minutesSoFar = (sets?: number) =>
+    live && !durationSet ? finishedMinutes({ startedAt, lastTickAt, now: Date.now(), sets }) : null;
 
   /** Clears the open logger and its saved draft. */
   const discardWorkout = () => {
+    resetClock();
     setExercises([]);
     setCardioLogs([]);
     setDuration(DEFAULT_DURATION);
@@ -610,7 +674,9 @@ export default function WorkoutPage() {
   };
 
   const changeDuration = (delta: number) => {
-    setDuration((prev) => clampDuration((prev || DEFAULT_DURATION) + delta));
+    // By hand from here on, starting from what the clock shows.
+    const measured = minutesSoFar();
+    setDuration((prev) => clampDuration((measured ?? (prev || DEFAULT_DURATION)) + delta));
     setDurationSet(true);
   };
 
@@ -655,19 +721,59 @@ export default function WorkoutPage() {
       }, 0),
     0
   );
+  // The set to do now, and every exercise the user has logged before (newest first).
+  const current = activeSet(exercises, lastUsedExerciseId);
+  const ownExercises = useMemo(() => {
+    const names = [...pastSessions]
+      .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+      .flatMap((s) => (s.exercises ?? []).map((ex) => ex.name))
+      .filter(Boolean);
+    return Array.from(new Set(names));
+  }, [pastSessions]);
   const totalCardioCals = cardioLogs.reduce((sum, c) => sum + (c.caloriesBurned ?? 0), 0);
   const hasAnything = exercises.length > 0 || cardioLogs.length > 0;
 
   // ── Strength Handlers ──
-  const addExercise = () => {
-    if (!newExerciseName.trim()) return;
-    setExercises((prev) => [
-      ...prev,
-      { id: generateId(), name: newExerciseName.trim(), sets: [newSet(newExerciseName)] },
-    ]);
-    setNewExerciseName("");
+  const addExercise = (name: string) => {
+    const typed = name.trim().replace(/\s+/g, " ");
+    if (!typed) return;
+    // The spelling used before, so last time's numbers are found.
+    const known = ownExercises.find((n) => normalizeExerciseName(n) === normalizeExerciseName(typed)) ?? typed;
+    const added = buildExercise(known, lastSetsByExercise.get(exerciseKey(known)), generateId);
+    setExercises((prev) => [...prev, added]);
+    startClock();
     setShowAddExercise(false);
+    setJustAddedId(added.id);
   };
+
+  // After a tick, or on coming back to an open workout, keep the next set in sight. A finished exercise folds first, which moves it.
+  const nextSetId = current?.setId ?? null;
+  const nextInSameExercise = current?.exerciseId === lastUsedExerciseId;
+  useEffect(() => {
+    if (!nextSetId || lastTickAt === null) return;
+    const timer = setTimeout(() => {
+      const row = Array.from(document.querySelectorAll<HTMLElement>('.set-row[data-active="true"]')).find((r) => r.offsetParent !== null);
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      row?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+    }, nextInSameExercise || !lastUsedExerciseId ? 200 : 1400);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nextSetId, lastTickAt]);
+
+  // Bring a new exercise to the user instead of leaving it below the screen.
+  useEffect(() => {
+    if (!justAddedId) return;
+    const show = setTimeout(() => {
+      const cards = Array.from(document.querySelectorAll<HTMLElement>(`[data-exercise="${justAddedId}"]`));
+      const card = cards.find((c) => c.offsetParent !== null); // the layout that is not hidden
+      if (!card) return;
+      card.dataset.justAdded = "true";
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      card.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+    }, 120);
+    const clear = setTimeout(() => setJustAddedId(null), 1800);
+    return () => { clearTimeout(show); clearTimeout(clear); };
+  }, [justAddedId]);
 
   const removeExercise = (id: string) => {
     const index = exercises.findIndex((e) => e.id === id);
@@ -696,7 +802,11 @@ export default function WorkoutPage() {
     newOnes: ExerciseLog[],
     newCardio: { activity: CardioActivity; durationMinutes: number; distanceKm?: number }[]
   ) => {
-    if (newOnes.length) setExercises((prev) => [...prev, ...newOnes]);
+    if (newOnes.length) {
+      setExercises((prev) => [...prev, ...newOnes]);
+      startClock();
+      setJustAddedId(newOnes[0].id);
+    }
     if (newCardio.length) {
       const logs: CardioLog[] = newCardio.map((c) => {
         const log: CardioLog = {
@@ -734,7 +844,6 @@ export default function WorkoutPage() {
     const change = (edit: (sets: SetLog[]) => SetLog[]) =>
       setExercises((prev) => prev.map((e) => (e.id === exId ? { ...e, sets: edit(e.sets) } : e)));
     change((sets) => sets.filter((s) => s.id !== setId));
-    if (ex.sets.length <= 2) setRemovingSetsFor(null);
     haptic("warning");
     // Nothing is written until Finish, so commit is a no-op; Undo puts it back.
     const handle = runUndoable({
@@ -766,6 +875,38 @@ export default function WorkoutPage() {
       )
     );
   };
+
+  /** Ticking a set moves on to the next one and starts the rest before it. */
+  const toggleSet = (ex: ExerciseLog, set: SetLog) => {
+    const done = !set.completed;
+    if (done && !hasWork(set)) {
+      toast(`Fill in the ${isTimedExercise(ex) ? "seconds" : "reps"} first, then tick the set.`, "error");
+      return;
+    }
+    updateSet(ex.id, set.id, { completed: done });
+    setLastUsedExerciseId(ex.id);
+    if (!live) return;
+    if (!done) {
+      if (rest?.setId === set.id) setRest(null);
+      return;
+    }
+    const now = Date.now();
+    if (lastTickAt === null) setStartedAt(startAfterFirstTick(startedAt, now));
+    setLastTickAt(now);
+    const moreToDo = exercises.some((e) => e.sets.some((s) => !s.completed && s.id !== set.id));
+    if (!moreToDo || restSeconds === 0) {
+      setRest(null);
+      return;
+    }
+    readyRestSound();
+    setRest({ endsAt: now + restSeconds * 1000, total: restSeconds, setId: set.id });
+  };
+
+  /** A bodyweight exercise done with added weight gets a kg box. */
+  const addWeight = (exId: string) =>
+    setExercises((prev) =>
+      prev.map((ex) => (ex.id === exId ? { ...ex, sets: ex.sets.map((s) => ({ ...s, unit: "kg" as const, weight: s.weight ?? 0 })) } : ex)),
+    );
 
   // ── Cardio Handlers ──
   const addCardioLog = async (log: Omit<CardioLog, "id">) => {
@@ -821,13 +962,22 @@ export default function WorkoutPage() {
     apply();
   };
 
+  /** A workout that was just loaded opens from its first exercise. */
+  const openAtTop = () => {
+    setView("log");
+    setShowDetails(false);
+    setLastUsedExerciseId(null);
+    pageRef.current?.closest(".app-shell-content")?.scrollTo({ top: 0 });
+  };
+
   const handleLoadTemplate = (tpl: WorkoutTemplate) => {
     confirmReplace(tpl.name, () => {
       const loaded = normalizeTemplateToExercises(tpl, undefined, lastSetsByExercise);
       setExercises(loaded);
       setActiveSessionTitle(tpl.name);
       setIsEditingSession(true);
-      setView("log");
+      openAtTop();
+      if (!editingSessionId) restartClock();
       toast(`Loaded ${tpl.name}`, "success");
     });
   };
@@ -846,7 +996,8 @@ export default function WorkoutPage() {
       setIsEditingSession(true);
       setSummaryResult("");
       setCaloriesBurned(null);
-      setView("log");
+      openAtTop();
+      restartClock();
       toast(`Loaded ${title} as a new workout`, "success");
     });
   };
@@ -1017,12 +1168,14 @@ export default function WorkoutPage() {
     savingRef.current = true;
     setSaving(true);
     try {
+      const measured = minutesSoFar(validExercises.reduce((n, ex) => n + ex.sets.length, 0));
+      const minutes = measured === null ? duration || DEFAULT_DURATION : clampDuration(measured);
       // Guarantee clean Firestore document (no undefined fields) strictly from completed sets
       const sanitizedExercises = toSavedExercises(validExercises);
 
       const sessionCalories = extractOrComputeWorkoutCalories(
         {
-          durationMinutes: duration || DEFAULT_DURATION,
+          durationMinutes: minutes,
           exercises: sanitizedExercises,
           cardioLogs,
           summary: summaryResult,
@@ -1056,9 +1209,9 @@ export default function WorkoutPage() {
           })),
           completed: true,
         })),
-        durationMinutes: duration || DEFAULT_DURATION,
-        durationIsDefault: !durationSet,
-        duration: duration || DEFAULT_DURATION,
+        durationMinutes: minutes,
+        durationIsDefault: !durationSet && measured === null,
+        duration: minutes,
         status: "completed",
         createdAt: Date.now(),
         updatedAt: new Date().toISOString(),
@@ -1104,6 +1257,7 @@ export default function WorkoutPage() {
         recentSessions: updatedSessions.slice(0, 5).map(formatSessionForOrbit),
       });
 
+      resetClock();
       setExercises([]);
       setCardioLogs([]);
       setDuration(DEFAULT_DURATION);
@@ -1139,6 +1293,7 @@ export default function WorkoutPage() {
     }
     setEditingSessionId(todaySession.id);
     setIsEditingSession(true);
+    resetClock();
   };
 
   const parsedNewBodyWeight = parseBodyWeightKg(newBodyWeight);
@@ -1225,72 +1380,36 @@ export default function WorkoutPage() {
     setDate(localDateString(d));
   };
 
-  const renderSetNumber = (ex: ExerciseLog, set: SetLog, n: number) => (
-    <SetNumber
-      n={n}
-      removing={removingSetsFor === ex.id}
-      label={`Remove set ${n} of ${ex.name}`}
-      onRemove={() => removeSet(ex.id, set.id)}
+  // Same card in the phone and desktop layouts.
+  const renderExercise = (ex: ExerciseLog) => (
+    <ExerciseCard
+      key={ex.id}
+      exercise={ex}
+      lastSets={lastSetsByExercise.get(exerciseKey(ex.name))}
+      activeSetId={current?.exerciseId === ex.id ? current.setId : null}
+      autoFold={!editingSessionId}
+      onChangeSet={(setId, updates) => updateSet(ex.id, setId, updates)}
+      onToggleSet={(set) => toggleSet(ex, set)}
+      onAddSet={() => addSet(ex.id)}
+      onRemoveSet={(setId) => removeSet(ex.id, setId)}
+      onAddWeight={() => addWeight(ex.id)}
+      onRemove={() => removeExercise(ex.id)}
     />
   );
 
-  const renderWeight = (ex: ExerciseLog, set: SetLog, n: number) =>
-    set.unit === "bodyweight" ? (
-      <span className="h-11 flex items-center justify-center text-xs text-[#6B645A]">Bodyweight</span>
-    ) : (
-      <NumberField
-        decimal
-        max={WEIGHT_MAX_KG}
-        label={`Set ${n} weight in kg`}
-        value={set.weight || 0}
-        onChange={(raw) => updateSet(ex.id, set.id, { weight: clampWeight(raw) })}
+  const timedByClock = live && !durationSet && startedAt !== null;
+  const renderRestCard = () => (
+    <div className={cn(cardClass({ size: "md" }), "p-3.5")}>
+      <div className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] mb-2">REST TIMER</div>
+      <SegmentedControl
+        label="Rest after each set"
+        value={String(restSeconds)}
+        onChange={(v) => changeRestSeconds(Number(v))}
+        options={REST_CHOICES.map(String)}
+        format={(v) => (v === "0" ? "Off" : Number(v) < 120 ? `${v}s` : `${Number(v) / 60} min`)}
       />
-    );
-
-  const renderAmount = (ex: ExerciseLog, set: SetLog, n: number) => {
-    const { amount } = setColumns(ex);
-    if (amount === "distance") {
-      return <span className="h-11 flex items-center justify-center text-sm text-[#1C1917] tabular-nums">{formatSet(set, ex)}</span>;
-    }
-    const timed = amount === "seconds";
-    return (
-      <NumberField
-        max={REPS_MAX}
-        label={`Set ${n} ${timed ? "seconds held" : "reps"}`}
-        // Typed seconds show as they are; only old holds need reading out of the reps field.
-        value={timed ? set.durationSeconds ?? setSeconds(set) : set.reps || 0}
-        onChange={(raw) => {
-          const value = clampReps(raw);
-          updateSet(ex.id, set.id, timed ? { reps: value, durationSeconds: value } : { reps: value });
-        }}
-      />
-    );
-  };
-
-  const renderSetActions = (ex: ExerciseLog) => {
-    const removing = removingSetsFor === ex.id;
-    return (
-      <div className="flex items-center gap-2 mt-3 flex-1">
-        <button
-          type="button"
-          onClick={() => addSet(ex.id)}
-          className={cn(buttonClass({ variant: "soft" }), "flex-1 lg:flex-none px-4 gap-1 whitespace-nowrap")}
-        >
-          <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add set
-        </button>
-        {ex.sets.length > 1 && (
-          <button
-            type="button"
-            aria-pressed={removing}
-            onClick={() => setRemovingSetsFor(removing ? null : ex.id)}
-            className="press min-h-11 px-3 rounded-full text-xs font-medium text-[#6B645A] hover:text-[#1C1917] whitespace-nowrap cursor-pointer"
-          >
-            {removing ? "Stop removing" : "Remove a set"}
-          </button>
-        )}
-      </div>
-    );
-  };
+    </div>
+  );
 
   const renderDateCard = (idSuffix: string) => (
     <div className={cn(cardClass({ size: "md" }), "p-3.5")}>
@@ -1355,7 +1474,7 @@ export default function WorkoutPage() {
         <button
           type="button"
           onClick={() => changeDuration(-5)}
-          disabled={duration <= DURATION_MIN}
+          disabled={!timedByClock && duration <= DURATION_MIN}
           aria-label="5 minutes less"
           className="press min-h-11 min-w-11 rounded-full bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1C1917] text-sm font-bold flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
@@ -1364,8 +1483,8 @@ export default function WorkoutPage() {
         <span className="flex items-center gap-1.5 text-center" aria-live="polite">
           <Clock className="w-4 h-4 text-[#2D6A4F] shrink-0" aria-hidden="true" />
           <span className="text-sm font-bold text-[#1C1917]">
-            {duration} min
-            {!durationSet && <span className="block text-xs font-medium text-[#6B645A]">(default)</span>}
+            {timedByClock ? "Timed" : `${duration} min`}
+            {!durationSet && <span className="block text-xs font-medium text-[#6B645A]">{timedByClock ? "(auto)" : "(default)"}</span>}
           </span>
         </span>
         <button
@@ -1462,20 +1581,6 @@ export default function WorkoutPage() {
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={saving}
-          className={cn(buttonClass({ variant: "accent", size: "md" }), "w-full gap-2 min-h-14")}
-        >
-          {saving ? (
-            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Check className="w-4 h-4" aria-hidden="true" />
-          )}
-          <span>{saving ? "Saving..." : editingSaved ? "Save changes" : "Finish workout"}</span>
-        </button>
-
         {isEditingSession && todaySession && (
           <button
             type="button"
@@ -1508,14 +1613,14 @@ export default function WorkoutPage() {
   }
 
   return (
-    <div className="w-full max-w-md mx-auto lg:max-w-none pb-8 animate-fade-in text-[#1C1917] dark:text-[#F4F1EA]">
+    <div ref={pageRef} className="workout-page w-full max-w-md mx-auto lg:max-w-none pb-8 animate-fade-in text-[#1C1917] dark:text-[#F4F1EA]">
       {/* ── SHARED TOP HEADER ROW ── */}
       <div className="flex flex-wrap items-start justify-between gap-3 pt-1 pb-3">
         <div>
           <h1 className="font-serif text-3xl sm:text-4xl text-[#1C1917] tracking-tight leading-none">
             Your training
           </h1>
-          <p className="text-xs text-[#57534E] mt-1.5 font-medium">
+          <p className={cn("text-xs text-[#57534E] mt-1.5 font-medium", !showingTodaySummary && hasAnything && "hidden lg:block")}>
             Move with steady, progressive form.
           </p>
         </div>
@@ -1978,7 +2083,7 @@ export default function WorkoutPage() {
                     ← Back to summary
                   </button>
                 </div>
-              ) : (
+              ) : hasAnything ? null : (
                 <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-[#FCFBF9] p-5 mb-4")}>
                   <div className="flex items-center justify-between gap-2 mb-4">
                     <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
@@ -2046,11 +2151,46 @@ export default function WorkoutPage() {
                 </div>
               )}
 
+              {/* An open workout: one slim row; the rest is a tap away. */}
+              {hasAnything && (
+                <button
+                  type="button"
+                  aria-expanded={showDetails}
+                  onClick={() => setShowDetails(!showDetails)}
+                  className={cn(cardClass({ size: "md" }), "press press-soft w-full min-h-14 py-2 pl-4 pr-3 flex items-center gap-3 text-left cursor-pointer")}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-serif text-lg leading-tight text-[#1C1917] truncate">{activeSessionTitle || "Your workout"}</span>
+                    <span className="block text-xs text-[#6B645A] truncate">
+                      {[date === today ? "Today" : formatDate(date), timedByClock ? null : `${duration} min`, live ? (restSeconds ? `Rest ${restSeconds}s` : "No rest timer") : null].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                  <span className="text-xs font-semibold text-[#57534E] inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                    Details <ChevronDown className={cn("w-4 h-4 transition-transform duration-300", showDetails && "rotate-180")} aria-hidden="true" />
+                  </span>
+                </button>
+              )}
+
               {/* 2. Session Date & Duration */}
-              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 mb-5">
-                {renderDateCard("m")}
-                {renderDurationCard("m")}
-              </div>
+              {(!hasAnything || showDetails) && (
+                <div className={cn("space-y-3 mb-5", hasAnything && "animate-slide-down")}>
+                  <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+                    {renderDateCard("m")}
+                    {renderDurationCard("m")}
+                  </div>
+                  {hasAnything && renderRestCard()}
+                  {hasAnything && !editingSessionId && (
+                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                      <span className="text-xs text-[#6B645A] shrink-0">Switch to</span>
+                      {(hasAssignedPlan ? assignedTemplates : starterLibrary).filter((t) => t.name !== activeSessionTitle).map((tpl) => (
+                        <button key={tpl.id} type="button" onClick={() => handleLoadTemplate(tpl)} className={cn(buttonClass({ variant: "soft" }), "shrink-0")}>
+                          {tpl.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* 3. Strength Movements Section */}
               <div className="mb-4">
@@ -2059,9 +2199,11 @@ export default function WorkoutPage() {
                     <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                       STRENGTH MOVEMENTS
                     </span>
-                    <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
-                      {plural(exercises.length, "exercise")}
-                    </span>
+                    {!hasAnything && (
+                      <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
+                        {plural(exercises.length, "exercise")}
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                     <button
@@ -2080,35 +2222,6 @@ export default function WorkoutPage() {
                     </button>
                   </div>
                 </div>
-
-                {showAddExercise && (
-                  <div className={cn(cardClass({ size: "sm" }), "p-3.5 flex items-center gap-2 mb-3 animate-slide-down")}>
-                    <input
-                      autoFocus
-                      type="text"
-                      placeholder="Exercise name"
-                      value={newExerciseName}
-                      onChange={(e) => setNewExerciseName(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && addExercise()}
-                      className="bg-[#F6F3EC] rounded-xl px-3 py-2 text-xs font-semibold text-[#1C1917] flex-1 min-w-0 outline-none border border-[#1C1917]/[0.06]"
-                    />
-                    <button
-                      type="button"
-                      onClick={addExercise}
-                      className={cn(buttonClass({ variant: "ink" }), "shrink-0")}
-                    >
-                      Add
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowAddExercise(false)}
-                      aria-label="Cancel adding an exercise"
-                      className="press shrink-0 min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917]"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
 
                 {exercises.length === 0 && !showAddExercise && (
                   <div className={cn(cardClass({ size: "md" }), "p-6 text-center")}>
@@ -2136,81 +2249,7 @@ export default function WorkoutPage() {
                   </div>
                 )}
 
-                <div className="space-y-3.5">
-                  {exercises.map((ex) => (
-                    <div
-                      key={ex.id}
-                      role="group"
-                      aria-label={ex.name}
-                      className={cn(cardClass({ size: "md" }), "p-4")}
-                    >
-                      {/* Top Row */}
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <ExerciseThumb name={ex.name} />
-                          <div className="min-w-0 flex-1">
-                            <h3 className="font-sans font-semibold text-sm text-[#1C1917] truncate">
-                              {ex.name}
-                            </h3>
-                            <p className="text-xs text-[#6B645A] truncate">
-                              {getExerciseTargetMuscle(ex.name)}
-                            </p>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => removeExercise(ex.id)}
-                          aria-label={`Remove ${ex.name}`}
-                          className="press min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-
-                      {/* Set rows */}
-                      {(() => {
-                        const cols = setColumns(ex);
-                        const grid = cols.weight
-                          ? "grid grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] gap-2.5 items-center"
-                          : "grid grid-cols-[1.5rem_minmax(0,1fr)_2.75rem] gap-2.5 items-center";
-                        return (
-                          <>
-                            <div aria-hidden="true" className={cn(grid, "text-xs font-medium text-[#6B645A] text-center mt-4 mb-1.5")}>
-                              <span>Set</span>
-                              {cols.weight && <span>kg</span>}
-                              <span>{cols.amount === "seconds" ? "seconds" : cols.amount}</span>
-                              <span />
-                            </div>
-                            <div className="space-y-1.5">
-                              {ex.sets.map((set, setIdx) => {
-                                const prevText = formatPreviousSet(previousSetFor(lastSetsByExercise.get(exerciseKey(ex.name)), setIdx), ex);
-                                const n = setIdx + 1;
-                                return (
-                                  <div key={set.id}>
-                                    <div className={grid}>
-                                      <div className="flex justify-center">{renderSetNumber(ex, set, n)}</div>
-                                      {cols.weight && renderWeight(ex, set, n)}
-                                      {renderAmount(ex, set, n)}
-                                      <DoneTick
-                                        done={Boolean(set.completed)}
-                                        label={`Mark set ${n} done`}
-                                        onToggle={() => updateSet(ex.id, set.id, { completed: !set.completed })}
-                                      />
-                                    </div>
-                                    {prevText !== "—" && (
-                                      <p className="text-xs text-[#6B645A] tabular-nums pl-[2.125rem] mt-0.5">Last time: {prevText}</p>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </>
-                        );
-                      })()}
-                      {renderSetActions(ex)}
-                    </div>
-                  ))}
-                </div>
+                <div className="space-y-3">{exercises.map(renderExercise)}</div>
               </div>
 
               {renderCardioCard()}
@@ -2290,10 +2329,11 @@ export default function WorkoutPage() {
             </div>
 
             {/* 2. Session Date & Duration */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 2xl:grid-cols-2 gap-3">
               {renderDateCard("d")}
               {renderDurationCard("d")}
             </div>
+            {renderRestCard()}
 
             {/* 3. Weekly Recovery & Volume Telemetry Card */}
             <div className={cn(cardClass({ size: "md" }), "p-5 space-y-3.5")}>
@@ -2345,36 +2385,6 @@ export default function WorkoutPage() {
               </div>
             </div>
 
-            {/* Exercise Add Prompt Input */}
-            {showAddExercise && (
-              <div className={cn(cardClass({ size: "sm" }), "p-3.5 flex items-center gap-2 animate-slide-down")}>
-                <input
-                  autoFocus
-                  type="text"
-                  placeholder="Exercise name"
-                  value={newExerciseName}
-                  onChange={(e) => setNewExerciseName(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && addExercise()}
-                  className="bg-[#F6F3EC] rounded-xl px-3 py-2 text-xs font-semibold text-[#1C1917] flex-1 min-w-0 outline-none border border-[#1C1917]/[0.06]"
-                />
-                <button
-                  type="button"
-                  onClick={addExercise}
-                  className={cn(buttonClass({ variant: "ink" }), "shrink-0")}
-                >
-                  Add
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowAddExercise(false)}
-                  aria-label="Cancel adding an exercise"
-                  className="press shrink-0 min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917] cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            )}
-
             {/* Empty State */}
             {exercises.length === 0 && !showAddExercise && (
               <div className={cn(cardClass({ size: "md" }), "p-8 text-center")}>
@@ -2393,86 +2403,7 @@ export default function WorkoutPage() {
               </div>
             )}
 
-            {/* 2. Tabular Exercise Set Cards */}
-            <div className="space-y-4">
-              {exercises.map((ex) => (
-                <div
-                  key={ex.id}
-                  role="group"
-                  aria-label={ex.name}
-                  className={cn(cardClass({ size: "md" }), "p-5")}
-                >
-                  <div className="flex items-center justify-between gap-3 mb-4">
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <ExerciseThumb name={ex.name} size="md" />
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-sans font-semibold text-sm text-[#1C1917] truncate">
-                          {ex.name}
-                        </h3>
-                        <p className="text-xs text-[#6B645A] truncate">
-                          {getExerciseTargetMuscle(ex.name)}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => removeExercise(ex.id)}
-                        aria-label={`Remove ${ex.name}`}
-                        className="press min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Desktop Set Table */}
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-[#1C1917]/[0.06] text-xs font-bold tracking-wider uppercase text-[#6B645A]">
-                          <th scope="col" className="py-2 px-2 text-center w-12">SET</th>
-                          <th scope="col" className="py-2 px-3 text-center">LAST TIME</th>
-                          {setColumns(ex).weight && <th scope="col" className="py-2 px-3 text-center">WEIGHT (KG)</th>}
-                          <th scope="col" className="py-2 px-3 text-center uppercase">{setColumns(ex).amount}</th>
-                          <th scope="col" className="py-2 px-2 text-center w-20">DONE</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#1C1917]/[0.04]">
-                        {ex.sets.map((set, setIdx) => {
-                          const prevText = formatPreviousSet(previousSetFor(lastSetsByExercise.get(exerciseKey(ex.name)), setIdx), ex);
-                          const n = setIdx + 1;
-                          return (
-                            <tr key={set.id} className="hover:bg-black/[0.01]">
-                              <td className="py-1.5 px-2 text-center">{renderSetNumber(ex, set, n)}</td>
-                              <td className="py-1.5 px-3 text-center tabular-nums text-[#6B645A]">{prevText}</td>
-                              {setColumns(ex).weight && (
-                                <td className="py-1.5 px-3"><div className="w-20 mx-auto">{renderWeight(ex, set, n)}</div></td>
-                              )}
-                              <td className="py-1.5 px-3"><div className="w-20 mx-auto">{renderAmount(ex, set, n)}</div></td>
-                              <td className="py-1.5 px-2 text-center">
-                                <DoneTick
-                                  done={Boolean(set.completed)}
-                                  label={`Mark set ${n} done`}
-                                  onToggle={() => updateSet(ex.id, set.id, { completed: !set.completed })}
-                                />
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3 mt-1 border-t border-[#1C1917]/[0.06]">
-                    {renderSetActions(ex)}
-                    <span className="text-xs text-[#6B645A] bg-[#EFECE4] px-2.5 py-0.5 rounded-full mt-3 whitespace-nowrap shrink-0">
-                      Suggested rest: 90s
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <div className="space-y-4">{exercises.map(renderExercise)}</div>
 
               {renderCardioCard()}
               {renderFinishBlock()}
@@ -2482,6 +2413,19 @@ export default function WorkoutPage() {
       </div>
           )}
         </div>
+      )}
+
+      {!showingTodaySummary && hasAnything && (
+        <WorkoutBar
+          {...workoutProgress(exercises)}
+          startedAt={live ? startedAt : null}
+          rest={rest}
+          next={current ? `${current.exerciseName}, set ${current.number}` : null}
+          finishLabel={editingSaved ? "Save changes" : "Finish workout"}
+          saving={saving}
+          onRestChange={setRest}
+          onFinish={handleSave}
+        />
       )}
 
       {/* ── TAB 2: TEMPLATES VIEW (image_7938fd.jpg) ── */}
@@ -3163,7 +3107,7 @@ export default function WorkoutPage() {
       {finishConfirm && (
         <Sheet
           title="Some sets aren't ticked"
-          description={untickedMessage(finishConfirm)}
+          description={untickedMessage({ ...finishConfirm, total: finishConfirm.ticked + finishConfirm.untickedWithReps })}
           onClose={() => setFinishConfirm(null)}
           size="sm"
           bodyClassName="space-y-3"
@@ -3255,6 +3199,7 @@ export default function WorkoutPage() {
       )}
 
       {/* ── VOICE LOG MODAL ── */}
+      {showAddExercise && <AddExerciseSheet own={ownExercises} onAdd={addExercise} onClose={() => setShowAddExercise(false)} />}
       {showVoice && (
         <VoiceLogModal onAdd={addVoiceExercises} onClose={() => setShowVoice(false)} />
       )}

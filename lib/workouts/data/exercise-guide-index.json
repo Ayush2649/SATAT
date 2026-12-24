@@ -10,7 +10,8 @@
    "Flat Barbell Bench Press"
   ],
   "similar": [],
-  "video": "ukDEXCXJxdM"
+  "video": "ukDEXCXJxdM",
+  "muscle": "chest"
  },
  {
   "id": "incline-dumbbell-press",
@@ -23,7 +24,8 @@
    "Incline Dumbbell Bench Press"
   ],
   "similar": [],
-  "video": "8iPEnn-ltC8"
+  "video": "8iPEnn-ltC8",
+  "muscle": "chest"
  },
  {
   "id": "standing-military-press",
@@ -37,7 +39,8 @@
    "Shoulder Press"
   ],
   "similar": [],
-  "video": "8E4oWpi0RkA"
+  "video": "8E4oWpi0RkA",
+  "muscle": "shoulders"
  },
  {
   "id": "side-lateral-raise",
@@ -50,7 +53,8 @@
    "Side Raises"
   ],
   "similar": [],
-  "video": "3VcKaXpzqRo"
+  "video": "3VcKaXpzqRo",
+  "muscle": "shoulders"
  },
  {
   "id": "triceps-pushdown",
@@ -63,7 +67,8 @@
    "Cable Triceps Pushdown"
   ],
   "similar": [],
-  "video": "HIKzvHkibWc"
+  "video": "HIKzvHkibWc",
+  "muscle": "triceps"
  },
  {
   "id": "triceps-pushdown-rope-attachment",
@@ -75,7 +80,8 @@
    "Rope Tricep Pushdown"
   ],
   "similar": [],
-  "video": "ZzNuKaKwCJA"
+  "video": "ZzNuKaKwCJA",
+  "muscle": "triceps"
  },
  {
   "id": "cable-rope-overhead-triceps-extension",
@@ -88,7 +94,8 @@
    "Cable Overhead Tricep Extension"
   ],
   "similar": [],
-  "video": "mRozZKkGIfg"
+  "video": "mRozZKkGIfg",
+  "muscle": "triceps"
  },
  {
   "id": "barbell-deadlift",
@@ -99,7 +106,8 @@
    "Conventional Deadlift"
   ],
   "similar": [],
-  "video": "op9kVnSso6Q"
+  "video": "op9kVnSso6Q",
+  "muscle": "glutes"
  },
  {
   "id": "pullups",
@@ -112,7 +120,8 @@
    "Pull-up"
   ],
   "similar": [],
-  "video": "WXMKjV11lAk"
+  "video": "WXMKjV11lAk",
+  "muscle": "lats"
  },
  {
   "id": "chin-up",
@@ -124,7 +133,8 @@
    "Chinups"
   ],
   "similar": [],
-  "video": "fNZ8Ty7jSFA"
+  "video": "fNZ8Ty7jSFA",
+  "muscle": "lats"
  },
  {
   "id": "bent-over-barbell-row",
@@ -136,7 +146,8 @@
    "Barbell Bent Over Row"
   ],
   "similar": [],
-  "video": "FWJR5Ve8bnQ"
+  "video": "FWJR5Ve8bnQ",
+  "muscle": "middle back"
  },
  {
   "id": "wide-grip-lat-pulldown",
@@ -149,7 +160,8 @@
    "Wide Grip Lat Pulldown"
   ],
   "similar": [],
-  "video": "lueEJGjTuPQ"
+  "video": "lueEJGjTuPQ",
+  "muscle": "lats"
  },
  {
   "id": "face-pull",
@@ -160,7 +172,8 @@
    "Cable Face Pulls"
   ],
   "similar": [],
-  "video": "rep-qVOkqgk"
+  "video": "rep-qVOkqgk",
+  "muscle": "shoulders"
  },
  {
   "id": "dumbbell-bicep-curl",
@@ -173,7 +186,8 @@
    "Dumbbell Curls"
   ],
   "similar": [],
-  "video": "3OZ2MT_5r3Q"
+  "video": "3OZ2MT_5r3Q",
+  "muscle": "biceps"
  },
  {
   "id": "barbell-curl",
@@ -185,7 +199,8 @@
    "Barbell Biceps Curl"
   ],
   "similar": [],
-  "video": "dDI8ClxRS04"
+  "video": "dDI8ClxRS04",
+  "muscle": "biceps"
  },
  {
   "id": "standing-biceps-cable-curl",
@@ -197,7 +212,8 @@
    "Cable Biceps Curl"
   ],
   "similar": [],
-  "video": "OsQupgowb00"
+  "video": "OsQupgowb00",
+  "muscle": "biceps"
  },
  {
   "id": "hammer-curls",
@@ -208,7 +224,8 @@
    "Hammer Curl"
   ],
   "similar": [],
-  "video": "0IAM2YtviQY"
+  "video": "0IAM2YtviQY",
+  "muscle": "biceps"
  },
  {
   "id": "barbell-squat",
@@ -222,7 +239,8 @@
    "Barbell Back Squat"
   ],
   "similar": [],
-  "video": "ultWZbUMPL8"
+  "video": "ultWZbUMPL8",
+  "muscle": "quadriceps"
  },
  {
   "id": "front-barbell-squat",
@@ -234,7 +252,8 @@
    "Front Squats"
   ],
   "similar": [],
-  "video": "uYumuL_G_V0"
+  "video": "uYumuL_G_V0",
+  "muscle": "quadriceps"
  },
  {
   "id": "leg-press",
@@ -245,7 +264,8 @@
    "Leg Press Machine"
   ],
   "similar": [],
-  "video": "n1MQcwTN7YQ"
+  "video": "n1MQcwTN7YQ",
+  "muscle": "quadriceps"
  },
  {
   "id": "romanian-deadlift",
@@ -257,7 +277,8 @@
    "RDL"
   ],
   "similar": [],
-  "video": "e1pFg9Rz55k"
+  "video": "e1pFg9Rz55k",
+  "muscle": "hamstrings"
  },
  {
   "id": "stiff-legged-dumbbell-deadlift",
@@ -269,7 +290,8 @@
    "Stiff Leg Dumbbell Deadlift"
   ],
   "similar": [],
-  "video": "w9_PudlkeLI"
+  "video": "w9_PudlkeLI",
+  "muscle": "hamstrings"
  },
  {
   "id": "leg-extensions",
@@ -281,7 +303,8 @@
    "Leg Extension"
   ],
   "similar": [],
-  "video": "yR_LqZYSIgM"
+  "video": "yR_LqZYSIgM",
+  "muscle": "quadriceps"
  },
  {
   "id": "lying-leg-curls",
@@ -294,7 +317,8 @@
    "Leg Curls"
   ],
   "similar": [],
-  "video": "jxctD6fL_FQ"
+  "video": "jxctD6fL_FQ",
+  "muscle": "hamstrings"
  },
  {
   "id": "seated-leg-curl",
@@ -307,7 +331,8 @@
   ],
   "similar": [],
   "video": "xdbEG3xGLI8",
-  "videoShape": "short"
+  "videoShape": "short",
+  "muscle": "hamstrings"
  },
  {
   "id": "standing-calf-raises",
@@ -319,7 +344,8 @@
    "Calf Raise"
   ],
   "similar": [],
-  "video": "Km0QS46bTEA"
+  "video": "Km0QS46bTEA",
+  "muscle": "calves"
  },
  {
   "id": "seated-calf-raise",
@@ -330,7 +356,8 @@
    "Seated Calf Raises"
   ],
   "similar": [],
-  "video": "3ZRe_QpvRPg"
+  "video": "3ZRe_QpvRPg",
+  "muscle": "calves"
  },
  {
   "id": "dumbbell-bench-press",
@@ -342,7 +369,8 @@
    "DB Bench Press"
   ],
   "similar": [],
-  "video": "VmB1G1K7v94"
+  "video": "VmB1G1K7v94",
+  "muscle": "chest"
  },
  {
   "id": "dumbbell-floor-press",
@@ -353,7 +381,8 @@
    "Floor Press"
   ],
   "similar": [],
-  "video": "lNdi7VEf2Ew"
+  "video": "lNdi7VEf2Ew",
+  "muscle": "triceps"
  },
  {
   "id": "goblet-squat",
@@ -364,7 +393,8 @@
    "Goblet Squats"
   ],
   "similar": [],
-  "video": "JsC-uawL92w"
+  "video": "JsC-uawL92w",
+  "muscle": "quadriceps"
  },
  {
   "id": "dumbbell-lunges",
@@ -376,7 +406,8 @@
    "Lunge"
   ],
   "similar": [],
-  "video": "xu4ahA2VJuo"
+  "video": "xu4ahA2VJuo",
+  "muscle": "quadriceps"
  },
  {
   "id": "dumbbell-rear-lunge",
@@ -388,7 +419,8 @@
    "Dumbbell Reverse Lunge"
   ],
   "similar": [],
-  "video": "Q2k3kYbtOcI"
+  "video": "Q2k3kYbtOcI",
+  "muscle": "quadriceps"
  },
  {
   "id": "dumbbell-shoulder-press",
@@ -400,7 +432,8 @@
    "DB Shoulder Press"
   ],
   "similar": [],
-  "video": "qEwKCR5JCog"
+  "video": "qEwKCR5JCog",
+  "muscle": "shoulders"
  },
  {
   "id": "seated-dumbbell-press",
@@ -412,7 +445,8 @@
    "Seated Dumbbell Press"
   ],
   "similar": [],
-  "video": "lfb3ffbrd4Q"
+  "video": "lfb3ffbrd4Q",
+  "muscle": "shoulders"
  },
  {
   "id": "dumbbell-shrug",
@@ -423,7 +457,8 @@
    "Shrugs"
   ],
   "similar": [],
-  "video": "8lP_eJvClSA"
+  "video": "8lP_eJvClSA",
+  "muscle": "traps"
  },
  {
   "id": "one-arm-dumbbell-row",
@@ -436,7 +471,8 @@
    "Dumbbell Row"
   ],
   "similar": [],
-  "video": "PgpQ4-jHiq4"
+  "video": "PgpQ4-jHiq4",
+  "muscle": "middle back"
  },
  {
   "id": "dumbbell-incline-row",
@@ -448,7 +484,8 @@
    "Incline Dumbbell Row"
   ],
   "similar": [],
-  "video": "vmX58YYK3-8"
+  "video": "vmX58YYK3-8",
+  "muscle": "middle back"
  },
  {
   "id": "split-squat-with-dumbbells",
@@ -460,7 +497,8 @@
    "Bulgarian Split Squat"
   ],
   "similar": [],
-  "video": "Fmjj7wFJWRE"
+  "video": "Fmjj7wFJWRE",
+  "muscle": "quadriceps"
  },
  {
   "id": "seated-cable-rows",
@@ -472,7 +510,8 @@
    "Seated Row"
   ],
   "similar": [],
-  "video": "xQNrFHEMhI4"
+  "video": "xQNrFHEMhI4",
+  "muscle": "middle back"
  },
  {
   "id": "leverage-chest-press",
@@ -484,7 +523,8 @@
    "Chest Press"
   ],
   "similar": [],
-  "video": "xUm0BiZCWlQ"
+  "video": "xUm0BiZCWlQ",
+  "muscle": "chest"
  },
  {
   "id": "machine-shoulder-military-press",
@@ -494,7 +534,8 @@
    "Machine Shoulder Press",
    "Shoulder Press Machine"
   ],
-  "similar": []
+  "similar": [],
+  "muscle": "shoulders"
  },
  {
   "id": "barbell-ab-rollout-on-knees",
@@ -506,7 +547,8 @@
    "Ab Wheel"
   ],
   "similar": [],
-  "video": "mIYuVpQF3N8"
+  "video": "mIYuVpQF3N8",
+  "muscle": "abdominals"
  },
  {
   "id": "dips-triceps-version",
@@ -518,7 +560,8 @@
    "Dips"
   ],
   "similar": [],
-  "video": "WNMqN2O2MSs"
+  "video": "WNMqN2O2MSs",
+  "muscle": "triceps"
  },
  {
   "id": "bench-dips",
@@ -529,7 +572,8 @@
    "Bench Dip"
   ],
   "similar": [],
-  "video": "9y7IITH_lrQ"
+  "video": "9y7IITH_lrQ",
+  "muscle": "triceps"
  },
  {
   "id": "plank",
@@ -541,7 +585,8 @@
    "Front Plank"
   ],
   "similar": [],
-  "video": "pSHjTRCQxIw"
+  "video": "pSHjTRCQxIw",
+  "muscle": "abdominals"
  },
  {
   "id": "side-bridge",
@@ -552,7 +597,8 @@
    "Side Planks"
   ],
   "similar": [],
-  "video": "XeN4pEZZJNI"
+  "video": "XeN4pEZZJNI",
+  "muscle": "abdominals"
  },
  {
   "id": "dead-bug",
@@ -563,7 +609,8 @@
    "Dead Bugs"
   ],
   "similar": [],
-  "video": "GbSC02oU3To"
+  "video": "GbSC02oU3To",
+  "muscle": "abdominals"
  },
  {
   "id": "butt-lift-bridge",
@@ -576,7 +623,8 @@
    "Hip Bridge"
   ],
   "similar": [],
-  "video": "URhjZLFfKMs"
+  "video": "URhjZLFfKMs",
+  "muscle": "glutes"
  },
  {
   "id": "barbell-glute-bridge",
@@ -586,7 +634,8 @@
    "Barbell Glute Bridge"
   ],
   "similar": [],
-  "video": "ylpfCk3i-0Y"
+  "video": "ylpfCk3i-0Y",
+  "muscle": "glutes"
  },
  {
   "id": "superman",
@@ -598,7 +647,8 @@
    "Supermans"
   ],
   "similar": [],
-  "video": "z6PJMT2y8GQ"
+  "video": "z6PJMT2y8GQ",
+  "muscle": "lower back"
  },
  {
   "id": "incline-push-up",
@@ -610,7 +660,8 @@
    "Incline Push Up"
   ],
   "similar": [],
-  "video": "cfns5VDVVvk"
+  "video": "cfns5VDVVvk",
+  "muscle": "chest"
  },
  {
   "id": "pushups",
@@ -626,7 +677,8 @@
    "Knee Push-ups",
    "Knee Pushups"
   ],
-  "video": "IODxDxX7oi4"
+  "video": "IODxDxX7oi4",
+  "muscle": "chest"
  },
  {
   "id": "dumbbell-step-ups",
@@ -638,7 +690,8 @@
    "Dumbbell Step-ups"
   ],
   "similar": [],
-  "video": "7AtIjR-QqVA"
+  "video": "7AtIjR-QqVA",
+  "muscle": "quadriceps"
  },
  {
   "id": "bodyweight-squat",
@@ -653,7 +706,8 @@
    "Bodyweight Box Squats",
    "Box Squats"
   ],
-  "video": "l83R5PblSMA"
+  "video": "l83R5PblSMA",
+  "muscle": "quadriceps"
  },
  {
   "id": "inverted-row",
@@ -668,7 +722,8 @@
    "Doorframe Rows",
    "Towel Doorway Rows"
   ],
-  "video": "0AsxBmXeOIo"
+  "video": "0AsxBmXeOIo",
+  "muscle": "middle back"
  },
  {
   "id": "hanging-leg-raise",
@@ -682,7 +737,8 @@
    "Hanging Knee Raises",
    "Hanging Knee Raise"
   ],
-  "video": "Nw0LOKe3_l8"
+  "video": "Nw0LOKe3_l8",
+  "muscle": "abdominals"
  },
  {
   "id": "barbell-incline-bench-press-medium-grip",
@@ -694,7 +750,8 @@
    "Barbell Incline Bench Press"
   ],
   "similar": [],
-  "video": "SrqOu55lrYU"
+  "video": "SrqOu55lrYU",
+  "muscle": "chest"
  },
  {
   "id": "decline-barbell-bench-press",
@@ -705,7 +762,8 @@
    "Decline Barbell Bench Press"
   ],
   "similar": [],
-  "video": "LfyQBUKR8SE"
+  "video": "LfyQBUKR8SE",
+  "muscle": "chest"
  },
  {
   "id": "close-grip-barbell-bench-press",
@@ -716,7 +774,8 @@
    "Close-Grip Bench Press"
   ],
   "similar": [],
-  "video": "nEF0bv2FW94"
+  "video": "nEF0bv2FW94",
+  "muscle": "triceps"
  },
  {
   "id": "dumbbell-flyes",
@@ -729,7 +788,8 @@
    "Chest Flyes"
   ],
   "similar": [],
-  "video": "eozdVDA78K0"
+  "video": "eozdVDA78K0",
+  "muscle": "chest"
  },
  {
   "id": "cable-crossover",
@@ -742,7 +802,8 @@
    "Cable Chest Fly"
   ],
   "similar": [],
-  "video": "taI4XduLpTk"
+  "video": "taI4XduLpTk",
+  "muscle": "chest"
  },
  {
   "id": "butterfly",
@@ -755,7 +816,8 @@
    "Butterfly"
   ],
   "similar": [],
-  "video": "Z51M2ITG9aE"
+  "video": "Z51M2ITG9aE",
+  "muscle": "chest"
  },
  {
   "id": "lying-triceps-press",
@@ -768,7 +830,8 @@
    "Lying Triceps Press"
   ],
   "similar": [],
-  "video": "RavQHfFxbdA"
+  "video": "RavQHfFxbdA",
+  "muscle": "triceps"
  },
  {
   "id": "preacher-curl",
@@ -780,7 +843,8 @@
    "Barbell Preacher Curl"
   ],
   "similar": [],
-  "video": "RgN216Cumtw"
+  "video": "RgN216Cumtw",
+  "muscle": "biceps"
  },
  {
   "id": "concentration-curls",
@@ -792,7 +856,8 @@
   ],
   "similar": [],
   "video": "jDuVWULf_cM",
-  "videoShape": "short"
+  "videoShape": "short",
+  "muscle": "biceps"
  },
  {
   "id": "hack-squat",
@@ -803,7 +868,8 @@
    "Hack Squats"
   ],
   "similar": [],
-  "video": "rYgNArpwE7E"
+  "video": "rYgNArpwE7E",
+  "muscle": "quadriceps"
  },
  {
   "id": "barbell-hip-thrust",
@@ -815,7 +881,8 @@
    "Barbell Hip Thrust"
   ],
   "similar": [],
-  "video": "SEdqd1n0cvg"
+  "video": "SEdqd1n0cvg",
+  "muscle": "glutes"
  },
  {
   "id": "good-morning",
@@ -826,7 +893,8 @@
    "Good Mornings"
   ],
   "similar": [],
-  "video": "0Syp9iyINZ4"
+  "video": "0Syp9iyINZ4",
+  "muscle": "hamstrings"
  },
  {
   "id": "arnold-dumbbell-press",
@@ -837,7 +905,8 @@
    "Arnold Dumbbell Press"
   ],
   "similar": [],
-  "video": "6Z15_WdXmVw"
+  "video": "6Z15_WdXmVw",
+  "muscle": "shoulders"
  },
  {
   "id": "front-dumbbell-raise",
@@ -849,7 +918,8 @@
    "Dumbbell Front Raise"
   ],
   "similar": [],
-  "video": "zQVhLKnXR6M"
+  "video": "zQVhLKnXR6M",
+  "muscle": "shoulders"
  },
  {
   "id": "reverse-flyes",
@@ -862,7 +932,8 @@
    "Rear Delt Flyes"
   ],
   "similar": [],
-  "video": "v0rJuhEa59c"
+  "video": "v0rJuhEa59c",
+  "muscle": "shoulders"
  },
  {
   "id": "upright-barbell-row",
@@ -874,7 +945,8 @@
    "Barbell Upright Row"
   ],
   "similar": [],
-  "video": "amCU-ziHITM"
+  "video": "amCU-ziHITM",
+  "muscle": "shoulders"
  },
  {
   "id": "barbell-shrug",
@@ -885,7 +957,8 @@
    "Barbell Shrug"
   ],
   "similar": [],
-  "video": "9xGqgGFAtiM"
+  "video": "9xGqgGFAtiM",
+  "muscle": "traps"
  },
  {
   "id": "t-bar-row-with-handle",
@@ -896,7 +969,8 @@
    "T Bar Row"
   ],
   "similar": [],
-  "video": "KDEl3AmZbVE"
+  "video": "KDEl3AmZbVE",
+  "muscle": "middle back"
  },
  {
   "id": "crunches",
@@ -907,7 +981,8 @@
    "Crunch"
   ],
   "similar": [],
-  "video": "YdZakh0Pkwc"
+  "video": "YdZakh0Pkwc",
+  "muscle": "abdominals"
  },
  {
   "id": "cable-crunch",
@@ -918,7 +993,8 @@
    "Cable Crunches"
   ],
   "similar": [],
-  "video": "3qjoXDTuyOE"
+  "video": "3qjoXDTuyOE",
+  "muscle": "abdominals"
  },
  {
   "id": "russian-twist",
@@ -929,7 +1005,8 @@
    "Russian Twists"
   ],
   "similar": [],
-  "video": "wkD8rjkodUI"
+  "video": "wkD8rjkodUI",
+  "muscle": "abdominals"
  },
  {
   "id": "mountain-climbers",
@@ -939,7 +1016,8 @@
    "Mountain Climbers",
    "Mountain Climber"
   ],
-  "similar": []
+  "similar": [],
+  "muscle": "quadriceps"
  },
  {
   "id": "sit-up",
@@ -951,7 +1029,8 @@
    "Situps"
   ],
   "similar": [],
-  "video": "UMaZGY6CbC4"
+  "video": "UMaZGY6CbC4",
+  "muscle": "abdominals"
  },
  {
   "id": "hyperextensions-back-extensions",
@@ -963,7 +1042,8 @@
    "Back Extension"
   ],
   "similar": [],
-  "video": "qtjJUWCnDyE"
+  "video": "qtjJUWCnDyE",
+  "muscle": "lower back"
  },
  {
   "id": "sumo-deadlift",
@@ -973,7 +1053,8 @@
    "Sumo Deadlift"
   ],
   "similar": [],
-  "video": "JbY72Him34Q"
+  "video": "JbY72Him34Q",
+  "muscle": "hamstrings"
  },
  {
   "id": "farmer-s-walk",
@@ -986,7 +1067,8 @@
    "Farmers Carry"
   ],
   "similar": [],
-  "video": "8OtwXwrJizk"
+  "video": "8OtwXwrJizk",
+  "muscle": "forearms"
  },
  {
   "id": "one-arm-kettlebell-swings",
@@ -998,7 +1080,8 @@
    "KB Swings"
   ],
   "similar": [],
-  "video": "1cVT3ee9mgU"
+  "video": "1cVT3ee9mgU",
+  "muscle": "hamstrings"
  },
  {
   "id": "thigh-abductor",
@@ -1010,7 +1093,8 @@
    "Abductor Machine"
   ],
   "similar": [],
-  "video": "-rDiQXjeXO0"
+  "video": "-rDiQXjeXO0",
+  "muscle": "abductors"
  },
  {
   "id": "thigh-adductor",
@@ -1022,7 +1106,8 @@
    "Adductor Machine"
   ],
   "similar": [],
-  "video": "CjAVezAggkI"
+  "video": "CjAVezAggkI",
+  "muscle": "adductors"
  },
  {
   "id": "glute-kickback",
@@ -1034,7 +1119,8 @@
    "Cable Kickback"
   ],
   "similar": [],
-  "video": "BNDw4ciQoQI"
+  "video": "BNDw4ciQoQI",
+  "muscle": "glutes"
  },
  {
   "id": "bodyweight-walking-lunge",
@@ -1045,7 +1131,8 @@
    "Walking Lunge"
   ],
   "similar": [],
-  "video": "8JAcEjWbNK0"
+  "video": "8JAcEjWbNK0",
+  "muscle": "quadriceps"
  },
  {
   "id": "smith-machine-squat",
@@ -1056,7 +1143,8 @@
    "Smith Squat"
   ],
   "similar": [],
-  "video": "AHnX-aimA4E"
+  "video": "AHnX-aimA4E",
+  "muscle": "quadriceps"
  },
  {
   "id": "seated-cable-shoulder-press",
@@ -1065,7 +1153,8 @@
    "Seated Cable Shoulder Press",
    "Cable Shoulder Press"
   ],
-  "similar": []
+  "similar": [],
+  "muscle": "shoulders"
  },
  {
   "id": "cable-seated-lateral-raise",
@@ -1076,7 +1165,8 @@
    "Cable Lateral Raises"
   ],
   "similar": [],
-  "video": "LCe5bOU5wnM"
+  "video": "LCe5bOU5wnM",
+  "muscle": "shoulders"
  },
  {
   "id": "tricep-dumbbell-kickback",
@@ -1088,7 +1178,8 @@
    "Dumbbell Kickback"
   ],
   "similar": [],
-  "video": "m_UlDFNX4mk"
+  "video": "m_UlDFNX4mk",
+  "muscle": "triceps"
  },
  {
   "id": "incline-hammer-curls",
@@ -1098,7 +1189,8 @@
    "Incline Hammer Curls"
   ],
   "similar": [],
-  "video": "Gk9VteqF5v0"
+  "video": "Gk9VteqF5v0",
+  "muscle": "biceps"
  },
  {
   "id": "alternate-incline-dumbbell-curl",
@@ -1109,7 +1201,8 @@
    "Incline Curls"
   ],
   "similar": [],
-  "video": "aTYlqC_JacQ"
+  "video": "aTYlqC_JacQ",
+  "muscle": "biceps"
  },
  {
   "id": "flat-bench-lying-leg-raise",
@@ -1121,7 +1214,8 @@
    "Leg Raise"
   ],
   "similar": [],
-  "video": "JB2oyawG9KI"
+  "video": "JB2oyawG9KI",
+  "muscle": "abdominals"
  },
  {
   "id": "front-box-jump",
@@ -1132,7 +1226,8 @@
    "Box Jumps"
   ],
   "similar": [],
-  "video": "Oj4dfFZbA54"
+  "video": "Oj4dfFZbA54",
+  "muscle": "hamstrings"
  },
  {
   "id": "close-grip-front-lat-pulldown",
@@ -1143,7 +1238,8 @@
    "Close-Grip Lat Pulldown"
   ],
   "similar": [],
-  "video": "ecRF8ERf2q4"
+  "video": "ecRF8ERf2q4",
+  "muscle": "lats"
  },
  {
   "id": "straight-arm-pulldown",
@@ -1154,7 +1250,8 @@
    "Straight-Arm Pulldown"
   ],
   "similar": [],
-  "video": "wcVDItawocI"
+  "video": "wcVDItawocI",
+  "muscle": "lats"
  },
  {
   "id": "pike-push-up",
@@ -1177,7 +1274,8 @@
    "license": "CC BY-SA 4.0",
    "licenseHref": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
-  "video": "DgVyKVW9sW4"
+  "video": "DgVyKVW9sW4",
+  "muscle": "shoulders"
  },
  {
   "id": "bird-dog",
@@ -1195,7 +1293,8 @@
    "license": "CC BY-SA 4.0",
    "licenseHref": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
-  "video": "xEDnlOxeJH4"
+  "video": "xEDnlOxeJH4",
+  "muscle": "lower back"
  },
  {
   "id": "wall-sit",
@@ -1208,6 +1307,7 @@
   ],
   "similar": [],
   "photos": 0,
-  "video": "aKBxiKs9n8A"
+  "video": "aKBxiKs9n8A",
+  "muscle": "quadriceps"
  }
 ]

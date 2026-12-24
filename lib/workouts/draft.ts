@@ -21,6 +21,11 @@ export interface WorkoutDraft {
   durationSet?: boolean;
   /** The saved session being edited, if any; saving updates that record only. */
   editingSessionId?: string | null;
+  /** Workout clock: when it started and when the last set was ticked. */
+  startedAt?: number | null;
+  lastTickAt?: number | null;
+  /** When the rest in progress ends. */
+  restEndsAt?: number | null;
 }
 
 export const WORKOUT_DRAFT_MAX_AGE_MS = 18 * 60 * 60 * 1000;
@@ -49,6 +54,7 @@ export function parseWorkoutDraft(
   if (!d || d.v !== 1 || d.userId !== ctx.userId || d.day !== ctx.today) return null;
   if (typeof d.savedAt !== "number" || ctx.now - d.savedAt > WORKOUT_DRAFT_MAX_AGE_MS) return null;
   if (!Array.isArray(d.exercises) || !Array.isArray(d.cardioLogs ?? [])) return null;
+  const past = (v: unknown) => (typeof v === "number" && v > 0 && v <= ctx.now ? v : null);
   const draft: WorkoutDraft = {
     v: 1,
     userId: d.userId,
@@ -66,6 +72,9 @@ export function parseWorkoutDraft(
     durationSet: Boolean(d.durationSet),
     editingSessionId:
       typeof d.editingSessionId === "string" && d.editingSessionId ? d.editingSessionId : null,
+    startedAt: past(d.startedAt),
+    lastTickAt: past(d.lastTickAt),
+    restEndsAt: typeof d.restEndsAt === "number" && d.restEndsAt > ctx.now ? d.restEndsAt : null,
   };
   return hasDraftContent(draft) ? draft : null;
 }

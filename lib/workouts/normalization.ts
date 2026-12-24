@@ -1,7 +1,7 @@
 import type { WorkoutTemplate, ExerciseLog, SetLog, TemplateExercise } from "@/types";
 import { generateId } from "@/lib/utils";
 import { exerciseKey, previousSetFor } from "@/lib/workouts/history";
-import { DEFAULT_HOLD_SECONDS, isTimedExercise, setSeconds } from "@/lib/workouts/sets";
+import { DEFAULT_HOLD_SECONDS, hasWork, isTimedExercise, setSeconds } from "@/lib/workouts/sets";
 
 /**
  * Normalizes a WorkoutTemplate into canonical ExerciseLog[] for an active workout logger session.
@@ -28,19 +28,22 @@ export function normalizeTemplateToExercises(
       id: idGenerator(),
       name: te.name,
       sets: Array.from({ length: te.defaultSets }, (_, setIndex) => {
+        // The numbers done last time, set by set; the plan's own only without history.
+        const previous = previousSetFor(lastSets, setIndex);
+        const lastDone = previous && hasWork(previous) ? previous : undefined;
+        const seconds = holdSeconds ? (lastDone && setSeconds(lastDone)) || holdSeconds : 0;
         const set: SetLog = {
           id: idGenerator(),
-          reps: holdSeconds || te.defaultReps,
+          reps: seconds || (lastDone && lastDone.reps > 0 ? lastDone.reps : te.defaultReps),
           unit: te.defaultUnit,
           completed: false,
-          ...(holdSeconds ? { durationSeconds: holdSeconds } : {}),
+          ...(seconds ? { durationSeconds: seconds } : {}),
         };
 
         // For bodyweight exercises, weight is not applicable and must NEVER be set to undefined.
         // For weighted movements (kg/lbs): last logged weight, else the user's own
         // template weight, else 0 (shown as an empty field).
         if (te.defaultUnit !== "bodyweight") {
-          const previous = previousSetFor(lastSets, setIndex);
           if (previous && previous.unit !== "bodyweight" && (previous.weight ?? 0) > 0) {
             set.weight = previous.weight;
           } else {
