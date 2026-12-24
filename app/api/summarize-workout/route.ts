@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { aiLimitGuard } from "@/lib/ai/usageLimit";
+import { AI_FAILED, readAiRequest } from "@/lib/ai/safeRequest";
+import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { callText } from "@/lib/ai/groq";
@@ -13,13 +15,31 @@ const CARDIO_MET: Record<string, number> = {
 
 export const maxDuration = 30;
 
+const num = z.coerce.number();
+/** Room for a far longer session than anyone logs; only the fields the review uses are read. */
+const Body = z.object({
+  exercises: z.array(z.object({
+    name: z.string().max(200),
+    sets: z.array(z.object({ reps: num.nullish(), weight: num.nullish(), unit: z.string().max(20).nullish() })).max(100),
+  })).max(60).nullish(),
+  cardioLogs: z.array(z.object({
+    activity: z.string().max(60), durationMinutes: num, distanceKm: num.nullish(),
+  }).passthrough()).max(30).nullish(),
+  durationMinutes: num.nullish(),
+  bodyWeightKg: num.nullish(),
+  progress: z.unknown(),
+});
+
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const read = await readAiRequest(req, Body, 150_000);
+  if (read.response) return read.response;
   const limited = await aiLimitGuard(session, "summary");
   if (limited) return limited;
 
-  const { exercises, cardioLogs, durationMinutes, bodyWeightKg, progress } = await req.json();
+  const { exercises, cardioLogs, bodyWeightKg, progress } = read.data;
+  const durationMinutes = read.data.durationMinutes ?? 0;
 
   // The comparison with last time, worked out from the user's own log (lib/workouts/progress).
   const progressLines: string[] = (Array.isArray(progress) ? progress : [])
@@ -107,7 +127,7 @@ Keep it specific and under 300 words.`;
     return NextResponse.json({ summary, caloriesBurned, cardioWithCalories });
   } catch (err: any) {
     console.error("[summarize-workout] AI error:", err?.code, err?.message);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: AI_FAILED }, { status: 500 });
   }
 }
 

@@ -1,6 +1,7 @@
 import { includesIngredient } from "@/lib/nutrition/hints";
 import { aiLimitGuard } from "@/lib/ai/usageLimit";
 import { checkMealImage } from "@/lib/ai/uploadLimits";
+import { AI_FAILED } from "@/lib/ai/safeRequest";
 import { buildScanInventory } from "@/lib/nutrition/scan-review";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -118,10 +119,9 @@ function mergeCandidates(
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const limited = await aiLimitGuard(session, "scan");
-  if (limited) return limited;
 
-  const body = await req.json();
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "We couldn't read that photo. Please try again." }, { status: 400 });
   const { imageBase64, mimeType, hint } = body as {
     imageBase64: string;
     mimeType: string;
@@ -130,6 +130,9 @@ export async function POST(req: NextRequest) {
 
   const uploadProblem = checkMealImage({ imageBase64, mimeType, hint });
   if (uploadProblem) return NextResponse.json({ error: uploadProblem.error }, { status: uploadProblem.status });
+
+  const limited = await aiLimitGuard(session, "scan");
+  if (limited) return limited;
 
   const userId = (session?.user as any)?.id || session?.user?.email || "anonymous";
 
@@ -491,7 +494,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(
-      { error: err?.message || "Failed to analyze meal image" },
+      { error: AI_FAILED },
       { status: 500 }
     );
   }

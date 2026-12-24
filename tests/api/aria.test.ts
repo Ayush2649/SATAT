@@ -296,7 +296,9 @@ describe("/api/aria Route Authentication & Integration", () => {
       expect(res.status).toBe(500);
 
       const body = await res.json();
-      expect(body.error).toBe("AI Provider Down");
+      // The person sees a plain message; the provider's own error stays in the log.
+      expect(body.error).toMatch(/^Something went wrong on our side/);
+      expect(JSON.stringify(body)).not.toContain("AI Provider Down");
     });
   });
   describe("Weekly Consistency & Momentum Assessment (Priority 3 & 4)", () => {

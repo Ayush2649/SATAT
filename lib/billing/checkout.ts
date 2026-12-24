@@ -29,6 +29,8 @@ function loadCheckout(): Promise<void> {
 
 export type BuyResult =
   | { outcome: "paid"; status: ProStatus }
+  /** Paid, but Razorpay hasn't collected the money yet: Pro follows by itself. */
+  | { outcome: "pending" }
   | { outcome: "closed" }
   | { outcome: "error"; message: string };
 
@@ -70,6 +72,7 @@ export async function buyPass(passId: PassId): Promise<BuyResult> {
         try {
           const res = await fetch("/api/billing/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(r) });
           if (!res.ok) return finish({ outcome: "error", message: await messageFrom(res, "Your payment went through, but we couldn't switch Pro on yet. It will switch on within a few minutes.") });
+          if (res.status === 202) return finish({ outcome: "pending" });
           finish({ outcome: "paid", status: (await res.json()) as ProStatus });
         } catch {
           finish({ outcome: "error", message: "Your payment went through, but we couldn't switch Pro on yet. It will switch on within a few minutes." });

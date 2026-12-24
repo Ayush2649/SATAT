@@ -141,7 +141,7 @@ export async function POST(req: NextRequest) {
   } catch (err: any) {
     console.error("[voice-meal] error:", err?.code, err?.message);
     return NextResponse.json(
-      { error: err.message ?? "Failed to process audio", transcript },
+      { error: "We couldn't turn that recording into a meal. Please try again, saying what you ate and how much.", transcript },
       { status: 500 },
     );
   }

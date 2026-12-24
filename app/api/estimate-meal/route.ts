@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { aiLimitGuard } from "@/lib/ai/usageLimit";
+import { AI_FAILED, MAX_DISH_CHARS, readAiRequest } from "@/lib/ai/safeRequest";
+import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { estimateMealMacros } from "@/lib/ai/nutrition-calculator";
@@ -8,11 +10,15 @@ import { resolveMultiItemFoodAnchors, findFoodAnchor, enforceAtwaterMath } from 
 
 export const maxDuration = 30;
 
+const Body = z.object({ dishName: z.string().max(MAX_DISH_CHARS).nullish() });
+
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { dishName } = await req.json();
+  const read = await readAiRequest(req, Body, 10_000);
+  if (read.response) return read.response;
+  const { dishName } = read.data;
   if (!dishName?.trim()) return NextResponse.json({ error: "No dish name" }, { status: 400 });
 
   try {
@@ -105,6 +111,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     console.error("[estimate-meal] AI error:", err?.code, err?.message);
-    return NextResponse.json({ error: err.message || "Failed to estimate meal" }, { status: 500 });
+    return NextResponse.json({ error: AI_FAILED }, { status: 500 });
   }
 }

@@ -1,7 +1,7 @@
 /** Billing in Firestore and at Razorpay. Server only. */
 import { adminDb } from "@/lib/firebaseAdmin";
 import {
-  grantPass, isProAt, proStatus, startTrial,
+  grantPass, isProAt, paymentState, proStatus, refundPass, startTrial,
   type BillingRecord, type PaymentRecord,
 } from "@/lib/billing/core";
 import { PASSES, type PassId, type ProStatus } from "@/lib/billing/passes";
@@ -15,6 +15,8 @@ export function razorpayConfig(env: Record<string, string | undefined> = process
   if (!keyId || !keySecret) return null;
   return { keyId, keySecret, webhookSecret: env.RAZORPAY_WEBHOOK_SECRET?.trim() || null };
 }
+
+const basicAuth = (cfg: RazorpayConfig) => `Basic ${Buffer.from(`${cfg.keyId}:${cfg.keySecret}`).toString("base64")}`;
 
 const billingRef = (userId: string) => adminDb.collection("billing").doc(userId);
 const paymentRef = (orderId: string) => adminDb.collection("payments").doc(orderId);
@@ -43,10 +45,7 @@ export async function createOrder(cfg: RazorpayConfig, userId: string, passId: P
   const pass = PASSES[passId];
   const res = await fetch("https://api.razorpay.com/v1/orders", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Basic ${Buffer.from(`${cfg.keyId}:${cfg.keySecret}`).toString("base64")}`,
-    },
+    headers: { "Content-Type": "application/json", Authorization: basicAuth(cfg) },
     body: JSON.stringify({ amount: pass.amountPaise, currency: "INR", receipt: `satat_${now.toString(36)}`, notes: { pass: passId } }),
     signal: AbortSignal.timeout(10_000),
   });
@@ -61,6 +60,20 @@ export async function createOrder(cfg: RazorpayConfig, userId: string, passId: P
 export async function getPayment(orderId: string): Promise<PaymentRecord | undefined> {
   const snap = await paymentRef(orderId).get();
   return snap.exists ? (snap.data() as PaymentRecord) : undefined;
+}
+
+/** Asks Razorpay whether the money was really collected. Any trouble reaching them counts as "pending". */
+export async function askPaymentState(cfg: RazorpayConfig, expected: { orderId: string; paymentId: string; amountPaise: number }): Promise<"captured" | "pending" | "refused"> {
+  try {
+    const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(expected.paymentId)}`, {
+      headers: { Authorization: basicAuth(cfg) }, cache: "no-store", signal: AbortSignal.timeout(4_000),
+    });
+    if (!res.ok) throw new Error(`razorpay payment ${res.status}`);
+    return paymentState(await res.json(), expected);
+  } catch (err) {
+    console.error("[billing] couldn't check a payment:", (err as Error)?.message);
+    return "pending";
+  }
 }
 
 export type MarkPaidResult = { result: "granted" | "already"; status: ProStatus } | { result: "unknown" };
@@ -80,6 +93,24 @@ export async function markPaid(orderId: string, paymentId: string, via: "checkou
     tx.set(pRef, granted.payment);
     tx.set(bRef, granted.billing);
     return { result: "granted" as const, status: proStatus(granted.billing, now) };
+  });
+}
+
+/** Takes Pro back after a full refund, exactly once, however many times Razorpay reports it. */
+export async function markRefunded(orderId: string, paymentId: string, now = Date.now()): Promise<"removed" | "noted" | "already" | "unknown"> {
+  return adminDb.runTransaction(async tx => {
+    const pRef = paymentRef(orderId);
+    const pSnap = await tx.get(pRef);
+    if (!pSnap.exists) return "unknown" as const;
+    const payment = pSnap.data() as PaymentRecord;
+    const bRef = billingRef(payment.userId);
+    const bSnap = await tx.get(bRef);
+    const next = refundPass(bSnap.exists ? (bSnap.data() as BillingRecord) : undefined, payment, paymentId, now);
+    if (!next) return "already" as const;
+    tx.set(pRef, next.payment);
+    if (!next.billing || !bSnap.exists) return "noted" as const;
+    tx.set(bRef, next.billing);
+    return "removed" as const;
   });
 }
 
