@@ -10,13 +10,14 @@ export function exerciseKey(name: string): string {
  * The sets the user actually logged the last time they did each exercise.
  * Sessions may arrive in any order; the newest date (then createdAt) wins.
  * Only real history counts: in-progress sessions and empty sets are ignored.
+ * With `before`, only workouts from earlier days count.
  */
 export function buildLastSetsByExercise(
   sessions: WorkoutSession[],
-  excludeDate?: string,
+  before?: string,
 ): Map<string, SetLog[]> {
   const sorted = [...sessions]
-    .filter((s) => s && s.status !== "in-progress" && (!excludeDate || s.date !== excludeDate))
+    .filter((s) => s && s.status !== "in-progress" && (!before || (s.date || "") < before))
     .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0));
 
   const last = new Map<string, SetLog[]>();

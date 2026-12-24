@@ -60,15 +60,13 @@ import {
 } from "@/lib/workouts/normalization";
 import { parseWorkoutDraft, workoutDraftKey, hasDraftContent, type WorkoutDraft } from "@/lib/workouts/draft";
 import { buildLastSetsByExercise, exerciseKey } from "@/lib/workouts/history";
-import { DEFAULT_HOLD_SECONDS, formatSet, hasWork, isTimedExercise, setSeconds, toSavedExercises, topSetOf, workSignature } from "@/lib/workouts/sets";
+import { formatSet, hasWork, isTimedExercise, toSavedExercises, topSetOf, workSignature } from "@/lib/workouts/sets";
 import { nextAssignedTemplate } from "@/lib/workouts/nextWorkout";
 import { reviewPreview } from "@/lib/workouts/review";
 import {
   inferWorkoutSplitMeta,
   extractOrComputeWorkoutCalories,
   parseCoachReport,
-  getTemplateCoverPhoto,
-  getExerciseTargetMuscle,
 } from "@/lib/workouts/workoutMeta";
 import {
   clampDuration,
@@ -99,10 +97,14 @@ import { useToast } from "@/components/ui/Toast";
 import Sheet from "@/components/ui/Sheet";
 import ExerciseCard from "@/components/workout/ExerciseCard";
 import WorkoutBar, { type Rest } from "@/components/workout/WorkoutBar";
+import FinishMoment from "@/components/workout/FinishMoment";
+import TemplateCard from "@/components/workout/TemplateCard";
+import { finishSummary, type FinishSummary } from "@/lib/workouts/finish";
+import { editedWorkout, newestFirst, starterChoices } from "@/lib/workouts/savedWorkouts";
 import AddExerciseSheet from "@/components/workout/AddExerciseSheet";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { activeSet, workoutProgress } from "@/lib/workouts/activeWorkout";
-import { buildExercise } from "@/lib/workouts/exerciseSearch";
+import { buildExercise, mainMuscle, renameExercise } from "@/lib/workouts/exerciseSearch";
 import { normalizeExerciseName } from "@/lib/workouts/exerciseGuides";
 import { closeRestSound, readyRestSound } from "@/lib/workouts/restAlert";
 import { DEFAULT_REST_SECONDS, REST_CHOICES, finishedMinutes, parseRestSeconds, startAfterFirstTick } from "@/lib/workouts/timers";
@@ -341,14 +343,17 @@ export default function WorkoutPage() {
   const [templateName, setTemplateName] = useState("");
   const [savingTemplate, setSavingTemplate] = useState(false);
 
-  // Expanded templates in view 2
-  const [expandedTemplateIds, setExpandedTemplateIds] = useState<Record<string, boolean>>({});
-
   // History filter
   const [historyFilter, setHistoryFilter] = useState<
-    "All Sessions" | "Upper Body" | "Lower Body" | "Push / Pull" | "Cardio"
-  >("All Sessions");
+    "All" | "Upper Body" | "Lower Body" | "Push / Pull" | "Cardio"
+  >("All");
   const [expandedHistoryIds, setExpandedHistoryIds] = useState<Record<string, boolean>>({});
+  // The workout to bring into view when History opens.
+  const [shownSessionId, setShownSessionId] = useState<string | null>(null);
+  // The exercise whose name is being edited.
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  // The screen shown once, right after today's workout is saved.
+  const [finished, setFinished] = useState<FinishSummary | null>(null);
 
   // Analysis expand toggle in Session Intelligence
   // The review is shown in full; it can be folded away.
@@ -424,7 +429,7 @@ export default function WorkoutPage() {
       .then((sessions) => {
         if (isCancelled) return;
         setLoadErrors((prev) => ({ ...prev, sessions: false }));
-        setPastSessions(sessions);
+        setPastSessions(newestFirst(sessions));
         const todaySess = sessions.find((s) => s.date === todayString());
         // A retry must not replace sets the user has typed meanwhile.
         if (todaySess && canApplyRefreshToLogger({ hasUnsavedWork: hasUnsavedWorkRef.current })) {
@@ -578,8 +583,10 @@ export default function WorkoutPage() {
   const usingFallbackWeight = latestBodyWeight == null;
   const showingTodaySummary = !!todaySession && todaySession.status !== "in-progress" && !isEditingSession;
   hasUnsavedWorkRef.current = !showingTodaySummary && hasDraftContent({ exercises, cardioLogs });
-  // What the user really lifted last time, per exercise (today excluded).
-  const lastSetsByExercise = useMemo(() => buildLastSetsByExercise(pastSessions, todayString()), [pastSessions]);
+  // A saved workout opened from History. Leaving it goes back there.
+  const editingPast = Boolean(editingSessionId) && editingSessionId !== todaySession?.id;
+  // What the user really lifted last time, per exercise: on days before the one being logged.
+  const lastSetsByExercise = useMemo(() => buildLastSetsByExercise(pastSessions, date), [pastSessions, date]);
 
   // Keep the open logger on this device while it has unsaved work.
   useEffect(() => {
@@ -648,7 +655,16 @@ export default function WorkoutPage() {
   };
   const restartClock = () => {
     resetClock();
-    if (date === todayString()) setStartedAt(Date.now());
+    if (editingPast || date === todayString()) setStartedAt(Date.now());
+  };
+  /** Starting a workout while an old one is open for editing: the old one stays as it was. */
+  const leavePastWorkout = () => {
+    if (!editingPast) return;
+    setEditingSessionId(null);
+    setDateRaw(todayString());
+    setCardioLogs([]);
+    setDuration(DEFAULT_DURATION);
+    setDurationSet(false);
   };
   const minutesSoFar = (sets?: number) =>
     live && !durationSet ? finishedMinutes({ startedAt, lastTickAt, now: Date.now(), sets }) : null;
@@ -682,6 +698,7 @@ export default function WorkoutPage() {
 
   // The workout to do next: the one after the last plan workout finished.
   const hasAssignedPlan = assignedTemplates.length > 0;
+  const starters = starterChoices(assignedTemplates, starterLibrary);
   const primarySession = useMemo(() => {
     const plan = assignedTemplates.length > 0 ? assignedTemplates : WORKOUT_PRESETS;
     const next = nextAssignedTemplate(plan, pastSessions) ?? plan[0];
@@ -703,8 +720,8 @@ export default function WorkoutPage() {
 
   // With no plan assigned, a starter workout is only a suggestion.
   const splitBadge = hasAssignedPlan
-    ? `ASSIGNED SPLIT${assignedRoutine?.daysPerWeek ? ` · ${assignedRoutine.daysPerWeek} DAYS / WK` : ""}`
-    : "SUGGESTED SPLIT";
+    ? `YOUR PLAN${assignedRoutine?.daysPerWeek ? `, ${plural(assignedRoutine.daysPerWeek, "DAY", "DAYS")} A WEEK` : ""}`
+    : "SUGGESTED";
 
   // Active form telemetry calculations
   const totalSets = exercises.reduce((acc, ex) => acc + ex.sets.length, 0);
@@ -775,6 +792,15 @@ export default function WorkoutPage() {
     return () => { clearTimeout(show); clearTimeout(clear); };
   }, [justAddedId]);
 
+  const saveExerciseName = (typed: string) => {
+    if (!renaming) return;
+    const same = normalizeExerciseName(typed) === normalizeExerciseName(renaming.name);
+    // Another exercise takes the spelling used before; a fix to this one is kept as typed.
+    const name = same ? typed : ownExercises.find((n) => normalizeExerciseName(n) === normalizeExerciseName(typed)) ?? typed;
+    setExercises((prev) => prev.map((ex) => (ex.id === renaming.id ? renameExercise(ex, name) : ex)));
+    setRenaming(null);
+  };
+
   const removeExercise = (id: string) => {
     const index = exercises.findIndex((e) => e.id === id);
     if (index < 0) return;
@@ -822,7 +848,7 @@ export default function WorkoutPage() {
     }
     setShowVoice(false);
     const n = newOnes.length + newCardio.length;
-    if (n) toast(`Added ${plural(n, "movement")} from voice`, "success");
+    if (n) toast(`Added ${plural(n, "exercise")} from voice`, "success");
   };
 
   const addSet = (exId: string) => {
@@ -954,8 +980,8 @@ export default function WorkoutPage() {
    * Loading a template or past session replaces the exercises in the logger.
    * If the user already has exercises in it, ask first.
    */
-  const confirmReplace = (name: string, apply: () => void) => {
-    if (exercises.length > 0) {
+  const confirmReplace = (name: string, apply: () => void, needed = exercises.length > 0) => {
+    if (needed) {
       setPendingLoad({ name, apply });
       return;
     }
@@ -972,13 +998,15 @@ export default function WorkoutPage() {
 
   const handleLoadTemplate = (tpl: WorkoutTemplate) => {
     confirmReplace(tpl.name, () => {
-      const loaded = normalizeTemplateToExercises(tpl, undefined, lastSetsByExercise);
+      const last = editingPast ? buildLastSetsByExercise(pastSessions, todayString()) : lastSetsByExercise;
+      const loaded = normalizeTemplateToExercises(tpl, undefined, last);
+      leavePastWorkout();
       setExercises(loaded);
       setActiveSessionTitle(tpl.name);
       setIsEditingSession(true);
       openAtTop();
-      if (!editingSessionId) restartClock();
-      toast(`Loaded ${tpl.name}`, "success");
+      if (!editingSessionId || editingPast) restartClock();
+      toast(`${tpl.name} is ready`, "success");
     });
   };
 
@@ -989,6 +1017,7 @@ export default function WorkoutPage() {
    */
   const handleRepeatSession = (s: WorkoutSession, title: string) => {
     confirmReplace(title, () => {
+      leavePastWorkout();
       setExercises(cloneExercisesAsDraft(s.exercises));
       setCardioLogs([]);
       setActiveSessionTitle(title);
@@ -998,8 +1027,8 @@ export default function WorkoutPage() {
       setCaloriesBurned(null);
       openAtTop();
       restartClock();
-      toast(`Loaded ${title} as a new workout`, "success");
-    });
+      toast(`${title} is ready as a new workout`, "success");
+    }, hasAnything);
   };
 
   const handleBuildNewTemplate = async () => {
@@ -1034,13 +1063,17 @@ export default function WorkoutPage() {
 
   // Deletes the saved workout being edited. It disappears at once; Undo within 5 seconds keeps it.
   const handleDeleteSession = () => {
-    const id = editingSessionId;
-    if (!id) return;
+    if (!editingSessionId) return;
+    const fromHistory = editingPast;
+    deleteSession(editingSessionId);
+    if (fromHistory) setView("history");
+  };
+  const deleteSession = (id: string) => {
     const index = pastSessions.findIndex((s) => s.id === id);
     if (index < 0) return;
     const removed = pastSessions[index];
     setPastSessions((prev) => prev.filter((s) => s.id !== id));
-    discardWorkout();
+    if (editingSessionId === id) discardWorkout();
     const handle = runUndoable({
       delayMs: 5000,
       commit: () => deleteWorkoutSession(id),
@@ -1170,6 +1203,8 @@ export default function WorkoutPage() {
     try {
       const measured = minutesSoFar(validExercises.reduce((n, ex) => n + ex.sets.length, 0));
       const minutes = measured === null ? duration || DEFAULT_DURATION : clampDuration(measured);
+      const editedId = editingSessionId;
+      const editedBefore = pastSessions.find((s) => s.id === editedId) ?? null;
       // Guarantee clean Firestore document (no undefined fields) strictly from completed sets
       const sanitizedExercises = toSavedExercises(validExercises);
 
@@ -1181,7 +1216,7 @@ export default function WorkoutPage() {
           summary: summaryResult,
           caloriesBurned: caloriesBurned || undefined,
         } as any,
-        bwKg
+        editedBefore?.bodyWeightKg ?? bwKg
       );
 
       const splitMeta = inferWorkoutSplitMeta({
@@ -1190,7 +1225,7 @@ export default function WorkoutPage() {
         cardioLogs,
       });
 
-      const session_data: any = {
+      let session_data: any = {
         userId,
         date,
         exercises: sanitizedExercises,
@@ -1232,7 +1267,8 @@ export default function WorkoutPage() {
         : null;
       let needsReview = true;
       if (targetId) {
-        const before = pastSessions.find((s) => s.id === targetId);
+        const before = editedBefore;
+        if (before) session_data = editedWorkout(before, session_data);
         if (before?.summary && workSignature(before) === workSignature(session_data)) {
           // Same work as before: the review already written still fits.
           session_data.summary = before.summary;
@@ -1243,11 +1279,11 @@ export default function WorkoutPage() {
         }
         await updateWorkoutSession(targetId, session_data);
         saved = { ...session_data, id: targetId };
-        updatedSessions = pastSessions.map((s) => (s.id === targetId ? saved : s));
+        updatedSessions = newestFirst(pastSessions.map((s) => (s.id === targetId ? saved : s)));
         setPastSessions(updatedSessions);
       } else {
         saved = await saveWorkoutSession(session_data);
-        updatedSessions = [saved, ...pastSessions];
+        updatedSessions = newestFirst([saved, ...pastSessions]);
         setPastSessions(updatedSessions);
       }
 
@@ -1267,7 +1303,23 @@ export default function WorkoutPage() {
       setIsEditingSession(false);
       setEditingSessionId(null);
       setActiveSessionTitle("");
-      toast("Workout saved", "success");
+      setDateRaw(todayString());
+      if (targetId ? !editingPast : saved.date === todayString()) {
+        pageRef.current?.closest(".app-shell-content")?.scrollTo({ top: 0 });
+      } else {
+        showInHistory(saved.id);
+      }
+      if (!targetId && saved.date === todayString()) {
+        setFinished(finishSummary({
+          session: saved,
+          history: updatedSessions,
+          today: todayString(),
+          plan: assignedTemplates,
+          daysPerWeek: assignedRoutine?.daysPerWeek,
+        }));
+      } else {
+        toast(targetId ? "Changes saved" : "Workout saved", "success");
+      }
       if (needsReview) void handleSummarize(saved, updatedSessions);
     } catch (err) {
       console.error("Failed to save workout session:", err);
@@ -1279,22 +1331,44 @@ export default function WorkoutPage() {
     }
   };
 
-  const handleStartEditingToday = () => {
-    if (!todaySession) return;
-    const sessionExercises = (todaySession.exercises && todaySession.exercises.length > 0)
-      ? todaySession.exercises
-      : ((todaySession as any).movements || []);
-    setExercises(normalizeSessionExercises(sessionExercises));
-    setCardioLogs(todaySession.cardioLogs || []);
-    applySessionDuration(todaySession);
-    setDate(todaySession.date);
-    if ((todaySession as any).name || (todaySession as any).title) {
-      setActiveSessionTitle((todaySession as any).name || (todaySession as any).title);
-    }
-    setEditingSessionId(todaySession.id);
+  /** Opens a saved workout in the logger. Saving changes that workout only. */
+  const openForEditing = (s: WorkoutSession) => {
+    const saved = s.exercises && s.exercises.length > 0 ? s.exercises : ((s as any).movements || []);
+    setExercises(normalizeSessionExercises(saved));
+    setCardioLogs(s.cardioLogs || []);
+    applySessionDuration(s);
+    setDateRaw(s.date);
+    setActiveSessionTitle((s as any).name || (s as any).title || "");
+    setSummaryResult("");
+    setCaloriesBurned(null);
+    setEditingSessionId(s.id);
     setIsEditingSession(true);
     resetClock();
   };
+  const handleStartEditingToday = () => {
+    if (todaySession) openForEditing(todaySession);
+  };
+  const editFromHistory = (s: WorkoutSession, title: string) =>
+    confirmReplace(`${title}, ${formatDate(s.date)}`, () => {
+      openForEditing(s);
+      openAtTop();
+    }, hasAnything);
+
+  /** Back to History, at the workout that was being edited. */
+  const showInHistory = (id: string) => {
+    setHistoryFilter("All");
+    setExpandedHistoryIds((prev) => ({ ...prev, [id]: true }));
+    setView("history");
+    setShownSessionId(id);
+  };
+  useEffect(() => {
+    if (!shownSessionId || view !== "history") return;
+    const timer = setTimeout(() => {
+      document.getElementById(`session-${shownSessionId}`)?.scrollIntoView({ block: "start" });
+      setShownSessionId(null);
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [shownSessionId, view]);
 
   const parsedNewBodyWeight = parseBodyWeightKg(newBodyWeight);
   const handleLogBodyWeight = async () => {
@@ -1325,7 +1399,7 @@ export default function WorkoutPage() {
 
   // History filtered sessions
   const filteredHistory = useMemo(() => {
-    if (historyFilter === "All Sessions") return pastSessions;
+    if (historyFilter === "All") return pastSessions;
     return pastSessions.filter((s) => {
       const meta = inferWorkoutSplitMeta(s);
       if (historyFilter === "Upper Body") return meta.category === "Upper Body" || meta.category === "Push / Pull";
@@ -1380,6 +1454,26 @@ export default function WorkoutPage() {
     setDate(localDateString(d));
   };
 
+  const editingBar = isEditingSession && (editingPast || todaySession) ? (
+    <div className="bg-[#EFECE4] border border-[#1C1917]/[0.08] rounded-2xl py-1.5 pl-4 pr-1.5 mb-4 flex items-center justify-between gap-3 animate-fade-in">
+      <span className="text-xs font-semibold text-[#1C1917] min-w-0">
+        {editingPast ? `Editing ${formatDate(date)}` : editingSessionId ? "Editing today's workout" : "New workout"}
+      </span>
+      <button
+        type="button"
+        onClick={() => {
+          if (!editingPast || !editingSessionId) return setIsEditingSession(false);
+          const id = editingSessionId;
+          discardWorkout();
+          showInHistory(id);
+        }}
+        className="press min-h-11 px-3 text-xs font-bold text-[#2D6A4F] whitespace-nowrap shrink-0 cursor-pointer"
+      >
+        {editingPast ? "Cancel changes" : "Back to summary"}
+      </button>
+    </div>
+  ) : null;
+
   // Same card in the phone and desktop layouts.
   const renderExercise = (ex: ExerciseLog) => (
     <ExerciseCard
@@ -1393,6 +1487,7 @@ export default function WorkoutPage() {
       onAddSet={() => addSet(ex.id)}
       onRemoveSet={(setId) => removeSet(ex.id, setId)}
       onAddWeight={() => addWeight(ex.id)}
+      onRename={() => setRenaming({ id: ex.id, name: ex.name })}
       onRemove={() => removeExercise(ex.id)}
     />
   );
@@ -1418,7 +1513,7 @@ export default function WorkoutPage() {
           htmlFor={`train-date-${idSuffix}`}
           className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]"
         >
-          SESSION DATE
+          DATE
         </label>
         {date !== today && (
           <button
@@ -1581,16 +1676,6 @@ export default function WorkoutPage() {
           </button>
         </div>
 
-        {isEditingSession && todaySession && (
-          <button
-            type="button"
-            onClick={() => setIsEditingSession(false)}
-            className="w-full min-h-11 text-xs font-semibold text-[#57534E] hover:text-[#1C1917] py-2 text-center mt-1 transition-colors cursor-pointer"
-          >
-            Back to summary
-          </button>
-        )}
-
         <p className="text-xs text-[#6B645A] text-center mt-2.5">
           {(() => {
             const c = countSets(exercises);
@@ -1621,7 +1706,7 @@ export default function WorkoutPage() {
             Your training
           </h1>
           <p className={cn("text-xs text-[#57534E] mt-1.5 font-medium", !showingTodaySummary && hasAnything && "hidden lg:block")}>
-            Move with steady, progressive form.
+            Log each set and see yourself get stronger.
           </p>
         </div>
         <button
@@ -1747,7 +1832,7 @@ export default function WorkoutPage() {
                       <div className="flex items-center justify-between gap-2">
                         <span className="h-7 px-2.5 sm:px-3 bg-[#2D6A4F]/35 border border-[#6EE7B7]/25 text-[#6EE7B7] rounded-full text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 leading-none">
                           <Check className="w-3 h-3 text-[#6EE7B7] shrink-0" />
-                          <span><span className="hidden sm:inline">SESSION </span>COMPLETED</span>
+                          <span>DONE</span>
                         </span>
                         <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
                           <button
@@ -1787,7 +1872,7 @@ export default function WorkoutPage() {
                       <div className="bg-white/[0.06] border border-white/[0.06] rounded-2xl p-3 grid grid-cols-4 gap-2 text-center mt-4">
                         <div>
                           <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
-                            DURATION
+                            TIME
                           </div>
                           <div className="text-base font-bold text-white mt-0.5">
                             {todaySession.durationMinutes ? `${todaySession.durationMinutes}m` : "—"}
@@ -1798,7 +1883,7 @@ export default function WorkoutPage() {
                         </div>
                         <div>
                           <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
-                            ENERGY
+                            BURNED
                           </div>
                           <div className="text-base font-bold text-[#B8432F] mt-0.5">
                             {sessionCals > 0 ? `≈ ${sessionCals}` : "—"}
@@ -1807,7 +1892,7 @@ export default function WorkoutPage() {
                         </div>
                         <div>
                           <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
-                            VOLUME
+                            LIFTED
                           </div>
                           <div className="text-base font-bold text-white mt-0.5">
                             {formatVolume(sVol)}
@@ -1828,12 +1913,12 @@ export default function WorkoutPage() {
                       </div>
                     </div>
 
-                    {/* 2. Movement Breakdown Card */}
+                    {/* 2. What you did */}
                     {sessionExercises.length > 0 && (
                       <div className={cn(cardClass({ size: "lg" }), "p-5")}>
                         <div className="flex items-center justify-between mb-3.5">
                           <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
-                            MOVEMENT BREAKDOWN
+                            WHAT YOU DID
                           </span>
                           <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                             {plural(sessionExercises.length, "exercise")}
@@ -1843,7 +1928,7 @@ export default function WorkoutPage() {
                         <div className="space-y-3">
                           {sessionExercises.map((ex: ExerciseLog) => {
                             const maxWeight = (ex.sets || []).reduce((max: number, s: SetLog) => Math.max(max, s.weight || 0), 0);
-                            const targetMuscle = getExerciseTargetMuscle(ex.name);
+                            const targetMuscle = mainMuscle(ex.name);
 
                             return (
                               <div
@@ -1854,11 +1939,11 @@ export default function WorkoutPage() {
                                   <h3 className="text-sm font-bold text-[#1C1917]">{ex.name}</h3>
                                   {maxWeight > 0 && (
                                     <span className="bg-[#E0F2E9] text-[#2D6A4F] rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap shrink-0">
-                                      Top set: {maxWeight}kg
+                                      Best set: {maxWeight} kg
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-xs text-[#6B645A] mt-0.5">{targetMuscle}</p>
+                                {targetMuscle && <p className="text-xs text-[#6B645A] mt-0.5">{targetMuscle}</p>}
 
                                 <div className="flex flex-wrap gap-1.5 mt-2.5">
                                   {(ex.sets || []).map((set: SetLog, idx: number) => (
@@ -1883,7 +1968,7 @@ export default function WorkoutPage() {
                       <div className={cn(cardClass({ size: "lg" }), "p-5")}>
                         <div className="flex items-center justify-between mb-3.5">
                           <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
-                            CARDIO & ZONE 2
+                            CARDIO
                           </span>
                           <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                             {plural(todaySession.cardioLogs!.length, "activity", "activities")}
@@ -1925,10 +2010,10 @@ export default function WorkoutPage() {
                       <div className="flex items-start justify-between gap-2 mb-4">
                         <div>
                           <div className="text-xs font-bold tracking-[0.14em] uppercase text-[#2D6A4F] dark:text-[#34D399]">
-                            {todaySession.summary ? "ORBIT SUMMARY" : "WHAT YOU LOGGED"}
+                            {todaySession.summary ? "ORBIT'S REVIEW" : "YOUR NUMBERS"}
                           </div>
                           <h3 className="font-serif text-2xl text-[#1C1917] dark:text-[#F4F1EA] mt-0.5 leading-tight">
-                            Session summary
+                            How it went
                           </h3>
                         </div>
                         {coachIntel.intensityBadge && (
@@ -2066,24 +2151,12 @@ export default function WorkoutPage() {
                VIEW 1A: ACTIVE LOGGING STATE (image_7939bf.jpg)
                ════════════════════════════════════════════════════════════════════ */
             <div className="space-y-4 animate-fade-in">
+        {editingBar}
         {/* ─── MOBILE VIEW (< 1024px) ─── */}
         <div className="lg:hidden space-y-4">
 
               {/* 1. Assigned Split Hero Launcher Card OR Editing Status Bar */}
-              {isEditingSession && todaySession ? (
-                <div className="bg-[#EFECE4] border border-[#1C1917]/[0.08] rounded-2xl p-3.5 mb-4 flex items-center justify-between animate-fade-in">
-                  <span className="text-xs font-semibold text-[#1C1917]">
-                    {editingSessionId === todaySession.id ? "✎ Editing today's workout" : "New workout"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setIsEditingSession(false)}
-                    className="min-h-11 text-xs font-bold text-[#2D6A4F] hover:underline cursor-pointer"
-                  >
-                    ← Back to summary
-                  </button>
-                </div>
-              ) : hasAnything ? null : (
+              {editingBar || hasAnything ? null : (
                 <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-[#FCFBF9] p-5 mb-4")}>
                   <div className="flex items-center justify-between gap-2 mb-4">
                     <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
@@ -2121,7 +2194,7 @@ export default function WorkoutPage() {
                     onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
                     className={cn(buttonClass({ variant: "accent" }), "w-full gap-2")}
                   >
-                    Load {primarySession.name} →
+                    Start {primarySession.name}
                   </button>
 
                   {/* Other Split Sessions Strip */}
@@ -2192,12 +2265,12 @@ export default function WorkoutPage() {
                 </div>
               )}
 
-              {/* 3. Strength Movements Section */}
+              {/* 3. Exercises */}
               <div className="mb-4">
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
-                      STRENGTH MOVEMENTS
+                      EXERCISES
                     </span>
                     {!hasAnything && (
                       <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
@@ -2228,7 +2301,7 @@ export default function WorkoutPage() {
                     <Dumbbell className="w-8 h-8 text-[#6B645A] mx-auto mb-2 opacity-60" />
                     <p className="font-serif text-lg text-[#1C1917]">No exercises yet</p>
                     <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
-                      Load {primarySession.name} above or add exercises one by one.
+                      Start {primarySession.name}, or add exercises one by one.
                     </p>
                     <div className="flex justify-center gap-2">
                       <button
@@ -2236,7 +2309,7 @@ export default function WorkoutPage() {
                         onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
                         className={cn(buttonClass({ variant: "ink" }), "px-4")}
                       >
-                        {hasAssignedPlan ? "Load assigned workout" : `Load ${primarySession.name}`}
+                        Start {primarySession.name}
                       </button>
                       <button
                         type="button"
@@ -2299,7 +2372,7 @@ export default function WorkoutPage() {
                 onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
                 className={cn(buttonClass({ variant: "accent" }), "w-full gap-2 mt-4")}
               >
-                Load {primarySession.name} →
+                Start {primarySession.name}
               </button>
 
               {/* Quick Template Switch Pills */}
@@ -2341,27 +2414,20 @@ export default function WorkoutPage() {
                 <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
                   PLAN YOUR RECOVERY
                 </span>
-                <span className="text-xs font-semibold text-[#2D6A4F] bg-[#E0F2E9] px-2 py-0.5 rounded-full">
-                  Training history
-                </span>
               </div>
 
-              <p className="text-sm text-[#57534E]">Recovery is not measured here. Review your recent training and how you feel before choosing your next session.</p>
+              <p className="text-sm text-[#57534E]">SATAT doesn't measure recovery. Go by how you feel and what you trained last.</p>
 
-              <div className="pt-2 border-t border-[#1C1917]/[0.06] flex items-center gap-2 text-xs text-[#57534E]">
-                <Sparkles className="w-3.5 h-3.5 text-[#B8432F] shrink-0" />
-                <span>Your training log helps you plan your next session.</span>
-              </div>
             </div>
           </div>
 
           {/* ── RIGHT 7 COLUMNS: Exercises, Sets Table, and Save Banner ── */}
           <div className="col-span-7 min-w-0 space-y-4">
-            {/* 1. Strength Movements Header Row */}
+            {/* 1. Exercises header */}
             <div className={cn(cardClass({ size: "md" }), "flex items-center justify-between gap-2 p-4")}>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
-                  STRENGTH MOVEMENTS
+                  EXERCISES
                 </span>
                 <span className="bg-[#EFECE4] text-[#57534E] rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shrink-0">
                   {plural(exercises.length, "exercise")}
@@ -2391,14 +2457,14 @@ export default function WorkoutPage() {
                 <Dumbbell className="w-10 h-10 text-[#6B645A] mx-auto mb-2 opacity-60" />
                 <p className="font-serif text-xl text-[#1C1917]">No exercises yet</p>
                 <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
-                  Load {primarySession.name} on the left or add exercises one by one.
+                  Start {primarySession.name}, or add exercises one by one.
                 </p>
                 <button
                   type="button"
                   onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
                   className="bg-[#191D1A] hover:bg-[#2D6A4F] text-white rounded-full px-5 py-2 text-xs font-semibold transition-all cursor-pointer"
                 >
-                  {hasAssignedPlan ? "Load assigned workout" : `Load ${primarySession.name}`}
+                  Start {primarySession.name}
                 </button>
               </div>
             )}
@@ -2431,188 +2497,41 @@ export default function WorkoutPage() {
       {/* ── TAB 2: TEMPLATES VIEW (image_7938fd.jpg) ── */}
       {view === "templates" && (
         <div role="tabpanel" id="train-panel-templates" aria-labelledby="train-tab-templates" className="space-y-6 animate-fade-in">
-          {/* Section 1: Assigned (or suggested) workouts */}
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
-                {hasAssignedPlan
-                  ? `YOUR PLAN${assignedRoutine?.daysPerWeek ? ` · ${assignedRoutine.daysPerWeek} SESSIONS / WK` : ""}`
-                  : "SUGGESTED WORKOUTS"}
-              </span>
-              {hasAssignedPlan && assignedRoutine?.planName && (
-                <span className="bg-[#D1FAE5] text-[#1B4332] text-xs font-bold px-2.5 py-0.5 rounded-full truncate max-w-[50%]">
-                  {assignedRoutine.planName}
+          {hasAssignedPlan && (
+            <section aria-label="Your plan">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <h2 className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] whitespace-nowrap">YOUR PLAN</h2>
+                <span className="text-xs text-[#6B645A] truncate">
+                  {[assignedRoutine?.planName, assignedRoutine?.daysPerWeek ? `${plural(assignedRoutine.daysPerWeek, "day")} a week` : null].filter(Boolean).join(", ")}
                 </span>
-              )}
-            </div>
+              </div>
+              <div className="grid gap-3 lg:grid-cols-2 items-start">
+                {assignedTemplates.map((tpl) => (
+                  <TemplateCard key={tpl.id} template={tpl} isNext={tpl.id === primarySession.id} onStart={() => handleLoadTemplate(tpl)} />
+                ))}
+              </div>
+            </section>
+          )}
 
-            <div className="space-y-3">
-              {(assignedTemplates.length > 0 ? assignedTemplates : starterLibrary.slice(0, 3)).map(
-                (tpl, idx) => {
-                  const isExpanded = Boolean(expandedTemplateIds[tpl.id]);
-                  const meta = inferWorkoutSplitMeta({ name: tpl.name, exercises: tpl.exercises as any });
-                  const coverPhoto = getTemplateCoverPhoto(tpl.name, meta.category);
-                  const totalSetsCount = tpl.exercises.reduce((a, e) => a + e.defaultSets, 0);
-
-                  return (
-                    <div
-                      key={tpl.id}
-                      className={cn(cardClass({ size: "md" }), "p-3.5")}
-                    >
-                      <div className="flex items-center gap-3">
-                        {/* Photo Thumbnail */}
-                        <div className="w-16 h-16 rounded-2xl overflow-hidden relative shrink-0 shadow-2xs">
-                          <img
-                            src={coverPhoto}
-                            alt={tpl.name}
-                            className="w-full h-full object-cover"
-                            loading="lazy"
-                          />
-                          <div className="absolute inset-x-0 bottom-0 bg-[#191D1A]/85 text-white text-xs font-bold text-center py-0.5 tracking-wider uppercase">
-                            {meta.badgeLabel}
-                          </div>
-                        </div>
-
-                        {/* Middle Info */}
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 whitespace-nowrap">
-                            <span className="bg-[#D1FAE5] dark:bg-[#142B20] text-[#1B4332] dark:text-[#6EE7B7] border border-transparent dark:border-[#34D399]/20 text-xs font-bold px-2 py-0.5 rounded-full">
-                              {hasAssignedPlan ? "ASSIGNED" : "SUGGESTED"}
-                            </span>
-                          </div>
-                          <h3 className="font-serif font-bold text-[15px] sm:text-lg text-[#1C1917] dark:text-[#F4F1EA] leading-snug mt-1 whitespace-nowrap truncate">
-                            {tpl.name}
-                          </h3>
-                          <p className="text-xs text-[#6B645A] truncate">
-                            {plural(tpl.exercises.length, "exercise")} · {plural(totalSetsCount, "set")}
-                          </p>
-                        </div>
-
-                        {/* Right Actions */}
-                        <div className="flex flex-col items-end justify-between gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleLoadTemplate(tpl)}
-                            aria-label={`Load ${tpl.name}`}
-                            className={cn(buttonClass({ variant: "accent" }), "px-3 whitespace-nowrap")}
-                          >
-                            Load →
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setExpandedTemplateIds((prev) => ({
-                                ...prev,
-                                [tpl.id]: !prev[tpl.id],
-                              }))
-                            }
-                            aria-expanded={isExpanded}
-                            aria-label={`${isExpanded ? "Hide" : "Show"} exercises in ${tpl.name}`}
-                            className="press min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#1C1917] cursor-pointer"
-                          >
-                            {isExpanded ? (
-                              <ChevronUp className="w-4 h-4" />
-                            ) : (
-                              <ChevronDown className="w-4 h-4" />
-                            )}
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Expanded Movement Drawer */}
-                      {isExpanded && (
-                        <div className="bg-[#F6F3EC] rounded-[20px] p-3.5 mt-3.5 space-y-2 border border-[#1C1917]/[0.05] animate-slide-down">
-                          <div className="flex items-center justify-between text-xs font-bold text-[#6B645A] tracking-wider uppercase mb-1">
-                            <span>{plural(tpl.exercises.length, "exercise")}</span>
-                          </div>
-                          {tpl.exercises.map((ex, exIdx) => (
-                            <div
-                              key={ex.id || exIdx}
-                              className="bg-[#FCFBF9] rounded-xl p-2.5 flex items-center justify-between text-xs"
-                            >
-                              <div className="min-w-0 flex-1">
-                                <span className="font-semibold text-[#1C1917]">
-                                  {exIdx + 1}. {ex.name}
-                                </span>
-                                <span className="text-xs text-[#6B645A] block">
-                                  {getExerciseTargetMuscle(ex.name)}
-                                </span>
-                              </div>
-                              <div className="text-right shrink-0 font-medium text-[#1C1917]">
-                                {ex.defaultSets} × {isTimedExercise({ name: ex.name }) ? `${setSeconds({ reps: ex.defaultReps }) || DEFAULT_HOLD_SECONDS} sec` : ex.defaultReps}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                }
-              )}
-            </div>
-          </div>
-
-          {/* Section 2: Curated Splits by Muscle Group (2x2 Grid) */}
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
-                STARTER WORKOUTS
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              {starterLibrary.slice(0, 4).map((preset) => {
-                const cover = getTemplateCoverPhoto(preset.name);
-                return (
-                  <div
-                    key={preset.id}
-                    className={cn(cardClass({ size: "md" }), "overflow-hidden flex flex-col justify-between")}
-                  >
-                    <div className="h-24 w-full relative overflow-hidden">
-                      <img
-                        src={cover}
-                        alt={preset.name}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                      <span className="absolute top-2 left-2 bg-[#191D1A]/85 backdrop-blur-md text-[#F4F1EA] border border-white/15 px-2.5 py-1 rounded-full text-xs font-bold shadow-xs">
-                        {plural(preset.exercises.length, "exercise")}
-                      </span>
-                    </div>
-                    <div className="p-3.5 flex-1 flex flex-col justify-between">
-                      <div>
-                        <h4 className="font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA] leading-tight">
-                          {preset.name}
-                        </h4>
-                        <p className="text-xs text-[#57534E] dark:text-[#9CA39E] mt-1 line-clamp-2 leading-relaxed">
-                          {preset.description || "Targeted resistance routine for muscle stimulation."}
-                        </p>
-                      </div>
-                      <div className="flex items-center justify-end mt-3 pt-2 border-t border-[#1C1917]/[0.05] dark:border-white/[0.06]">
-                        <button
-                          type="button"
-                          onClick={() => handleLoadTemplate(preset)}
-                          aria-label={`Load ${preset.name}`}
-                          className={cn(buttonClass({ variant: "soft" }), "px-4 border border-transparent dark:border-white/[0.06]")}
-                        >
-                          Load
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          {starters.length > 0 && (
+            <section aria-label={hasAssignedPlan ? "More workouts" : "Ready-made workouts"}>
+              <h2 className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] mb-3">
+                {hasAssignedPlan ? "MORE WORKOUTS" : "READY-MADE WORKOUTS"}
+              </h2>
+              <div className="grid gap-3 lg:grid-cols-2 items-start">
+                {starters.map((tpl) => <TemplateCard key={tpl.id} template={tpl} onStart={() => handleLoadTemplate(tpl)} />)}
+              </div>
+            </section>
+          )}
 
           {/* Section 3: Personal Workout Templates */}
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] dark:text-[#F4F1EA]">
-                PERSONAL WORKOUT TEMPLATES
+                SAVED BY YOU
               </span>
               <span className="text-xs font-semibold text-[#6B645A]">
-                {loadErrors.templates ? "" : plural(customTemplates.length, "template")}
+                {loadErrors.templates || customTemplates.length === 0 ? "" : plural(customTemplates.length, "template")}
               </span>
             </div>
 
@@ -2625,37 +2544,9 @@ export default function WorkoutPage() {
 
             {/* Custom Saved Templates */}
             {customTemplates.length > 0 && (
-              <div className="space-y-3 mb-4">
+              <div className="grid gap-3 lg:grid-cols-2 items-start mb-4">
                 {customTemplates.map((tpl) => (
-                  <div
-                    key={tpl.id}
-                    className={cn(cardClass({ size: "md" }), "p-3.5 flex items-center justify-between gap-3")}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <h4 className="font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA] truncate">{tpl.name}</h4>
-                      <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate">
-                        {plural(tpl.exercises.length, "exercise")} · Created by you
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteTemplate(tpl.id)}
-                        aria-label={`Delete template ${tpl.name}`}
-                        className="press min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleLoadTemplate(tpl)}
-                        aria-label={`Load ${tpl.name}`}
-                        className={cn(buttonClass({ variant: "ink" }), "px-4")}
-                      >
-                        Load
-                      </button>
-                    </div>
-                  </div>
+                  <TemplateCard key={tpl.id} template={tpl} onStart={() => handleLoadTemplate(tpl)} onDelete={() => handleDeleteTemplate(tpl.id)} />
                 ))}
               </div>
             )}
@@ -2667,12 +2558,12 @@ export default function WorkoutPage() {
               </div>
               <h3 className="font-serif text-xl text-[#1C1917] dark:text-[#F4F1EA]">Make your own template</h3>
               <p className="text-xs text-[#57534E] dark:text-[#9CA39E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
-                Log or load a workout, then save its exercises as a template you can load again.
+                Log a workout, then save its exercises to use again.
               </p>
               <button
                 type="button"
                 onClick={() => setShowCreateTemplate(true)}
-                className="bg-[#191D1A] dark:bg-[#1E4D38] hover:bg-[#2D6A4F] dark:hover:bg-[#27664B] text-white rounded-full px-5 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer border border-transparent dark:border-[#34D399]/30"
+                className={cn(buttonClass({ variant: "ink" }), "px-5 whitespace-nowrap")}
               >
                 + Save workout as template
               </button>
@@ -2701,15 +2592,15 @@ export default function WorkoutPage() {
             <div className="bg-white/[0.06] rounded-2xl p-3 grid grid-cols-3 gap-2 text-center">
               <div>
                 <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
-                  SESSIONS
+                  WORKOUTS
                 </div>
                 <div className="text-sm sm:text-base font-bold text-white mt-0.5">
-                  {plural(historyArchiveMetrics.totalSessionsCount, "workout")}
+                  {historyArchiveMetrics.totalSessionsCount}
                 </div>
               </div>
               <div>
                 <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
-                  TOTAL VOLUME
+                  LIFTED
                 </div>
                 <div className="text-sm sm:text-base font-bold text-white mt-0.5">
                   {historyArchiveMetrics.formattedTotalVolume}
@@ -2717,7 +2608,7 @@ export default function WorkoutPage() {
               </div>
               <div>
                 <div className="text-xs font-bold tracking-wider uppercase text-stone-400">
-                  AVG BURN
+                  AVG BURNED
                 </div>
                 <div className="text-sm sm:text-base font-bold text-[#B8432F] mt-0.5">
                   {historyArchiveMetrics.avgCaloriesBurned > 0 ? `≈ ${historyArchiveMetrics.avgCaloriesBurned}` : "—"}{" "}
@@ -2729,7 +2620,7 @@ export default function WorkoutPage() {
 
           {/* 2. Interactive Muscle Category Filter Strip */}
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1 mb-4">
-            {(["All Sessions", "Upper Body", "Lower Body", "Push / Pull", "Cardio"] as const).map(
+            {(["All", "Upper Body", "Lower Body", "Push / Pull", "Cardio"] as const).map(
               (filter) => {
                 const isSelected = historyFilter === filter;
                 return (
@@ -2755,7 +2646,7 @@ export default function WorkoutPage() {
           {/* 3. Chronological Session Log Cards */}
           <div className="flex items-center justify-between mb-1">
             <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
-              SESSION LOG ({filteredHistory.length})
+              YOUR WORKOUTS ({filteredHistory.length})
             </span>
           </div>
 
@@ -2768,7 +2659,7 @@ export default function WorkoutPage() {
               <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
                 {pastSessions.length === 0
                   ? "Workouts you finish will show up here."
-                  : "Choose “All Sessions” to see every workout."}
+                  : "Choose “All” to see every workout."}
               </p>
               <button
                 type="button"
@@ -2804,7 +2695,8 @@ export default function WorkoutPage() {
                 return (
                   <div
                     key={s.id}
-                    className={cn(cardClass({ size: "md" }), "p-4")}
+                    id={`session-${s.id}`}
+                    className={cn(cardClass({ size: "md" }), "p-4 scroll-mt-20")}
                   >
                     {/* Header Row */}
                     <button
@@ -2831,7 +2723,7 @@ export default function WorkoutPage() {
                           <span className="block font-serif font-bold text-lg text-[#1C1917] leading-snug">
                             {meta.title}
                           </span>
-                          <span className="block text-xs text-[#57534E] truncate">{meta.subtitle}</span>
+                          <span className="block text-xs text-[#57534E]">{meta.subtitle}</span>
                         </span>
                       </span>
 
@@ -2905,22 +2797,45 @@ export default function WorkoutPage() {
                             </span>
                           </div>
                         ))}
+                        <div className="pt-2 flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => deleteSession(s.id)}
+                            aria-label={`Delete ${meta.title}, ${formatDate(s.date)}`}
+                            className="press min-h-11 min-w-11 -ml-2 mr-auto flex items-center justify-center rounded-full text-[#6B645A] hover:text-[#B8432F] cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => editFromHistory(s, meta.title)}
+                            aria-label={`Edit ${meta.title}, ${formatDate(s.date)}`}
+                            className={cn(buttonClass({ variant: "soft" }), "px-4 whitespace-nowrap")}
+                          >
+                            Edit
+                          </button>
+                          {s.exercises.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => handleRepeatSession(s, s.name || meta.title)}
+                              className={cn(buttonClass({ variant: "ink" }), "px-4 whitespace-nowrap")}
+                            >
+                              Do it again
+                            </button>
+                          )}
+                        </div>
                         {s.summary && (
                           <div className="pt-2">
                             <SessionReview report={s.summary} />
                           </div>
                         )}
-                        {s.exercises.length > 0 && (
-                          <div className="pt-2 flex justify-end">
-                            <button
-                              type="button"
-                              onClick={() => handleRepeatSession(s, s.name || meta.title)}
-                              className={cn(buttonClass({ variant: "ink" }), "px-4")}
-                            >
-                              Do this workout again →
-                            </button>
-                          </div>
+                        {reviewingId === s.id && (
+                          <p role="status" className="flex items-center gap-2 text-xs text-[#57534E] pt-1">
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                            Orbit is writing your review…
+                          </p>
                         )}
+                        {reviewNote?.sessionId === s.id && <p className="text-xs text-[#57534E] pt-1">{reviewNote.text}</p>}
                       </div>
                     )}
                   </div>
@@ -3097,7 +3012,7 @@ export default function WorkoutPage() {
             </>
           ) : (
             <p className="text-xs text-[#57534E] dark:text-[#9CA39E] leading-relaxed">
-              Your workout has no exercises yet. Load or add exercises in Log Workout first, then save them as a template.
+              Your workout has no exercises yet. Add some in Log Workout first, then save them as a template.
             </p>
           )}
         </Sheet>
@@ -3164,8 +3079,8 @@ export default function WorkoutPage() {
       {/* ── REPLACE CONFIRM: loading over exercises already in the logger ── */}
       {pendingLoad && (
         <Sheet
-          title={`Load ${pendingLoad.name}?`}
-          description={`This replaces the ${plural(exercises.length, "exercise")} in your current workout.`}
+          title={`Open ${pendingLoad.name}?`}
+          description={exercises.length > 0 ? `This replaces the ${plural(exercises.length, "exercise")} in your current workout.` : "This replaces the cardio in your current workout."}
           onClose={() => setPendingLoad(null)}
           size="sm"
           footer={(
@@ -3193,13 +3108,16 @@ export default function WorkoutPage() {
           )}
         >
           <p className="text-xs text-[#57534E] leading-relaxed">
-            Sets you&apos;ve typed or ticked in the current workout will be removed. Saved workouts are not changed.
+            Anything you haven&apos;t saved in the current workout will be removed. Saved workouts are not changed.
           </p>
         </Sheet>
       )}
 
+      {finished && <FinishMoment summary={finished} onClose={() => setFinished(null)} />}
+
       {/* ── VOICE LOG MODAL ── */}
       {showAddExercise && <AddExerciseSheet own={ownExercises} onAdd={addExercise} onClose={() => setShowAddExercise(false)} />}
+      {renaming && <AddExerciseSheet own={ownExercises} renaming={renaming.name} onAdd={saveExerciseName} onClose={() => setRenaming(null)} />}
       {showVoice && (
         <VoiceLogModal onAdd={addVoiceExercises} onClose={() => setShowVoice(false)} />
       )}

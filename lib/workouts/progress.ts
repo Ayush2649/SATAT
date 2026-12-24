@@ -121,10 +121,10 @@ function verdict(now: ExerciseSnapshot, before: ExerciseSnapshot, strengthPct: n
     const heavier = toKg(b) > toKg(a);
     const diff = b.unit === a.unit ? `${trim(Math.abs(b.weight - a.weight))} ${b.unit}` : `${trim(Math.abs(toKg(b) - toKg(a)))} kg`;
     const repPart = repDiff === 0 ? (b.timed ? "for the same time" : "for the same reps") : repDiff > 0 ? `and ${amount(repDiff).replace(/^(\d+) /, "$1 more ")}` : `for ${amount(-repDiff).replace(/^(\d+) /, "$1 fewer ")}`;
-    text = `That's ${diff} ${heavier ? "heavier" : "lighter"} ${repPart}${b.timed ? "" : strength ? `${strength} on estimated max` : ", about level on estimated max"}`;
+    text = `That's ${diff} ${heavier ? "heavier" : "lighter"} ${repPart}${b.timed ? "" : strength ? `${strength.replace(/(\S+)$/, "about $1")} in strength` : ", about the same strength"}`;
   }
   if (volumePct !== null && Math.abs(volumePct) >= 1) {
-    text += `. Total volume ${volumePct > 0 ? "up" : "down"} ${trim(Math.abs(volumePct))}% (${before.volumeKg.toLocaleString("en-IN")} → ${now.volumeKg.toLocaleString("en-IN")} kg)`;
+    text += `. Total lifted ${volumePct > 0 ? "up" : "down"} ${trim(Math.abs(volumePct))}% (${before.volumeKg.toLocaleString("en-IN")} → ${now.volumeKg.toLocaleString("en-IN")} kg)`;
   }
   return `${text}.`;
 }
@@ -190,6 +190,25 @@ export function compareWithLastTime(
     });
   }
   return out;
+}
+
+/** True when this is the most the user has ever done of an exercise, against at least two earlier workouts. */
+export function isBestYet(name: string, session: SessionLike, history: SessionLike[]): boolean {
+  const key = progressKey(name);
+  const topIn = (s: SessionLike): TopSet | null => {
+    const match = exercisesOf(s).find(e => progressKey(e.name) === key);
+    return (match && snapshot(match)?.top) || null;
+  };
+  const now = topIn(session);
+  if (!now) return false;
+  // Holds count seconds, bodyweight work counts reps: each only against its own kind.
+  const kind = (t: TopSet) => (t.timed ? "hold" : isBodyweight(t) ? "reps" : "weight");
+  const score = (t: TopSet) => (kind(t) === "weight" ? estimatedMaxKg(t) : t.reps);
+  const earlier = history
+    .filter(s => s && s.id !== session.id && (s.date ?? "") <= (session.date ?? ""))
+    .map(topIn)
+    .filter((t): t is TopSet => t !== null && kind(t) === kind(now));
+  return earlier.length >= 2 && earlier.every(t => score(now) > score(t) + 0.01);
 }
 
 /** The number beside the ▲ or ▼: the change in strength, or in total volume when that is what moved. */

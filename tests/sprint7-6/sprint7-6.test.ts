@@ -58,9 +58,11 @@ describe("Sprint 7.6: Full Verification Suite", () => {
   });
 
   it("2. Workout template cards and badges have nocturnal botanical dark mode styles", () => {
-    expect(workoutSource).toContain(
-      "bg-[#191D1A]/85 backdrop-blur-md text-[#F4F1EA] border border-white/15 px-2.5 py-1 rounded-full text-xs font-bold"
-    );
+    // Template cards share the Card surface too, and carry no label over the photo.
+    const templateCard = fs.readFileSync(path.join(process.cwd(), "components/workout/TemplateCard.tsx"), "utf8");
+    expect(templateCard).toContain('cardClass({ size: "md" })');
+    expect(templateCard).not.toContain("badgeLabel");
+    expect(workoutSource).toContain("<TemplateCard");
     // The empty-state card now takes its light and dark surface from the shared Card.
     expect(workoutSource).toContain('cardClass({ size: "lg" }), "p-8 text-center"');
     expect(fs.readFileSync(path.join(process.cwd(), "components/ui/Card.tsx"), "utf8")).toContain(

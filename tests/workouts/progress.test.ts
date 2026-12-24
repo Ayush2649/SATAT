@@ -12,7 +12,7 @@ describe("workout progress since last time", () => {
     const [p] = compareWithLastTime(now, [past, now], TODAY);
     expect(p.line).toContain("Last Monday you did 100 kg × 12 reps; today 100 kg × 15 reps.");
     expect(p.line).toContain("3 more reps at the same weight, up 7.1%");
-    expect(p.line).toContain("Total volume up 25% (2,400 → 3,000 kg)");
+    expect(p.line).toContain("Total lifted up 25% (2,400 → 3,000 kg)");
     expect(p.trend).toBe("up");
     expect(p.volumePct).toBe(25);
     expect(p.next).toBe("Next target: 102.5 kg × 8–10 reps.");

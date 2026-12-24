@@ -91,6 +91,42 @@ export function suggestExercises(query: string, own: string[], limit = 8): Exerc
     .map(({ e }) => ({ name: e.name, mine: e.mine }));
 }
 
+/**
+ * The same exercise under another name. Sets, numbers and ticks stay; only the
+ * boxes change when the new exercise is measured another way (seconds instead
+ * of reps, or kg where there was none). A name we do not know keeps its boxes.
+ */
+export function renameExercise(ex: ExerciseLog, typed: string): ExerciseLog {
+  const name = typed.trim().replace(/\s+/g, " ");
+  if (!name || name === ex.name) return ex;
+  const renamed = { ...ex, name };
+  if (ex.type === "cardio" || (ex.distance ?? 0) > 0) return renamed;
+
+  const wasTimed = isTimedExercise(ex);
+  const known = findExerciseGuide(name) !== null;
+  const timed = isTimedExercise({ name }) || (wasTimed && !known);
+  const weighted = known && !isBodyweightExercise(name);
+  const noWeight = known && isBodyweightExercise(name);
+  if (!timed && renamed.type === "isometric") delete renamed.type;
+  renamed.sets = ex.sets.map((s) => {
+    const set = { ...s };
+    if (timed && !wasTimed) set.durationSeconds = set.reps;
+    if (!timed && wasTimed) {
+      set.reps = set.durationSeconds ?? set.reps;
+      delete set.durationSeconds;
+    }
+    if (weighted && set.unit === "bodyweight") {
+      set.unit = "kg";
+      set.weight = set.weight ?? 0;
+    } else if (noWeight && set.unit !== "bodyweight" && !set.weight) {
+      set.unit = "bodyweight";
+      delete set.weight;
+    }
+    return set;
+  });
+  return renamed;
+}
+
 /** A new exercise for the workout: last time's sets, unticked, or one empty set. */
 export function buildExercise(name: string, last: SetLog[] | undefined, newId: () => string = () => crypto.randomUUID()): ExerciseLog {
   const done = (last ?? []).filter(hasWork);

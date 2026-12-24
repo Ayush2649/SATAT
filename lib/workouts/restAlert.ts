@@ -22,6 +22,11 @@ export function closeRestSound(): void {
   if (ctx && ctx.state !== "closed") void ctx.close().catch(() => {});
 }
 
+/** Three soft rising notes when a workout is finished. */
+export function chimeFinish(): void {
+  try { if (audio?.state === "running") chimeOn(audio, [523, 659, 784], 0.13, 0.14); } catch { /* sound blocked */ }
+}
+
 export function alertRestOver(next: string | null): void {
   try { navigator.vibrate?.([120, 80, 120]); } catch { /* not supported */ }
   try { if (audio?.state === "running") chimeOn(audio, [660, 880]); } catch { /* sound blocked */ }

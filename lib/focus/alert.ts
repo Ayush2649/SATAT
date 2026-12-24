@@ -27,14 +27,14 @@ function playChime() {
 }
 
 /** Plays the tones one after another on a sound channel that is already open. */
-export function chimeOn(ctx: AudioContext, tones: number[]) {
+export function chimeOn(ctx: AudioContext, tones: number[], spacing = 0.35, volume = 0.25) {
   tones.forEach((tone, i) => {
-    const at = i * 0.35;
+    const at = i * spacing;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.frequency.value = tone;
     gain.gain.setValueAtTime(0.0001, ctx.currentTime + at);
-    gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + at + 0.02);
+    gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + at + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + at + 0.3);
     osc.connect(gain).connect(ctx.destination);
     osc.start(ctx.currentTime + at);

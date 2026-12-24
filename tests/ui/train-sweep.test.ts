@@ -184,7 +184,7 @@ describe("W11/W12 nothing invented", () => {
   it("labels the 70 kg fallback and the suggested split", () => {
     const src = read("components/workout/WorkoutPage.tsx");
     expect(src).toContain("usingFallbackWeight");
-    expect(src).toContain('"SUGGESTED SPLIT"');
+    expect(src).toContain('"SUGGESTED"');
     expect(src).not.toContain('"4-Day Upper / Lower Split"');
     expect(src).not.toContain("45 min · ~340 kcal");
   });
