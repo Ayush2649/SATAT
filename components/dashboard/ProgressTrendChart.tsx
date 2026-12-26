@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { cn, localDateString, todayString } from "@/lib/utils";
 import { plural } from "@/lib/plural";
 import { DEFAULT_MACRO_GOALS } from "@/lib/nutrition/goals";
+import { trendFuelLabel } from "@/lib/nutrition/goalDisplay";
 import {
   bucketTrendDays, describeBucket, RANGE_DAYS, RANGE_TITLE, UNKNOWN,
   type TrendBucket, type TrendDay, type TrendRange,
@@ -15,6 +16,8 @@ interface ProgressTrendChartProps {
   tasks?: Task[];
   allMeals?: MealEntry[];
   goals?: MacroGoals | null;
+  /** False: show what was logged, never a comparison with a calorie target. */
+  showTarget?: boolean;
   /** History failed to load: show "–" instead of zeros. */
   unavailable?: boolean;
 }
@@ -29,6 +32,7 @@ export default function ProgressTrendChart({
   tasks = [],
   allMeals = [],
   goals,
+  showTarget = true,
   unavailable = false,
 }: ProgressTrendChartProps) {
   const [range, setRange] = useState<TrendRange>("7D");
@@ -87,12 +91,7 @@ export default function ProgressTrendChart({
       ? daysWithMeals.reduce((acc, d) => acc + d.calories, 0) / daysWithMeals.length
       : 0;
 
-    let fuel = "No meals yet";
-    if (avgCalories > 0) {
-      if (avgCalories < targetKcal * 0.85) fuel = "Under goal";
-      else if (avgCalories > targetKcal * 1.15) fuel = "Over goal";
-      else fuel = "On goal";
-    }
+    const fuel = trendFuelLabel(avgCalories, targetKcal, showTarget);
 
     // 7D: one point per day. 30D/90D: one point per 7-day block (see bucketTrendDays).
     const buckets = bucketTrendDays(rawDays, range);
@@ -110,13 +109,13 @@ export default function ProgressTrendChart({
       adherence: `${avgAdherence}%`,
       workouts: plural(totalWorkouts, "session"),
       fuel,
-      fuelVsDefault: goalIsDefault && avgCalories > 0,
+      fuelVsDefault: showTarget && goalIsDefault && avgCalories > 0,
       targetKcal,
       points,
       // Default selection: the latest point (today / this week)
       defaultIndex: points.length - 1,
     };
-  }, [range, sessions, allMeals, tasks, goals]);
+  }, [range, sessions, allMeals, tasks, goals, showTarget]);
 
   const activeIdx = selectedNodeIndex !== null ? selectedNodeIndex : chartData.defaultIndex;
   const activePoint = chartData.points[activeIdx] || chartData.points[0];

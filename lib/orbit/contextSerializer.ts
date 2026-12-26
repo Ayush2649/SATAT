@@ -146,7 +146,13 @@ export function serializeOrbitContext(context: OrbitContext | null) {
   const nutritionTotals = computeNutritionTotals(context.meals?.today ?? []);
 
   return {
-    profile: context.profile ? { weightKg: context.bodyWeightEntries?.[0]?.weightKg } : null,
+    // Null when there is nothing to say: no profile loaded and not health-sensitive.
+    profile: context.profile || context.healthSensitive
+      ? {
+          healthSensitive: context.healthSensitive === true,
+          ...(context.profile ? { weightKg: context.bodyWeightEntries?.[0]?.weightKg } : {}),
+        }
+      : null,
     macroGoals: context.macroGoals ?? null,
     preferences: context.preferences ?? null,
     todayMeals,

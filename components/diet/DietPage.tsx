@@ -3,6 +3,8 @@ import { notifyAiLimit } from "@/lib/ai/limitPrompt";
 import { useUrlAction } from "@/lib/useUrlAction";
 import { useToast } from "@/components/ui/Toast";
 import { DEFAULT_MACRO_GOALS, validMealMacros } from "@/lib/nutrition/goals";
+import { goalsFormStart, goalsIntro, HEALTH_GOALS_NOTE } from "@/lib/nutrition/goalDisplay";
+import { isHealthSensitive } from "@/lib/health/sensitivity";
 
 import React, { useState, useEffect, useRef } from "react";
 import NextImage from "next/image";
@@ -49,6 +51,7 @@ import {
   getMacroGoals,
   saveMacroGoals,
   getMealTemplates,
+  getUserProfile,
   saveMealTemplate,
   updateMealTemplate,
   deleteMealTemplate,
@@ -120,6 +123,8 @@ export default function DietPage() {
   );
   // False until the user has saved their own goals; defaults are never shown as theirs.
   const [goalsSet, setGoalsSet] = useState(Boolean(opening?.goals));
+  // Yes/no only; adds the doctor note to the goals window.
+  const [healthSensitive, setHealthSensitive] = useState(() => isHealthSensitive(userId ? saved.profile(userId) : null));
   const [loading, setLoading] = useState(!opening);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -213,6 +218,19 @@ export default function DietPage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, date, firebaseUser, isReady, reloadKey]);
+
+  useEffect(() => {
+    if (!userId || !firebaseUser || !isReady) return;
+    let cancelled = false;
+    getUserProfile(userId)
+      .then((p) => { if (!cancelled) setHealthSensitive(isHealthSensitive(p)); })
+      // Unknown: use the saved copy, or show the doctor note to be safe.
+      .catch(() => {
+        const copy = saved.profile(userId);
+        if (!cancelled) setHealthSensitive(copy === undefined || isHealthSensitive(copy));
+      });
+    return () => { cancelled = true; };
+  }, [userId, firebaseUser, isReady]);
 
   // Listen for real-time Orbit / studio mutations across windows or copilot
   useEffect(() => {
@@ -1089,7 +1107,7 @@ export default function DietPage() {
 
       {/* ── MACRO GOALS MODAL ── */}
       {showGoals && (
-        <GoalsModal goals={goals} goalsSet={goalsSet} onSave={handleSaveGoals} onClose={() => setShowGoals(false)} />
+        <GoalsModal key={String(healthSensitive)} goals={goals} goalsSet={goalsSet} healthSensitive={healthSensitive} onSave={handleSaveGoals} onClose={() => setShowGoals(false)} />
       )}
 
       {/* ── SAVED MEALS MODAL ── */}
@@ -2144,21 +2162,17 @@ function SaveTemplateModal({
 function GoalsModal({
   goals,
   goalsSet,
+  healthSensitive,
   onSave,
   onClose,
 }: {
   goals: MacroGoals | null;
   goalsSet: boolean;
+  healthSensitive: boolean;
   onSave: (g: MacroGoals) => boolean | Promise<boolean>;
   onClose: () => void;
 }) {
-  const start = goals ?? DEFAULT_MACRO_GOALS;
-  const [form, setForm] = useState({
-    calories: String(start.calories),
-    proteinG: String(start.proteinG),
-    carbsG: String(start.carbsG),
-    fatG: String(start.fatG),
-  });
+  const [form, setForm] = useState(() => goalsFormStart(goals, goalsSet, healthSensitive));
   const [saving, setSaving] = useState(false);
   const savePending = useRef(false);
   const problem = goalsProblem(form);
@@ -2211,10 +2225,13 @@ function GoalsModal({
       </div>
     )}>
       <p className="text-xs text-[#57534E] -mt-2 mb-4 font-medium">
-        {goalsSet
-          ? "Your daily targets for calories and macros."
-          : "You haven’t set goals yet. These are starting suggestions; change them to suit you."}
+        {goalsIntro(goalsSet, healthSensitive)}
       </p>
+      {healthSensitive && (
+        <p className="mb-4 rounded-2xl bg-[#EFECE4] p-3 text-xs font-semibold leading-relaxed text-[#1C1917]">
+          {HEALTH_GOALS_NOTE}
+        </p>
+      )}
       <div className="space-y-3 mb-5">
         {fields.map(({ key, color }) => {
           const range = GOAL_RANGES[key];

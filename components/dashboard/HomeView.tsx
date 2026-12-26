@@ -1,6 +1,8 @@
 "use client";
 
 import { DEFAULT_MACRO_GOALS } from "@/lib/nutrition/goals";
+import { loggedProteinNote, showCalorieTargets } from "@/lib/nutrition/goalDisplay";
+import { isHealthSensitive } from "@/lib/health/sensitivity";
 import { useRituals } from "@/lib/useRituals";
 import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { useSession } from "next-auth/react";
@@ -390,6 +392,11 @@ export default function HomeView() {
 
   // One shared default (lib/nutrition/goals.ts), labelled as such when the user has no goals.
   const goalIsDefault = !goals && !unknown.goals;
+  // Health-sensitive with no saved goals: logged totals only, never the default as a target.
+  const showTargets = showCalorieTargets({
+    goals, healthSensitive: isHealthSensitive(profile), profileFailed: failed.includes("profile"),
+  });
+  const loggedWhen = isSelectedDateToday ? "logged today" : "logged that day";
   const calorieGoal = goals?.calories ?? DEFAULT_MACRO_GOALS.calories;
   const loggedCalories = Math.round(totals.cal);
   const remainingCalories = Math.max(0, calorieGoal - loggedCalories);
@@ -465,14 +472,16 @@ export default function HomeView() {
   const workoutHref = upNext?.href ?? "/dashboard/workout";
 
   // Daily note: only sentences computed from the user's own log (null hides the card)
-  const note = dailyNote({
-    loggedProtein,
-    targetProtein,
-    goalIsDefault,
-    isToday: isSelectedDateToday,
-    mealsUnknown: unknown.meals,
-    goalsUnknown: unknown.goals,
-  });
+  const note = showTargets
+    ? dailyNote({
+        loggedProtein,
+        targetProtein,
+        goalIsDefault,
+        isToday: isSelectedDateToday,
+        mealsUnknown: unknown.meals,
+        goalsUnknown: unknown.goals,
+      })
+    : unknown.meals ? null : loggedProteinNote(loggedProtein, isSelectedDateToday);
 
   // Rhythm timeline items built strictly from real user data
   const rhythmItems = useMemo<RhythmItem[]>(() => {
@@ -730,8 +739,8 @@ export default function HomeView() {
               href="/dashboard/diet"
               className={cn(cardClass({ size: "md", interactive: true }), "flex-1 p-3 flex flex-col items-center justify-center text-center overflow-hidden group")}
             >
-              <div className="w-11 h-11 relative flex items-center justify-center shrink-0">
-                <svg className="w-11 h-11 -rotate-90 transform" viewBox="0 0 44 44">
+              <div className={cn("w-11 h-11 relative flex items-center justify-center shrink-0", !showTargets && "rounded-full bg-[#EFECE4] dark:bg-[#1E2621]")}>
+                {showTargets && <svg className="w-11 h-11 -rotate-90 transform" viewBox="0 0 44 44">
                   <circle cx="22" cy="22" r={17} stroke="#EFECE4" strokeWidth="4" fill="none" className="dark:stroke-[#1E2621]" />
                   <circle
                     cx="22"
@@ -745,7 +754,7 @@ export default function HomeView() {
                     strokeDashoffset={2 * Math.PI * 17 * (1 - caloriePct / 100)}
                     className="transition-all duration-700 ease-out"
                   />
-                </svg>
+                </svg>}
                 <div className="absolute inset-0 flex items-center justify-center">
                   <Flame className="w-3.5 h-3.5 text-[#B8432F] fill-[#E05A47]" />
                 </div>
@@ -754,14 +763,16 @@ export default function HomeView() {
                 {caloriesShown}{" "}
                 <span className="font-serif italic font-normal text-xs text-[#6B645A]">kcal</span>
               </div>
-              {unknown.meals || unknown.goals ? (
+              {unknown.meals || (unknown.goals && showTargets) ? (
                 <div className="text-xs text-[#6B645A] whitespace-nowrap mt-0.5">Couldn&apos;t load</div>
               ) : loggedCalories === 0 ? (
                 <div className="text-xs text-[#6B645A] whitespace-nowrap mt-0.5">No meals yet</div>
+              ) : !showTargets ? (
+                <div className="text-xs text-[#6B645A] whitespace-nowrap mt-0.5">{loggedWhen}</div>
               ) : (
                 <div className="text-xs text-[#6B645A] whitespace-nowrap mt-0.5">{remainingCalories.toLocaleString()} kcal left</div>
               )}
-              {goalIsDefault && (
+              {showTargets && goalIsDefault && (
                 <div className="text-xs text-[#6B645A] whitespace-nowrap">of default {calorieGoal.toLocaleString()}</div>
               )}
             </Link>
@@ -772,20 +783,28 @@ export default function HomeView() {
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold tracking-wider uppercase text-[#6B645A]">PROTEIN</span>
-                <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-xs font-bold px-1.5 py-0.5 rounded-full">
-                  {pctShown(proteinPct)}
-                </span>
+                {showTargets && (
+                  <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-xs font-bold px-1.5 py-0.5 rounded-full">
+                    {pctShown(proteinPct)}
+                  </span>
+                )}
               </div>
               <div className="text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap mt-1">
-                {proteinShown} <span className="font-normal text-xs text-[#6B645A]">/ {proteinGoalShown}g{goalIsDefault ? " default" : ""}</span>
+                {showTargets ? (
+                  <>{proteinShown} <span className="font-normal text-xs text-[#6B645A]">/ {proteinGoalShown}g{goalIsDefault ? " default" : ""}</span></>
+                ) : (
+                  <>{proteinShown}g</>
+                )}
               </div>
-              <div className="w-full h-1.5 bg-[#EFECE4] dark:bg-[#1E2621] rounded-full overflow-hidden my-1">
-                <div
-                  className="h-full bg-[#2D6A4F] dark:bg-[#34D399] rounded-full transition-all duration-700 ease-out"
-                  style={{ width: `${proteinPct}%` }}
-                />
-              </div>
-              <div className="text-xs font-medium text-[#2D6A4F] dark:text-[#34D399] truncate">{proteinStatusLabel}</div>
+              {showTargets && (
+                <div className="w-full h-1.5 bg-[#EFECE4] dark:bg-[#1E2621] rounded-full overflow-hidden my-1">
+                  <div
+                    className="h-full bg-[#2D6A4F] dark:bg-[#34D399] rounded-full transition-all duration-700 ease-out"
+                    style={{ width: `${proteinPct}%` }}
+                  />
+                </div>
+              )}
+              <div className="text-xs font-medium text-[#2D6A4F] dark:text-[#34D399] truncate">{showTargets ? proteinStatusLabel : unknown.meals ? "Couldn't load" : loggedWhen}</div>
             </Link>
           </div>
         </div>
@@ -981,7 +1000,7 @@ export default function HomeView() {
 
         {/* Section 5 & 6: Weekly Momentum & Streak Consistency (Always Visible) */}
         <div className="space-y-4 pt-2">
-          <ProgressTrendChart sessions={sessions} tasks={tasks} allMeals={allMeals} goals={goals} unavailable={unknown.history} />
+          <ProgressTrendChart sessions={sessions} tasks={tasks} allMeals={allMeals} goals={goals} showTarget={showTargets} unavailable={unknown.history} />
           <ConsistencyHeatmap sessions={sessions} tasks={tasks} allMeals={allMeals} streakDays={activeStreakDays} bestEver={bestEver} unavailable={unknown.history} />
         </div>
       </div>
@@ -1136,19 +1155,19 @@ export default function HomeView() {
               >
                 <div className="min-w-0 flex-1">
                   <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] block">
-                    DAILY CALORIE BUDGET
+                    {showTargets ? "DAILY CALORIE BUDGET" : "CALORIES"}
                   </span>
                   <div className="text-2xl font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-1">
                     {caloriesShown}{" "}
                     <span className="font-serif italic font-normal text-sm text-[#6B645A]">
-                      / {calorieGoalShown} kcal{goalIsDefault ? " (default goal)" : ""}
+                      {showTargets ? <>/ {calorieGoalShown} kcal{goalIsDefault ? " (default goal)" : ""}</> : <>kcal {loggedWhen}</>}
                     </span>
                   </div>
-                  {unknown.meals || unknown.goals ? (
+                  {unknown.meals || (unknown.goals && showTargets) ? (
                     <p className="text-xs text-[#6B645A] mt-0.5">Couldn&apos;t load your meals.</p>
                   ) : loggedCalories === 0 ? (
                     <p className="text-xs text-[#6B645A] mt-0.5">No meals logged yet</p>
-                  ) : (
+                  ) : !showTargets ? null : (
                     <p className="text-xs text-[#2D6A4F] dark:text-[#34D399] font-semibold mt-0.5">
                       {remainingCalories.toLocaleString()} kcal remaining
                     </p>
@@ -1167,8 +1186,8 @@ export default function HomeView() {
                   </div>
                 </div>
 
-                {/* Progress Ring */}
-                <div className="w-16 h-16 relative flex items-center justify-center shrink-0">
+                {/* Progress Ring (only against a target) */}
+                {showTargets && <div className="w-16 h-16 relative flex items-center justify-center shrink-0">
                   <svg className="w-16 h-16 -rotate-90 transform" viewBox="0 0 64 64">
                     <circle cx="32" cy="32" r={25} stroke="#EFECE4" strokeWidth="6" fill="none" className="dark:stroke-[#1E2621]" />
                     <circle
@@ -1187,7 +1206,7 @@ export default function HomeView() {
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                     <span className="text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA]">{pctShown(caloriePct)}</span>
                   </div>
-                </div>
+                </div>}
               </Link>
 
               {/* Bottom Alabaster Card: PROTEIN */}
@@ -1199,15 +1218,17 @@ export default function HomeView() {
                   <span className="text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A]">
                     PROTEIN
                   </span>
-                  <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-xs font-bold px-2 py-0.5 rounded-full">
-                    {pctShown(proteinPct)} met
-                  </span>
+                  {showTargets && (
+                    <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-xs font-bold px-2 py-0.5 rounded-full">
+                      {pctShown(proteinPct)} met
+                    </span>
+                  )}
                 </div>
                 <div className="text-xl font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-1.5">
                   {proteinShown}g{" "}
-                  <span className="font-normal text-xs text-[#6B645A]">/ {proteinGoalShown}g {goalIsDefault ? "default target" : "daily target"}</span>
+                  <span className="font-normal text-xs text-[#6B645A]">{showTargets ? `/ ${proteinGoalShown}g ${goalIsDefault ? "default target" : "daily target"}` : loggedWhen}</span>
                 </div>
-                <div className="w-full h-2 bg-[#EFECE4] dark:bg-[#1E2621] rounded-full overflow-hidden my-2.5">
+                {showTargets && <><div className="w-full h-2 bg-[#EFECE4] dark:bg-[#1E2621] rounded-full overflow-hidden my-2.5">
                   <div
                     className="h-full bg-[#2D6A4F] dark:bg-[#34D399] rounded-full transition-all duration-700 ease-out"
                     style={{ width: `${proteinPct}%` }}
@@ -1218,7 +1239,7 @@ export default function HomeView() {
                   <span className="text-[#2D6A4F] dark:text-[#34D399] font-semibold">
                     {unknown.meals || unknown.goals ? UNKNOWN : loggedProtein >= targetProtein ? "Target met" : `${proteinRemaining}g to go`}
                   </span>
-                </div>
+                </div></>}
               </Link>
             </div>
           </div>
@@ -1387,7 +1408,7 @@ export default function HomeView() {
 
           {/* 4. Momentum & Habit Compounding */}
           <div className="space-y-4">
-            <ProgressTrendChart sessions={sessions} tasks={tasks} allMeals={allMeals} goals={goals} unavailable={unknown.history} />
+            <ProgressTrendChart sessions={sessions} tasks={tasks} allMeals={allMeals} goals={goals} showTarget={showTargets} unavailable={unknown.history} />
             <ConsistencyHeatmap sessions={sessions} tasks={tasks} allMeals={allMeals} streakDays={activeStreakDays} bestEver={bestEver} unavailable={unknown.history} />
           </div>
         </div>
