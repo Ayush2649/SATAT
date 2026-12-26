@@ -7,6 +7,17 @@
 
 ---
 
+## 26 December 2026 — Health safety for people with health conditions
+
+- Branch `fix/orbit-health-safety` from `origin/main` at `a4233dd`. Not pushed yet. Tier A: the owner approved the spec, reply wording, helpline numbers and limits; a second human reviewer is still needed.
+- **Orbit guard:** new `lib/orbit/safetyGuard.ts` gives a fixed reply to medical emergencies, self-harm and extreme restriction (under 800 kcal a day, or 24 hours or more without food, religious fasts excluded), in English and common Hinglish. It runs in `app/api/aria/route.ts` before the usage limit, any AI call, read or write. Only the category is logged.
+- **Orbit rules:** new `lib/orbit/safetyRules.ts` opens the system prompt, so trimming cannot cut it. Orbit now learns yes/no whether a user is health-sensitive (`lib/health/sensitivity.ts`, `contextEngine.ts`, `contextSerializer.ts`, `types/index.ts`), never the condition. For those users the invented 2000 kcal / 135 g target, the remaining gap and the "get leaner" advice are gone. If the profile cannot be read, the careful rules apply.
+- **Home and Fuel:** new `lib/nutrition/goalDisplay.ts`. Health-sensitive users with no saved goals see logged totals only (`HomeView.tsx`, `ProgressTrendChart.tsx`). The goals window (`DietPage.tsx`) says "Set these with your doctor or dietitian." and starts blank for them.
+- **End of setup:** `StepReveal.tsx` shows the doctor advisory and explains why there is no workout plan. New `POST /api/onboarding/acknowledge-advisory` saves the server's time only after "I understand" (`lib/onboarding/advisory.ts`, `useOnboardingWizard.ts`). `/api/onboarding/complete` no longer stamps it, and keeps an earlier value.
+- **Tests:** 171 new (guard, route, context, goal display, setup, endpoint). One old expectation in `tests/api/onboarding.test.ts` changed with approval: the acknowledgement is no longer saved without a tap. Full suite **184 files / 2124 passed / 76 skipped**. Both type checks and lint exit 0 (existing warnings only). Production build **exit 0, 41 pages generated**.
+- **Responsive (simulated in headless Chrome with fake data, no physical device):** Home, goals window, setup reveal and an Orbit safety reply at 320, 393, 768, 1280 and 852×320, light and dark: 350 checks passed, no horizontal overflow. The on-screen keyboard was not simulated.
+- **Remaining:** second reviewer, staging check, a call-check of 112, 108 and 14416, and the qualified nutrition/medical review that `docs/features/onboarding.md` requires before public release. People who finished setup earlier have an automatic acknowledgement and have not seen the advisory; a one-time notice is a separate task.
+
 ## 5 December 2026 — Scanner fixes push checkpoint
 
 - Re-fetched remote feature/main before the push; both are already integrated in the current feature branch at `3c3bc87`. Preserved the complete comparison and portion-fix changes. Private meal photos, live reports, local environment keys and generated model artifacts remain excluded from Git.

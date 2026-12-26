@@ -78,3 +78,11 @@ Consequences
 - **Contingency (proposed):** if billing or Razorpay live mode is not ready by 5 Nov, launch with free credits and a Pro waitlist, then enable Pro. Security, consent and deletion gates are never cut; if they fail, the date moves.
 - **Reason:** 36 days with a team of three; payments depend on third-party activation time that the team cannot control.
 - **Affected:** PHASES.md (v4.0), MEMORY.md.
+
+## D-012 · Health-sensitive flag reaches Orbit; condition stays unstored; deterministic safety guard
+**2026-12-26 · ACCEPTED (owner), second review pending**
+- **Decision:** Orbit receives only a yes/no health-sensitive flag, and its safety rules open the system prompt. Emergencies, self-harm and extreme restriction get a fixed reply from code, before the usage limit and any AI call. The condition name is still never stored.
+- **Limits set by the owner:** under 800 kcal a day, or 24 hours or more without food (religious fasts excluded). Numbers: 112, 108, Tele-MANAS 14416.
+- **Reason:** A prompt alone cannot guarantee a safe answer, and someone in crisis must not meet a usage limit or an AI failure.
+- **Trade-offs:** The guard matches phrases in the newest message only, so it can miss unusual wording; the prompt rules are the second layer. Every Orbit request now makes one profile read. A failed read uses the careful rules.
+- **Affected:** MEMORY.md, PROJECT_STATUS.md.
