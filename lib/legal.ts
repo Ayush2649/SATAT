@@ -3,7 +3,7 @@
  * A starting draft for the owner to review (ideally with a lawyer) before launch.
  * Keep it in step with lib/account/userData.ts and the AI providers in lib/ai.
  */
-export const LEGAL_UPDATED = "23 December 2026";
+export const LEGAL_UPDATED = "27 December 2026";
 
 /** Set NEXT_PUBLIC_SUPPORT_EMAIL in the deploy settings; the pages show it as the contact. */
 export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || "";
@@ -23,7 +23,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     body: [
       "SATAT helps you plan your day, train and eat well. To do that it stores what you log, and sends some of it to AI services to read photos, voice and messages.",
       "We don't sell your data. Free accounts see a few ads from Google that are not personalised to you; Pro accounts see none. We don't use analytics trackers.",
-      "You can download everything we hold about you, or delete your account and all its data, at any time from Settings → Data & privacy.",
+      "You can download everything we hold about you, or delete your account, at any time from Settings → Data & privacy. After deletion we may keep one small record, described below, to stop repeat free trials.",
     ],
   },
   {
@@ -34,7 +34,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "What you log: meals (including a small thumbnail of scanned meal photos), workouts, body weight, tasks, projects and habits.",
       "If you turn on health sync: steps and workouts sent from your watch or phone.",
       "If you turn on reminders: a notification address for your browser or phone.",
-      "How many AI requests you made today, so we can keep fair-use limits.",
+      "How many AI requests you made today and this month, so we can keep fair-use limits.",
       "If you buy Pro on the website: which pass, the amount, and the payment reference. Razorpay takes the payment under its own policy; we never see your card or UPI details.",
     ],
   },
@@ -69,6 +69,14 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "Delete your account: Settings → Data & privacy → Delete account permanently removes your data and sign-in record. This can't be undone. You can also do it in any browser on the Delete your account page linked below, without the app.",
       "Correct your data: you can edit or delete any entry in the app, and change your profile in Settings.",
       "Health information you log is sensitive. Only you can see it; we use it only to run the features you use.",
+    ],
+  },
+  {
+    heading: "What we keep after you delete your account",
+    body: [
+      "If you used the free trial, bought Pro, or used AI features that month, we keep one small record. This stops someone deleting and rejoining to get repeat free trials or AI requests.",
+      "It holds a scrambled ID made from your Google account ID, whether you can still have the free trial, and how many of each type of AI request you made that month. It doesn't hold your name, email address or anything you logged.",
+      "We use it only if you sign in to SATAT again with the same Google account. We keep it for as long as SATAT has a free trial or AI limits.",
     ],
   },
   {

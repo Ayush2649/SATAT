@@ -14,6 +14,7 @@ const who = vi.hoisted(() => {
   process.env.GCLOUD_PROJECT = "demo-satat-attacks";
   delete process.env.FIREBASE_CLIENT_EMAIL;
   delete process.env.FIREBASE_PRIVATE_KEY;
+  process.env.NEXTAUTH_SECRET = "made-up-auth-secret";
   process.env.RAZORPAY_KEY_ID = "rzp_fake_for_tests";
   process.env.RAZORPAY_KEY_SECRET = "made-up-key-secret";
   process.env.RAZORPAY_WEBHOOK_SECRET = "made-up-webhook-secret";
@@ -22,7 +23,7 @@ const who = vi.hoisted(() => {
 vi.mock("next-auth", () => ({ getServerSession: async () => (who.id ? { user: { id: who.id } } : null) }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 
-import { adminDb } from "@/lib/firebaseAdmin";
+import admin, { adminDb } from "@/lib/firebaseAdmin";
 import { POST as webhook } from "@/app/api/billing/webhook/route";
 import { POST as verify } from "@/app/api/billing/verify/route";
 import { POST as startOrder } from "@/app/api/billing/order/route";
@@ -118,6 +119,17 @@ describe("attacks", { timeout: 30_000 }, () => {
       who.id = mallory;
       const results = await Promise.all(Array.from({ length: 5 }, () => trial()));
       expect(results.filter((r) => r.status === 200)).toHaveLength(1);
+    });
+    it("deleting the account and coming back gives no second trial", async () => {
+      // The emulator has no sign-in records, so only that last step is stood in for.
+      vi.spyOn(admin.auth(), "deleteUser").mockResolvedValue(undefined);
+      who.id = mallory;
+      expect((await trial()).status).toBe(200);
+      for (let round = 0; round < 2; round++) {
+        expect((await deleteAccount(post("/api/account/delete", { confirm: "DELETE" }))).status).toBe(200);
+        expect(await proUntil(mallory)).toBeUndefined();
+        expect((await trial()).status).toBe(409);
+      }
     });
   });
 

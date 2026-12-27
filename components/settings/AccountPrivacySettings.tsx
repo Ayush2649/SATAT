@@ -97,7 +97,7 @@ export default function AccountPrivacySettings() {
           </button>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div className="text-xs text-[#6B645A] dark:text-[#9CA39E]">Permanently delete your account and all its data.</div>
+          <div className="text-xs text-[#6B645A] dark:text-[#9CA39E]">Permanently delete your account and everything you logged.</div>
           <button type="button" onClick={() => setDeleteOpen(true)} className={`${outlineButton} text-white bg-[#B8432F] hover:bg-[#9F3826]`}>
             <Trash2 className="w-3.5 h-3.5" />
             <span>Delete account</span>

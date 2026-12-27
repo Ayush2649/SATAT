@@ -6,7 +6,7 @@ import { SUPPORT_EMAIL } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Delete your account · SATAT",
-  description: "Delete your SATAT account and all its data from any browser. You don't need the app installed.",
+  description: "Delete your SATAT account and its data from any browser. You don't need the app installed.",
 };
 
 const text = "mt-2 text-[15px] leading-relaxed text-[#44403C] dark:text-[#D6D3CC]";
@@ -42,6 +42,11 @@ export default function DeleteAccountPage() {
 
         <section className="mt-8">
           <h2 className="text-lg font-bold">What isn&apos;t</h2>
+          <p className={text}>
+            If you used the free trial, bought Pro, or used AI features this month, we keep one small record so the trial and AI
+            limits can&apos;t be reset by rejoining: a scrambled ID, whether you can still have the trial, and this month&apos;s AI
+            request count. It doesn&apos;t hold your name, email or anything you logged.
+          </p>
           <p className={text}>If you paid for Pro, Razorpay keeps its own record of that payment under its own policy. SATAT can&apos;t delete it.</p>
         </section>
 

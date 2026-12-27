@@ -7,6 +7,16 @@
 
 ---
 
+## 27 December 2026 — Deleting an account no longer resets the free trial or AI limits
+
+- Branch `fix/deleted-account-limits` from `origin/main` at `a4233dd`. Not committed or pushed yet. Owner approved the spec, that unused trial or paid days do not come back, and that the record is kept for as long as SATAT has a trial or AI limits.
+- **Problem:** deletion removed `billing` (trial used) and `aiUsage` (monthly count), so signing in again with the same Google account gave a new trial and a fresh AI allowance.
+- **Fix:** new `lib/account/deletedAccount.ts`. `deleteUserData` (`lib/account/userData.ts`) swaps both documents for one `deletedAccounts` record in a single transaction: an HMAC of the user id, trial used, the month and that month's AI counts. Nothing is kept when there is nothing to remember. `lib/billing/store.ts`, `lib/ai/usageLimit.ts` and `lib/ai/planSummaryServer.ts` read it when a returning account has no live record.
+- **Wording:** Privacy Policy section and date (`lib/legal.ts`), delete-account page, delete dialog, Settings text, PRD retention line. `.env.example` warns that changing `NEXTAUTH_SECRET` makes kept records unreadable.
+- **Tests:** new `tests/account/rejoin.test.ts` (9) and one attack test on the real routes. Full suite **179 files / 1962 passed / 77 skipped** (emulator not running). With the local Firestore emulator, `tests/security` and `tests/integration/qa-data.test.ts`: **80 passed**. Both type checks and lint exit 0. Production build **exit 0**.
+- **Responsive (headless Chrome, fake user, no physical device):** Privacy Policy, delete-account page and delete dialog at 320, 393, 768, 1280 and 852x320, light and dark: 30 checks passed. The Settings sentence was not checked on screen (that page needs a real Firebase sign-in), nor was the on-screen keyboard.
+- **Remaining:** lawyer to confirm the retention wording. Not covered: a second Google account still gets its own trial; an account deleted while a payment is still confirming loses the order, so that payment grants no Pro.
+
 ## 5 December 2026 — Scanner fixes push checkpoint
 
 - Re-fetched remote feature/main before the push; both are already integrated in the current feature branch at `3c3bc87`. Preserved the complete comparison and portion-fix changes. Private meal photos, live reports, local environment keys and generated model artifacts remain excluded from Git.

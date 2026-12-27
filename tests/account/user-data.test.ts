@@ -1,6 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { exportUserData, deleteUserData, OWNED_BY_FIELD, KEYED_BY_USER_ID } from "@/lib/account/userData";
 import { fakeDb, type Store } from "./fakeFirestore";
+
+vi.stubEnv("NEXTAUTH_SECRET", "test-secret");
 
 const A = "user-a", B = "user-b";
 function seed(): Store {
@@ -51,8 +53,9 @@ describe("account data: delete", () => {
       for (const m of Array.from(src.matchAll(/\bcollection\((?:db,\s*)?["'`](\w+)["'`]|\bdoc\(db,\s*["'](\w+)["']|\bCOLLECTION = "(\w+)"/g))) used.add(m[1] ?? m[2] ?? m[3]);
     }
     expect(used.size).toBeGreaterThan(15);
-    // aiUsage holds only daily request counts: deleted with the account, not part of the download.
-    expect(Array.from(used).filter(n => ![...OWNED_BY_FIELD, ...KEYED_BY_USER_ID, "aiUsage"].includes(n))).toEqual([]);
+    // aiUsage holds only request counts: deleted with the account, not part of the download.
+    // deletedAccounts is the one record deliberately kept (lib/account/deletedAccount.ts).
+    expect(Array.from(used).filter(n => ![...OWNED_BY_FIELD, ...KEYED_BY_USER_ID, "aiUsage", "deletedAccounts"].includes(n))).toEqual([]);
   });
   it("covers every collection the Firestore rules know about", async () => {
     const fs = await import("node:fs");

@@ -17,6 +17,7 @@ const session = (id: string | null) => vi.mocked(nextAuth.getServerSession).mock
 const del = (body: unknown) => deleteAccount(new NextRequest("http://x/api/account/delete", { method: "POST", body: JSON.stringify(body) }));
 
 beforeEach(() => {
+  vi.stubEnv("NEXTAUTH_SECRET", "test-secret");
   state.store = { meals: { m1: { userId: "u1", calories: 300 }, m2: { userId: "u2" } }, userProfiles: { u1: { name: "A" } } } as Store;
   state.deleteUser = vi.fn().mockResolvedValue(undefined);
 });

@@ -1,5 +1,7 @@
 /** Billing in Firestore and at Razorpay. Server only. */
+import type { DocumentSnapshot } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebaseAdmin";
+import { deletedAccountRef, type DeletedAccountRecord } from "@/lib/account/deletedAccount";
 import {
   grantPass, isProAt, paymentState, proStatus, refundPass, startTrial,
   type BillingRecord, type PaymentRecord,
@@ -36,8 +38,14 @@ export async function billingPlan(userId: string | null | undefined, now = Date.
   }
 }
 
+/** What billing starts from when an account has no record: the trial stays used if it was deleted and came back. */
+function billingBeforeDeletion(snap: DocumentSnapshot): BillingRecord | undefined {
+  return snap.exists && (snap.data() as DeletedAccountRecord).trialUsed ? { trialUsed: true } : undefined;
+}
+
 export async function getProStatus(userId: string, now = Date.now()): Promise<ProStatus> {
-  return proStatus(await getBilling(userId), now);
+  const billing = await getBilling(userId) ?? billingBeforeDeletion(await deletedAccountRef(adminDb, userId).get());
+  return proStatus(billing, now);
 }
 
 /** Creates the order at Razorpay and remembers who it is for. Nothing about the person is sent to Razorpay. */
@@ -114,12 +122,13 @@ export async function markRefunded(orderId: string, paymentId: string, now = Dat
   });
 }
 
-/** Null when this account has already had its trial or has bought a pass. */
+/** Null when this account has already had its trial or has bought a pass, even if it was deleted since. */
 export async function startTrialFor(userId: string, now = Date.now()): Promise<ProStatus | null> {
   return adminDb.runTransaction(async tx => {
     const ref = billingRef(userId);
     const snap = await tx.get(ref);
-    const next = startTrial(snap.exists ? (snap.data() as BillingRecord) : undefined, now);
+    const billing = snap.exists ? (snap.data() as BillingRecord) : billingBeforeDeletion(await tx.get(deletedAccountRef(adminDb, userId)));
+    const next = startTrial(billing, now);
     if (!next) return null;
     tx.set(ref, next);
     return proStatus(next, now);

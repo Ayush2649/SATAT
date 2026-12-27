@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
+import type { DocumentReference, DocumentSnapshot } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { getUserKey, type SessionLike } from "@/lib/auth/userKey";
 import { billingPlan } from "@/lib/billing/store";
+import { deletedAccountRef, keptUsage, type DeletedAccountRecord } from "@/lib/account/deletedAccount";
 
 /**
  * Per-user caps on the paid AI routes, so one account (or a script) cannot
@@ -71,6 +73,14 @@ export function usageDocId(userKey: string): string {
   return encodeURIComponent(userKey).slice(0, 700) || "anonymous";
 }
 
+/** The count to start from when an account has none: what it had used if it was deleted and came back. */
+export async function usageBeforeDeletion(
+  userKey: string, read: (ref: DocumentReference) => Promise<DocumentSnapshot> = ref => ref.get(),
+): Promise<UsageRecord | undefined> {
+  const snap = await read(deletedAccountRef(adminDb, userKey));
+  return snap.exists ? keptUsage(snap.data() as DeletedAccountRecord) : undefined;
+}
+
 /** Pure decision: counts the call when it is allowed, leaves the record alone when it is not. */
 export function decideUsage(record: UsageRecord | undefined, feature: AiFeature, now: number, plan: Plan = "free"): UsageDecision {
   const limit = AI_LIMITS[feature];
@@ -132,7 +142,8 @@ export async function checkAiUsage(userKey: string, feature: AiFeature, now = Da
     const ref = adminDb.collection("aiUsage").doc(usageDocId(userKey));
     return await adminDb.runTransaction(async tx => {
       const snap = await tx.get(ref);
-      const decision = decideUsage(snap.exists ? (snap.data() as UsageRecord) : undefined, feature, now, plan);
+      const record = snap.exists ? (snap.data() as UsageRecord) : await usageBeforeDeletion(userKey, r => tx.get(r));
+      const decision = decideUsage(record, feature, now, plan);
       if (decision.allowed) tx.set(ref, decision.record);
       return decision;
     });

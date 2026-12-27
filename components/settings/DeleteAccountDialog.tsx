@@ -51,6 +51,7 @@ export default function DeleteAccountDialog({ onClose }: { onClose: () => void }
     >
       <div className="space-y-3 text-sm text-[#57534E] dark:text-[#9CA39E]">
         <p>This permanently deletes your profile, goals, meals, workouts, body weight, water and daily notes, tasks, projects, health sync data and reminders. <strong className="text-[#1C1917] dark:text-[#F4F1EA]">It can&apos;t be undone.</strong></p>
+        <p>We may keep one small record, without your name or email, so free trials and AI limits can&apos;t be reset. See the <a href="/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2">Privacy Policy</a>.</p>
         <p>Want a copy first? Use <strong className="text-[#1C1917] dark:text-[#F4F1EA]">Download my data</strong> before deleting.</p>
         <label className="block text-xs font-semibold text-[#1C1917] dark:text-[#F4F1EA]">
           Type DELETE to confirm
