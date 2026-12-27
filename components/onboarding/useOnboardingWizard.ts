@@ -8,6 +8,7 @@ import { composeStarterWorkout } from "@/lib/workouts/composition";
 import type { OnboardingFormValues, OnboardingWizardState } from "./types";
 import type { HealthCondition } from "@/lib/onboarding/validation";
 import { REEL_SEEN_KEY } from "@/lib/onboarding/demoReel";
+import { sendAdvisoryAcknowledgement } from "@/lib/onboarding/advisory";
 import { canJumpTo } from "./fieldRules";
 
 const initialFormValues: OnboardingFormValues = {
@@ -590,6 +591,12 @@ export function useOnboardingWizard({
         throw new Error(errData.error || "Failed to update onboarding setup");
       }
 
+      // The button is only enabled after "I understand", so save that now that the profile
+      // is updated. Tried twice; a failure never blocks an update that is already saved.
+      if (state.completedResult?.systemRhythm?.healthSensitivityMode) {
+        (await sendAdvisoryAcknowledgement()) || (await sendAdvisoryAcknowledgement());
+      }
+
       // Update mode only: a returning user has already had the product tour.
       // A first-time finish must NOT set these, so new users get the tour.
       if (typeof window !== "undefined") {
@@ -607,7 +614,7 @@ export function useOnboardingWizard({
         error: err.message || "Failed to update setup. Your previous setup remains active.",
       }));
     }
-  }, [state.formValues, state.healthConditions]);
+  }, [state.formValues, state.healthConditions, state.completedResult]);
 
   // Go to previous step. Returns what happened so the phone Back handler can act on it.
   const performBack = useCallback((): BackResult => {

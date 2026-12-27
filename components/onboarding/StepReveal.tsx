@@ -1,7 +1,7 @@
 // components/onboarding/StepReveal.tsx
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCountUp } from "./useCountUp";
 import { useSession } from "next-auth/react";
 import {
@@ -14,8 +14,12 @@ import {
   Sprout,
   Camera,
   Share2,
+  HeartPulse,
 } from "lucide-react";
 import type { OnboardingFormValues } from "./types";
+import { cn } from "@/lib/utils";
+import { buttonClass } from "@/components/ui/Button";
+import { HEALTH_ADVISORY, NO_PLAN_NOTE, revealSafety, sendAdvisoryAcknowledgement } from "@/lib/onboarding/advisory";
 
 /** People who gave setup 4 or 5 stars get a Share SATAT button on their first plan screen. */
 export const shouldOfferShare = (v: OnboardingFormValues, isUpdateMode: boolean) =>
@@ -100,6 +104,27 @@ export function StepReveal({
   const rhythm = completedResult?.systemRhythm;
   const routine = completedResult?.starterRoutine;
 
+  // Health advisory: the main button waits until it has been read. On first setup the tap is
+  // saved right away; when updating, the wizard saves it after the update itself succeeds.
+  const { advisory, noPlan } = revealSafety({
+    healthSensitive: rhythm?.healthSensitivityMode,
+    hasRoutine: Boolean(routine),
+    includeWorkouts: formValues.includeWorkouts,
+  });
+  const [ack, setAck] = useState<"unread" | "saving" | "done" | "failed">("unread");
+  const waitingForAdvisory = advisory && (ack === "unread" || ack === "saving");
+  const continueRef = useRef<HTMLButtonElement>(null);
+  const handleUnderstand = async () => {
+    if (ack === "saving" || ack === "done") return;
+    if (!isUpdateMode) {
+      setAck("saving");
+      if (!(await sendAdvisoryAcknowledgement())) { setAck("failed"); return; }
+    }
+    setAck("done");
+    // The tapped button is gone now, so move focus on to the next one.
+    setTimeout(() => continueRef.current?.focus(), 0);
+  };
+
   // The plan's numbers count up once as the screen appears.
   const shownCalories = useCountUp(rhythm?.targetCalories);
   const shownProtein = useCountUp(rhythm?.proteinGrams);
@@ -142,6 +167,8 @@ export function StepReveal({
         <p className="text-xs sm:text-sm text-[#57534E] mt-2 leading-relaxed">
           {isUpdateMode
             ? "SATAT will recalculate your plan based on your updated goals. Your existing history remains intact."
+            : advisory
+            ? "Your setup is saved. Start with regular meals and simple daily habits, at your own pace."
             : "Orbit has harmonized your baseline, caloric ceiling, and workout split into an unbroken daily rhythm."}
         </p>
       </div>
@@ -270,21 +297,23 @@ export function StepReveal({
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold tracking-wider uppercase text-[#2D6A4F]">
-                MOVEMENT PRESCRIPTION
+                {advisory ? "MOVEMENT" : "MOVEMENT PRESCRIPTION"}
               </span>
-              <span className="bg-[#EFECE4] text-[#1C1917] text-xs font-mono px-2.5 py-0.5 rounded-full font-semibold">
-                {formValues.availableTrainingTimeMinutes || "45m"}
-              </span>
+              {!advisory && (
+                <span className="bg-[#EFECE4] text-[#1C1917] text-xs font-mono px-2.5 py-0.5 rounded-full font-semibold">
+                  {formValues.availableTrainingTimeMinutes || "45m"}
+                </span>
+              )}
             </div>
             <h3 className="font-sans font-bold text-base text-[#1C1917] mt-0.5">
-              {routine ? routine.name : "Intuitive daily movement & habit focus"}
+              {routine ? routine.name : noPlan ? "No workout plan yet" : "Intuitive daily movement & habit focus"}
             </h3>
             <p className="text-xs text-[#57534E] mt-0.5 leading-relaxed">
-              Programmed with controlled eccentric cadence for joint longevity.
+              {noPlan ? NO_PLAN_NOTE : advisory ? "Move in ways that feel good to you." : "Programmed with controlled eccentric cadence for joint longevity."}
             </p>
 
-            {/* Day Pills Row */}
-            <div className="flex items-center gap-1.5 mt-3 pt-2 border-t border-[#1C1917]/[0.04]">
+            {/* Day Pills Row (not without a plan for a health-sensitive user) */}
+            {!advisory && <div className="flex items-center gap-1.5 mt-3 pt-2 border-t border-[#1C1917]/[0.04]">
               <span className="px-2 py-0.5 rounded-md bg-[#E0F2E9] text-[#2D6A4F] text-xs font-bold font-mono">
                 Mon
               </span>
@@ -300,7 +329,7 @@ export function StepReveal({
               <span className="px-2 py-0.5 rounded-md bg-[#E0F2E9] text-[#2D6A4F] text-xs font-bold font-mono">
                 Fri
               </span>
-            </div>
+            </div>}
           </div>
         </div>
       </div>
@@ -316,7 +345,7 @@ export function StepReveal({
               YOUR DAY 1 RITUAL
             </span>
             <h3 className="font-sans font-bold text-sm sm:text-base text-[#1C1917] mt-0.5 leading-tight">
-              Snap your first meal or begin Upper Body A
+              {advisory ? "Snap your first meal" : "Snap your first meal or begin Upper Body A"}
             </h3>
             <p className="text-xs text-[#57534E] mt-1 leading-relaxed">
               No perfection required. Simply record your lived reality to start calibrating Orbit&apos;s predictive biorhythm engine.
@@ -338,6 +367,31 @@ export function StepReveal({
         </p>
       </div>
 
+      {/* Health advisory, right above the button that waits for it */}
+      {advisory && (
+        <section aria-label="Health note" className="bg-[#FCFBF9] rounded-[28px] p-5 shadow-xs border border-[#1C1917]/[0.05]">
+          <div className="flex items-start gap-3.5">
+            <div className="w-11 h-11 rounded-full bg-[#B7F0D0] text-[#1B4332] flex items-center justify-center shrink-0">
+              <HeartPulse className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <p className="flex-1 min-w-0 text-sm text-[#1C1917] leading-relaxed">{HEALTH_ADVISORY}</p>
+          </div>
+          {ack !== "done" && (
+            <button
+              type="button"
+              onClick={() => void handleUnderstand()}
+              aria-disabled={ack === "saving"}
+              className={cn(buttonClass({ variant: "ink" }), "mt-4 w-full")}
+            >
+              {ack === "saving" ? "Saving…" : ack === "failed" ? "Try again" : "I understand"}
+            </button>
+          )}
+          <p role="status" className={ack === "done" || ack === "failed" ? "mt-3 text-xs text-[#57534E] text-center" : "sr-only"}>
+            {ack === "done" ? "Thanks for reading this." : ack === "failed" ? "Couldn't save that. Try again, or continue for now." : ""}
+          </p>
+        </section>
+      )}
+
       {/* Primary CTA Button */}
       <div className="pt-2">
         {isUpdateMode ? (
@@ -353,9 +407,10 @@ export function StepReveal({
             </button>
             <button
               type="button"
+              ref={continueRef}
               onClick={onConfirmUpdate}
-              disabled={isSaving}
-              className="w-full sm:flex-1 bg-[#C94A38] hover:bg-[#B23D2D] text-white py-4 px-6 rounded-full font-bold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer press whitespace-nowrap"
+              disabled={isSaving || waitingForAdvisory}
+              className="disabled:opacity-60 w-full sm:flex-1 bg-[#C94A38] hover:bg-[#B23D2D] text-white py-4 px-6 rounded-full font-bold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer press whitespace-nowrap"
             >
               <span>{isSaving ? "Updating setup..." : "Update my setup"}</span>
               <ArrowRight className="w-4 h-4" />
@@ -364,9 +419,10 @@ export function StepReveal({
         ) : (
           <button
             type="button"
+            ref={continueRef}
             onClick={handleActivate}
-            disabled={isActivating}
-            className="w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white py-4 px-6 rounded-full font-bold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer press whitespace-nowrap"
+            disabled={isActivating || waitingForAdvisory}
+            className="disabled:opacity-60 w-full bg-[#C94A38] hover:bg-[#B23D2D] text-white py-4 px-6 rounded-full font-bold text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer press whitespace-nowrap"
           >
             <span>
               {isActivating ? "Opening dashboard…" : "Go to dashboard"}

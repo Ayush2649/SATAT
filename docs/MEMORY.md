@@ -45,6 +45,7 @@ Source hierarchy: repository (reality) → MEMORY (state) → PRD (what) → ARC
 | Authentication (NextAuth, Google, JWT) | Working; session secret from `NEXTAUTH_SECRET`, no hardcoded fallback | `[repo]` |
 | Tasks, Workout, Diet screens | Exist. Behaviour not re-audited | `[owner]` |
 | Orbit chat, text meal, voice meal, voice workout, summaries | Migrated to `gpt-oss-120b` with `gpt-oss-20b` fallback on branch. Smoke test passed on branch | `[logs]` |
+| Orbit health safety | Fixed-reply guard (`lib/orbit/safetyGuard.ts`) runs before the usage limit and any AI call. Orbit gets a yes/no health-sensitive flag, never the condition. On branch `fix/orbit-health-safety`, not merged (2026-12-26). See D-012 | `[repo]` |
 | Photo scan | Gemini primary with fallback and circuit breaker on branch. Qwen vision off. Dish names OK on tested photos; calories unstable | `[logs]` |
 | Push reminders | Test notification works. Scheduled reminders do not fire reliably when the app is closed. Root cause not yet diagnosed. External scheduler documented; whether it is running `[UNKNOWN]` | `[owner]`, `[repo]` |
 | Health sync link (Settings) | Showed "Generating…" on the deployed site. Likely Admin credential issue `[UNKNOWN]` | `[owner]` |
@@ -114,7 +115,7 @@ Source hierarchy: repository (reality) → MEMORY (state) → PRD (what) → ARC
 
 ## 10. Decision references
 
-See `DECISIONS.md` (D-001 to D-009).
+See `DECISIONS.md` (D-001 to D-012).
 
 ## 11. Next action
 

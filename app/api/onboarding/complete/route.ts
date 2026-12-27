@@ -116,6 +116,9 @@ export async function POST(req: NextRequest) {
   // 1. Atomic Profile Document Write
   const profileRef = adminDb.collection("userProfiles").doc(userId);
   let profileCreatedAt = now;
+  // Set only by /api/onboarding/acknowledge-advisory, after the user taps "I understand".
+  // An earlier acknowledgement is kept; one we could not read is left untouched.
+  let acknowledgement: { advisoryAcknowledgedAt?: number | null } = {};
   try {
     if (typeof profileRef?.get === "function") {
       const profileSnap = await profileRef.get();
@@ -123,6 +126,8 @@ export async function POST(req: NextRequest) {
       if (profileSnap?.exists && typeof existingData?.createdAt === "number") {
         profileCreatedAt = existingData.createdAt;
       }
+      const earlier = existingData?.safety?.advisoryAcknowledgedAt;
+      acknowledgement = { advisoryAcknowledgedAt: typeof earlier === "number" ? earlier : null };
     }
   } catch (err: any) {
     // Fall back to now
@@ -162,7 +167,7 @@ export async function POST(req: NextRequest) {
       },
       safety: {
         healthSensitivityMode,
-        advisoryAcknowledgedAt: healthSensitivityMode ? now : null,
+        ...acknowledgement,
       },
       computedTargets: toCanonicalComputedTargets(targets),
       workoutPlanAssignment: workoutPlan,
