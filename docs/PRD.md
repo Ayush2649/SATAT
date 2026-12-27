@@ -92,7 +92,7 @@ Sign-in with Google. The user can export their data and delete their account (in
 - Privacy policy and terms published and linked from sign-up. Reviewed by a lawyer before launch (covers India's DPDP Act, and GDPR if EU users are accepted).
 - Before first AI use, show which processors receive data (Groq for text and voice, Google for photos) and record consent.
 - Photos and audio are not stored after processing (to be verified in code).
-- Retention: deleting an account removes the user's data in Firestore and cancels the subscription.
+- Retention: deleting an account removes the user's data in Firestore and cancels the subscription. One scrambled record (trial used, this month's AI count) is kept so rejoining cannot reset them.
 - Free-tier AI provider plans are not used for real user data.
 
 ---

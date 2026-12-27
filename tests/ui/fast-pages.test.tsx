@@ -23,7 +23,7 @@ const read = (p: string) => fs.readFileSync(p, "utf8");
 const session = { user: { id: "u1", email: "a@example.com" } } as any;
 
 describe("Settings opens without waiting for the plan", () => {
-  beforeEach(() => { db.log.length = 0; db.fail = ""; });
+  beforeEach(() => { db.log.length = 0; db.fail = ""; vi.stubEnv("NEXTAUTH_SECRET", "test-secret"); });
   it("reads the plan and the usage at the same time", async () => {
     await getPlanSummary(session);
     expect(db.log.slice(0, 2).every((l) => l.startsWith("start"))).toBe(true);

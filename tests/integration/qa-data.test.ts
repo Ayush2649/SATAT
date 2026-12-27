@@ -10,6 +10,7 @@ const who = vi.hoisted(() => {
   process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8088";
   process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = "demo-satat-qa";
   process.env.GCLOUD_PROJECT = "demo-satat-qa";
+  process.env.NEXTAUTH_SECRET = "made-up-auth-secret";
   delete process.env.FIREBASE_CLIENT_EMAIL;
   delete process.env.FIREBASE_PRIVATE_KEY;
   return { id: "user-a" };
