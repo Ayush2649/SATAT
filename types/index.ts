@@ -273,6 +273,8 @@ export interface UserProfileDocument {
 
 export interface OrbitContext {
   profile?: UserProfileDocument;
+  /** Always loaded. Yes/no only: the condition itself is never stored. */
+  healthSensitive?: boolean;
   macroGoals?: MacroGoals;
   preferences?: NotificationPrefs;
   tasks: {

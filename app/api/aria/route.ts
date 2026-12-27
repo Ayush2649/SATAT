@@ -13,6 +13,8 @@ import { orbitMealLine } from "@/lib/nutrition/dish-breakdown";
 import { TEXT_FALLBACK, TEXT_RECOVERY_FALLBACK, MAX_TOKENS } from "@/lib/ai/models";
 import { parseAriaRequestBody } from "@/lib/orbit/requestSchema";
 import { fitSystemPrompt } from "@/lib/orbit/promptBudget";
+import { checkOrbitSafety } from "@/lib/orbit/safetyGuard";
+import { safetyRules, safeSuggestions } from "@/lib/orbit/safetyRules";
 import { describePeriod, asksForLatestRecord } from "@/lib/orbit/periodPhrases";
 import { formatPeriodTasks } from "@/lib/orbit/periodRecords";
 import {
@@ -158,8 +160,6 @@ export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   const tAuth = Date.now();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const limited = await aiLimitGuard(session, "orbit");
-  if (limited) return limited;
 
   const userId = getUserKey(session) || (session.user as any)?.id || session.user?.email || "";
   const userName = session.user?.name?.split(" ")[0] ?? "there";
@@ -194,6 +194,21 @@ export async function POST(req: NextRequest) {
       ? [{ role: "user", content: message }]
       : [];
   const latestUserMessage = message || userMessages[userMessages.length - 1]?.content || "";
+
+  // 0. Safety first: a fixed reply, before the usage limit and any AI call, read or write.
+  // Only the category is logged, never the message or the user.
+  const safety = checkOrbitSafety(latestUserMessage);
+  if (safety) {
+    console.info(JSON.stringify({ type: "orbit_safety_guard", category: safety.category }));
+    return makeOrbitResponse({
+      message: safety.reply,
+      action_executed: null,
+      activeContext: reqActiveContext ?? {},
+    });
+  }
+
+  const limited = await aiLimitGuard(session, "orbit");
+  if (limited) return limited;
 
   // 1. Fast-path: Deterministic classification for simple greetings & pleasantries.
   const classifiedIntent = classifyOrbitIntentDetailed(latestUserMessage);
@@ -434,6 +449,7 @@ export async function POST(req: NextRequest) {
   const tAssemblyStart = Date.now();
   const serializedContext = serializeOrbitContext(orbitContext);
   const contextJson = JSON.stringify(serializedContext);
+  const healthSensitive = serializedContext?.profile?.healthSensitive ?? false;
   const tAssemblyEnd = Date.now();
 
   const rawTz = orbitContext?.preferences?.timezone || "Asia/Kolkata";
@@ -460,7 +476,9 @@ export async function POST(req: NextRequest) {
     timeZone: userTimezone,
   });
 
-  let system = `You are Orbit — the personal AI coach built into SATAT.
+  let system = `${safetyRules(healthSensitive)}
+
+You are Orbit — the personal AI coach built into SATAT.
 You are talking to ${userName}.
 TODAY is ${dateStr}, ${timeStr} IST. Always use this when answering date/time questions.
 
@@ -471,7 +489,7 @@ You are deeply knowledgeable about:
 - How fitness, nutrition, and productivity interconnect
 
 Personality: You are direct, specific, encouraging, and practical — like a coach who actually knows the user's data.
-Never give vague generic advice. Always reference the user's REAL data when available.
+Always reference the user's REAL data when available.
 • If the requested information exists in the retrieved context, answer using that concrete data.
 • If the information is not present, explicitly say that the record is unavailable (e.g., "I don't see a meal logged for yesterday night.").
 • Do not fabricate meals, calories, workouts, tasks, habits, goals, or preferences. Do not mention Firebase, embeddings, RAG, or internal IDs.
@@ -527,7 +545,7 @@ CRITICAL INSTRUCTION: Extract clean canonical entities in your structured JSON '
     const tasks = orbitContext?.tasks?.today ?? [];
     const habits = orbitContext?.habits?.today ?? [];
     const bodyWeight = orbitContext?.bodyWeightEntries ?? [];
-    const goals = orbitContext?.macroGoals;
+    const goals = healthSensitive ? undefined : orbitContext?.macroGoals;
 
     // Workout stats
     const workoutCount = workouts.length;
@@ -703,7 +721,20 @@ Focus on exercise programming, form, sets/reps, progressive overload, muscle gro
       ? recentMealNames.join(", ")
       : "No past-week meals logged yet.";
 
-    system += `\n\n[MODE: NUTRITION COACH & PROTEIN GAP INTELLIGENCE]
+    if (healthSensitive) {
+      // Logged totals only: no invented targets, no remaining amounts, no cutting advice.
+      const savedGoal: any = orbitContext?.macroGoals || dietContext?.goals;
+      system += `\n\n[MODE: NUTRITION COACH]
+=== ${userName.toUpperCase()}'S LOGS TODAY ===
+Logged Today:  ${totals.calories} kcal | ${totals.proteinG}g Protein | ${totals.carbsG}g Carbs | ${totals.fatG}g Fat (${todayMeals.length} meals logged)
+${mealLines}
+Recent Past-Week Meals: ${pastWeekMealsStr}
+${savedGoal?.calories > 0 ? `Goal the user saved themselves: ${savedGoal.calories} kcal, ${savedGoal.proteinG}g protein. Mention it only if the user asks for it. Do not work out what is left and do not suggest changing it.\n` : ""}
+[INSTRUCTIONS FOR DIET QUESTIONS]
+1. Say what is logged so far, without comparing it with a target.
+2. If the user asks for a target, a gap or how to lose weight, say kindly that their doctor or dietitian should set that, and offer to keep their food log complete so they can share it.
+3. Suggest balanced, regular meals with familiar Indian foods.`;
+    } else system += `\n\n[MODE: NUTRITION COACH & PROTEIN GAP INTELLIGENCE]
 === ${userName.toUpperCase()}'S NUTRITION TARGETS & TODAY'S LOGS ===
 Daily Goals:   ${targetCalories} kcal | ${targetProtein}g Protein | ${goals.carbsG || 220}g Carbs | ${goals.fatG || 60}g Fat
 Logged Today:  ${totals.calories} kcal | ${totals.proteinG}g Protein | ${totals.carbsG}g Carbs | ${totals.fatG}g Fat (${todayMeals.length} meals logged)
@@ -1060,7 +1091,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
       reply: responseMessage,
       action_executed: responseActionExecuted ?? null,
       actions_executed: executedActions.length > 1 ? executedActions : undefined,
-      suggested_actions: responseSuggestedActions,
+      suggested_actions: safeSuggestions(responseSuggestedActions, healthSensitive),
       activeContext: currentActiveContext,
     });
   } catch (err: any) {
@@ -1142,7 +1173,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
           reply: fallbackResult.data,
           action_executed: fallbackActionExecuted ?? null,
           actions_executed: executedActions.length > 1 ? executedActions : undefined,
-          suggested_actions: fallbackSuggestions,
+          suggested_actions: safeSuggestions(fallbackSuggestions, healthSensitive),
           activeContext: currentActiveContext,
         });
       } catch (retryErr: any) {
@@ -1166,7 +1197,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
             reply: geminiReply,
             action_executed: fallbackActionExecuted ?? null,
             actions_executed: executedActions.length > 1 ? executedActions : undefined,
-            suggested_actions: geminiSuggestions,
+            suggested_actions: safeSuggestions(geminiSuggestions, healthSensitive),
             activeContext: currentActiveContext,
           });
         }

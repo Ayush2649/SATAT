@@ -603,13 +603,35 @@ describe("Onboarding API Routes (§11 & §12)", () => {
       expect(profileSetCall).toBeDefined();
       const profile = profileSetCall![1];
       expect(profile.safety.healthSensitivityMode).toBe(true);
-      expect(typeof profile.safety.advisoryAcknowledgedAt).toBe("number");
+      // Saved only after the user taps "I understand" (see acknowledge-advisory).
+      expect(profile.safety.advisoryAcknowledgedAt).toBeNull();
       expect(profile.workoutPlanAssignment).toBeNull(); // Withheld in health mode
 
       const ct = profile.computedTargets;
       expect(ct.nutritionStatus).toBe("withheld_health_sensitive");
       expect(ct.targetCalories).toBeNull();
       expect("weeklyRateKg" in ct).toBe(false);
+    });
+
+    it.each([["diabetes"], ["none"]] as const)("redoing setup keeps an earlier acknowledgement (%s)", async (condition) => {
+      vi.mocked(getServerSession).mockResolvedValueOnce({ user: { id: "user_again" } });
+      mockDocGet.mockResolvedValueOnce({ exists: true, data: () => ({ createdAt: 5, safety: { healthSensitivityMode: true, advisoryAcknowledgedAt: 777 } }) });
+      const res = await postComplete(new NextRequest("http://localhost/api/onboarding/complete", {
+        method: "POST", body: JSON.stringify({ ...validPayload, healthScreening: { selectedConditions: [condition] } }),
+      }));
+      expect(res.status).toBe(200);
+      const profile = mockBatchSet.mock.calls.find((call) => call[0]?.id === "user_again")![1];
+      expect(profile.safety).toEqual({ healthSensitivityMode: condition !== "none", advisoryAcknowledgedAt: 777 });
+    });
+
+    it("does not wipe an acknowledgement it could not read", async () => {
+      vi.mocked(getServerSession).mockResolvedValueOnce({ user: { id: "user_unread" } });
+      mockDocGet.mockRejectedValueOnce(new Error("down"));
+      await postComplete(new NextRequest("http://localhost/api/onboarding/complete", {
+        method: "POST", body: JSON.stringify({ ...validPayload, healthScreening: { selectedConditions: ["diabetes"] } }),
+      }));
+      const profile = mockBatchSet.mock.calls.find((call) => call[0]?.id === "user_unread")![1];
+      expect(profile.safety).toEqual({ healthSensitivityMode: true });
     });
 
     it("handles Case E: infeasible nutrition constraints (infeasible_constraints, targetCalories null, no undefined fields)", async () => {

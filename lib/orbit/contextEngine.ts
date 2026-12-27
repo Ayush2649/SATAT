@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth';
 import { getUserKey } from '@/lib/auth/userKey';
 import type { OrbitContext } from '@/types';
 import { resolveTemporalReference } from './temporalResolver';
+import { isHealthSensitive } from '@/lib/health/sensitivity';
 import { getUserProfile, getUserMacroGoals, getUserPreferences } from '@/lib/domain/user';
 import {
   getAllMeals,
@@ -106,6 +107,7 @@ export async function buildOrbitContext(requirements?: ContextRequirements): Pro
     p.catch(() => {}); // the real handler is attached below; this only prevents an unhandled rejection meanwhile
     return p;
   };
+  const profileEarly = early(true, () => getUserProfile(userId));
   const mealsEarly = early(req.domains.includes("meals") || req.domains.includes("nutrition"), () => getAllMeals(userId));
   const workoutsEarly = early(req.domains.includes("workouts"), () => getWorkoutSessions(userId));
   const tasksEarly = early(req.domains.includes("tasks"), () => getAllTasks(userId));
@@ -118,19 +120,23 @@ export async function buildOrbitContext(requirements?: ContextRequirements): Pro
   const userTimezone = userPreferences?.timezone || "Asia/Kolkata";
   results.preferences = userPreferences ?? undefined;
 
-  // Profile & body weight
-  if (req.domains.includes("profile")) {
-    fetches.push(
-      getUserProfile(userId)
-        .then((p) => {
-          results.profile = p ?? undefined;
-        })
-        .catch((err) => {
-          console.warn("[contextEngine] Failed to fetch profile:", err?.message);
-          results.profile = undefined;
-        })
-    );
+  // Profile: always read for the health-sensitive flag; passed on only when asked for.
+  // If the read fails, this reply uses the careful rules.
+  const wantsProfile = req.domains.includes("profile");
+  fetches.push(
+    profileEarly!
+      .then((p) => {
+        results.healthSensitive = isHealthSensitive(p);
+        if (wantsProfile) results.profile = p ?? undefined;
+      })
+      .catch((err) => {
+        console.warn("[contextEngine] Failed to fetch profile:", err?.message);
+        results.healthSensitive = true;
+      })
+  );
 
+  // Body weight
+  if (wantsProfile) {
     fetches.push(
       getBodyWeightEntries(userId)
         .then((bw) => {
