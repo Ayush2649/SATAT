@@ -78,22 +78,22 @@ describe("Sprint 7.8: Landing Page Complete Overhaul Verification", () => {
 
   it("3. User Day Timeline (#rhythm) renders 4 biological cadences with desktop horizontal track & mobile vertical spine", () => {
     expect(problemSectionSource).toContain('id="rhythm"');
-    expect(problemSectionSource).toContain("DAILY BIOLOGICAL CADENCE");
+    expect(problemSectionSource).toContain("ONE DAY WITH SATAT");
     expect(problemSectionSource).toContain("A single day, in seamless motion.");
-    expect(problemSectionSource).toContain("07:30 AM · DAWN CHECK-IN");
-    expect(problemSectionSource).toContain("01:15 PM · MIDDAY FUEL");
-    expect(problemSectionSource).toContain("06:30 PM · DUSK RECALIBRATION");
-    expect(problemSectionSource).toContain("10:15 PM · NOCTURNAL RECOVERY");
-    expect(problemSectionSource).toContain("7h 45m Sleep Synced · 92% Readiness");
-    expect(problemSectionSource).toContain("640 kcal · 42g Protein Logged in 2s");
-    expect(problemSectionSource).toContain("Upper Body A Condensed → 35m Compound Focus");
-    expect(problemSectionSource).toContain("135g Protein Target Closed · 24-Day Flow Intact");
+    expect(problemSectionSource).toContain("07:30 AM · MORNING");
+    expect(problemSectionSource).toContain("01:15 PM · LUNCH");
+    expect(problemSectionSource).toContain("06:30 PM · WORKOUT");
+    expect(problemSectionSource).toContain("10:15 PM · BEFORE BED");
+    expect(problemSectionSource).toContain("Workout, meals and tasks together");
+    expect(problemSectionSource).toContain("640 kcal · 42g protein, for example");
+    expect(problemSectionSource).toContain("Weights from last time");
+    expect(problemSectionSource).toContain("28g protein to go, for example");
   });
 
   it("4. HealthifySnap-Style Meal Scan Showcase (#snap) features sticky viewport and auto-popping cards", () => {
     expect(mealScanSource).toContain('id="snap"');
     expect(mealScanSource).toContain("Track Your Food With Just a Snap");
-    expect(mealScanSource).toContain("Rice &amp; Paneer Bowl");
+    expect(mealScanSource).toContain("Paneer &amp; Egg Bowl");
     expect(mealScanSource).toContain("454 Cal");
     expect(mealScanSource).toContain("Grilled Paneer");
     expect(mealScanSource).toContain("Orbit");
@@ -101,23 +101,23 @@ describe("Sprint 7.8: Landing Page Complete Overhaul Verification", () => {
 
   it("5. Orbit Section (#orbit) showcases 3D depth-of-field stage with <Orbit3DCore /> and floating prompt cloud", () => {
     expect(orbitSectionSource).toContain('id="orbit"');
-    expect(orbitSectionSource).toContain("Try Orbit — Your Personal AI Biological Copilot");
+    expect(orbitSectionSource).toContain("Meet Orbit, your AI food and fitness coach");
     expect(orbitSectionSource).toContain('<Orbit3DCore size={256} state="active"');
     expect(orbitSectionSource).toContain("How was my protein intake today?");
-    expect(orbitSectionSource).toContain("Condense my Upper Body workout to 35m");
-    expect(orbitSectionSource).toContain("How to improve my deep sleep score?");
+    expect(orbitSectionSource).toContain("I only have 20 minutes today");
+    expect(orbitSectionSource).toContain("What can I eat late at night?");
     expect(orbitSectionSource).toContain("High protein vegetarian dinner ideas?");
-    expect(orbitSectionSource).toContain("Shift Deep Work to dopamine peak");
+    expect(orbitSectionSource).toContain("Plan my tasks for tomorrow");
   });
 
   it("6. Streak Proof Section (#proof) features spacious milestone tabs and dark-mode high-contrast comparison pills", () => {
     expect(progressSectionSource).toContain('id="proof"');
-    expect(progressSectionSource).toContain("LIVING STREAKS");
+    expect(progressSectionSource).toContain("STREAKS THAT ALLOW REST");
     expect(progressSectionSource).toContain("Why continuous beats");
     expect(progressSectionSource).toContain("perfect.");
     expect(progressSectionSource).toContain("bg-[#EFECE4] dark:bg-[#1C221E] p-1.5 sm:p-2 rounded-full");
-    expect(progressSectionSource).toContain("Traditional Apps: Streak Reset to 0 ✕");
-    expect(progressSectionSource).toContain("Satat Rhythm: 14 Days Unbroken · Auto-Bridged 2 Rest Days ✓");
+    expect(progressSectionSource).toContain("Counting only workouts: back to day 0 ✕");
+    expect(progressSectionSource).toContain("SATAT: 14 days, rest included ✓");
     expect(progressSectionSource).toContain("bg-[#FEE2E2] dark:bg-[#2A1414] text-[#B91C1C] dark:text-[#FCA5A5]");
     expect(progressSectionSource).toContain("bg-[#D8F3DC] dark:bg-[#132A1F] text-[#1B4332] dark:text-[#6EE7B7]");
   });

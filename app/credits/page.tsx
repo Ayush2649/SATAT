@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { BackToAppLink, PublicPageHeader } from "@/components/PublicPageNav";
 import { DISH_PHOTO_CREDITS } from "@/lib/diet/dishPhotos";
 import exerciseIndex from "@/lib/workouts/data/exercise-guide-index.json";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Photo credits · SATAT",
   description: "Who took the dish and exercise photos used in SATAT, and their licences.",
-};
+  path: "/credits",
+});
 
 interface ExerciseCreditEntry {
   name: string;

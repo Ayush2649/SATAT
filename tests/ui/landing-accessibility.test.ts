@@ -22,7 +22,7 @@ describe("landing page accessibility", () => {
   it("every footer link is large enough to tap", () => {
     const footer = readFileSync(dir + "Footer.tsx", "utf8");
     const links = footer.slice(footer.indexOf("Navigation links")).match(/<(?:a|Link|button)\b[\s\S]*?<\/(?:a|Link|button)>/g) ?? [];
-    expect(links).toHaveLength(8);
+    expect(links).toHaveLength(10);
     for (const l of links) expect(l).toContain("min-h-[44px]");
   });
 });

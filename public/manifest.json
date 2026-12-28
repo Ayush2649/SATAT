@@ -2,7 +2,7 @@
   "id": "/dashboard",
   "name": "SATAT",
   "short_name": "SATAT",
-  "description": "Continuous, sustainable personal wellness system",
+  "description": "Count calories from a photo, track workouts and plan your day in one app.",
   "lang": "en",
   "categories": [
     "health",

@@ -63,14 +63,14 @@ export default function OrbitSection() {
           </div>
         </div>
 
-        {/* 2. Mid-Left: [Coral Icon] How to improve my deep sleep score? */}
+        {/* 2. Mid-Left: [Coral Icon] What can I eat late at night? */}
         <div
           style={{ animationDuration: "5.4s", animationDelay: "0.6s" }}
           className="pointer-events-auto absolute top-[50%] -translate-y-1/2 left-4 xl:left-10 z-10 opacity-95 shadow-lg animate-[satatFloatSlow_5s_ease-in-out_infinite]"
         >
           <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap shadow-xs hover:border-[#E05A47] transition-colors">
             <Moon className="w-4 h-4 text-[#B8432F] shrink-0" />
-            <span>How to improve my deep sleep score?</span>
+            <span>What can I eat late at night?</span>
           </div>
         </div>
 
@@ -85,49 +85,49 @@ export default function OrbitSection() {
           </div>
         </div>
 
-        {/* 4. Bottom-Right: [Mint Icon] Condense my Upper Body workout to 35m */}
+        {/* 4. Bottom-Right: [Mint Icon] I only have 20 minutes today */}
         <div
           style={{ animationDuration: "5.2s", animationDelay: "1s" }}
           className="pointer-events-auto absolute bottom-12 right-6 xl:right-16 z-10 opacity-95 shadow-lg animate-[satatFloatSlow_5s_ease-in-out_infinite]"
         >
           <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap shadow-xs hover:border-[#34D399] transition-colors">
             <Dumbbell className="w-4 h-4 text-[#2D6A4F] dark:text-[#6EE7B7] shrink-0" />
-            <span>Condense my Upper Body workout to 35m</span>
+            <span>I only have 20 minutes today</span>
           </div>
         </div>
 
         {/* ── 4 SOFTLY BLURRED BACKGROUND DEPTH CARDS (z-0, blur-[1.5px], opacity-45, scale-90, satatFloatDelayed) ── */}
 
-        {/* 5. Upper-Center-Left: Workout recovery readiness */}
+        {/* 5. Upper-Center-Left: What did I lift last Monday? */}
         <div
           style={{ animationDuration: "6.5s" }}
           className="pointer-events-auto absolute top-20 left-[22%] z-0 blur-[1.5px] opacity-45 scale-90 animate-[satatFloatDelayed_6.5s_ease-in-out_infinite] hover:blur-none hover:opacity-100 hover:scale-100 transition-all duration-300"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap">
             <Zap className="w-3.5 h-3.5 text-[#2D6A4F] dark:text-[#34D399] shrink-0" />
-            <span>Workout recovery readiness</span>
+            <span>What did I lift last Monday?</span>
           </div>
         </div>
 
-        {/* 6. Bottom-Left: How to hit 135g protein cleanly? */}
+        {/* 6. Bottom-Left: How do I reach 135g protein? */}
         <div
           style={{ animationDuration: "6.8s", animationDelay: "0.8s" }}
           className="pointer-events-auto absolute bottom-14 left-6 xl:left-20 z-0 blur-[1.5px] opacity-45 scale-90 animate-[satatFloatDelayed_6.5s_ease-in-out_infinite] hover:blur-none hover:opacity-100 hover:scale-100 transition-all duration-300"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap">
             <Check className="w-3.5 h-3.5 text-[#2D6A4F] dark:text-[#34D399] shrink-0" />
-            <span>How to hit 135g protein cleanly?</span>
+            <span>How do I reach 135g protein?</span>
           </div>
         </div>
 
-        {/* 7. Mid-Right: Shift Deep Work to dopamine peak */}
+        {/* 7. Mid-Right: Plan my tasks for tomorrow */}
         <div
           style={{ animationDuration: "6.2s", animationDelay: "0.5s" }}
           className="pointer-events-auto absolute top-[48%] -translate-y-1/2 right-4 xl:right-10 z-0 blur-[1.5px] opacity-45 scale-90 animate-[satatFloatDelayed_6.5s_ease-in-out_infinite] hover:blur-none hover:opacity-100 hover:scale-100 transition-all duration-300"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap">
             <Sparkles className="w-3.5 h-3.5 text-[#B8432F] shrink-0" />
-            <span>Shift Deep Work to dopamine peak</span>
+            <span>Plan my tasks for tomorrow</span>
           </div>
         </div>
 
@@ -151,7 +151,7 @@ export default function OrbitSection() {
         </div>
         <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap shrink-0">
           <Moon className="w-3.5 h-3.5 text-[#B8432F] shrink-0" />
-          <span>How to improve my deep sleep score?</span>
+          <span>What can I eat late at night?</span>
         </div>
         <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap shrink-0">
           <Utensils className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
@@ -168,12 +168,12 @@ export default function OrbitSection() {
 
         {/* Headline */}
         <h2 className="font-serif text-3xl sm:text-5xl text-[#1C1917] dark:text-[#F4F1EA] mt-5 leading-tight font-normal">
-          Try Orbit — Your Personal AI Biological Copilot
+          Meet Orbit, your AI food and fitness coach
         </h2>
 
         {/* Subtitle */}
         <p className="text-sm sm:text-base text-[#57534E] dark:text-[#9CA39E] mt-3 leading-relaxed">
-          Cross-synthesizing training strain, nutrition gaps, and focus blocks in real time.
+          Orbit can see what you logged, so its answers are about your meals, your workouts and your tasks.
         </p>
 
         {/* Center CTA Button */}
@@ -194,15 +194,15 @@ export default function OrbitSection() {
       <div className="md:hidden w-full overflow-x-auto no-scrollbar py-2 mt-6 -mx-4 px-4 flex items-center gap-2.5">
         <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap shrink-0">
           <Dumbbell className="w-3.5 h-3.5 text-[#2D6A4F] dark:text-[#6EE7B7] shrink-0" />
-          <span>Condense my Upper Body workout to 35m</span>
+          <span>I only have 20 minutes today</span>
         </div>
         <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap shrink-0">
           <Zap className="w-3.5 h-3.5 text-[#2D6A4F] dark:text-[#34D399] shrink-0" />
-          <span>Workout recovery readiness</span>
+          <span>What did I lift last Monday?</span>
         </div>
         <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FCFBF9] dark:bg-[#141916] border border-[#1C1917]/[0.08] dark:border-white/[0.10] text-xs font-medium text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap shrink-0">
           <Check className="w-3.5 h-3.5 text-[#2D6A4F] dark:text-[#34D399] shrink-0" />
-          <span>How to hit 135g protein cleanly?</span>
+          <span>How do I reach 135g protein?</span>
         </div>
       </div>
     </section>

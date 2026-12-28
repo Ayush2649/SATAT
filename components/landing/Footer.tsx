@@ -21,7 +21,7 @@ export default function Footer() {
             <span className="font-sans text-xs text-[#6B645A] dark:text-[#6E7872] font-semibold">सतत्</span>
             <span className="text-[#6B645A] dark:text-[#6E7872] hidden sm:inline">—</span>
             <span className="text-xs text-[#6B645A] dark:text-[#9CA39E] leading-relaxed">
-              Rooted in सतत् (Satat) — the Sanskrit principle of continuous, unbroken flow.
+              Rooted in सतत् (Satat) — the Sanskrit word for continuous.
             </span>
           </div>
 
@@ -39,6 +39,12 @@ export default function Footer() {
             <a href="#proof" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Proof
             </a>
+            <Link href="/calories" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+              Food calories
+            </Link>
+            <Link href="/exercises" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+              Exercises
+            </Link>
             <Link href="/pricing" className="web-only inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Pricing
             </Link>

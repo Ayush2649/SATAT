@@ -28,7 +28,7 @@ export default function Hero() {
 
         {/* Subtitle */}
         <p className="text-sm sm:text-base text-[#57534E] dark:text-[#9CA39E] mt-4 max-w-none md:whitespace-nowrap mx-auto leading-relaxed font-normal">
-          Workouts, meals, and daily plans that quietly adjust to real life.
+          Count calories from a photo, track workouts and plan your day in one app.
         </p>
 
         {/* Actions Row (Desktop & Mobile) with Two Distinct Separated Actions */}
@@ -108,7 +108,7 @@ export default function Hero() {
           <span className="w-2 h-2 rounded-full bg-[#6EE7B7]" />
           <span>
             <strong className="font-semibold text-white">Upper Body</strong>{" "}
-            <span className="text-stone-300">moved to 6PM · Sleep was light</span>
+            <span className="text-stone-300">at 6 PM · 5 exercises</span>
           </span>
         </div>
 
