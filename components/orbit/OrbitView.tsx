@@ -735,6 +735,13 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
       inputRef.current?.focus();
     }
   }, [query]);
+  // A question that arrives already typed is shown whole, as if the user had typed it.
+  useEffect(() => {
+    const box = inputRef.current;
+    if (!box || !query || input !== query) return;
+    box.style.height = "auto";
+    box.style.height = `${Math.min(box.scrollHeight, 120)}px`;
+  }, [input, query]);
 
   // Keyboard Enter handler
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {

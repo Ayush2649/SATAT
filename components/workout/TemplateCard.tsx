@@ -8,7 +8,7 @@ import { plural } from "@/lib/plural";
 import { cn } from "@/lib/utils";
 import { mainMuscle } from "@/lib/workouts/exerciseSearch";
 import { DEFAULT_HOLD_SECONDS, isTimedExercise, setSeconds } from "@/lib/workouts/sets";
-import { getTemplateCoverPhoto, inferWorkoutSplitMeta } from "@/lib/workouts/workoutMeta";
+import { workoutPhoto } from "@/lib/workouts/workoutPhoto";
 import type { WorkoutTemplate } from "@/types";
 
 /** One workout to choose from: plan, ready-made or saved by the user. */
@@ -21,12 +21,11 @@ export default function TemplateCard({ template: tpl, isNext, onStart, onDelete 
 }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
-  const meta = inferWorkoutSplitMeta({ name: tpl.name, exercises: tpl.exercises as any });
   const sets = tpl.exercises.reduce((n, ex) => n + ex.defaultSets, 0);
   return (
     <div className={cn(cardClass({ size: "md" }), "p-3.5")}>
       <div className="flex items-center gap-3">
-        <img src={getTemplateCoverPhoto(tpl.name, meta.category)} alt="" loading="lazy" className="w-16 h-16 rounded-2xl object-cover shrink-0" />
+        <img src={workoutPhoto(tpl).src} alt="" loading="lazy" className="w-16 h-16 rounded-2xl object-cover shrink-0" />
         <div className="min-w-0 flex-1">
           {isNext && <p className="template-next">Next in your plan</p>}
           <h3 className="font-serif text-lg text-[#1C1917] leading-snug line-clamp-2">{tpl.name}</h3>

@@ -1795,5 +1795,3308 @@
    "Keep your knees over your ankles, not past your toes, and press your lower back into the wall.",
    "Hold the position for the set time while breathing steadily, then slide back up to stand."
   ]
+ },
+ "knee-push-ups": {
+  "name": "Knee Push-ups",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "triceps",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Kneel on a mat and place your hands on the floor, a little wider than your shoulders.",
+   "Walk your knees back until your body makes one straight line from your head to your knees.",
+   "Bend your elbows and lower your chest until it is just above the floor.",
+   "Push the floor away until your arms are straight. Keep your hips in line the whole time."
+  ]
+ },
+ "wall-push-ups": {
+  "name": "Wall Push-ups",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "triceps",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand facing a wall, about an arm's length away, with your hands flat on it at chest height.",
+   "Keep your body straight and bend your elbows until your face is close to the wall.",
+   "Push back until your arms are straight. Step your feet further away to make it harder."
+  ]
+ },
+ "negative-push-ups": {
+  "name": "Negative Push-ups",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "triceps",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Start at the top of a push-up with your arms straight.",
+   "Lower yourself as slowly as you can, about 3 to 5 seconds, until your chest reaches the floor.",
+   "Drop your knees, push back up the easy way, and go again."
+  ]
+ },
+ "hindu-push-ups": {
+  "name": "Hindu Push-ups",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Start with your hands and feet on the floor and your hips high, like an upside-down V.",
+   "Bend your elbows and swoop your chest down and forward, close to the floor.",
+   "Finish with your arms straight, chest up and hips low.",
+   "Push your hips back up to where you started."
+  ]
+ },
+ "archer-push-ups": {
+  "name": "Archer Push-ups",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "triceps",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "expert",
+  "steps": [
+   "Start in a push-up with your hands much wider than your shoulders.",
+   "Lower your chest towards one hand while the other arm stays straight.",
+   "Push back up to the middle, then lower to the other side."
+  ]
+ },
+ "pseudo-planche-push-ups": {
+  "name": "Pseudo Planche Push-ups",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "chest",
+   "triceps"
+  ],
+  "equipment": "body only",
+  "level": "expert",
+  "steps": [
+   "Start in a push-up with your hands next to your lower ribs and your fingers turned out.",
+   "Lean your shoulders forward past your hands.",
+   "Lower your chest while keeping that lean, then push back up."
+  ]
+ },
+ "plank-shoulder-taps": {
+  "name": "Plank Shoulder Taps",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [
+   "shoulders",
+   "chest"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Start at the top of a push-up with your feet a little apart.",
+   "Lift one hand and tap the opposite shoulder.",
+   "Put it back and tap with the other hand. Keep your hips as still as you can."
+  ]
+ },
+ "negative-pull-ups": {
+  "name": "Negative Pull-ups",
+  "muscles": [
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "middle back"
+  ],
+  "equipment": "other",
+  "level": "beginner",
+  "steps": [
+   "Stand on a box or chair so your chin is above the bar, and hold the bar with your palms facing away.",
+   "Step off and lower yourself as slowly as you can, about 3 to 5 seconds.",
+   "When your arms are straight, step back onto the box and go again."
+  ]
+ },
+ "assisted-pull-ups": {
+  "name": "Assisted Pull-ups",
+  "muscles": [
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "middle back"
+  ],
+  "equipment": "other",
+  "level": "beginner",
+  "steps": [
+   "Set the machine to help you enough for 6 to 10 smooth reps.",
+   "Kneel or stand on the pad and hold the bar with your palms facing away.",
+   "Pull your chest towards the bar, leading with your elbows.",
+   "Lower slowly until your arms are straight. Use less help as you get stronger."
+  ]
+ },
+ "assisted-dips": {
+  "name": "Assisted Dips",
+  "muscles": [
+   "triceps"
+  ],
+  "secondary": [
+   "chest",
+   "shoulders"
+  ],
+  "equipment": "other",
+  "level": "beginner",
+  "steps": [
+   "Set the machine to help you enough for 6 to 10 smooth reps.",
+   "Hold the bars with straight arms and rest your knees on the pad.",
+   "Bend your elbows until your upper arms are level with the floor.",
+   "Push back up until your arms are straight."
+  ]
+ },
+ "dead-hang": {
+  "name": "Dead Hang",
+  "muscles": [
+   "forearms"
+  ],
+  "secondary": [
+   "lats",
+   "shoulders"
+  ],
+  "equipment": "other",
+  "level": "beginner",
+  "steps": [
+   "Hold a pull-up bar with your hands about shoulder width apart.",
+   "Let your body hang with your arms straight.",
+   "Gently pull your shoulders down away from your ears and keep breathing until the time is up."
+  ]
+ },
+ "band-rows": {
+  "name": "Band Rows",
+  "muscles": [
+   "middle back"
+  ],
+  "secondary": [
+   "lats",
+   "biceps"
+  ],
+  "equipment": "bands",
+  "level": "beginner",
+  "steps": [
+   "Loop a band around something solid at chest height, or around your feet while sitting.",
+   "Hold both ends with your arms straight.",
+   "Pull your elbows back past your ribs and squeeze your shoulder blades together.",
+   "Let your arms straighten slowly."
+  ]
+ },
+ "band-lat-pulldown": {
+  "name": "Band Lat Pulldown",
+  "muscles": [
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "middle back"
+  ],
+  "equipment": "bands",
+  "level": "beginner",
+  "steps": [
+   "Fix a band high up, such as over a closed door.",
+   "Kneel and hold the band with your arms up and straight.",
+   "Pull your elbows down to your sides.",
+   "Let your arms rise slowly."
+  ]
+ },
+ "reverse-snow-angels": {
+  "name": "Reverse Snow Angels",
+  "muscles": [
+   "middle back"
+  ],
+  "secondary": [
+   "shoulders",
+   "lower back"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie face down with your arms by your sides and your palms facing down.",
+   "Lift your hands and chest slightly off the floor.",
+   "Sweep your arms out and up past your head, then back to your sides, without touching the floor."
+  ]
+ },
+ "prone-y-raises": {
+  "name": "Prone Y Raises",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "traps",
+   "middle back"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie face down with your arms stretched out in front in a Y shape, thumbs up.",
+   "Lift your arms by squeezing your shoulder blades.",
+   "Pause for a second and lower slowly."
+  ]
+ },
+ "chair-squats": {
+  "name": "Chair Squats",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand in front of a sturdy chair with your feet about shoulder width apart.",
+   "Push your hips back and sit down slowly until you just touch the seat.",
+   "Press through your whole foot and stand up tall."
+  ]
+ },
+ "bodyweight-sumo-squats": {
+  "name": "Bodyweight Sumo Squats",
+  "muscles": [
+   "adductors"
+  ],
+  "secondary": [
+   "glutes",
+   "quadriceps"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand with your feet wide and your toes turned out.",
+   "Bend your knees out over your toes and lower your hips straight down.",
+   "Push the floor away to stand, and squeeze your glutes at the top."
+  ]
+ },
+ "pulse-squats": {
+  "name": "Pulse Squats",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lower into a squat until your thighs are close to level with the floor.",
+   "Rise only a few centimetres, then lower again. That is one rep.",
+   "Keep your chest up and stay low until the set is done."
+  ]
+ },
+ "hindu-squats": {
+  "name": "Hindu Squats",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "calves",
+   "glutes"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Stand with your feet about shoulder width apart.",
+   "Sit down into a deep squat and let your heels lift as your arms swing back.",
+   "Swing your arms forward and stand back up in one smooth move."
+  ]
+ },
+ "jump-squats": {
+  "name": "Jump Squats",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes",
+   "calves"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Lower into a squat with your chest up.",
+   "Jump straight up as high as you can.",
+   "Land softly on your whole foot and go straight into the next squat."
+  ]
+ },
+ "pistol-squats": {
+  "name": "Pistol Squats",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "body only",
+  "level": "expert",
+  "steps": [
+   "Stand on one leg with the other held straight out in front.",
+   "Sit back and down as low as you can control. Hold on to something if you need to.",
+   "Push through your whole foot to stand up."
+  ]
+ },
+ "bodyweight-step-ups": {
+  "name": "Bodyweight Step-ups",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand in front of a low, sturdy step or box.",
+   "Put one whole foot on it and push through that foot to stand up tall.",
+   "Step down slowly. Finish all reps on one leg, then switch."
+  ]
+ },
+ "bodyweight-lunges": {
+  "name": "Bodyweight Lunges",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall with your feet hip width apart.",
+   "Take a long step forward and lower until both knees are bent to about 90 degrees.",
+   "Push through your front foot to step back, then change legs."
+  ]
+ },
+ "bodyweight-reverse-lunges": {
+  "name": "Bodyweight Reverse Lunges",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall with your feet hip width apart.",
+   "Step one foot back and lower until your back knee is just above the floor.",
+   "Push through your front foot to stand, then change legs."
+  ]
+ },
+ "side-lunges": {
+  "name": "Side Lunges",
+  "muscles": [
+   "adductors"
+  ],
+  "secondary": [
+   "glutes",
+   "quadriceps"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall with your feet together.",
+   "Take a wide step to one side, sit your hips back over that foot and keep the other leg straight.",
+   "Push off that foot to come back, then change sides."
+  ]
+ },
+ "curtsy-lunges": {
+  "name": "Curtsy Lunges",
+  "muscles": [
+   "glutes"
+  ],
+  "secondary": [
+   "quadriceps",
+   "abductors"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall with your feet hip width apart.",
+   "Step one foot back and across behind the other, as if you were curtsying.",
+   "Lower until your front thigh is close to level with the floor.",
+   "Push through your front foot to stand, then change legs."
+  ]
+ },
+ "bodyweight-split-squats": {
+  "name": "Bodyweight Split Squats",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand with one foot well in front of the other.",
+   "Lower straight down until your back knee is just above the floor.",
+   "Push through your front foot to rise. Finish all reps, then switch legs.",
+   "Rest your back foot on a chair to make it harder."
+  ]
+ },
+ "jump-lunges": {
+  "name": "Jump Lunges",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes",
+   "calves"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Start low in a lunge.",
+   "Jump up and swap your legs in the air.",
+   "Land softly in a lunge with the other foot in front."
+  ]
+ },
+ "single-leg-glute-bridge": {
+  "name": "Single-Leg Glute Bridge",
+  "muscles": [
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Lie on your back with your knees bent. Lift one foot off the floor.",
+   "Push through the other heel and raise your hips until your body is straight.",
+   "Pause, squeeze, and lower slowly. Finish all reps, then switch legs."
+  ]
+ },
+ "banded-glute-bridge": {
+  "name": "Banded Glute Bridge",
+  "muscles": [
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "abductors"
+  ],
+  "equipment": "bands",
+  "level": "beginner",
+  "steps": [
+   "Put a loop band just above your knees and lie on your back with your knees bent.",
+   "Push your knees out against the band.",
+   "Raise your hips until your body is straight, pause, and lower slowly."
+  ]
+ },
+ "frog-pumps": {
+  "name": "Frog Pumps",
+  "muscles": [
+   "glutes"
+  ],
+  "secondary": [
+   "adductors"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie on your back with the soles of your feet together and your knees out.",
+   "Push the outside edges of your feet down and lift your hips.",
+   "Squeeze your glutes for a second and lower."
+  ]
+ },
+ "donkey-kicks": {
+  "name": "Donkey Kicks",
+  "muscles": [
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Start on your hands and knees.",
+   "Keep one knee bent and push that foot up towards the ceiling.",
+   "Squeeze at the top and lower without arching your back. Finish all reps, then switch."
+  ]
+ },
+ "fire-hydrants": {
+  "name": "Fire Hydrants",
+  "muscles": [
+   "abductors"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Start on your hands and knees.",
+   "Keep your knee bent and lift it out to the side.",
+   "Pause, then lower slowly. Finish all reps, then switch."
+  ]
+ },
+ "clamshells": {
+  "name": "Clamshells",
+  "muscles": [
+   "abductors"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie on your side with your knees bent and your feet together.",
+   "Keep your feet touching and open your top knee like a clam.",
+   "Pause, then close slowly. Finish all reps, then switch."
+  ]
+ },
+ "side-lying-leg-raises": {
+  "name": "Side-Lying Leg Raises",
+  "muscles": [
+   "abductors"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie on your side with your legs straight.",
+   "Lift your top leg with your toes pointing forward.",
+   "Lower it slowly without letting it drop. Finish all reps, then switch."
+  ]
+ },
+ "inner-thigh-leg-lifts": {
+  "name": "Inner Thigh Leg Lifts",
+  "muscles": [
+   "adductors"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie on your side with your top foot on the floor in front of you.",
+   "Lift your bottom leg off the floor with the knee straight.",
+   "Lower slowly. Finish all reps, then switch."
+  ]
+ },
+ "banded-side-walks": {
+  "name": "Banded Side Walks",
+  "muscles": [
+   "abductors"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "bands",
+  "level": "beginner",
+  "steps": [
+   "Put a loop band just above your knees and sit into a slight squat.",
+   "Step one foot out to the side, then bring the other in without letting the band go slack.",
+   "Take all your steps one way, then come back."
+  ]
+ },
+ "bodyweight-calf-raises": {
+  "name": "Bodyweight Calf Raises",
+  "muscles": [
+   "calves"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall with your feet hip width apart. Hold a wall for balance.",
+   "Rise onto the balls of your feet as high as you can.",
+   "Pause, then lower your heels slowly."
+  ]
+ },
+ "single-leg-calf-raises": {
+  "name": "Single-Leg Calf Raises",
+  "muscles": [
+   "calves"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Stand on one foot and hold a wall for balance.",
+   "Rise onto the ball of that foot as high as you can.",
+   "Lower slowly. Finish all reps, then switch."
+  ]
+ },
+ "hamstring-walkouts": {
+  "name": "Hamstring Walkouts",
+  "muscles": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie on your back with your knees bent and lift your hips.",
+   "Take small steps away with your heels until your legs are almost straight.",
+   "Walk your feet back in without dropping your hips."
+  ]
+ },
+ "nordic-curls": {
+  "name": "Nordic Curls",
+  "muscles": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "body only",
+  "level": "expert",
+  "steps": [
+   "Kneel on something soft and have a partner hold your ankles, or hook them under something solid.",
+   "Keep your body straight from knees to head and lean forward slowly.",
+   "Catch yourself with your hands and push back up to the start."
+  ]
+ },
+ "single-leg-deadlift": {
+  "name": "Single-Leg Deadlift",
+  "muscles": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes",
+   "lower back"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand on one leg with the knee slightly bent.",
+   "Lean forward from your hips as your other leg lifts behind you. Keep your back flat.",
+   "Squeeze your glutes to stand up. Finish all reps, then switch."
+  ]
+ },
+ "bicycle-crunches": {
+  "name": "Bicycle Crunches",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie on your back with your hands by your ears and your legs lifted.",
+   "Bring one knee in and turn the opposite elbow towards it while the other leg goes straight.",
+   "Swap sides in a slow pedalling move."
+  ]
+ },
+ "reverse-crunches": {
+  "name": "Reverse Crunches",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie on your back with your knees bent over your hips.",
+   "Curl your knees towards your chest until your hips lift off the floor.",
+   "Lower slowly without swinging."
+  ]
+ },
+ "heel-taps": {
+  "name": "Heel Taps",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie on your back with your knees bent and your feet flat.",
+   "Lift your shoulders slightly off the floor.",
+   "Reach one hand down to tap your heel, then the other side."
+  ]
+ },
+ "toe-touch-crunches": {
+  "name": "Toe Touch Crunches",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie on your back with your legs straight up.",
+   "Reach your hands up towards your toes and lift your shoulders off the floor.",
+   "Lower slowly."
+  ]
+ },
+ "flutter-kicks": {
+  "name": "Flutter Kicks",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie on your back with your hands under your hips and your legs straight.",
+   "Lift both feet slightly off the floor.",
+   "Kick your legs up and down in small, quick moves. Press your lower back into the floor."
+  ]
+ },
+ "scissor-kicks": {
+  "name": "Scissor Kicks",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [
+   "adductors"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie on your back with your legs straight and just off the floor.",
+   "Open your legs, then cross one over the other.",
+   "Keep swapping the top leg. Press your lower back into the floor."
+  ]
+ },
+ "v-ups": {
+  "name": "V-Ups",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Lie on your back with your arms stretched behind your head.",
+   "Lift your legs and upper body together and reach for your toes.",
+   "Lower slowly to the start."
+  ]
+ },
+ "tuck-ups": {
+  "name": "Tuck-Ups",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Sit on the floor, lean back slightly and lift your feet.",
+   "Bring your knees and chest together.",
+   "Stretch your legs back out without letting your feet touch the floor."
+  ]
+ },
+ "hollow-hold": {
+  "name": "Hollow Hold",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Lie on your back with your arms behind your head.",
+   "Press your lower back into the floor and lift your shoulders and legs a little.",
+   "Hold and keep breathing. Bend your knees to make it easier."
+  ]
+ },
+ "knee-plank": {
+  "name": "Knee Plank",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Rest on your forearms and your knees.",
+   "Lift your hips so your body is straight from your head to your knees.",
+   "Tighten your stomach and hold. Keep breathing."
+  ]
+ },
+ "plank-jacks": {
+  "name": "Plank Jacks",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Start in a plank with your feet together.",
+   "Jump both feet out wide, then back together.",
+   "Keep your hips level."
+  ]
+ },
+ "plank-up-downs": {
+  "name": "Plank Up-Downs",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [
+   "triceps",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Start in a plank on your forearms.",
+   "Push up onto one hand, then the other, until your arms are straight.",
+   "Lower back to your forearms one at a time. Change the arm that leads."
+  ]
+ },
+ "side-plank-hip-dips": {
+  "name": "Side Plank Hip Dips",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [
+   "abductors"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Start in a side plank on your forearm.",
+   "Lower your hip until it is just above the floor.",
+   "Lift it back up. Finish all reps, then switch sides."
+  ]
+ },
+ "bear-crawl": {
+  "name": "Bear Crawl",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [
+   "shoulders",
+   "quadriceps"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Start on your hands and knees, then lift your knees slightly off the floor.",
+   "Move your opposite hand and foot forward together.",
+   "Keep your back flat and your steps small."
+  ]
+ },
+ "standing-knee-to-elbow": {
+  "name": "Standing Knee to Elbow",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall with your hands by your ears.",
+   "Lift one knee and turn the opposite elbow towards it.",
+   "Stand tall again and swap sides."
+  ]
+ },
+ "hanging-knee-raises": {
+  "name": "Hanging Knee Raises",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "other",
+  "level": "beginner",
+  "steps": [
+   "Hang from a bar with your arms straight.",
+   "Lift your knees towards your chest without swinging.",
+   "Lower them slowly."
+  ]
+ },
+ "l-sit": {
+  "name": "L-Sit",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [
+   "triceps",
+   "quadriceps"
+  ],
+  "equipment": "other",
+  "level": "expert",
+  "steps": [
+   "Sit between two low bars or blocks and place your hands on them.",
+   "Push down until your arms are straight and your hips lift.",
+   "Hold your legs straight in front. Bend your knees to make it easier."
+  ]
+ },
+ "jumping-jacks": {
+  "name": "Jumping Jacks",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [
+   "calves",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall with your feet together and your arms by your sides.",
+   "Jump your feet out as your arms swing up.",
+   "Jump back to the start. Land softly."
+  ]
+ },
+ "step-jacks": {
+  "name": "Step Jacks",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [
+   "calves",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall with your feet together.",
+   "Step one foot out to the side as both arms swing up.",
+   "Step back in and go to the other side. There is no jumping."
+  ]
+ },
+ "high-knees": {
+  "name": "High Knees",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [
+   "quadriceps",
+   "calves"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall and run on the spot.",
+   "Lift each knee to about hip height.",
+   "Stay light on your feet and pump your arms."
+  ]
+ },
+ "march-in-place": {
+  "name": "March in Place",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [
+   "quadriceps"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall.",
+   "Lift one knee to about hip height and swing the opposite arm.",
+   "Put it down and lift the other. Keep a steady pace."
+  ]
+ },
+ "butt-kicks": {
+  "name": "Butt Kicks",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [
+   "hamstrings",
+   "calves"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall and jog on the spot.",
+   "Kick each heel up towards your glutes.",
+   "Stay on the balls of your feet."
+  ]
+ },
+ "burpees": {
+  "name": "Burpees",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [
+   "chest",
+   "quadriceps",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Squat down and put your hands on the floor.",
+   "Jump your feet back into a plank and do a push-up.",
+   "Jump your feet back in and jump up with your arms overhead.",
+   "Land softly and go again."
+  ]
+ },
+ "step-back-burpees": {
+  "name": "Step-Back Burpees",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [
+   "quadriceps",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Squat down and put your hands on the floor.",
+   "Step one foot back, then the other, into a plank.",
+   "Step your feet back in and stand up tall. There is no jump and no push-up."
+  ]
+ },
+ "skater-jumps": {
+  "name": "Skater Jumps",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [
+   "glutes",
+   "abductors"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Stand on one foot.",
+   "Jump sideways and land softly on the other foot.",
+   "Let your free leg sweep behind you, then jump back."
+  ]
+ },
+ "tuck-jumps": {
+  "name": "Tuck Jumps",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [
+   "quadriceps",
+   "calves"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Stand with your feet about shoulder width apart.",
+   "Jump up and bring your knees towards your chest.",
+   "Land softly with bent knees."
+  ]
+ },
+ "jump-rope": {
+  "name": "Jump Rope",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [
+   "calves",
+   "shoulders"
+  ],
+  "equipment": "other",
+  "level": "beginner",
+  "steps": [
+   "Hold the handles by your hips with the rope behind you.",
+   "Turn the rope with your wrists, not your arms.",
+   "Jump just high enough to clear it and land on the balls of your feet."
+  ]
+ },
+ "inchworms": {
+  "name": "Inchworms",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [
+   "abdominals",
+   "hamstrings",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall, then bend down and put your hands on the floor.",
+   "Walk your hands forward until you are in a plank.",
+   "Walk your hands back and stand up."
+  ]
+ },
+ "sun-salutation": {
+  "name": "Sun Salutation",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [
+   "hamstrings",
+   "shoulders",
+   "lower back"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall, breathe in and reach your arms up.",
+   "Breathe out and fold forward, then step one foot back into a low lunge.",
+   "Step back to a plank, lower down, and lift your chest gently.",
+   "Push your hips up and back, step your feet forward, and rise. That is one round."
+  ]
+ },
+ "cat-cow": {
+  "name": "Cat-Cow",
+  "muscles": [
+   "lower back"
+  ],
+  "secondary": [
+   "abdominals"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Start on your hands and knees.",
+   "Breathe in, drop your stomach and look up.",
+   "Breathe out, round your back and tuck your chin. Move slowly."
+  ]
+ },
+ "childs-pose": {
+  "name": "Child's Pose",
+  "muscles": [
+   "lower back"
+  ],
+  "secondary": [
+   "lats",
+   "glutes"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Kneel with your big toes together and sit back on your heels.",
+   "Stretch your arms forward and rest your forehead on the floor.",
+   "Breathe slowly and hold."
+  ]
+ },
+ "cobra-stretch": {
+  "name": "Cobra Stretch",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [
+   "lower back"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie face down with your hands under your shoulders.",
+   "Push up gently and lift your chest. Keep your hips on the floor.",
+   "Hold and keep your shoulders away from your ears."
+  ]
+ },
+ "downward-dog": {
+  "name": "Downward Dog",
+  "muscles": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "calves",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Start on your hands and knees.",
+   "Lift your hips up and back until your body is an upside-down V.",
+   "Press your heels towards the floor and hold. Bend your knees if you need to."
+  ]
+ },
+ "hip-flexor-stretch": {
+  "name": "Hip Flexor Stretch",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Kneel on one knee with the other foot in front.",
+   "Tuck your hips under and shift forward until you feel a stretch at the front of your hip.",
+   "Hold, then switch sides."
+  ]
+ },
+ "hamstring-stretch": {
+  "name": "Hamstring Stretch",
+  "muscles": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Sit on the floor with your legs straight in front.",
+   "Lean forward from your hips and reach towards your feet.",
+   "Hold where you feel a gentle stretch. Do not bounce."
+  ]
+ },
+ "quad-stretch": {
+  "name": "Quad Stretch",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand on one leg and hold a wall for balance.",
+   "Pull your other heel towards your glutes and keep your knees together.",
+   "Hold, then switch sides."
+  ]
+ },
+ "figure-four-stretch": {
+  "name": "Figure Four Stretch",
+  "muscles": [
+   "glutes"
+  ],
+  "secondary": [
+   "abductors"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie on your back and cross one ankle over the other knee.",
+   "Pull the bottom leg gently towards your chest.",
+   "Hold, then switch sides."
+  ]
+ },
+ "chest-stretch": {
+  "name": "Chest Stretch",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand in a doorway with your forearm on the frame, elbow at shoulder height.",
+   "Step forward gently until you feel a stretch across your chest.",
+   "Hold, then switch sides."
+  ]
+ },
+ "shoulder-stretch": {
+  "name": "Shoulder Stretch",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "middle back"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Bring one arm straight across your chest.",
+   "Use your other arm to pull it gently closer.",
+   "Hold, then switch sides."
+  ]
+ },
+ "calf-stretch": {
+  "name": "Calf Stretch",
+  "muscles": [
+   "calves"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand facing a wall with your hands on it and one foot behind the other.",
+   "Keep your back leg straight and its heel down.",
+   "Lean in until you feel a stretch, hold, then switch."
+  ]
+ },
+ "worlds-greatest-stretch": {
+  "name": "World's Greatest Stretch",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [
+   "hamstrings",
+   "chest"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Step into a long lunge and put both hands on the floor inside your front foot.",
+   "Turn your chest up and reach one arm to the ceiling.",
+   "Hold, bring the hand down, then switch sides."
+  ]
+ },
+ "arm-circles": {
+  "name": "Arm Circles",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "traps"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand tall with your arms out to the sides.",
+   "Draw small circles and slowly make them bigger.",
+   "Change direction halfway."
+  ]
+ },
+ "leg-swings": {
+  "name": "Leg Swings",
+  "muscles": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand beside a wall and hold it for balance.",
+   "Swing one leg forward and back in a smooth, easy move.",
+   "Finish all reps, then switch legs."
+  ]
+ },
+ "dumbbell-hip-thrust": {
+  "name": "Dumbbell Hip Thrust",
+  "muscles": [
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Sit with your upper back against a bench and a dumbbell across your hips.",
+   "Push through your heels and lift your hips until your body is level.",
+   "Squeeze your glutes and lower slowly."
+  ]
+ },
+ "dumbbell-glute-bridge": {
+  "name": "Dumbbell Glute Bridge",
+  "muscles": [
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Lie on your back with your knees bent and a dumbbell across your hips.",
+   "Push through your heels and raise your hips.",
+   "Pause at the top and lower slowly."
+  ]
+ },
+ "dumbbell-single-leg-romanian-deadlift": {
+  "name": "Dumbbell Single-Leg Romanian Deadlift",
+  "muscles": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes",
+   "lower back"
+  ],
+  "equipment": "dumbbell",
+  "level": "intermediate",
+  "steps": [
+   "Hold a dumbbell and stand on one leg with the knee slightly bent.",
+   "Lean forward from your hips while your other leg lifts behind you.",
+   "Keep your back flat. Stand up by squeezing your glutes, then switch after all reps."
+  ]
+ },
+ "dumbbell-thrusters": {
+  "name": "Dumbbell Thrusters",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "shoulders",
+   "glutes"
+  ],
+  "equipment": "dumbbell",
+  "level": "intermediate",
+  "steps": [
+   "Hold two dumbbells at your shoulders.",
+   "Lower into a squat.",
+   "Stand up fast and press the dumbbells overhead in one move.",
+   "Lower them to your shoulders as you squat again."
+  ]
+ },
+ "dumbbell-side-lunges": {
+  "name": "Dumbbell Side Lunges",
+  "muscles": [
+   "adductors"
+  ],
+  "secondary": [
+   "glutes",
+   "quadriceps"
+  ],
+  "equipment": "dumbbell",
+  "level": "intermediate",
+  "steps": [
+   "Hold a dumbbell at your chest.",
+   "Step wide to one side and sit your hips back over that foot.",
+   "Push off that foot to come back, then change sides."
+  ]
+ },
+ "renegade-rows": {
+  "name": "Renegade Rows",
+  "muscles": [
+   "middle back"
+  ],
+  "secondary": [
+   "abdominals",
+   "biceps"
+  ],
+  "equipment": "dumbbell",
+  "level": "intermediate",
+  "steps": [
+   "Start at the top of a push-up with a dumbbell in each hand and your feet wide.",
+   "Row one dumbbell to your ribs without turning your hips.",
+   "Put it down and row with the other arm."
+  ]
+ },
+ "kettlebell-goblet-squat": {
+  "name": "Kettlebell Goblet Squat",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes",
+   "abdominals"
+  ],
+  "equipment": "kettlebells",
+  "level": "beginner",
+  "steps": [
+   "Hold a kettlebell close to your chest with both hands.",
+   "Squat down between your knees and keep your chest up.",
+   "Push the floor away to stand."
+  ]
+ },
+ "kettlebell-deadlift": {
+  "name": "Kettlebell Deadlift",
+  "muscles": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes",
+   "lower back"
+  ],
+  "equipment": "kettlebells",
+  "level": "beginner",
+  "steps": [
+   "Stand with the kettlebell between your feet.",
+   "Push your hips back, keep your back flat and hold the handle.",
+   "Stand up tall by pushing the floor away, then lower it the same way."
+  ]
+ },
+ "pendlay-row": {
+  "name": "Pendlay Row",
+  "muscles": [
+   "middle back"
+  ],
+  "secondary": [
+   "lats",
+   "biceps"
+  ],
+  "equipment": "barbell",
+  "level": "intermediate",
+  "steps": [
+   "Stand over the bar and bend forward until your back is about level with the floor.",
+   "Pull the bar from the floor to your lower chest.",
+   "Lower it all the way to the floor before each rep."
+  ]
+ },
+ "push-press": {
+  "name": "Push Press",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "triceps",
+   "quadriceps"
+  ],
+  "equipment": "barbell",
+  "level": "intermediate",
+  "steps": [
+   "Hold the bar at your shoulders.",
+   "Dip your knees slightly, then push up fast.",
+   "Use that drive to press the bar overhead, then lower it with control."
+  ]
+ },
+ "landmine-press": {
+  "name": "Landmine Press",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "chest",
+   "triceps"
+  ],
+  "equipment": "barbell",
+  "level": "beginner",
+  "steps": [
+   "Put one end of a bar in a corner or landmine and hold the other end at your shoulder.",
+   "Press it up and forward until your arm is straight.",
+   "Lower slowly. Finish all reps, then switch."
+  ]
+ },
+ "single-leg-leg-press": {
+  "name": "Single-Leg Leg Press",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "level": "intermediate",
+  "steps": [
+   "Sit in the leg press with one foot in the middle of the plate.",
+   "Lower until your knee is bent to about 90 degrees.",
+   "Push through your whole foot, but do not lock your knee. Finish all reps, then switch."
+  ]
+ },
+ "hip-thrust-machine": {
+  "name": "Hip Thrust Machine",
+  "muscles": [
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "level": "beginner",
+  "steps": [
+   "Sit in the machine with your back on the pad and the belt or pad over your hips.",
+   "Push through your heels and lift your hips until they are level.",
+   "Squeeze your glutes and lower slowly."
+  ]
+ },
+ "glute-kickback-machine": {
+  "name": "Glute Kickback Machine",
+  "muscles": [
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "level": "beginner",
+  "steps": [
+   "Rest your chest on the pad and place one foot on the plate.",
+   "Push the plate back until your leg is almost straight.",
+   "Bring it back slowly. Finish all reps, then switch."
+  ]
+ },
+ "weighted-dips": {
+  "name": "Weighted Dips",
+  "muscles": [
+   "triceps"
+  ],
+  "secondary": [
+   "chest",
+   "shoulders"
+  ],
+  "equipment": "other",
+  "level": "expert",
+  "steps": [
+   "Hang a weight from a dip belt, or hold a dumbbell between your feet.",
+   "Hold the bars with straight arms and lower until your upper arms are level with the floor.",
+   "Push back up without swinging."
+  ]
+ },
+ "doorframe-rows": {
+  "name": "Doorframe Rows",
+  "muscles": [
+   "middle back"
+  ],
+  "secondary": [
+   "lats",
+   "biceps"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand in a doorway and hold both sides of a solid frame at chest height.",
+   "Lean back until your arms are straight, with your feet close to the frame.",
+   "Pull your chest towards the frame and squeeze your shoulder blades.",
+   "Lean back slowly."
+  ]
+ },
+ "towel-doorway-rows": {
+  "name": "Towel Doorway Rows",
+  "muscles": [
+   "middle back"
+  ],
+  "secondary": [
+   "lats",
+   "biceps"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Loop a strong towel around the handles of a solid, closed door and hold both ends.",
+   "Lean back until your arms are straight.",
+   "Pull your chest towards the door, leading with your elbows.",
+   "Lean back slowly. Check that the door cannot open towards you."
+  ]
+ },
+ "wall-angels": {
+  "name": "Wall Angels",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "middle back",
+   "traps"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Stand with your back, head and arms against a wall, elbows bent like a goalpost.",
+   "Slide your arms up as far as you can without losing touch with the wall.",
+   "Slide them back down slowly."
+  ]
+ },
+ "wide-push-ups": {
+  "name": "Wide Push-ups",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "abdominals",
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "With your hands wide apart, support your body on your toes and hands in a plank position. Your elbows should be extended and your body straight. Do not allow your hips to sag. This will be your starting position.",
+   "To begin, allow the elbows to flex, lowering your chest to the floor as you inhale.",
+   "Using your pectoral muscles, press your upper body back up to the starting position by extending the elbows. Exhale as you perform this step.",
+   "After pausing at the contracted position, repeat the movement for the prescribed amount of repetitions."
+  ]
+ },
+ "close-grip-push-ups": {
+  "name": "Close-Grip Push-ups",
+  "muscles": [
+   "triceps"
+  ],
+  "secondary": [
+   "chest",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Lie on the floor face down and place your hands closer than shoulder width for a close hand position. Make sure that you are holding your torso up at arms' length.",
+   "Lower yourself until your chest almost touches the floor as you inhale.",
+   "Using your triceps and some of your pectoral muscles, press your upper body back up to the starting position and squeeze your chest. Breathe out as you perform this step.",
+   "After a second pause at the contracted position, repeat the movement for the prescribed amount of repetitions."
+  ]
+ },
+ "decline-push-ups": {
+  "name": "Decline Push-ups",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Lie on the floor face down and place your hands about 36 inches apart while holding your torso up at arms length. Move your feet up to a box or bench. This will be your starting position.",
+   "Next, lower yourself downward until your chest almost touches the floor as you inhale.",
+   "Now breathe out and press your upper body back up to the starting position while squeezing your chest.",
+   "After a brief pause at the top contracted position, you can begin to lower yourself downward again for as many repetitions as needed."
+  ]
+ },
+ "handstand-push-ups": {
+  "name": "Handstand Push-ups",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "triceps"
+  ],
+  "equipment": "body only",
+  "level": "expert",
+  "steps": [
+   "With your back to the wall bend at the waist and place both hands on the floor at shoulder width.",
+   "Kick yourself up against the wall with your arms straight. Your body should be upside down with the arms and legs fully extended. Keep your whole body as straight as possible. Tip: If doing this for the first time, have a spotter help you. Also, make sure that you keep facing the wall with your head, rather than looking down.",
+   "Slowly lower yourself to the ground as you inhale until your head almost touches the floor. Tip: It is of utmost importance that you come down slow in order to avoid head injury.",
+   "Push yourself back up slowly as you exhale until your elbows are nearly locked.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "clap-push-ups": {
+  "name": "Clap Push-ups",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Move into a prone position on the floor, supporting your weight on your hands and toes.",
+   "Your arms should be fully extended with the hands around shoulder width. Keep your body straight throughout the movement. This will be your starting position.",
+   "Descend by flexing at the elbow, lowering your chest towards the ground.",
+   "At the bottom, reverse the motion by pushing yourself up through elbow extension as quickly as possible. Attempt to push your upper body up until your hands leave the ground.",
+   "Return to the starting position and repeat the exercise.",
+   "For added difficulty, add claps into the movement while you are air borne."
+  ]
+ },
+ "one-arm-push-ups": {
+  "name": "One-Arm Push-ups",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Begin laying prone on the ground. Move yourself into a position supporting your weight on your toes and one arm. Your working arm should be placed directly under the shoulder, fully extended. Your legs should be extended, and for this movement you may need a wider base, placing your feet further apart than in a normal push-up.",
+   "Maintain good posture, and place your free hand behind your back. This will be your starting position.",
+   "Lower yourself by allowing the elbow to flex until you touch the ground.",
+   "Descend slowly, and reverse direction be extending the arm to return to the starting position."
+  ]
+ },
+ "push-up-to-side-plank": {
+  "name": "Push-up to Side Plank",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "abdominals",
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Get into pushup position on the toes with your hands just outside of shoulder width.",
+   "Perform a pushup by allowing the elbows to flex. As you descend, keep your body straight.",
+   "Do one pushup and as you come up, shift your weight on the left side of the body, twist to the side while bringing the right arm up towards the ceiling in a side plank.",
+   "Lower the arm back to the floor for another pushup and then twist to the other side.",
+   "Repeat the series, alternating each side, for 10 or more reps."
+  ]
+ },
+ "band-assisted-pull-ups": {
+  "name": "Band-Assisted Pull-ups",
+  "muscles": [
+   "lats"
+  ],
+  "secondary": [
+   "abdominals",
+   "forearms",
+   "middle back"
+  ],
+  "equipment": "other",
+  "level": "beginner",
+  "steps": [
+   "Choke the band around the center of the pullup bar. You can use different bands to provide varying levels of assistance.",
+   "Pull the end of the band down, and place one bent knee into the loop, ensuring it won't slip out. Take a medium to wide grip on the bar. This will be your starting position.",
+   "Pull yourself upward by contracting the lats as you flex the elbow. The elbow should be driven to your side. Pull to the front, attempting to get your chin over the bar. Avoid swinging or jerking movements.",
+   "After a brief pause, return to the starting position."
+  ]
+ },
+ "scapular-pull-ups": {
+  "name": "Scapular Pull-ups",
+  "muscles": [
+   "traps"
+  ],
+  "secondary": [
+   "lats",
+   "middle back"
+  ],
+  "equipment": "body only",
+  "level": "beginner",
+  "steps": [
+   "Take a pronated grip on a pull-up bar.",
+   "From a hanging position, raise yourself a few inches without using your arms. Do this by depressing your shoulder girdle in a reverse shrugging motion.",
+   "Pause at the completion of the movement, and then slowly return to the starting position before performing more repetitions."
+  ]
+ },
+ "wide-grip-pull-ups": {
+  "name": "Wide-Grip Pull-ups",
+  "muscles": [
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "middle back",
+   "shoulders"
+  ],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Grab the pull-up bar with the palms facing forward using a wide grip.",
+   "As you have both arms extended in front of you holding the bar, bring your torso forward and head so that there is an imaginary line from the pull-up bar to the back of your neck. This is your starting position.",
+   "Pull your torso up until the bar is near the back of your neck. To do this, draw the shoulders and upper arms down and back while slightly leaning your head forward. Exhale as you perform this portion of the movement. Tip: Concentrate on squeezing the back muscles once you reach the full contracted position. The upper torso should remain stationary as it moves through space and only the arms should move. The forearms should do no other work other than hold the bar.",
+   "After a second on the contracted position, start to inhale and slowly lower your torso back to the starting position when your arms are fully extended and the lats are fully stretched.",
+   "Repeat this motion for the prescribed amount of repetitions."
+  ]
+ },
+ "muscle-ups": {
+  "name": "Muscle-ups",
+  "muscles": [
+   "lats"
+  ],
+  "secondary": [
+   "abdominals",
+   "biceps",
+   "forearms",
+   "middle back",
+   "shoulders",
+   "traps",
+   "triceps"
+  ],
+  "equipment": "other",
+  "level": "intermediate",
+  "steps": [
+   "Grip the rings using a false grip, with the base of your palms on top of the rings. Initiate a pull up by pulling the elbows down to your side, flexing the elbows.",
+   "As you reach the top position of the pull-up, pull the rings to your armpits as you roll your shoulders forward, allowing your elbows to move straight back behind you. This puts you into the proper position to continue into the dip portion of the movement.",
+   "Maintaining control and stability, extend through the elbow to complete the motion.",
+   "Use care when lowering yourself to the ground."
+  ]
+ },
+ "weighted-pull-ups": {
+  "name": "Weighted Pull-ups",
+  "muscles": [
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "middle back"
+  ],
+  "equipment": "other",
+  "level": "intermediate",
+  "steps": [
+   "Attach a weight to a dip belt and secure it around your waist. Grab the pull-up bar with the palms of your hands facing forward. For a medium grip, your hands should be spaced at shoulder width. Both arms should be extended in front of you holding the bar at the chosen grip.",
+   "You'll want to bring your torso back about 30 degrees while creating a curvature in your lower back and sticking your chest out. This will be your starting position.",
+   "Now, exhale and pull your torso up until your head is above your hands. Concentrate on squeezing your shoulder blades back and down as you reach the top contracted position.",
+   "After a brief moment at the top contracted position, inhale and slowly lower your torso back to the starting position with your arms extended and your lats fully stretched."
+  ]
+ },
+ "chest-dips": {
+  "name": "Chest Dips",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "other",
+  "level": "intermediate",
+  "steps": [
+   "For this exercise you will need access to parallel bars. To get yourself into the starting position, hold your body at arms length (arms locked) above the bars.",
+   "While breathing in, lower yourself slowly with your torso leaning forward around 30 degrees or so and your elbows flared out slightly until you feel a slight stretch in the chest.",
+   "Once you feel the stretch, use your chest to bring your body back to the starting position as you breathe out. Tip: Remember to squeeze the chest at the top of the movement for a second.",
+   "Repeat the movement for the prescribed amount of repetitions."
+  ]
+ },
+ "band-pull-aparts": {
+  "name": "Band Pull-Aparts",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "middle back",
+   "traps"
+  ],
+  "equipment": "bands",
+  "level": "beginner",
+  "steps": [
+   "Begin with your arms extended straight out in front of you, holding the band with both hands.",
+   "Initiate the movement by performing a reverse fly motion, moving your hands out laterally to your sides.",
+   "Keep your elbows extended as you perform the movement, bringing the band to your chest. Ensure that you keep your shoulders back during the exercise.",
+   "Pause as you complete the movement, returning to the starting position under control."
+  ]
+ },
+ "banded-squats": {
+  "name": "Banded Squats",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "calves",
+   "glutes",
+   "hamstrings",
+   "lower back"
+  ],
+  "equipment": "bands",
+  "level": "beginner",
+  "steps": [
+   "To start out, make sure that the exercise band is at an even split between both the left and right side of the body. To do this, use your hands to grab both sides of the band and place both feet in the middle of the band. Your feet should be shoulder width apart from each other.",
+   "When holding the bands, they should be the same height on each side. You should be using a pronated grip (palms facing forward) and have the handles of the bands next to your face for this exercise. This is the starting position.",
+   "Slowly start to bend the knees and lower the legs so that your thighs are parallel to the floor while exhaling.",
+   "Use the heel of your feet to push your body up to the starting position as you exhale.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "trx-rows": {
+  "name": "TRX Rows",
+  "muscles": [
+   "middle back"
+  ],
+  "secondary": [
+   "biceps",
+   "lats"
+  ],
+  "equipment": "other",
+  "level": "beginner",
+  "steps": [
+   "Suspend your straps at around chest height. Take a handle in each hand and lean back. Keep your body erect and your head and chest up. Your arms should be fully extended. This will be your starting position.",
+   "Begin by flexing the elbow to initiate the movement. Protract your shoulder blades as you do so.",
+   "At the completion of the motion pause, and then return to the starting position."
+  ]
+ },
+ "trx-push-ups": {
+  "name": "TRX Push-ups",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "other",
+  "level": "beginner",
+  "steps": [
+   "Anchor your suspension straps securely to the top of a rack or other object.",
+   "Leaning into the straps, take a handle in each hand and move into a push-up plank position. You should be as close to parallel to the ground as you can manage with your arms fully extended, maintaining good posture.",
+   "Maintaining a straight, rigid torso, descend slowly by allowing the elbows to flex.",
+   "Continue until your elbows break 90 degrees, pausing before you extend to return to the starting position."
+  ]
+ },
+ "swiss-ball-crunch": {
+  "name": "Swiss Ball Crunch",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "exercise ball",
+  "level": "beginner",
+  "steps": [
+   "Lie on an exercise ball with your lower back curvature pressed against the spherical surface of the ball. Your feet should be bent at the knee and pressed firmly against the floor. The upper torso should be hanging off the top of the ball. The arms should either be kept alongside the body or crossed on top of your chest as these positions avoid neck strains (as opposed to the hands behind the back of the head position).",
+   "Lower your torso into a stretch position keeping the neck stationary at all times. This will be your starting position.",
+   "With the hips stationary, flex the waist by contracting the abdominals and curl the shoulders and trunk upward until you feel a nice contraction on your abdominals. The arms should simply slide up the side of your legs if you have them at the side or just stay on top of your chest if you have them crossed. The lower back should always stay in contact with the ball. Exhale as you perform this movement and hold the contraction for a second.",
+   "As you inhale, go back to the starting position.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "swiss-ball-leg-curl": {
+  "name": "Swiss Ball Leg Curl",
+  "muscles": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "calves",
+   "glutes"
+  ],
+  "equipment": "exercise ball",
+  "level": "beginner",
+  "steps": [
+   "Begin on the floor laying on your back with your feet on top of the ball.",
+   "Position the ball so that when your legs are extended your ankles are on top of the ball. This will be your starting position.",
+   "Raise your hips off of the ground, keeping your weight on the shoulder blades and your feet.",
+   "Flex the knees, pulling the ball as close to you as you can, contracting the hamstrings.",
+   "After a brief pause, return to the starting position."
+  ]
+ },
+ "decline-crunches": {
+  "name": "Decline Crunches",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "body only",
+  "level": "intermediate",
+  "steps": [
+   "Secure your legs at the end of the decline bench and lie down.",
+   "Now place your hands lightly on either side of your head keeping your elbows in. Tip: Don't lock your fingers behind your head.",
+   "While pushing the small of your back down in the bench to better isolate your abdominal muscles, begin to roll your shoulders off it.",
+   "Continue to push down as hard as you can with your lower back as you contract your abdominals and exhale. Your shoulders should come up off the bench only about four inches, and your lower back should remain on the bench. At the top of the movement, contract your abdominals hard and keep the contraction for a second. Tip: Focus on slow, controlled movement - don't cheat yourself by using momentum.",
+   "After the one second contraction, begin to come down slowly again to the starting position as you inhale.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "medicine-ball-slams": {
+  "name": "Medicine Ball Slams",
+  "muscles": [
+   "full body"
+  ],
+  "secondary": [],
+  "equipment": "medicine ball",
+  "level": "beginner",
+  "steps": [
+   "Hold a medicine ball with both hands and stand with your feet at shoulder width. This will be your starting position.",
+   "Initiate the countermovement by raising the ball above your head and fully extending your body.",
+   "Reverse the motion, slamming the ball into the ground directly in front of you as hard as you can.",
+   "Receive the ball with both hands on the bounce and repeat the movement."
+  ]
+ },
+ "dumbbell-squats": {
+  "name": "Dumbbell Squats",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "calves",
+   "glutes",
+   "hamstrings",
+   "lower back"
+  ],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Stand up straight while holding a dumbbell on each hand (palms facing the side of your legs).",
+   "Position your legs using a shoulder width medium stance with the toes slightly pointed out. Keep your head up at all times as looking down will get you off balance and also maintain a straight back. This will be your starting position. Note: For the purposes of this discussion we will use the medium stance described above which targets overall development; however you can choose any of the three stances discussed in the foot stances section.",
+   "Begin to slowly lower your torso by bending the knees as you maintain a straight posture with the head up. Continue down until your thighs are parallel to the floor. Tip: If you performed the exercise correctly, the front of the knees should make an imaginary straight line with the toes that is perpendicular to the front. If your knees are past that imaginary line (if they are past your toes) then you are placing undue stress on the knee and the exercise has been performed incorrectly.",
+   "Begin to raise your torso as you exhale by pushing the floor with the heel of your foot mainly as you straighten the legs again and go back to the starting position.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "dumbbell-sumo-squat": {
+  "name": "Dumbbell Sumo Squat",
+  "muscles": [
+   "adductors"
+  ],
+  "secondary": [
+   "abdominals",
+   "calves",
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Hold a dumbbell at the base with both hands and stand straight up. Move your legs so that they are wider than shoulder width apart from each other with your knees slightly bent.",
+   "Your toes should be facing out. Note: Your arms should be stationary while performing the exercise. This is the starting position.",
+   "Slowly bend the knees and lower your legs until your thighs are parallel to the floor. Make sure to inhale as this is the eccentric part of the exercise.",
+   "Press mainly with the heel of the foot to bring the body back to the starting position while exhaling.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "incline-dumbbell-flyes": {
+  "name": "Incline Dumbbell Flyes",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Hold a dumbbell on each hand and lie on an incline bench that is set to an incline angle of no more than 30 degrees.",
+   "Extend your arms above you with a slight bend at the elbows.",
+   "Now rotate the wrists so that the palms of your hands are facing you. Tip: The pinky fingers should be next to each other. This will be your starting position.",
+   "As you breathe in, start to slowly lower the arms to the side while keeping the arms extended and while rotating the wrists until the palms of the hand are facing each other. Tip: At the end of the movement the arms will be by your side with the palms facing the ceiling.",
+   "As you exhale start to bring the dumbbells back up to the starting position by reversing the motion and rotating the hands so that the pinky fingers are next to each other again. Tip: Keep in mind that the movement will only happen at the shoulder joint and at the wrist. There is no motion that happens at the elbow joint.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "decline-dumbbell-press": {
+  "name": "Decline Dumbbell Press",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Secure your legs at the end of the decline bench and lie down with a dumbbell on each hand on top of your thighs. The palms of your hand will be facing each other.",
+   "Once you are laying down, move the dumbbells in front of you at shoulder width.",
+   "Once at shoulder width, rotate your wrists forward so that the palms of your hands are facing away from you. This will be your starting position.",
+   "Bring down the weights slowly to your side as you breathe out. Keep full control of the dumbbells at all times. Tip: Throughout the motion, the forearms should always be perpendicular to the floor.",
+   "As you breathe out, push the dumbbells up using your pectoral muscles. Lock your arms in the contracted position, squeeze your chest, hold for a second and then start coming down slowly. Tip: It should take at least twice as long to go down than to come up..",
+   "Repeat the movement for the prescribed amount of repetitions of your training program."
+  ]
+ },
+ "close-grip-dumbbell-press": {
+  "name": "Close-Grip Dumbbell Press",
+  "muscles": [
+   "triceps"
+  ],
+  "secondary": [
+   "chest",
+   "shoulders"
+  ],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Place a dumbbell standing up on a flat bench.",
+   "Ensuring that the dumbbell stays securely placed at the top of the bench, lie perpendicular to the bench with only your shoulders lying on the surface. Hips should be below the bench and your legs bent with your feet firmly on the floor.",
+   "Grasp the dumbbell with both hands and hold it straight over your chest at arm's length. Both palms should be pressing against the underside of the sides of the dumbbell. This will be your starting position.",
+   "Initiate the movement by lowering the dumbbell to your chest.",
+   "Return to the starting position by extending the elbows."
+  ]
+ },
+ "dumbbell-pullover": {
+  "name": "Dumbbell Pullover",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "lats",
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "dumbbell",
+  "level": "intermediate",
+  "steps": [
+   "Place a dumbbell standing up on a flat bench.",
+   "Ensuring that the dumbbell stays securely placed at the top of the bench, lie perpendicular to the bench (torso across it as in forming a cross) with only your shoulders lying on the surface. Hips should be below the bench and legs bent with feet firmly on the floor. The head will be off the bench as well.",
+   "Grasp the dumbbell with both hands and hold it straight over your chest at arms length. Both palms should be pressing against the underside one of the sides of the dumbbell. This will be your starting position.\nCaution: Always ensure that the dumbbell used for this exercise is secure. Using a dumbbell with loose plates can result in the dumbbell falling apart and falling on your face.",
+   "While keeping your arms straight, lower the weight slowly in an arc behind your head while breathing in until you feel a stretch on the chest.",
+   "At that point, bring the dumbbell back to the starting position using the arc through which the weight was lowered and exhale as you perform this movement.",
+   "Hold the weight on the initial position for a second and repeat the motion for the prescribed number of repetitions."
+  ]
+ },
+ "dumbbell-bent-over-row": {
+  "name": "Dumbbell Bent-Over Row",
+  "muscles": [
+   "middle back"
+  ],
+  "secondary": [
+   "biceps",
+   "lats",
+   "shoulders"
+  ],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "With a dumbbell in each hand (palms facing your torso), bend your knees slightly and bring your torso forward by bending at the waist; as you bend make sure to keep your back straight until it is almost parallel to the floor. Tip: Make sure that you keep the head up. The weights should hang directly in front of you as your arms hang perpendicular to the floor and your torso. This is your starting position.",
+   "While keeping the torso stationary, lift the dumbbells to your side (as you breathe out), keeping the elbows close to the body (do not exert any force with the forearm other than holding the weights). On the top contracted position, squeeze the back muscles and hold for a second.",
+   "Slowly lower the weight again to the starting position as you inhale.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "dumbbell-overhead-tricep-extension": {
+  "name": "Dumbbell Overhead Tricep Extension",
+  "muscles": [
+   "triceps"
+  ],
+  "secondary": [],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "To begin, stand up with a dumbbell held by both hands. Your feet should be about shoulder width apart from each other. Slowly use both hands to grab the dumbbell and lift it over your head until both arms are fully extended.",
+   "The resistance should be resting in the palms of your hands with your thumbs around it. The palm of the hands should be facing up towards the ceiling. This will be your starting position.",
+   "Keeping your upper arms close to your head with elbows in and perpendicular to the floor, lower the resistance in a semicircular motion behind your head until your forearms touch your biceps. Tip: The upper arms should remain stationary and only the forearms should move. Breathe in as you perform this step.",
+   "Go back to the starting position by using the triceps to raise the dumbbell. Breathe out as you perform this step.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "zottman-curl": {
+  "name": "Zottman Curl",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "dumbbell",
+  "level": "intermediate",
+  "steps": [
+   "Stand up with your torso upright and a dumbbell in each hand being held at arms length. The elbows should be close to the torso.",
+   "Make sure the palms of the hands are facing each other. This will be your starting position.",
+   "While holding the upper arm stationary, curl the weights while contracting the biceps as you breathe out. Only the forearms should move. Your wrist should rotate so that you have a supinated (palms up) grip. Continue the movement until your biceps are fully contracted and the dumbbells are at shoulder level.",
+   "Hold the contracted position for a second as you squeeze the biceps.",
+   "Now during the contracted position, rotate your wrist until you now have a pronated (palms facing down) grip with the thumb at a higher position than the pinky.",
+   "Slowly begin to bring the dumbbells back down using the pronated grip.",
+   "As the dumbbells close your thighs, start rotating the wrist so that you go back to a neutral (palms facing your body) grip.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "cross-body-hammer-curl": {
+  "name": "Cross-Body Hammer Curl",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Stand up straight with a dumbbell in each hand. Your hands should be down at your side with your palms facing in.",
+   "While keeping your palms facing in and without twisting your arm, curl the dumbbell of the right arm up towards your left shoulder as you exhale. Touch the top of the dumbbell to your shoulder and hold the contraction for a second.",
+   "Slowly lower the dumbbell along the same path as you inhale and then repeat the same movement for the left arm.",
+   "Continue alternating in this fashion until the recommended amount of repetitions is performed for each arm."
+  ]
+ },
+ "seated-dumbbell-curl": {
+  "name": "Seated Dumbbell Curl",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary": [],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Sit on a flat bench with a dumbbell on each hand being held at arms length. The elbows should be close to the torso.",
+   "Rotate the palms of the hands so that they are facing your torso. This will be your starting position.",
+   "While holding the upper arm stationary, curl the weights and start twisting the wrists once the dumbbells pass your thighs so that the palms of your hands face forward at the end of the movement. Make sure that you contract the biceps as you breathe out and make sure that only the forearms move. Continue the movement until your biceps are fully contracted and the dumbbells are at shoulder level. Hold the contracted position for a second as you squeeze the biceps.",
+   "Slowly begin to bring the dumbbells back to the starting position as your breathe in and as you rotate the wrists back to a neutral grip.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "dumbbell-upright-row": {
+  "name": "Dumbbell Upright Row",
+  "muscles": [
+   "traps"
+  ],
+  "secondary": [
+   "biceps",
+   "shoulders"
+  ],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Grasp a dumbbell in each hand with a pronated (palms forward) grip that is slightly less than shoulder width. The dumbbells should be resting on top of your thighs. Your arms should be extended with a slight bend at the elbows and your back should be straight. This will be your starting position.",
+   "Use your side shoulders to lift the dumbbells as you exhale. The dumbbells should be close to the body as you move it up and the elbows should drive the motion. Continue to lift them until they nearly touch your chin. Tip: Your elbows should drive the motion. As you lift the dumbbells, your elbows should always be higher than your forearms. Also, keep your torso stationary and pause for a second at the top of the movement.",
+   "Lower the dumbbells back down slowly to the starting position. Inhale as you perform this portion of the movement.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "dumbbell-side-bends": {
+  "name": "Dumbbell Side Bends",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Stand up straight while holding a dumbbell on the left hand (palms facing the torso) as you have the right hand holding your waist. Your feet should be placed at shoulder width. This will be your starting position.",
+   "While keeping your back straight and your head up, bend only at the waist to the right as far as possible. Breathe in as you bend to the side. Then hold for a second and come back up to the starting position as you exhale. Tip: Keep the rest of the body stationary.",
+   "Now repeat the movement but bending to the left instead. Hold for a second and come back to the starting position.",
+   "Repeat for the recommended amount of repetitions and then change hands."
+  ]
+ },
+ "dumbbell-calf-raises": {
+  "name": "Dumbbell Calf Raises",
+  "muscles": [
+   "calves"
+  ],
+  "secondary": [],
+  "equipment": "dumbbell",
+  "level": "intermediate",
+  "steps": [
+   "Stand with your torso upright holding two dumbbells in your hands by your sides. Place the ball of the foot on a sturdy and stable wooden board (that is around 2-3 inches tall) while your heels extend off and touch the floor. This will be your starting position.",
+   "With the toes pointing either straight (to hit all parts equally), inwards (for emphasis on the outer head) or outwards (for emphasis on the inner head), raise the heels off the floor as you exhale by contracting the calves. Hold the top contraction for a second.",
+   "As you inhale, go back to the starting position by slowly lowering the heels.",
+   "Repeat for the recommended amount of times."
+  ]
+ },
+ "single-arm-dumbbell-shoulder-press": {
+  "name": "Single-Arm Dumbbell Shoulder Press",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "triceps"
+  ],
+  "equipment": "dumbbell",
+  "level": "intermediate",
+  "steps": [
+   "Grab a dumbbell and either sit on a military press bench or a utility bench that has a back support on it as you place the dumbbells upright on top of your thighs or stand up straight.",
+   "Clean the dumbbell up to bring it to shoulder height. The other hand can be kept fully extended to the side, by the waist or grabbing a fixed surface.",
+   "Rotate the wrist so that the palm of your hand is facing forward. This is your starting position.",
+   "As you exhale, push the dumbbell up until your arm is fully extended.",
+   "After a second pause, slowly come down back to the starting position as you inhale.",
+   "Repeat for the recommended amount of repetitions and then switch arms."
+  ]
+ },
+ "single-arm-dumbbell-bench-press": {
+  "name": "Single-Arm Dumbbell Bench Press",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Lie down on a flat bench with a dumbbell in one hand on top of your thigh.",
+   "By using your thigh to help you get the dumbbell up, clean the dumbbell up so that you can hold it in front of you at shoulder width. Use the hand you are not lifting with to help position the dumbbell over you properly.",
+   "Once at shoulder width, rotate your wrist forward so that the palm of your hand is facing away from you. This will be your starting position.",
+   "Bring down the weights slowly to your side as you breathe in. Keep full control of the dumbbell at all times. Tip: Use the hand that you are not lifting with to help keep the dumbbell balance as you may struggle a bit at first. Only use your non-lifting hand if it is needed. Otherwise, keep it resting to the side.",
+   "As you breathe out, push the dumbbells up using your pectoral muscles. Lock your arms in the contracted position, squeeze your chest, hold for a second and then start coming down slowly. Tip: It should take at least twice as long to go down than to come up.",
+   "Repeat the movement for the prescribed amount of repetitions of your training program.",
+   "Switch arms and repeat the movement."
+  ]
+ },
+ "seated-lateral-raise": {
+  "name": "Seated Lateral Raise",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Pick a couple of dumbbells and sit at the end of a flat bench with your feet firmly on the floor. Hold the dumbbells with your palms facing in and your arms straight down at your sides at arms' length. This will be your starting position.",
+   "While maintaining the torso stationary (no swinging), lift the dumbbells to your side with a slight bend on the elbow and the hands slightly tilted forward as if pouring water in a glass. Continue to go up until you arms are parallel to the floor. Exhale as you execute this movement and pause for a second at the top.",
+   "Lower the dumbbells back down slowly to the starting position as you inhale.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "wrist-curls": {
+  "name": "Wrist Curls",
+  "muscles": [
+   "forearms"
+  ],
+  "secondary": [],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Start out by placing two dumbbells on one side of a flat bench.",
+   "Kneel down on both of your knees so that your body is facing the flat bench.",
+   "Use your arms to grab both of the dumbbells with a supinated grip (palms up) and bring them up so that your forearms are resting against the flat bench. Your wrists should be hanging over the edge.",
+   "Start out by curling your wrist upwards and exhaling.",
+   "Slowly lower your wrists back down to the starting position while inhaling. Make sure to inhale during this part of the exercise.",
+   "Your forearms should be stationary as your wrist is the only movement needed to perform this exercise.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "reverse-wrist-curls": {
+  "name": "Reverse Wrist Curls",
+  "muscles": [
+   "forearms"
+  ],
+  "secondary": [],
+  "equipment": "dumbbell",
+  "level": "beginner",
+  "steps": [
+   "Start out by placing two dumbbells on one side of a flat bench.",
+   "Kneel down on both of your knees so that your body is facing the flat bench.",
+   "Use your arms to grab both of the dumbbells with a pronated grip (palms facing down) and bring them up so that your forearms are resting against the flat bench. Your wrists should be hanging over the edge.",
+   "Start out by curling your wrist upwards and exhaling.",
+   "Slowly lower your wrists back down to the starting position while inhaling.",
+   "Your forearms should be stationary as your wrist is the only movement needed to perform this exercise.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "kettlebell-row": {
+  "name": "Kettlebell Row",
+  "muscles": [
+   "middle back"
+  ],
+  "secondary": [
+   "biceps",
+   "lats"
+  ],
+  "equipment": "kettlebells",
+  "level": "intermediate",
+  "steps": [
+   "Place a kettlebell in front of your feet. Bend your knees slightly and then push your butt out as much as possible as you bend over to get in the starting position. Grab the kettlebell and pull it to your stomach, retracting your shoulder blade and flexing the elbow. Keep your back straight. Lower and repeat."
+  ]
+ },
+ "turkish-get-up": {
+  "name": "Turkish Get-Up",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "abdominals",
+   "calves",
+   "hamstrings",
+   "quadriceps",
+   "triceps"
+  ],
+  "equipment": "kettlebells",
+  "level": "intermediate",
+  "steps": [
+   "Lie on your back on the floor and press a kettlebell to the top position by extending the elbow. Bend the knee on the same side as the kettlebell.",
+   "Keeping the kettlebell locked out at all times, pivot to the opposite side and use your non- working arm to assist you in driving forward to the lunge position.",
+   "Using your free hand, push yourself to a seated position, then progressing to your feet. While looking up at the kettlebell, slowly stand up. Reverse the motion back to the starting position and repeat."
+  ]
+ },
+ "kettlebell-clean": {
+  "name": "Kettlebell Clean",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "calves",
+   "glutes",
+   "hamstrings",
+   "lower back",
+   "traps"
+  ],
+  "equipment": "kettlebells",
+  "level": "intermediate",
+  "steps": [
+   "Place two kettlebells between your feet. To get in the starting position, push your butt back and look straight ahead.",
+   "Clean the kettlebells to your shoulders by extending through the legs and hips as you raise the kettlebells towards your shoulders. Rotate your wrists as you do so.",
+   "Lower the kettlebells back to the starting position and repeat."
+  ]
+ },
+ "barbell-lunges": {
+  "name": "Barbell Lunges",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "calves",
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "barbell",
+  "level": "intermediate",
+  "steps": [
+   "This exercise is best performed inside a squat rack for safety purposes. To begin, first set the bar on a rack just below shoulder level. Once the correct height is chosen and the bar is loaded, step under the bar and place the back of your shoulders (slightly below the neck) across it.",
+   "Hold on to the bar using both arms at each side and lift it off the rack by first pushing with your legs and at the same time straightening your torso.",
+   "Step away from the rack and step forward with your right leg and squat down through your hips, while keeping the torso upright and maintaining balance. Inhale as you go down. Note: Do not allow your knee to go forward beyond your toes as you come down, as this will put undue stress on the knee joint.",
+   "Using mainly the heel of your foot, push up and go back to the starting position as you exhale.",
+   "Repeat the movement for the recommended amount of repetitions and then perform with the left leg."
+  ]
+ },
+ "barbell-walking-lunges": {
+  "name": "Barbell Walking Lunges",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "calves",
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "barbell",
+  "level": "beginner",
+  "steps": [
+   "Begin standing with your feet shoulder width apart and a barbell across your upper back.",
+   "Step forward with one leg, flexing the knees to drop your hips. Descend until your rear knee nearly touches the ground. Your posture should remain upright, and your front knee should stay above the front foot.",
+   "Drive through the heel of your lead foot and extend both knees to raise yourself back up.",
+   "Step forward with your rear foot, repeating the lunge on the opposite leg."
+  ]
+ },
+ "barbell-step-ups": {
+  "name": "Barbell Step-ups",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "calves",
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "barbell",
+  "level": "intermediate",
+  "steps": [
+   "Stand up straight while holding a barbell placed on the back of your shoulders (slightly below the neck) and stand upright behind an elevated platform (such as the one used for spotting behind a flat bench). This is your starting position.",
+   "Place the right foot on the elevated platform. Step on the platform by extending the hip and the knee of your right leg. Use the heel mainly to lift the rest of your body up and place the foot of the left leg on the platform as well. Breathe out as you execute the force required to come up.",
+   "Step down with the left leg by flexing the hip and knee of the right leg as you inhale. Return to the original standing position by placing the right foot of to next to the left foot on the initial position.",
+   "Repeat with the right leg for the recommended amount of repetitions and then perform with the left leg."
+  ]
+ },
+ "reverse-grip-barbell-row": {
+  "name": "Reverse-Grip Barbell Row",
+  "muscles": [
+   "middle back"
+  ],
+  "secondary": [
+   "biceps",
+   "lats",
+   "shoulders"
+  ],
+  "equipment": "barbell",
+  "level": "intermediate",
+  "steps": [
+   "Stand erect while holding a barbell with a supinated grip (palms facing up).",
+   "Bend your knees slightly and bring your torso forward, by bending at the waist, while keeping the back straight until it is almost parallel to the floor. Tip: Make sure that you keep the head up. The barbell should hang directly in front of you as your arms hang perpendicular to the floor and your torso. This is your starting position.",
+   "While keeping the torso stationary, lift the barbell as you breathe out, keeping the elbows close to the body and not doing any force with the forearm other than holding the weights. On the top contracted position, squeeze the back muscles and hold for a second.",
+   "Slowly lower the weight again to the starting position as you inhale.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "ez-bar-curl": {
+  "name": "EZ-Bar Curl",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary": [],
+  "equipment": "e-z curl bar",
+  "level": "beginner",
+  "steps": [
+   "Stand up straight while holding an EZ curl bar at the wide outer handle. The palms of your hands should be facing forward and slightly tilted inward due to the shape of the bar. Keep your elbows close to your torso. This will be your starting position.",
+   "Now, while keeping your upper arms stationary, exhale and curl the weights forward while contracting the biceps. Focus on only moving your forearms.",
+   "Continue to raise the weight until your biceps are fully contracted and the bar is at shoulder level. Hold the top contracted position for a moment and squeeze the biceps.",
+   "Then inhale and slowly lower the bar back to the starting position.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "reverse-curls": {
+  "name": "Reverse Curls",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "barbell",
+  "level": "beginner",
+  "steps": [
+   "Stand up with your torso upright while holding a barbell at shoulder width with the elbows close to the torso. The palm of your hands should be facing down (pronated grip). This will be your starting position.",
+   "While holding the upper arms stationary, curl the weights while contracting the biceps as you breathe out. Only the forearms should move. Continue the movement until your biceps are fully contracted and the bar is at shoulder level. Hold the contracted position for a second as you squeeze the muscle.",
+   "Slowly begin to bring the bar back to starting position as your breathe in.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "spider-curls": {
+  "name": "Spider Curls",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary": [],
+  "equipment": "e-z curl bar",
+  "level": "beginner",
+  "steps": [
+   "Start out by setting the bar on the part of the preacher bench that you would normally sit on. Make sure to align the barbell properly so that it is balanced and will not fall off.",
+   "Move to the front side of the preacher bench (the part where the arms usually lay) and position yourself to lay at a 45 degree slant with your torso and stomach pressed against the front side of the preacher bench.",
+   "Make sure that your feet (especially the toes) are well positioned on the floor and place your upper arms on top of the pad located on the inside part of the preacher bench.",
+   "Use your arms to grab the barbell with a supinated grip (palms facing up) at about shoulder width apart or slightly closer from each other.",
+   "Slowly begin to lift the barbell upwards and exhale. Hold the contracted position for a second as you squeeze the biceps.",
+   "Slowly begin to bring the barbell back to the starting position as your breathe in. .",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "rack-pulls": {
+  "name": "Rack Pulls",
+  "muscles": [
+   "lower back"
+  ],
+  "secondary": [
+   "forearms",
+   "glutes",
+   "hamstrings",
+   "traps"
+  ],
+  "equipment": "barbell",
+  "level": "intermediate",
+  "steps": [
+   "Set up in a power rack with the bar on the pins. The pins should be set to the desired point; just below the knees, just above, or in the mid thigh position. Position yourself against the bar in proper deadlifting position. Your feet should be under your hips, your grip shoulder width, back arched, and hips back to engage the hamstrings. Since the weight is typically heavy, you may use a mixed grip, a hook grip, or use straps to aid in holding the weight.",
+   "With your head looking forward, extend through the hips and knees, pulling the weight up and back until lockout. Be sure to pull your shoulders back as you complete the movement.",
+   "Return the weight to the pins and repeat."
+  ]
+ },
+ "deficit-deadlift": {
+  "name": "Deficit Deadlift",
+  "muscles": [
+   "lower back"
+  ],
+  "secondary": [
+   "forearms",
+   "glutes",
+   "hamstrings",
+   "middle back",
+   "quadriceps",
+   "traps"
+  ],
+  "equipment": "barbell",
+  "level": "intermediate",
+  "steps": [
+   "Begin by having a platform or weight plates that you can stand on, usually 1-3 inches in height. Approach the bar so that it is centered over your feet. You feet should be about hip width apart. Bend at the hip to grip the bar at shoulder width, allowing your shoulder blades to protract. Typically, you would use an overhand grip or an over/under grip on heavier sets.",
+   "With your feet, and your grip set, take a big breath and then lower your hips and bend the knees until your shins contact the bar. Look forward with your head, keep your chest up and your back arched, and begin driving through the heels to move the weight upward. After the bar passes the knees, aggressively pull the bar back, pulling your shoulder blades together as you drive your hips forward into the bar.",
+   "Lower the bar by bending at the hips and guiding it to the floor."
+  ]
+ },
+ "trap-bar-deadlift": {
+  "name": "Trap Bar Deadlift",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "other",
+  "level": "beginner",
+  "steps": [
+   "For this exercise load a trap bar, also known as a hex bar, to an appropriate weight resting on the ground. Stand in the center of the apparatus and grasp both handles.",
+   "Lower your hips, look forward with your head and keep your chest up.",
+   "Begin the movement by driving through the heels and extend your hips and knees. Avoid rounding your back at all times.",
+   "At the completion of the movement, lower the weight back to the ground under control."
+  ]
+ },
+ "zercher-squats": {
+  "name": "Zercher Squats",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "calves",
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "barbell",
+  "level": "expert",
+  "steps": [
+   "This exercise is best performed inside a squat rack for safety purposes. To begin, first set the bar on a rack that best matches your height. The correct height should be anywhere above the waist but below the chest. Once the correct height is chosen and the bar is loaded, lock your hands together and place the bar on top of your arms in between the forearm and upper arm.",
+   "Lift the bar up so that it is resting on top of your forearms. If you are holding the bar properly, it should look as if you have your arms crossed but with a bar running across them.",
+   "Step away from the rack and position your legs using a shoulder width medium stance with the toes slightly pointed out. Keep your head up at all times as looking down will get you off balance and also maintain a straight back. This will be your starting position. (Note: For the purposes of this discussion we will use the medium stance described above which targets overall development; however you can choose any of the three stances discussed in the foot stances section).",
+   "Begin to lower the bar by bending the knees as you maintain a straight posture with the head up. Continue down until the angle between the upper leg and the calves becomes slightly less than 90-degrees (which is the point in which the upper legs are below parallel to the floor). Inhale as you perform this portion of the movement. Tip: If you performed the exercise correctly, the front of the knees should make an imaginary straight line with the toes that is perpendicular to the front. If your knees are past that imaginary line (if they are past your toes) then you are placing undue stress on the knee and the exercise has been performed incorrectly.",
+   "Begin to raise the bar as you exhale by pushing the floor with the ball of your foot mainly as you straighten the legs again and go back to the starting position.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "barbell-box-squat": {
+  "name": "Barbell Box Squat",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "adductors",
+   "calves",
+   "glutes",
+   "hamstrings",
+   "lower back"
+  ],
+  "equipment": "barbell",
+  "level": "intermediate",
+  "steps": [
+   "The box squat allows you to squat to desired depth and develop explosive strength in the squat movement. Begin in a power rack with a box at the appropriate height behind you. Typically, you would aim for a box height that brings you to a parallel squat, but you can train higher or lower if desired.",
+   "Begin by stepping under the bar and placing it across the back of the shoulders. Squeeze your shoulder blades together and rotate your elbows forward, attempting to bend the bar across your shoulders. Remove the bar from the rack, creating a tight arch in your lower back, and step back into position. Place your feet wider for more emphasis on the back, glutes, adductors, and hamstrings, or closer together for more quad development. Keep your head facing forward.",
+   "With your back, shoulders, and core tight, push your knees and butt out and you begin your descent. Sit back with your hips until you are seated on the box. Ideally, your shins should be perpendicular to the ground. Pause when you reach the box, and relax the hip flexors. Never bounce off of a box.",
+   "Keeping the weight on your heels and pushing your feet and knees out, drive upward off of the box as you lead the movement with your head. Continue upward, maintaining tightness head to toe."
+  ]
+ },
+ "power-clean": {
+  "name": "Power Clean",
+  "muscles": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "calves",
+   "forearms",
+   "glutes",
+   "lower back",
+   "middle back",
+   "quadriceps",
+   "shoulders",
+   "traps",
+   "triceps"
+  ],
+  "equipment": "barbell",
+  "level": "intermediate",
+  "steps": [
+   "Stand with the bar over the middle of your feet and hold it just outside your knees, with your back flat.",
+   "Push the floor away and stand up, keeping the bar close to your legs.",
+   "As the bar passes your knees, stand up fast and shrug your shoulders so the bar rises.",
+   "Drop under it, turn your elbows forward and catch the bar on your shoulders with bent knees.",
+   "Stand up tall, then lower the bar with control. Start very light until the move feels smooth."
+  ]
+ },
+ "seated-barbell-shoulder-press": {
+  "name": "Seated Barbell Shoulder Press",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "triceps"
+  ],
+  "equipment": "barbell",
+  "level": "intermediate",
+  "steps": [
+   "Sit on a Military Press Bench with a bar behind your head and either have a spotter give you the bar (better on the rotator cuff this way) or pick it up yourself carefully with a pronated grip (palms facing forward). Tip: Your grip should be wider than shoulder width and it should create a 90-degree angle between the forearm and the upper arm as the barbell goes down.",
+   "Once you pick up the barbell with the correct grip length, lift the bar up over your head by locking your arms. Hold at about shoulder level and slightly in front of your head. This is your starting position.",
+   "Lower the bar down to the collarbone slowly as you inhale.",
+   "Lift the bar back up to the starting position as you exhale.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "stiff-leg-deadlift": {
+  "name": "Stiff-Leg Deadlift",
+  "muscles": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes",
+   "lower back"
+  ],
+  "equipment": "barbell",
+  "level": "intermediate",
+  "steps": [
+   "Grasp a bar using an overhand grip (palms facing down). You may need some wrist wraps if using a significant amount of weight.",
+   "Stand with your torso straight and your legs spaced using a shoulder width or narrower stance. The knees should be slightly bent. This is your starting position.",
+   "Keeping the knees stationary, lower the barbell to over the top of your feet by bending at the hips while keeping your back straight. Keep moving forward as if you were going to pick something from the floor until you feel a stretch on the hamstrings. Inhale as you perform this movement.",
+   "Start bringing your torso up straight again by extending your hips until you are back at the starting position. Exhale as you perform this movement.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "incline-chest-press-machine": {
+  "name": "Incline Chest Press Machine",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "level": "beginner",
+  "steps": [
+   "Load an appropriate weight onto the pins and adjust the seat for your height. The handles should be near the top of the pectorals at the beginning of the motion. Your chest and head should be up and your shoulder blades retracted. This will be your starting position.",
+   "Press the handles forward by extending through the elbow.",
+   "After a brief pause at the top, return the weight just above the start position, keeping tension on the muscles by not returning the weight to the stops until the set is complete."
+  ]
+ },
+ "seated-row-machine": {
+  "name": "Seated Row Machine",
+  "muscles": [
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "middle back"
+  ],
+  "equipment": "machine",
+  "level": "beginner",
+  "steps": [
+   "Load an appropriate weight onto the pins and adjust the seat height so that the handles are at chest level. Grasp the handles with either a neutral or pronated grip. This will be your starting position.",
+   "Pull the handles towards your torso, retracting your shoulder blades as you flex the elbow.",
+   "Pause at the bottom of the motion, and then slowly return the handles to the starting position. For multiple repetitions, avoid completely returning the weight to the stops to keep tension on the muscles being worked."
+  ]
+ },
+ "reverse-pec-deck": {
+  "name": "Reverse Pec Deck",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [],
+  "equipment": "machine",
+  "level": "beginner",
+  "steps": [
+   "Adjust the handles so that they are fully to the rear. Make an appropriate weight selection and adjust the seat height so the handles are at shoulder level. Grasp the handles with your hands facing inwards. This will be your starting position.",
+   "In a semicircular motion, pull your hands out to your side and back, contracting your rear delts.",
+   "Keep your arms slightly bent throughout the movement, with all of the motion occurring at the shoulder joint.",
+   "Pause at the rear of the movement, and slowly return the weight to the starting position."
+  ]
+ },
+ "bicep-curl-machine": {
+  "name": "Bicep Curl Machine",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary": [],
+  "equipment": "machine",
+  "level": "beginner",
+  "steps": [
+   "Adjust the seat to the appropriate height and make your weight selection. Place your upper arms against the pads and grasp the handles. This will be your starting position.",
+   "Perform the movement by flexing the elbow, pulling your lower arm towards your upper arm.",
+   "Pause at the top of the movement, and then slowly return the weight to the starting position.",
+   "Avoid returning the weight all the way to the stops until the set is complete to keep tension on the muscles being worked."
+  ]
+ },
+ "tricep-extension-machine": {
+  "name": "Tricep Extension Machine",
+  "muscles": [
+   "triceps"
+  ],
+  "secondary": [],
+  "equipment": "machine",
+  "level": "beginner",
+  "steps": [
+   "Adjust the seat to the appropriate height and make your weight selection. Place your upper arms against the pads and grasp the handles. This will be your starting position.",
+   "Perform the movement by extending the elbow, pulling your lower arm away from your upper arm.",
+   "Pause at the completion of the movement, and then slowly return the weight to the starting position.",
+   "Avoid returning the weight all the way to the stops until the set is complete to keep tension on the muscles being worked."
+  ]
+ },
+ "smith-machine-bench-press": {
+  "name": "Smith Machine Bench Press",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "level": "beginner",
+  "steps": [
+   "Place a flat bench underneath the smith machine. Now place the barbell at a height that you can reach when lying down and your arms are almost fully extended. Once the weight you need is selected, lie down on the flat bench. Using a pronated grip that is wider than shoulder width, unlock the bar from the rack and hold it straight over you with your arms locked. This will be your starting position.",
+   "As you breathe in, come down slowly until you feel the bar on your middle chest.",
+   "After a second pause, bring the bar back to the starting position as you breathe out and push the bar using your chest muscles. Lock your arms in the contracted position, hold for a second and then start coming down slowly again. Tip: It should take at least twice as long to go down than to come up.",
+   "Repeat the movement for the prescribed amount of repetitions.",
+   "When you are done, lock the bar back in the rack."
+  ]
+ },
+ "smith-machine-incline-press": {
+  "name": "Smith Machine Incline Press",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "level": "beginner",
+  "steps": [
+   "Place an incline bench underneath the smith machine. Place the barbell at a height that you can reach when lying down and your arms are almost fully extended. Once the weight you need is selected, lie down on the incline bench and make sure your upper chest is aligned with the barbell. Using a pronated grip (palms facing forward) that is wider than shoulder width, unlock the bar from the rack and hold it straight over you with your arms locked. This will be your starting position.",
+   "As you breathe in, come down slowly until you feel the bar on your upper chest.",
+   "After a second pause, bring the bar back to the starting position as you breathe out and push the bar using your chest muscles. Lock your arms in the contracted position, hold for a second and then start coming down slowly again. Tip: It should take at least twice as long to go down than to come up.",
+   "Repeat the movement for the prescribed amount of repetitions.",
+   "When you are done, place the bar back in the rack."
+  ]
+ },
+ "smith-machine-shoulder-press": {
+  "name": "Smith Machine Shoulder Press",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [
+   "triceps"
+  ],
+  "equipment": "machine",
+  "level": "beginner",
+  "steps": [
+   "To begin, place a flat bench (or preferably one with back support) underneath a smith machine. Position the barbell at a height so that when seated on the flat bench, the arms must be almost fully extended to reach the barbell.",
+   "Once you have the correct height, sit slightly in behind the barbell so that there is an imaginary straight line from the tip of your nose to the barbell. Your feet should be stationary. Grab the barbell with the palms facing forward, unlock it and lift it up so that your arms are fully extended. This is the starting position.",
+   "Slowly begin to lower the barbell until it is level with your chin while inhaling.",
+   "Then lift the barbell back to the starting position using your shoulders while exhaling.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "leg-press-calf-raise": {
+  "name": "Leg Press Calf Raise",
+  "muscles": [
+   "calves"
+  ],
+  "secondary": [],
+  "equipment": "machine",
+  "level": "beginner",
+  "steps": [
+   "Using a leg press machine, sit down on the machine and place your legs on the platform directly in front of you at a medium (shoulder width) foot stance.",
+   "Lower the safety bars holding the weighted platform in place and press the platform all the way up until your legs are fully extended in front of you without locking your knees. (Note: In some leg press units you can leave the safety bars on for increased safety. If your leg press unit allows for this, then this is the preferred method of performing the exercise.) Your torso and the legs should make perfect 90-degree angle. Now carefully place your toes and balls of your feet on the lower portion of the platform with the heels extending off. Toes should be facing forward, outwards or inwards as described at the beginning of the chapter. This will be your starting position.",
+   "Press on the platform by raising your heels as you breathe out by extending your ankles as high as possible and flexing your calf. Ensure that the knee is kept stationary at all times. There should be no bending at any time. Hold the contracted position by a second before you start to go back down.",
+   "Go back slowly to the starting position as you breathe in by lowering your heels as you bend the ankles until calves are stretched.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "standing-leg-curl": {
+  "name": "Standing Leg Curl",
+  "muscles": [
+   "hamstrings"
+  ],
+  "secondary": [],
+  "equipment": "machine",
+  "level": "beginner",
+  "steps": [
+   "Adjust the machine lever to fit your height and lie with your torso bent at the waist facing forward around 30-45 degrees (since an angled position is more favorable for hamstrings recruitment) with the pad of the lever on the back of your right leg (just a few inches under the calves) and the front of the right leg on top of the machine pad.",
+   "Keeping the torso bent forward, ensure your leg is fully stretched and grab the side handles of the machine. Position your toes straight. This will be your starting position.",
+   "As you exhale, curl your right leg up as far as possible without lifting the upper leg from the pad. Once you hit the fully contracted position, hold it for a second.",
+   "As you inhale, bring the legs back to the initial position. Repeat for the recommended amount of repetitions.",
+   "Perform the same exercise now for the left leg."
+  ]
+ },
+ "single-leg-leg-extension": {
+  "name": "Single-Leg Leg Extension",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary": [],
+  "equipment": "machine",
+  "level": "beginner",
+  "steps": [
+   "Seat yourself in the machine and adjust it so that you are positioned properly. The pad should be against the lower part of the shin but not in contact with the ankle. Adjust the seat so that the pivot point is in line with your knee. Select a weight appropriate for your abilities.",
+   "Maintaining good posture, fully extend one leg, pausing at the top of the motion.",
+   "Return to the starting position without letting the weight stop, keeping tension on the muscle.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ "ab-crunch-machine": {
+  "name": "Ab Crunch Machine",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "machine",
+  "level": "intermediate",
+  "steps": [
+   "Select a light resistance and sit down on the ab machine placing your feet under the pads provided and grabbing the top handles. Your arms should be bent at a 90 degree angle as you rest the triceps on the pads provided. This will be your starting position.",
+   "At the same time, begin to lift the legs up as you crunch your upper torso. Breathe out as you perform this movement. Tip: Be sure to use a slow and controlled motion. Concentrate on using your abs to move the weight while relaxing your legs and feet.",
+   "After a second pause, slowly return to the starting position as you breathe in.",
+   "Repeat the movement for the prescribed amount of repetitions."
+  ]
+ },
+ "glute-ham-raise": {
+  "name": "Glute Ham Raise",
+  "muscles": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "calves",
+   "glutes"
+  ],
+  "equipment": "machine",
+  "level": "intermediate",
+  "steps": [
+   "Begin by adjusting the equipment to fit your body. Place your feet against the footplate in between the rollers as you lie facedown. Your knees should be just behind the pad.",
+   "Start from the bottom of the movement. Keep your back arched as you begin the movement by flexing the knees. Drive your toes into the foot plate as you do so. Keep your upper body straight, and continue until your body is upright.",
+   "Return to the starting position, keeping your descent under control."
+  ]
+ },
+ "chest-supported-t-bar-row": {
+  "name": "Chest-Supported T-Bar Row",
+  "muscles": [
+   "middle back"
+  ],
+  "secondary": [
+   "biceps",
+   "lats"
+  ],
+  "equipment": "machine",
+  "level": "intermediate",
+  "steps": [
+   "Load up the T-bar Row Machine with the desired weight and adjust the leg height so that your upper chest is at the top of the pad. Tip: In some machines all you can do is stand on the appropriate step that allows you to be at a height that has the upper chest at the top of the pad.",
+   "Lay face down on the pad and grab the handles. You can either use a palms down, palms up, or palms in position depending on what part of your back you want to emphasize.",
+   "Lift the bar off the rack and extend your arms in front of you. This will be your starting position.",
+   "As you exhale slowly pull the weight up and squeeze your back at the top of the movement. Tip: Keep the upper arms as close to the torso as possible throughout the movement in order to better engage the back muscles. Also, do not lift your body off of the pad at any time and refrain from using the biceps to lift the weight.",
+   "After a second contraction at the top of the movement, as you inhale, slowly go back down to the starting position.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "cable-chest-press": {
+  "name": "Cable Chest Press",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "cable",
+  "level": "beginner",
+  "steps": [
+   "Adjust the weight to an appropriate amount and be seated, grasping the handles. Your upper arms should be about 45 degrees to the body, with your head and chest up. The elbows should be bent to about 90 degrees. This will be your starting position.",
+   "Begin by extending through the elbow, pressing the handles together straight in front of you. Keep your shoulder blades retracted as you execute the movement.",
+   "After pausing at full extension, return to the starting position, keeping tension on the cables.",
+   "You can also execute this movement with your back off the pad, at an incline or decline, or alternate hands."
+  ]
+ },
+ "low-to-high-cable-fly": {
+  "name": "Low-to-High Cable Fly",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "cable",
+  "level": "beginner",
+  "steps": [
+   "To move into the starting position, place the pulleys at the low position, select the resistance to be used and grasp a handle in each hand.",
+   "Step forward, gaining tension in the pulleys. Your palms should be facing forward, hands below the waist, and your arms straight. This will be your starting position.",
+   "With a slight bend in your arms, draw your hands upward and toward the midline of your body. Your hands should come together in front of your chest, palms facing up.",
+   "Return your arms back to the starting position after a brief pause."
+  ]
+ },
+ "incline-cable-fly": {
+  "name": "Incline Cable Fly",
+  "muscles": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "cable",
+  "level": "intermediate",
+  "steps": [
+   "To get yourself into the starting position, set the pulleys at the floor level (lowest level possible on the machine that is below your torso).",
+   "Place an incline bench (set at 45 degrees) in between the pulleys, select a weight on each one and grab a pulley on each hand.",
+   "With a handle on each hand, lie on the incline bench and bring your hands together at arms length in front of your face. This will be your starting position.",
+   "With a slight bend of your elbows (in order to prevent stress at the biceps tendon), lower your arms out at both sides in a wide arc until you feel a stretch on your chest. Breathe in as you perform this portion of the movement. Tip: Keep in mind that throughout the movement, the arms should remain stationary. The movement should only occur at the shoulder joint.",
+   "Return your arms back to the starting position as you squeeze your chest muscles and exhale. Hold the contracted position for a second. Tip: Make sure to use the same arc of motion used to lower the weights.",
+   "Repeat the movement for the prescribed amount of repetitions."
+  ]
+ },
+ "cable-rear-delt-fly": {
+  "name": "Cable Rear Delt Fly",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [],
+  "equipment": "cable",
+  "level": "beginner",
+  "steps": [
+   "Adjust the pulleys to the appropriate height and adjust the weight. The pulleys should be above your head.",
+   "Grab the left pulley with your right hand and the right pulley with your left hand, crossing them in front of you. This will be your starting position.",
+   "Initiate the movement by moving your arms back and outward, keeping your arms straight as you execute the movement.",
+   "Pause at the end of the motion before returning the handles to the start position."
+  ]
+ },
+ "cable-front-raise": {
+  "name": "Cable Front Raise",
+  "muscles": [
+   "shoulders"
+  ],
+  "secondary": [],
+  "equipment": "cable",
+  "level": "beginner",
+  "steps": [
+   "Select the weight on a low pulley machine and grasp the single hand cable attachment that is attached to the low pulley with your left hand.",
+   "Face away from the pulley and put your arm straight down with the hand cable attachment in front of your thighs at arms' length with the palms of the hand facing your thighs. This will be your starting position.",
+   "While maintaining the torso stationary (no swinging), lift the left arm to the front with a slight bend on the elbow and the palms of the hand always faces down. Continue to go up until you arm is slightly above parallel to the floor. Exhale as you execute this portion of the movement and pause for a second at the top.",
+   "Now as you inhale lower the arm back down slowly to the starting position.",
+   "Once all of the recommended amount of repetitions have been performed for this arm, switch arms and perform the exercise with the right one."
+  ]
+ },
+ "cable-pull-through": {
+  "name": "Cable Pull-Through",
+  "muscles": [
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "lower back"
+  ],
+  "equipment": "cable",
+  "level": "beginner",
+  "steps": [
+   "Begin standing a few feet in front of a low pulley with a rope or handle attached. Face away from the machine, straddling the cable, with your feet set wide apart.",
+   "Begin the movement by reaching through your legs as far as possible, bending at the hips. Keep your knees slightly bent. Keeping your arms straight, extend through the hip to stand straight up. Avoid pulling upward through the shoulders; all of the motion should originate through the hips."
+  ]
+ },
+ "reverse-grip-tricep-pushdown": {
+  "name": "Reverse-Grip Tricep Pushdown",
+  "muscles": [
+   "triceps"
+  ],
+  "secondary": [],
+  "equipment": "cable",
+  "level": "beginner",
+  "steps": [
+   "Start by setting a bar attachment (straight or e-z) on a high pulley machine.",
+   "Facing the bar attachment, grab it with the palms facing up (supinated grip) at shoulder width. Lower the bar by using your lats until your arms are fully extended by your sides. Tip: Elbows should be in by your sides and your feet should be shoulder width apart from each other. This is the starting position.",
+   "Slowly elevate the bar attachment up as you inhale so it is aligned with your chest. Only the forearms should move and the elbows/upper arms should be stationary by your side at all times.",
+   "Then begin to lower the cable bar back down to the original staring position while exhaling and contracting the triceps hard.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "single-arm-lat-pulldown": {
+  "name": "Single-Arm Lat Pulldown",
+  "muscles": [
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "middle back"
+  ],
+  "equipment": "cable",
+  "level": "beginner",
+  "steps": [
+   "Select an appropriate weight and adjust the knee pad to help keep you down. Grasp the handle with a pronated grip. This will be your starting position.",
+   "Pull the handle down, squeezing your elbow to your side as you flex the elbow.",
+   "Pause at the bottom of the motion, and then slowly return the handle to the starting position.",
+   "For multiple repetitions, avoid completely returning the weight to keep tension on the muscles being worked."
+  ]
+ },
+ "reverse-grip-lat-pulldown": {
+  "name": "Reverse-Grip Lat Pulldown",
+  "muscles": [
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "middle back",
+   "shoulders"
+  ],
+  "equipment": "cable",
+  "level": "beginner",
+  "steps": [
+   "Sit down on a pull-down machine with a wide bar attached to the top pulley. Adjust the knee pad of the machine to fit your height. These pads will prevent your body from being raised by the resistance attached to the bar.",
+   "Grab the pull-down bar with the palms facing your torso (a supinated grip). Make sure that the hands are placed closer than the shoulder width.",
+   "As you have both arms extended in front of you holding the bar at the chosen grip width, bring your torso back around 30 degrees or so while creating a curvature on your lower back and sticking your chest out. This is your starting position.",
+   "As you breathe out, pull the bar down until it touches your upper chest by drawing the shoulders and the upper arms down and back. Tip: Concentrate on squeezing the back muscles once you reach the fully contracted position and keep the elbows close to your body. The upper torso should remain stationary as your bring the bar to you and only the arms should move. The forearms should do no other work other than hold the bar.",
+   "After a second on the contracted position, while breathing in, slowly bring the bar back to the starting position when your arms are fully extended and the lats are fully stretched.",
+   "Repeat this motion for the prescribed amount of repetitions."
+  ]
+ },
+ "v-bar-lat-pulldown": {
+  "name": "V-Bar Lat Pulldown",
+  "muscles": [
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "middle back",
+   "shoulders"
+  ],
+  "equipment": "cable",
+  "level": "intermediate",
+  "steps": [
+   "Sit down on a pull-down machine with a V-Bar attached to the top pulley.",
+   "Adjust the knee pad of the machine to fit your height. These pads will prevent your body from being raised by the resistance attached to the bar.",
+   "Grab the V-bar with the palms facing each other (a neutral grip). Stick your chest out and lean yourself back slightly (around 30-degrees) in order to better engage the lats. This will be your starting position.",
+   "Using your lats, pull the bar down as you squeeze your shoulder blades. Continue until your chest nearly touches the V-bar. Exhale as you execute this motion. Tip: Keep the torso stationary throughout the movement.",
+   "After a second hold on the contracted position, slowly bring the bar back to the starting position as you breathe in.",
+   "Repeat for the prescribed number of repetitions."
+  ]
+ },
+ "cable-hammer-curls": {
+  "name": "Cable Hammer Curls",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary": [],
+  "equipment": "cable",
+  "level": "beginner",
+  "steps": [
+   "Attach a rope attachment to a low pulley and stand facing the machine about 12 inches away from it.",
+   "Grasp the rope with a neutral (palms-in) grip and stand straight up keeping the natural arch of the back and your torso stationary.",
+   "Put your elbows in by your side and keep them there stationary during the entire movement. Tip: Only the forearms should move; not your upper arms. This will be your starting position.",
+   "Using your biceps, pull your arms up as you exhale until your biceps touch your forearms. Tip: Remember to keep the elbows in and your upper arms stationary.",
+   "After a 1 second contraction where you squeeze your biceps, slowly start to bring the weight back to the original position.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "cable-preacher-curl": {
+  "name": "Cable Preacher Curl",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "cable",
+  "level": "beginner",
+  "steps": [
+   "Place a preacher bench about 2 feet in front of a pulley machine.",
+   "Attach a straight bar to the low pulley.",
+   "Sit at the preacher bench with your elbow and upper arms firmly on top of the bench pad and have someone hand you the bar from the low pulley.",
+   "Grab the bar and fully extend your arms on top of the preacher bench pad. This will be your starting position.",
+   "Now start pilling the weight up towards your shoulders and squeeze the biceps hard at the top of the movement. Exhale as you perform this motion. Also, hold for a second at the top.",
+   "Now slowly lower the weight to the starting position.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "cable-shrugs": {
+  "name": "Cable Shrugs",
+  "muscles": [
+   "traps"
+  ],
+  "secondary": [],
+  "equipment": "cable",
+  "level": "beginner",
+  "steps": [
+   "Grasp a cable bar attachment that is attached to a low pulley with a shoulder width or slightly wider overhand (palms facing down) grip.",
+   "Stand erect close to the pulley with your arms extended in front of you holding the bar. This will be your starting position.",
+   "Lift the bar by elevating the shoulders as high as possible as you exhale. Hold the contraction at the top for a second. Tip: The arms should remain extended at all times. Refrain from using the biceps to help lift the bar. Only the shoulders should be moving up and down.",
+   "Lower the bar back to the original position.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "cable-upright-row": {
+  "name": "Cable Upright Row",
+  "muscles": [
+   "traps"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "cable",
+  "level": "intermediate",
+  "steps": [
+   "Grasp a straight bar cable attachment that is attached to a low pulley with a pronated (palms facing your thighs) grip that is slightly less than shoulder width. The bar should be resting on top of your thighs. Your arms should be extended with a slight bend at the elbows and your back should be straight. This will be your starting position.",
+   "Use your side shoulders to lift the cable bar as you exhale. The bar should be close to the body as you move it up. Continue to lift it until it nearly touches your chin. Tip: Your elbows should drive the motion. As you lift the bar, your elbows should always be higher than your forearms. Also, keep your torso stationary and pause for a second at the top of the movement.",
+   "Lower the bar back down slowly to the starting position. Inhale as you perform this portion of the movement.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "pallof-press": {
+  "name": "Pallof Press",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [
+   "chest",
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "cable",
+  "level": "beginner",
+  "steps": [
+   "Connect a standard handle to a tower, and—if possible—position the cable to shoulder height. If not, a low pulley will suffice.",
+   "With your side to the cable, grab the handle with both hands and step away from the tower. You should be approximately arm's length away from the pulley, with the tension of the weight on the cable.",
+   "With your feet positioned hip-width apart and knees slightly bent, hold the cable to the middle of your chest. This will be your starting position.",
+   "Press the cable away from your chest, fully extending both arms. You core should be tight and engaged.",
+   "Hold the repetition for several seconds before returning to the starting position.",
+   "At the conclusion of the set, repeat facing the other direction."
+  ]
+ },
+ "cable-wood-chops": {
+  "name": "Cable Wood Chops",
+  "muscles": [
+   "abdominals"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "cable",
+  "level": "beginner",
+  "steps": [
+   "Connect a standard handle to a tower, and move the cable to the highest pulley position.",
+   "With your side to the cable, grab the handle with one hand and step away from the tower. You should be approximately arm's length away from the pulley, with the tension of the weight on the cable. Your outstretched arm should be aligned with the cable.",
+   "With your feet positioned shoulder width apart, reach upward with your other hand and grab the handle with both hands. Your arms should still be fully extended.",
+   "In one motion, pull the handle down and across your body to your front knee while rotating your torso.",
+   "Keep your back and arms straight and core tight while you pivot your back foot and bend your knees to get a full range of motion.",
+   "Maintain your stance and straight arms. Return to the neutral position in a slow and controlled manner.",
+   "Repeat to failure.",
+   "Then, reposition and repeat the same series of movements on the opposite side."
+  ]
  }
 }

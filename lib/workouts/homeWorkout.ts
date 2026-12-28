@@ -1,7 +1,7 @@
 import type { CardioLog, ExerciseLog, WorkoutSession, WorkoutTemplate } from "@/types";
 import { plural } from "@/lib/plural";
 import { workoutProgress } from "@/lib/workouts/activeWorkout";
-import { nextAssignedTemplate } from "@/lib/workouts/nextWorkout";
+import { nextPlanWorkout } from "@/lib/workouts/adaptWorkout";
 import { inferWorkoutSplitMeta } from "@/lib/workouts/workoutMeta";
 
 export interface HomeWorkout {
@@ -10,6 +10,8 @@ export interface HomeWorkout {
   subtitle: string;
   cta: string;
   href: string;
+  /** What the card's photo is taken from. */
+  exercises: { name: string }[];
 }
 
 /**
@@ -19,6 +21,7 @@ export interface HomeWorkout {
 export function homeWorkout(p: {
   plan: WorkoutTemplate[];
   sessions: WorkoutSession[];
+  today: string;
   draft: { exercises: ExerciseLog[]; cardioLogs?: CardioLog[]; title?: string; editingSessionId?: string | null } | null;
 }): HomeWorkout | null {
   if (p.draft) {
@@ -29,6 +32,7 @@ export function homeWorkout(p: {
         subtitle: "Changes not saved yet",
         cta: "Continue editing",
         href: "/dashboard/workout",
+        exercises: p.draft.exercises,
       };
     }
     const { done, total } = workoutProgress(p.draft.exercises);
@@ -38,9 +42,10 @@ export function homeWorkout(p: {
       subtitle: total > 0 ? `${done} of ${plural(total, "set")} done` : `${plural(p.draft.cardioLogs?.length ?? 0, "activity", "activities")} added`,
       cta: "Continue workout",
       href: "/dashboard/workout",
+      exercises: p.draft.exercises,
     };
   }
-  const next = nextAssignedTemplate(p.plan, p.sessions);
+  const next = nextPlanWorkout(p.plan, p.sessions, p.today)?.template;
   if (!next) return null;
   const { subtitle } = inferWorkoutSplitMeta({ name: next.name, exercises: next.exercises as any });
   return {
@@ -49,5 +54,6 @@ export function homeWorkout(p: {
     subtitle: [subtitle, plural(next.exercises.length, "exercise")].filter(Boolean).join(" · "),
     cta: "Start workout",
     href: `/dashboard/workout?start=${encodeURIComponent(next.id)}`,
+    exercises: next.exercises,
   };
 }

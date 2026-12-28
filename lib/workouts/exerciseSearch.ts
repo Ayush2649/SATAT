@@ -8,19 +8,30 @@ export interface ExerciseSuggestion {
   mine: boolean;
 }
 
-/** Moves done with no added weight, by exercise guide id. */
-const BODYWEIGHT_IDS = new Set([
-  "pullups", "chin-up", "dips-triceps-version", "bench-dips", "plank", "side-bridge", "dead-bug",
-  "butt-lift-bridge", "superman", "incline-push-up", "pushups", "bodyweight-squat", "inverted-row",
-  "hanging-leg-raise", "crunches", "russian-twist", "mountain-climbers", "sit-up",
-  "hyperextensions-back-extensions", "glute-kickback", "bodyweight-walking-lunge",
-  "flat-bench-lying-leg-raise", "front-box-jump", "pike-push-up", "bird-dog", "wall-sit",
-]);
 const LOADED = /\b(weighted|barbell|dumbbells?|db|kettlebells?|kb|cable|machine|smith|plate|vest)\b/i;
 
 const spokenForm = (name: string) => exerciseWords(name).join(" ");
+const GROUPS: Record<string, ExerciseFilter> = {
+  chest: "Chest",
+  lats: "Back", "middle back": "Back", "lower back": "Back", traps: "Back",
+  shoulders: "Shoulders",
+  biceps: "Arms", triceps: "Arms", forearms: "Arms",
+  quadriceps: "Legs", hamstrings: "Legs", glutes: "Legs", calves: "Legs", abductors: "Legs", adductors: "Legs",
+  abdominals: "Core",
+};
+
+export const EXERCISE_FILTERS = ["No equipment", "Chest", "Back", "Shoulders", "Arms", "Legs", "Core", "Cardio", "Stretches"] as const;
+export type ExerciseFilter = (typeof EXERCISE_FILTERS)[number];
+
+function filtersOf(e: (typeof EXERCISE_LIST)[number]): ExerciseFilter[] {
+  const group = e.kind === "cardio" ? "Cardio" : e.kind === "stretch" ? "Stretches" : GROUPS[e.muscle];
+  return [...(group ? [group] : []), ...(e.home ? ["No equipment" as const] : [])];
+}
+
 const NAMES = EXERCISE_LIST.map((e) => ({
   name: e.name,
+  muscle: spokenForm(e.muscle),
+  filters: filtersOf(e),
   keys: Array.from(new Set([e.name, ...e.aliases].map(normalizeExerciseName))),
   spoken: Array.from(new Set([e.name, ...e.aliases].map(spokenForm))),
 }));
@@ -28,19 +39,13 @@ const NAMES = EXERCISE_LIST.map((e) => ({
 export const EXERCISE_NAMES: string[] = NAMES.map((e) => e.name);
 
 const BODYWEIGHT_KEYS = new Set(
-  EXERCISE_LIST.filter((e) => BODYWEIGHT_IDS.has(e.id)).flatMap((e) => [e.name, ...e.aliases].map(normalizeExerciseName)),
+  EXERCISE_LIST.filter((e) => e.bodyweight).flatMap((e) => [e.name, ...e.aliases].map(normalizeExerciseName)),
 );
 
 /** True when the exercise is normally done with no added weight, so there is no kg to ask for. */
 export function isBodyweightExercise(name: string): boolean {
   if (LOADED.test(name)) return false;
   return BODYWEIGHT_KEYS.has(normalizeExerciseName(name)) || isTimedExercise({ name });
-}
-
-/** A logged name also answers to the other names of the same exercise: "OHP" finds "Overhead Press". */
-function spokenFormsOf(name: string): string[] {
-  const key = normalizeExerciseName(name);
-  return [spokenForm(name), ...(NAMES.find((e) => e.keys.includes(key))?.spoken ?? [])];
 }
 
 /** The main muscle an exercise works ("Chest"), or "" when it is not one we know. */
@@ -66,25 +71,29 @@ function rank(forms: string[], query: string): number | null {
 
 /**
  * Exercises to offer while the user types, best match first and their own
- * before the rest. With nothing typed: their own, then the common ones.
+ * before the rest. With nothing typed: their own, then the common ones. Typing
+ * a muscle finds its exercises too; a filter keeps only one kind.
  */
-export function suggestExercises(query: string, own: string[], limit = 8): ExerciseSuggestion[] {
+export function suggestExercises(query: string, own: string[], limit = 8, filter?: ExerciseFilter): ExerciseSuggestion[] {
   const q = spokenForm(query);
   const seen = new Set<string>();
-  const all: { name: string; mine: boolean; spoken: string[] }[] = [];
+  const all: { name: string; mine: boolean; spoken: string[]; muscle: string; filters: ExerciseFilter[] }[] = [];
   for (const name of own) {
     const key = normalizeExerciseName(name);
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    all.push({ name, mine: true, spoken: spokenFormsOf(name) });
+    // A logged name also answers to the other names of the same exercise: "OHP" finds "Overhead Press".
+    const known = NAMES.find((e) => e.keys.includes(key));
+    all.push({ name, mine: true, spoken: [spokenForm(name), ...(known?.spoken ?? [])], muscle: known?.muscle ?? "", filters: known?.filters ?? [] });
   }
   for (const e of NAMES) {
     if (e.keys.some((k) => seen.has(k))) continue;
     e.keys.forEach((k) => seen.add(k));
-    all.push({ name: e.name, mine: false, spoken: e.spoken });
+    all.push({ ...e, mine: false });
   }
   return all
-    .map((e, i) => ({ e, i, r: q ? rank(e.spoken, q) : 0 }))
+    .filter((e) => !filter || e.filters.includes(filter))
+    .map((e, i) => ({ e, i, r: q ? rank(e.spoken, q) ?? (q.length > 2 && e.muscle.startsWith(q) ? 3 : null) : 0 }))
     .filter((x) => x.r !== null)
     .sort((a, b) => a.r! - b.r! || Number(b.e.mine) - Number(a.e.mine) || a.i - b.i)
     .slice(0, limit)

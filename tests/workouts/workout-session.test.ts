@@ -165,17 +165,17 @@ describe("Home knows the plan", () => {
   const done = (name: string, date: string) => ({ id: name, name, date, status: "completed", createdAt: 1, exercises: [] }) as unknown as WorkoutSession;
   const draft = { exercises: [ex("Squats", [set({ reps: 5, completed: true }), set({ reps: 5 })])], cardioLogs: [], title: "Leg Day" };
   it("names the next workout in the plan", () => {
-    const card = homeWorkout({ plan, sessions: [done("Push Day", "2026-12-20")], draft: null });
+    const card = homeWorkout({ today: "2026-12-28", plan, sessions: [done("Push Day", "2026-12-20")], draft: null });
     expect(card).toMatchObject({ kind: "next", title: "Pull Day", cta: "Start workout", href: "/dashboard/workout?start=preset-pull" });
     expect(card?.subtitle).toContain("6 exercises");
   });
   it("offers to continue an unfinished workout first", () => {
-    expect(homeWorkout({ plan, sessions: [], draft })).toMatchObject({
+    expect(homeWorkout({ today: "2026-12-28", plan, sessions: [], draft })).toMatchObject({
       kind: "continue", title: "Leg Day", subtitle: "1 of 2 sets done", cta: "Continue workout", href: "/dashboard/workout",
     });
   });
   it("says nothing it does not know", () => {
-    expect(homeWorkout({ plan: [], sessions: [], draft: null })).toBeNull();
+    expect(homeWorkout({ today: "2026-12-28", plan: [], sessions: [], draft: null })).toBeNull();
   });
 });
 

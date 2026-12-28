@@ -84,8 +84,8 @@ describe("past workouts", () => {
   });
   it("Home calls an unfinished edit an edit, not a workout to continue", () => {
     const draft = { exercises: before.exercises, title: "Pull Day" };
-    expect(homeWorkout({ plan: [], sessions: [], draft: { ...draft, editingSessionId: "a" } })).toMatchObject({ title: "Pull Day", cta: "Continue editing", subtitle: "Changes not saved yet" });
-    expect(homeWorkout({ plan: [], sessions: [], draft })?.cta).toBe("Continue workout");
+    expect(homeWorkout({ today: TODAY, plan: [], sessions: [], draft: { ...draft, editingSessionId: "a" } })).toMatchObject({ title: "Pull Day", cta: "Continue editing", subtitle: "Changes not saved yet" });
+    expect(homeWorkout({ today: TODAY, plan: [], sessions: [], draft })?.cta).toBe("Continue workout");
   });
   it("'last time' for an earlier day never comes from a later one", () => {
     const all = [session("a", "2026-12-10", { Squats: [[80, 5]] }), session("b", "2026-12-20", { Squats: [[90, 5]] })];
