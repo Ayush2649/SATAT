@@ -20,9 +20,9 @@ export interface NotificationEnv {
   navigate?: (url: string) => void;
 }
 
-const ICON = "/satat-icon-192.png";
+const ICON = "/satat-icon-192.png?v=4";
 // Android draws only the outline of a badge, so it needs a see-through image.
-const BADGE = "/satat-badge-96.png";
+const BADGE = "/satat-badge-96.png?v=4";
 
 export function browserNotificationEnv(): NotificationEnv {
   return {

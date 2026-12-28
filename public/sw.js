@@ -23,8 +23,8 @@ self.addEventListener("push", (event) => {
   const title = data.title || "SATAT Reminder";
   const options = {
     body: data.body || "Time to check your daily goals!",
-    icon: "/satat-icon-192.png",
-    badge: "/satat-badge-96.png",
+    icon: "/satat-icon-192.png?v=4",
+    badge: "/satat-badge-96.png?v=4",
     data: { url: data.url || "/dashboard" },
     vibrate: [100, 50, 100],
     actions: data.actions || [

@@ -14,9 +14,9 @@ export default function LandingNav() {
         aria-label="Main Navigation"
         className="pointer-events-auto max-w-[1440px] mx-auto bg-[#FCFBF9]/[0.88] dark:bg-[#141916]/[0.88] backdrop-blur-xl border border-[#1C1917]/[0.08] dark:border-white/[0.10] rounded-full px-4 sm:px-6 py-2.5 shadow-[0_10px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.55)] flex items-center justify-between"
       >
-        {/* Left: SATAT Geometric S Emblem Mark + satat. wordmark */}
+        {/* Left: SATAT loop + satat. wordmark */}
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-          <Logo size={34} className="transition-transform duration-200 group-hover:scale-105" priority />
+          <Logo size={34} className="transition-transform duration-200 group-hover:scale-105" />
           <span className="font-serif font-bold text-lg sm:text-xl text-[#1C1917] dark:text-[#F4F1EA]">
             satat.
           </span>

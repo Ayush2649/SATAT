@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { MARK_ON_LIGHT, markSvg } from "@/lib/brand/mark";
 
 // The preview card shown when a SATAT link is shared (WhatsApp, iMessage, X, Slack).
 // Edge runtime: the Node build of the image renderer cannot find its font on Windows.
@@ -9,6 +10,7 @@ export const contentType = "image/png";
 
 const INK = "#1C1917";
 const GREEN = "#2D6A4F";
+const MARK = `data:image/svg+xml,${encodeURIComponent(markSvg(MARK_ON_LIGHT))}`;
 
 export default function OpengraphImage() {
   return new ImageResponse(
@@ -20,20 +22,21 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: 80,
+          padding: 72,
           background: "#F6F3EC",
           color: INK,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 999, background: GREEN }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={MARK} width={116} height={80} alt="" />
           <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: 10 }}>SATAT</div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-          <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2, maxWidth: 940 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2, maxWidth: 940 }}>
             Meals, training and your day in one calm place.
           </div>
-          <div style={{ fontSize: 34, color: "#57534E", maxWidth: 900 }}>
+          <div style={{ fontSize: 30, color: "#57534E", maxWidth: 1050 }}>
             Log a meal with a photo or your voice. Track workouts. Plan the day.
           </div>
         </div>

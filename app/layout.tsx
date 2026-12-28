@@ -71,29 +71,29 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/satat-favicon-96.png",
+        url: "/satat-favicon-96.png?v=4",
         sizes: "96x96",
         type: "image/png",
       },
       {
-        url: "/satat-icon-512.png?v=3",
+        url: "/satat-icon-512.png?v=4",
         sizes: "512x512",
         type: "image/png",
       },
       {
-        url: "/satat-icon-192.png?v=3",
+        url: "/satat-icon-192.png?v=4",
         sizes: "192x192",
         type: "image/png",
       },
     ],
     apple: [
       {
-        url: "/apple-touch-icon.png?v=3",
+        url: "/apple-touch-icon.png?v=4",
         sizes: "180x180",
         type: "image/png",
       },
     ],
-    shortcut: "/favicon.ico?v=3",
+    shortcut: "/favicon.ico?v=4",
   },
   openGraph: {
     title: "SATAT – Continuous, Sustainable Wellness",
