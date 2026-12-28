@@ -1,0 +1,65 @@
+@import "./opening-frames.css";
+
+/* The logo opening (components/Opening.tsx, lib/opening.ts). It lies over the app while the
+   app loads underneath, and is CSS only, so it ends by itself even if scripts are slow.
+   --opening-land: the dot has landed   --opening-leave: the logo starts to leave
+   --opening-out: how long leaving takes */
+.opening { display: none; }
+
+html[data-opening] .opening {
+  --opening-land: 1050ms; --opening-pop: 260ms; --opening-word: 420ms;
+  --opening-leave: 1180ms; --opening-out: 460ms;
+  display: block; position: fixed; inset: 0; z-index: 10001; pointer-events: none;
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+html[data-opening="first"] .opening {
+  --opening-land: 2350ms; --opening-pop: 380ms; --opening-word: 760ms;
+  --opening-leave: 2850ms; --opening-out: 650ms;
+}
+
+/* Only the background takes taps, so the app is usable the moment it has cleared. */
+.opening-bg { position: absolute; inset: 0; background: #F6F3EC; pointer-events: auto; }
+html.dark .opening-bg { background: #0A0D0B; }
+.opening-place { position: absolute; left: calc(50% - 98px); top: calc(46% - 70px); width: 196px; height: 135.5px; }
+.opening-mark { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 0 0; will-change: transform; }
+.opening-pen { fill: none; stroke: #fff; stroke-width: 188; }
+.opening-word {
+  position: absolute; left: 0; right: 0; top: calc(46% + 86px);
+  text-align: center; font: 400 54px/1 var(--font-serif), Georgia, serif;
+  letter-spacing: .035em; text-indent: .035em; color: #191D1A;
+}
+html.dark .opening-word { color: #F4F1EA; }
+
+/* The header's own logo waits: the big one flies up and becomes it. */
+html[data-opening] .satat-mark { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .opening { --opening-draw: calc(var(--opening-land) * .78); }
+  .opening-pen-right { animation: opening-right var(--opening-draw) linear both; }
+  .opening-pen-left { animation: opening-left var(--opening-draw) linear both; }
+  .opening-pen-core { animation: opening-core var(--opening-draw) linear both; }
+  .opening-dot-over { animation: opening-dot var(--opening-land) linear both, opening-over var(--opening-land) step-end both; }
+  .opening-dot-under { animation: opening-dot var(--opening-land) linear both, opening-under var(--opening-land) step-end both; }
+  .opening-pop { transform-origin: 809.3px 784.7px; animation: opening-pop var(--opening-pop) calc(var(--opening-land) - 20ms) cubic-bezier(.3, 0, .2, 1) both; }
+  .opening-word {
+    animation: opening-word-in var(--opening-word) calc(var(--opening-land) * .63) cubic-bezier(.2, .8, .2, 1) both,
+      opening-word-out calc(var(--opening-out) * .24) calc(var(--opening-leave) - 20ms) ease-out forwards;
+  }
+  .opening-mark { animation: opening-home var(--opening-out) var(--opening-leave) cubic-bezier(.6, 0, .12, 1) both; }
+  .opening-bg { animation: opening-clear calc(var(--opening-out) * .65) calc(var(--opening-leave) + var(--opening-out) * .2) ease-out both; }
+}
+@keyframes opening-pop { 35% { transform: scale(1.14); } }
+@keyframes opening-word-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes opening-word-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes opening-clear { to { opacity: 0; visibility: hidden; } }
+/* lib/opening.ts measures where the header's logo is. With none on screen, the logo fades instead. */
+@keyframes opening-home { to { transform: translate(var(--opening-x, 5%), var(--opening-y, 5%)) scale(var(--opening-scale, .9)); opacity: var(--opening-end, 0); } }
+
+/* Animations turned off: the finished logo stands still for a moment, then the app is there. */
+@media (prefers-reduced-motion: reduce) {
+  .opening-dot-over { transform: translate(809.3px, 784.7px); }
+  .opening-dot-under { display: none; }
+  .opening-pen { stroke-dashoffset: 0; }
+  html[data-opening] .opening { animation: opening-still 0s 800ms both !important; }
+}
+@keyframes opening-still { to { visibility: hidden; } }

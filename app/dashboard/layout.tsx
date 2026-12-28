@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { getUserKey } from "@/lib/auth/userKey";
 import { readOnboardingComplete } from "@/lib/onboarding/serverStatus";
+import Opening from "@/components/Opening";
 import Navigation from "@/components/Navigation";
 import ProductTour from "@/components/ui/LazyProductTour";
 import UpgradePrompt from "@/components/ui/UpgradePrompt";
@@ -33,6 +34,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
   return (
     <div className="min-h-[100dvh] h-[100dvh] flex flex-col relative overflow-hidden" style={{ background: "var(--surface-1)" }}>
+      <Opening />
       <PageBackground />
       <ServerIdentity uid={userId} />
       <NotificationScheduler />
