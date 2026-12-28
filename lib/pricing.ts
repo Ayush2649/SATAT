@@ -145,6 +145,10 @@ export const PRICING_FAQ: { q: string; a: string }[] = [
     a: "No. You pay once for 30 days or one year. When it ends you move to Free unless you buy again, and your data stays. Buying early adds the new time to what you have left.",
   },
   {
+    q: "Can I get a refund?",
+    a: "No, payments for Pro are final. That's why the 7-day trial is free and needs no payment details. If you're charged twice by mistake, or you pay and Pro doesn't turn on, we'll put it right.",
+  },
+  {
     q: "How does the free trial work?",
     a: "One tap gives you 7 days of Pro, once per account, with no payment details. Afterwards you choose a pass or stay on Free. If the Pro buttons say Pro is coming soon, payments aren't open yet and Free works fully in the meantime.",
   },

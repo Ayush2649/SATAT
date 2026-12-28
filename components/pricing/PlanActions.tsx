@@ -140,6 +140,12 @@ export default function PlanActions({ plan }: { plan: PricingPlan }) {
         </button>
       )}
 
+      {/* Said before paying, not only in the policy. Opens in a new tab so nobody loses their place. */}
+      <p className="mt-2 text-center text-xs text-[#57534E] dark:text-[#9CA39E]">
+        Payments are final.{" "}
+        <Link href="/refunds" target="_blank" rel="noopener" className="whitespace-nowrap underline underline-offset-2">Refund policy</Link>
+      </p>
+
       {isPro && billing?.proUntil && (
         <p className="mt-2 text-center text-xs text-[#57534E] dark:text-[#9CA39E]">
           {billing.onTrial ? "Trial" : "Pro"} until {formatUntil(billing.proUntil)}

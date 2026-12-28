@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...EXERCISE_PAGES.filter((e) => e.index).map((e) => `/exercises/${e.id}`),
     "/privacy",
     "/terms",
+    "/refunds",
     "/credits",
     "/delete-account",
   ].map((path) => ({ url: absoluteUrl(path) }));

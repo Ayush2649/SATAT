@@ -4,6 +4,8 @@
  * Keep it in step with lib/account/userData.ts and the AI providers in lib/ai.
  */
 export const LEGAL_UPDATED = "27 December 2026";
+/** The Terms and the refund policy, which changed when the no-refunds rule was set. */
+export const TERMS_UPDATED = "28 December 2026";
 
 /** Set NEXT_PUBLIC_SUPPORT_EMAIL in the deploy settings; the pages show it as the contact. */
 export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || "";
@@ -110,7 +112,14 @@ export const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: "Fair use",
     body: [
-      "AI features have daily limits so the service stays available for everyone. Don't misuse the service: no automated or bulk requests, no attempts to break security, and no uploading content you don't have the right to share.",
+      "AI features have daily and monthly limits so the service stays available for everyone. Don't misuse the service: no automated or bulk requests, no attempts to break security, and no uploading content you don't have the right to share.",
+    ],
+  },
+  {
+    heading: "Buying Pro",
+    body: [
+      "Pro is a one-time pass for 30 days or one year. It doesn't renew by itself.",
+      "Payments for Pro are final and are not refunded, except as described in the Refund and Cancellation Policy linked below.",
     ],
   },
   {
@@ -131,4 +140,38 @@ export const TERMS_SECTIONS: LegalSection[] = [
     heading: "Contact",
     body: [SUPPORT_EMAIL ? `Questions: ${SUPPORT_EMAIL}.` : "Questions: see the Privacy Policy for how to manage your data."],
   },
+];
+
+/** The owner's rule: no refunds. Payment mistakes are put right, because that isn't a change of mind. */
+export const REFUND_SECTIONS: LegalSection[] = [
+  {
+    heading: "The short version",
+    body: [
+      "We don't give refunds on Pro. Once you've paid and Pro is on, the payment is final, even if you don't use all of it.",
+      "You can try Pro free for 7 days first, once per account, with no payment details. Please use the trial to decide before you pay.",
+    ],
+  },
+  {
+    heading: "Cancelling",
+    body: [
+      "There is nothing to cancel. Pro is a one-time pass for 30 days or one year. It never renews by itself, so you won't be charged again unless you buy again.",
+      "The free trial never turns into a payment.",
+      "If you stop using SATAT early, Pro stays on until its end date and the unused days are not refunded. If you delete your account, any Pro time left ends then and is not refunded.",
+    ],
+  },
+  {
+    heading: "If a payment goes wrong",
+    body: [
+      "A payment mistake is different from changing your mind. If you were charged twice by mistake, or you paid and Pro didn't turn on, tell us and we'll put it right by turning Pro on or returning that payment.",
+      "Money we return goes back to the way you paid. Banks usually take 5 to 7 working days to show it.",
+    ],
+  },
+  {
+    heading: "Your rights",
+    body: ["Nothing here takes away any right you have under Indian consumer law."],
+  },
+  ...(SUPPORT_EMAIL ? [{
+    heading: "Contact",
+    body: [`Payment problems: ${SUPPORT_EMAIL}. Include the date, the amount and the payment ID from your receipt. Never send card details, a UPI PIN or an OTP.`],
+  }] : []),
 ];

@@ -39,7 +39,7 @@ export default function DeleteAccountPage() {
             Your profile, goals, meals, workouts, body weight, water and daily notes, tasks, projects, health sync data,
             reminders, plan and payment records in SATAT, and your sign-in record. This can&apos;t be undone.
           </p>
-          <p className={text}>Any Pro time you have left ends too. Your Google account itself isn&apos;t affected.</p>
+          <p className={text}>Any Pro time you have left ends too and isn&apos;t refunded. Your Google account itself isn&apos;t affected.</p>
         </section>
 
         <section className="mt-8">
