@@ -46,6 +46,7 @@ export default function PricingPage() {
         <nav aria-label="More" className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#1C1917]/10 dark:border-white/10 pt-6 text-sm font-semibold">
           <Link href="/privacy" className="min-h-11 inline-flex items-center underline underline-offset-4">Privacy Policy</Link>
           <Link href="/terms" className="min-h-11 inline-flex items-center underline underline-offset-4">Terms of Service</Link>
+          <Link href="/refunds" className="web-only min-h-11 inline-flex items-center underline underline-offset-4">Refunds</Link>
           <BackToAppLink />
         </nav>
       </div>

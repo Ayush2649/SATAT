@@ -54,6 +54,9 @@ export default function Footer() {
             <Link href="/terms" className="inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
               Terms
             </Link>
+            <Link href="/refunds" className="web-only inline-flex items-center min-h-[44px] min-w-[44px] justify-center whitespace-nowrap hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors">
+              Refunds
+            </Link>
             <button
               type="button"
               onClick={() => handleStartOrSignIn("/dashboard")}

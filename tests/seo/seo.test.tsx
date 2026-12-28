@@ -9,6 +9,7 @@ import { metadata as home } from "@/app/page";
 import { metadata as pricing } from "@/app/pricing/page";
 import { metadata as privacy } from "@/app/privacy/page";
 import { metadata as terms } from "@/app/terms/page";
+import { metadata as refunds } from "@/app/refunds/page";
 import { metadata as credits } from "@/app/credits/page";
 import { metadata as deleteAccount } from "@/app/delete-account/page";
 import { metadata as calories } from "@/app/calories/page";
@@ -35,7 +36,7 @@ describe("one main address", () => {
   });
 
   it("every public page names itself as the main copy", () => {
-    const pages: [string, { alternates?: unknown }][] = [["/", home], ["/pricing", pricing], ["/privacy", privacy], ["/terms", terms], ["/credits", credits], ["/delete-account", deleteAccount], ["/calories", calories], ["/exercises", exercises]];
+    const pages: [string, { alternates?: unknown }][] = [["/", home], ["/pricing", pricing], ["/privacy", privacy], ["/terms", terms], ["/refunds", refunds], ["/credits", credits], ["/delete-account", deleteAccount], ["/calories", calories], ["/exercises", exercises]];
     for (const [path, m] of pages) {
       expect(canonical(m)).toBe(path);
       expect(paths).toContain(path);
@@ -62,7 +63,7 @@ describe("robots and sitemap", () => {
 describe("titles and descriptions", () => {
   const all = [
     { title: SITE_TITLE, description: SITE_DESCRIPTION },
-    ...[pricing, privacy, terms, credits, deleteAccount, calories, exercises],
+    ...[pricing, privacy, terms, refunds, credits, deleteAccount, calories, exercises],
     ...FOOD_PAGES.map((f) => foodMeta({ params: { slug: f.slug } })),
     ...EXERCISE_PAGES.map((e) => exerciseMeta({ params: { id: e.id } })),
   ].map((m) => ({ title: String(m.title), description: String(m.description) }));

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site";
 import LegalPage from "@/components/legal/LegalPage";
-import { TERMS_SECTIONS } from "@/lib/legal";
+import { TERMS_SECTIONS, TERMS_UPDATED } from "@/lib/legal";
 
 export const metadata: Metadata = pageMeta({
   title: "Terms of Service · SATAT",
@@ -10,5 +10,5 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function TermsPage() {
-  return <LegalPage title="Terms of Service" sections={TERMS_SECTIONS} />;
+  return <LegalPage title="Terms of Service" sections={TERMS_SECTIONS} updated={TERMS_UPDATED} />;
 }
