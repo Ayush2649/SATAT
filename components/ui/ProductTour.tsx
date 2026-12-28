@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { OrbitMark } from "@/components/orbit/OrbitMark";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { afterOpening } from "@/lib/opening";
 import { REEL_PACE, REEL_SCENES, REEL_SEEN_KEY, fitReel, reelCuesBetween, reelPosition, sceneStartMs, type ReelScene } from "@/lib/onboarding/demoReel";
 import { createReelSound, reelSoundOn, saveReelSoundOn, type ReelSound } from "@/lib/onboarding/reelSound";
 
@@ -16,8 +17,10 @@ export default function ProductTour() {
   useEffect(() => {
     const seen = TOUR_KEYS.some(k => { try { return Boolean(localStorage.getItem(k)); } catch { return false; } });
     if (seen) return;
-    const t = setTimeout(() => setVisible(true), 700);
-    return () => clearTimeout(t);
+    // The logo opening plays first; the reel follows it.
+    let t: ReturnType<typeof setTimeout>;
+    const cancel = afterOpening(() => { t = setTimeout(() => setVisible(true), 700); });
+    return () => { cancel(); clearTimeout(t); };
   }, []);
   const close = useCallback(() => {
     TOUR_KEYS.forEach(k => { try { localStorage.setItem(k, "1"); } catch { /* ignore */ } });
