@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import AboutSatat from "@/components/landing/AboutSatat";
 import MobileLandingNav from "./MobileLandingNav";
 import MobileHero from "./MobileHero";
 import MobileProblemSection from "./MobileProblemSection";
@@ -30,6 +31,9 @@ export default function MobileLandingPage() {
 
       {/* 6. ProgressSection: Continuous Proof */}
       <MobileProgressSection />
+
+      {/* What SATAT does, in plain words, and common questions */}
+      <AboutSatat />
 
       {/* 7. FinalCTA */}
       <MobileFinalCTA />

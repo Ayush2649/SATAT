@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { BackToAppLink, PublicPageHeader } from "@/components/PublicPageNav";
 import DeleteAccountAction from "@/components/legal/DeleteAccountAction";
 import { SUPPORT_EMAIL } from "@/lib/legal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/delete-account",
   title: "Delete your account · SATAT",
   description: "Delete your SATAT account and its data from any browser. You don't need the app installed.",
-};
+});
 
 const text = "mt-2 text-[15px] leading-relaxed text-[#44403C] dark:text-[#D6D3CC]";
 const link = "min-h-11 inline-flex items-center underline underline-offset-4";

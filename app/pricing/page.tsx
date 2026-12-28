@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { BackToAppLink, PublicPageHeader } from "@/components/PublicPageNav";
 import PricingCards from "@/components/pricing/PricingCards";
@@ -7,10 +8,11 @@ import TrialExitOffer from "@/components/pricing/TrialExitOffer";
 import PlayPlans from "@/components/pricing/PlayPlans";
 import { PRICING_FAQ } from "@/lib/pricing";
 
-export const metadata: Metadata = {
-  title: "Pricing · SATAT",
-  description: "Free forever for logging by hand. Pro adds more AI meal scans, Orbit coaching and voice logs.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "SATAT Pricing: Free, or Pro at ₹59 a month",
+  description: "Log meals, workouts and bodyweight by hand for free, with no limit. Pro is ₹59 a month or ₹590 a year for more meal photo scans and Orbit coaching.",
+  path: "/pricing",
+});
 
 export default function PricingPage() {
   return (

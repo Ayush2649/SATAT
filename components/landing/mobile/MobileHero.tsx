@@ -30,7 +30,7 @@ export default function MobileHero() {
 
           {/* Subtitle */}
           <p className="text-sm sm:text-base lg:text-lg text-[#57534E] dark:text-[#9CA39E] mt-4 mb-8 max-w-lg md:whitespace-nowrap leading-relaxed font-normal">
-            Workouts, meals, and daily plans that quietly adjust to real life.
+            Count calories from a photo, track workouts and plan your day in one app.
           </p>
 
           {/* Action Row with Separated Start Free and Google OAuth Buttons */}
@@ -82,7 +82,7 @@ export default function MobileHero() {
 
           {/* Trust points */}
           <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] mt-5 font-medium">
-            &bull; Free core rhythm &bull; Private &amp; secure &bull; Zero credit card required
+            &bull; Free to start &bull; We never sell your data &bull; No card needed
           </p>
         </div>
 

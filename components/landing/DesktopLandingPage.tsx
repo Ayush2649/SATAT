@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import AboutSatat from "@/components/landing/AboutSatat";
 import LandingNav from "./LandingNav";
 import Hero from "./Hero";
 import ProblemSection from "./ProblemSection";
@@ -30,6 +31,9 @@ export default function DesktopLandingPage() {
 
       {/* 6. ProgressSection: Interactive 28-day streak with generous spacing and dark mode badges */}
       <ProgressSection />
+
+      {/* What SATAT does, in plain words, and common questions */}
+      <AboutSatat />
 
       {/* 7. FinalCTA: Full-bleed dark botanical card */}
       <FinalCTA />

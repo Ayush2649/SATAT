@@ -90,11 +90,11 @@ describe("Sprint 8.1: Landing Page UX, Typography, Timeline Spine, Non-Repeating
     expect(progressSource).toContain("w-11 h-11 sm:w-12 sm:h-12");
 
     // Live Momentum Telemetry panel
-    expect(progressSource).toContain("LIVE MOMENTUM TELEMETRY · DAY");
-    expect(progressSource).toContain("Habit Adherence");
-    expect(progressSource).toContain("Measured Strength / Capacity");
-    expect(progressSource).toContain("Adaptive Recovery / Rest");
-    expect(progressSource).toContain("Auto-Rested Bridge");
+    expect(progressSource).toContain("EXAMPLE · DAY");
+    expect(progressSource).toContain("Days logged");
+    expect(progressSource).toContain("Workouts");
+    expect(progressSource).toContain("Rest days");
+    expect(progressSource).toContain("Rest day, meals logged");
   });
 
   it("6. All key section anchors feature scroll-mt-28 to prevent fixed header overlap", () => {

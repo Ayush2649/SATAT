@@ -333,8 +333,7 @@ export default function MealScanShowcase() {
             Track Your Food With Just a Snap
           </h2>
           <p className="text-sm sm:text-base text-[#57534E] dark:text-[#9CA39E] mt-3">
-            Snap your meal for instant nutritional details and smart, AI-driven
-            cadence advice from Orbit.
+            Take a photo of your meal and get calories, protein, carbs and fat. Then ask Orbit what to eat next.
           </p>
           <Link
             href="/onboarding"
@@ -354,7 +353,7 @@ export default function MealScanShowcase() {
               src={FOOD_PHOTO}
               width={800}
               height={800}
-              alt="Nutrient-dense meal plate"
+              alt="Bowl with grilled paneer, boiled egg, sweet corn and greens"
               loading="lazy"
               className="w-full h-full object-cover"
             />
@@ -364,16 +363,16 @@ export default function MealScanShowcase() {
           </p>
           <div className="w-[310px] rounded-2xl bg-[#FCFBF9] dark:bg-[#18201C] border border-[#1C1917]/10 dark:border-white/15 p-4 shadow-lg text-left">
             <h3 className="font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA]">
-              Rice &amp; Paneer Bowl · 454 Cal
+              Paneer &amp; Egg Bowl · 454 Cal
             </h3>
             <div className="text-xs text-[#57534E] dark:text-[#9CA39E] mt-2 space-y-1">
               <div>Grilled Paneer · 1 katori · 242 Cal ✓</div>
-              <div>Steamed Basmati Rice · 0.5 cup · 159 Cal ✓</div>
-              <div>Broccoli &amp; Greens · 0.5 cup · 53 Cal ✓</div>
+              <div>Boiled Egg &amp; Sweet Corn · 1 cup · 159 Cal ✓</div>
+              <div>Edamame &amp; Greens · 0.5 cup · 53 Cal ✓</div>
             </div>
           </div>
           <p className="text-lg font-medium text-[#1C1917] dark:text-[#F4F1EA] max-w-[340px]">
-            SATAT identifies all the foods in your photo &amp; tracks it for you.
+            SATAT names the foods in your photo and adds them up.
           </p>
           <div className="w-[310px] rounded-2xl bg-[#FCFBF9] dark:bg-[#141C18] border border-[#34D399]/35 p-4 shadow-lg text-left">
             <div className="flex items-center gap-1.5 text-xs font-bold text-[#2D6A4F] dark:text-[#34D399] mb-1">
@@ -381,12 +380,11 @@ export default function MealScanShowcase() {
               <span>Orbit</span>
             </div>
             <p className="text-xs text-[#1C1917] dark:text-[#E6F4ED]">
-              Good protein. Your 10:15 PM window is open: add Greek yogurt to
-              close the 28g gap.
+              Good protein here. You have 28g left for today. Paneer or dal at dinner would cover a lot of it.
             </p>
           </div>
           <p className="text-lg font-medium text-[#1C1917] dark:text-[#F4F1EA] max-w-[340px]">
-            Orbit gives you instant, actionable insights to help you stay continuous.
+            Orbit looks at your day and tells you what would help next.
           </p>
         </div>
       </section>
@@ -434,7 +432,7 @@ export default function MealScanShowcase() {
                 Track Your Food With Just a Snap
               </h2>
               <p className="text-sm sm:text-base text-[#57534E] dark:text-[#9CA39E] mt-3.5 leading-relaxed font-normal">
-                Snap your meal for instant nutritional details and smart, AI-driven cadence advice from Orbit.
+                Take a photo of your meal and get calories, protein, carbs and fat. Then ask Orbit what to eat next.
               </p>
               <Link
                 href="/onboarding"
@@ -472,7 +470,7 @@ export default function MealScanShowcase() {
                 src={FOOD_PHOTO}
               width={800}
               height={800}
-                alt="Nutrient-dense meal plate"
+                alt="Bowl with grilled paneer, boiled egg, sweet corn and greens"
                 loading="lazy"
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
@@ -531,13 +529,13 @@ export default function MealScanShowcase() {
                   src={FOOD_THUMB}
                   width={40}
                   height={40}
-                  alt="Rice & Paneer Bowl thumbnail"
+                  alt="Paneer and egg bowl"
                   loading="lazy"
                   className="w-10 h-10 rounded-xl object-cover shrink-0 bg-[#EFECE4] dark:bg-[#1C2420]"
                 />
                 <div className="flex-1 min-w-0">
                   <h3 className="font-serif font-bold text-sm text-[#1C1917] dark:text-[#F4F1EA] truncate">
-                    Rice &amp; Paneer Bowl
+                    Paneer &amp; Egg Bowl
                   </h3>
                   <span className="text-xs font-semibold text-[#57534E] dark:text-[#9CA39E]">
                     454 Cal
@@ -546,8 +544,8 @@ export default function MealScanShowcase() {
               </div>
               <div className="divide-y divide-[#1C1917]/[0.06] dark:divide-white/[0.06] mt-1 text-xs">
                 <FoodRow detail="1 katori · 242 Cal">Grilled Paneer</FoodRow>
-                <FoodRow detail="0.5 cup · 159 Cal">Steamed Basmati Rice</FoodRow>
-                <FoodRow detail="0.5 cup · 53 Cal">Broccoli &amp; Greens</FoodRow>
+                <FoodRow detail="1 cup · 159 Cal">Boiled Egg &amp; Sweet Corn</FoodRow>
+                <FoodRow detail="0.5 cup · 53 Cal">Edamame &amp; Greens</FoodRow>
               </div>
             </div>
 
@@ -567,7 +565,7 @@ export default function MealScanShowcase() {
                 <span>Orbit</span>
               </div>
               <p className="text-[12px] leading-relaxed text-[#1C1917] dark:text-[#E6F4ED] font-normal">
-                Good protein. Your 10:15 PM window is open: add Greek yogurt to close the 28g gap.
+                Good protein here. You have 28g left for today. Paneer or dal at dinner would cover a lot of it.
               </p>
             </div>
           </div>
@@ -589,12 +587,12 @@ export default function MealScanShowcase() {
             </div>
             <div ref={cap2Ref} style={initial.cap2} className={captionClass}>
               <p className={captionTextClass}>
-                SATAT identifies all the foods in your photo &amp; tracks it for you.
+                SATAT names the foods in your photo and adds them up.
               </p>
             </div>
             <div ref={cap3Ref} style={initial.cap3} className={captionClass}>
               <p className={captionTextClass}>
-                Orbit gives you instant, actionable insights to help you stay continuous.
+                Orbit looks at your day and tells you what would help next.
               </p>
             </div>
           </div>

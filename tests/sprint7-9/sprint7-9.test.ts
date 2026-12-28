@@ -43,7 +43,7 @@ describe("Sprint 7.9: SATAT Geometric Logo Mark, HealthifySnap Sticky Scroll & O
     expect(mealScanSource).toContain("SatatSnap");
     expect(mealScanSource).toContain("Track Your Food With Just a Snap");
     expect(mealScanSource).toContain(
-      "Snap your meal for instant nutritional details and smart, AI-driven cadence advice from Orbit."
+      "Take a photo of your meal and get calories, protein, carbs and fat. Then ask Orbit what to eat next."
     );
     expect(mealScanSource).toContain("Try Snap with a Photo");
 
@@ -62,47 +62,47 @@ describe("Sprint 7.9: SATAT Geometric Logo Mark, HealthifySnap Sticky Scroll & O
     expect(mealScanSource).toContain("PANO");
 
     // Card 1 — Nutrition Breakdown
-    expect(mealScanSource).toContain("Rice &amp; Paneer Bowl");
+    expect(mealScanSource).toContain("Paneer &amp; Egg Bowl");
     expect(mealScanSource).toContain("454 Cal");
     expect(mealScanSource).toContain("Grilled Paneer");
     expect(mealScanSource).toContain("1 katori · 242 Cal");
-    expect(mealScanSource).toContain("Steamed Basmati Rice");
-    expect(mealScanSource).toContain("0.5 cup · 159 Cal");
-    expect(mealScanSource).toContain("Broccoli &amp; Greens");
+    expect(mealScanSource).toContain("Boiled Egg &amp; Sweet Corn");
+    expect(mealScanSource).toContain("1 cup · 159 Cal");
+    expect(mealScanSource).toContain("Edamame &amp; Greens");
     expect(mealScanSource).toContain("0.5 cup · 53 Cal");
 
     // Card 2 — Orbit Actionable Insight
     expect(mealScanSource).toContain("Orbit");
     expect(mealScanSource).toContain(
-      "Good protein. Your 10:15 PM window is open: add Greek yogurt to close the 28g gap."
+      "Good protein here. You have 28g left for today."
     );
 
     // Dynamic 3-stage caption line
     expect(mealScanSource).toContain("Snap a photo of your meal.");
-    expect(mealScanSource).toContain("SATAT identifies all the foods in your photo &amp; tracks it for you.");
-    expect(mealScanSource).toContain("Orbit gives you instant, actionable insights to help you stay continuous.");
+    expect(mealScanSource).toContain("SATAT names the foods in your photo and adds them up.");
+    expect(mealScanSource).toContain("Orbit looks at your day and tells you what would help next.");
   });
 
   it("5. Orbit section (#orbit) renders 3D Depth-of-Field stage with focal stack and 8 non-wrapping floating prompt cards", () => {
     expect(orbitSectionSource).toContain('id="orbit"');
     expect(orbitSectionSource).toContain('size={256} state="active"');
-    expect(orbitSectionSource).toContain("Try Orbit — Your Personal AI Biological Copilot");
+    expect(orbitSectionSource).toContain("Meet Orbit, your AI food and fitness coach");
     expect(orbitSectionSource).toContain(
-      "Cross-synthesizing training strain, nutrition gaps, and focus blocks in real time."
+      "Orbit can see what you logged"
     );
     expect(orbitSectionSource).toContain("Talk to Orbit AI");
 
     // 4 Crisp Foreground Cards
     expect(orbitSectionSource).toContain("How was my protein intake today?");
-    expect(orbitSectionSource).toContain("How to improve my deep sleep score?");
+    expect(orbitSectionSource).toContain("What can I eat late at night?");
     expect(orbitSectionSource).toContain("High protein vegetarian dinner ideas?");
-    expect(orbitSectionSource).toContain("Condense my Upper Body workout to 35m");
+    expect(orbitSectionSource).toContain("I only have 20 minutes today");
     expect(orbitSectionSource).toContain("satatFloatSlow");
 
     // 4 Softly Blurred Background Cards
-    expect(orbitSectionSource).toContain("Workout recovery readiness");
-    expect(orbitSectionSource).toContain("How to hit 135g protein cleanly?");
-    expect(orbitSectionSource).toContain("Shift Deep Work to dopamine peak");
+    expect(orbitSectionSource).toContain("What did I lift last Monday?");
+    expect(orbitSectionSource).toContain("How do I reach 135g protein?");
+    expect(orbitSectionSource).toContain("Plan my tasks for tomorrow");
     expect(orbitSectionSource).toContain("Analyze my 7-day strength trend");
     expect(orbitSectionSource).toContain("blur-[1.5px] opacity-45 scale-90");
     expect(orbitSectionSource).toContain("satatFloatDelayed");

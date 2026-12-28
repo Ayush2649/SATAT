@@ -9,7 +9,7 @@ interface TimelineStage {
   title: string;
   subtitle: string;
   desc: string;
-  telemetry: string;
+  badge: string;
   badgeClass: string;
   photo: string;
 }
@@ -17,45 +17,45 @@ interface TimelineStage {
 const STAGES: TimelineStage[] = [
   {
     id: 1,
-    time: "07:30 AM · DAWN CHECK-IN",
+    time: "07:30 AM · MORNING",
     shortTime: "07:30 AM",
-    title: "Morning Readiness & Plan Sync",
-    subtitle: "Circadian Rhythm Calibration",
-    desc: "Wake up to a gentle plan already calibrated to your 7h 45m sleep score. Deep work is locked into your 10:00 AM peak dopamine window.",
-    telemetry: "✓ 7h 45m Sleep Synced · 92% Readiness",
+    title: "Your whole day on one screen",
+    subtitle: "Today",
+    desc: "Open SATAT and see today's workout, meals and tasks together, so you know what comes next.",
+    badge: "✓ Workout, meals and tasks together",
     badgeClass: "bg-[#2D6A4F]/15 dark:bg-[#2D6A4F]/25 text-[#2D6A4F] dark:text-[#6EE7B7] border border-[#34D399]/25",
     photo: "/photos/landing-morning-lg.webp",
   },
   {
     id: 2,
-    time: "01:15 PM · MIDDAY FUEL",
+    time: "01:15 PM · LUNCH",
     shortTime: "01:15 PM",
-    title: "Zero-Anxiety Plate Recognition",
-    subtitle: "Instant Macro Telemetry",
-    desc: "Point your camera at your lunch thali or rice bowl. Macros, protein gaps, and glycemic load are logged in 2 seconds flat.",
-    telemetry: "✦ 640 kcal · 42g Protein Logged in 2s",
+    title: "Snap your lunch, see the calories",
+    subtitle: "Meal photo scan",
+    desc: "Take a photo of your thali or rice bowl. SATAT names the dishes and estimates calories, protein, carbs and fat. Fix anything that looks off.",
+    badge: "✦ 640 kcal · 42g protein, for example",
     badgeClass: "bg-[#F59E0B]/15 text-[#92400E] dark:text-[#FBBF24] border border-[#F59E0B]/25",
     photo: "/photos/diet-vegan-lg.webp",
   },
   {
     id: 3,
-    time: "06:30 PM · DUSK RECALIBRATION",
+    time: "06:30 PM · WORKOUT",
     shortTime: "06:30 PM",
-    title: "Adaptive Hypertrophy Session",
-    subtitle: "Autonomous Time Condensation",
-    desc: "Late team call ran over? Instead of a broken streak, SATAT condenses your 60-minute Upper Body lift into a high-density 35-minute compound session.",
-    telemetry: "⚡ Upper Body A Condensed → 35m Compound Focus",
+    title: "A workout that fits the day",
+    subtitle: "Workout",
+    desc: "Call ran late? Tell Orbit you have 20 minutes and it says which exercises to keep. Next time, your weights follow what you lifted today.",
+    badge: "⚡ Weights from last time",
     badgeClass: "bg-[#C94A38]/15 text-[#9F3625] dark:text-[#F87171] border border-[#E05A47]/25",
     photo: "/photos/goal-strength-lg.webp",
   },
   {
     id: 4,
-    time: "10:15 PM · NOCTURNAL RECOVERY",
+    time: "10:15 PM · BEFORE BED",
     shortTime: "10:15 PM",
-    title: "Protein Window & Cortisol Downshift",
-    subtitle: "Restorative Biological Priming",
-    desc: "Orbit notices a 28g protein gap before bed and suggests a light bowl of Greek yogurt & berries while priming your tomorrow split.",
-    telemetry: "☾ 135g Protein Target Closed · 24-Day Flow Intact",
+    title: "See what's left for today",
+    subtitle: "Evening",
+    desc: "Check how much protein is still to go, and ask Orbit for an easy way to get there, like paneer or a glass of milk.",
+    badge: "☾ 28g protein to go, for example",
     badgeClass: "bg-[#1E2621] text-[#6EE7B7] border border-[#34D399]/30",
     photo: "/photos/landing-evening-lg.webp",
   },
@@ -75,14 +75,13 @@ export default function ProblemSection() {
       {/* Section Header */}
       <div className="mb-12 sm:mb-16 text-center max-w-none mx-auto">
         <span className="text-xs font-bold tracking-[0.18em] uppercase text-[#B8432F] dark:text-[#FF7A68] block">
-          DAILY BIOLOGICAL CADENCE
-          <span className="sr-only"> · RHYTHMIC CADENCE</span>
+          ONE DAY WITH SATAT
         </span>
         <h2 className="font-serif text-3xl sm:text-5xl text-[#1C1917] dark:text-[#F4F1EA] mt-2 mb-3 leading-tight md:whitespace-nowrap">
           A single day, in seamless motion.
         </h2>
         <p className="text-sm sm:text-base text-[#57534E] dark:text-[#9CA39E] leading-relaxed md:whitespace-nowrap mt-3">
-          Follow how SATAT quietly recalibrates your training, nutrition, and focus from dawn to sleep.
+          How your meals, workouts and tasks stay together from morning to night.
         </p>
       </div>
 
@@ -175,7 +174,7 @@ export default function ProblemSection() {
                   <span
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${stage.badgeClass}`}
                   >
-                    {stage.telemetry}
+                    {stage.badge}
                   </span>
                 </div>
               </div>
@@ -200,7 +199,7 @@ export default function ProblemSection() {
                   {stage.time}
                 </span>
                 <span className="text-xs font-semibold text-[#6B645A] dark:text-[#9CA39E]">
-                  Stage {stage.id}/4
+                  {stage.id} of 4
                 </span>
               </div>
 
@@ -227,7 +226,7 @@ export default function ProblemSection() {
                 <span
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold w-full justify-center ${stage.badgeClass}`}
                 >
-                  {stage.telemetry}
+                  {stage.badge}
                 </span>
               </div>
             </div>

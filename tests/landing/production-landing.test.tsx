@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ProductionLandingPage from "@/app/page";
+import { HOME_FAQ } from "@/lib/seo/homeFaq";
 
 // Mock next-auth/react
 vi.mock("next-auth/react", () => ({
@@ -26,68 +27,68 @@ describe("Stitch Editorial Landing Page with Header, Footer & Continuous Proof",
     expect(html).toContain("A GENTLER WAY TO STAY CONTINUOUS");
     expect(html).toContain("Your body doesn&#x27;t live in");
     expect(html).toContain("five separate apps.");
-    expect(html).toContain("Workouts, meals, and daily plans that quietly adjust to real life.");
+    expect(html).toContain("Count calories from a photo, track workouts and plan your day in one app.");
     expect(html).toContain("Sign in with Google");
     expect(html).toContain("Upper Body");
-    expect(html).toContain("moved to 6PM · Sleep was light");
+    expect(html).toContain("at 6 PM · 5 exercises");
     expect(html).toContain("Upper body dumbbell strength training session");
     expect(html).toContain("Oatmeal with figs, berries, banana and nut butter");
     expect(html).toContain("Oatmeal &amp; Whey");
     expect(html).toContain("420 kcal · 34g Protein");
 
     // Section 3: Interactive User Day Timeline (#rhythm)
-    expect(html).toContain("DAILY BIOLOGICAL CADENCE");
+    expect(html).toContain("ONE DAY WITH SATAT");
     expect(html).toContain("A single day, in seamless motion.");
-    expect(html).toContain("07:30 AM · DAWN CHECK-IN");
-    expect(html).toContain("Morning Readiness &amp; Plan Sync");
-    expect(html).toContain("7h 45m Sleep Synced · 92% Readiness");
-    expect(html).toContain("01:15 PM · MIDDAY FUEL");
-    expect(html).toContain("Zero-Anxiety Plate Recognition");
-    expect(html).toContain("640 kcal · 42g Protein Logged in 2s");
-    expect(html).toContain("06:30 PM · DUSK RECALIBRATION");
-    expect(html).toContain("Adaptive Hypertrophy Session");
-    expect(html).toContain("Upper Body A Condensed → 35m Compound Focus");
-    expect(html).toContain("10:15 PM · NOCTURNAL RECOVERY");
-    expect(html).toContain("Protein Window &amp; Cortisol Downshift");
-    expect(html).toContain("135g Protein Target Closed · 24-Day Flow Intact");
+    expect(html).toContain("07:30 AM · MORNING");
+    expect(html).toContain("Your whole day on one screen");
+    expect(html).toContain("Workout, meals and tasks together");
+    expect(html).toContain("01:15 PM · LUNCH");
+    expect(html).toContain("Snap your lunch, see the calories");
+    expect(html).toContain("640 kcal · 42g protein, for example");
+    expect(html).toContain("06:30 PM · WORKOUT");
+    expect(html).toContain("A workout that fits the day");
+    expect(html).toContain("Weights from last time");
+    expect(html).toContain("10:15 PM · BEFORE BED");
+    expect(html).toContain("See what&#x27;s left for today");
+    expect(html).toContain("28g protein to go, for example");
 
     // Section 4: HealthifySnap-Style Meal Scan Showcase (#snap)
     expect(html).toContain("SatatSnap");
     expect(html).toContain("Track Your Food With Just a Snap");
-    expect(html).toContain("Snap your meal for instant nutritional details and smart, AI-driven cadence advice from Orbit.");
+    expect(html).toContain("Take a photo of your meal and get calories, protein, carbs and fat. Then ask Orbit what to eat next.");
     expect(html).toContain("Try Snap with a Photo");
-    expect(html).toContain("Rice &amp; Paneer Bowl");
+    expect(html).toContain("Paneer &amp; Egg Bowl");
     expect(html).toContain("454 Cal");
     expect(html).toContain("Grilled Paneer");
-    expect(html).toContain("Steamed Basmati Rice");
-    expect(html).toContain("Broccoli &amp; Greens");
+    expect(html).toContain("Boiled Egg &amp; Sweet Corn");
+    expect(html).toContain("Edamame &amp; Greens");
     expect(html).toContain("Orbit");
-    expect(html).toContain("Good protein. Your 10:15 PM window is open: add Greek yogurt to close the 28g gap.");
+    expect(html).toContain("Good protein here. You have 28g left for today.");
 
     // Section 5: Orbit Section (3D Depth-of-Field Floating Prompt Stage)
-    expect(html).toContain("Try Orbit — Your Personal AI Biological Copilot");
-    expect(html).toContain("Cross-synthesizing training strain, nutrition gaps, and focus blocks in real time.");
+    expect(html).toContain("Meet Orbit, your AI food and fitness coach");
+    expect(html).toContain("Orbit can see what you logged");
     expect(html).toContain("Talk to Orbit AI");
     expect(html).toContain("orbit-3d-");
     expect(html).toContain("How was my protein intake today?");
-    expect(html).toContain("How to improve my deep sleep score?");
+    expect(html).toContain("What can I eat late at night?");
     expect(html).toContain("High protein vegetarian dinner ideas?");
-    expect(html).toContain("Condense my Upper Body workout to 35m");
-    expect(html).toContain("Workout recovery readiness");
-    expect(html).toContain("How to hit 135g protein cleanly?");
-    expect(html).toContain("Shift Deep Work to dopamine peak");
+    expect(html).toContain("I only have 20 minutes today");
+    expect(html).toContain("What did I lift last Monday?");
+    expect(html).toContain("How do I reach 135g protein?");
+    expect(html).toContain("Plan my tasks for tomorrow");
     expect(html).toContain("Analyze my 7-day strength trend");
 
     // Section 6: Continuous Proof (28-Day Organic Rhythm Matrix)
-    expect(html).toContain("LIVING STREAKS");
+    expect(html).toContain("STREAKS THAT ALLOW REST");
     expect(html).toContain("Why continuous beats");
     expect(html).toContain("perfect.");
-    expect(html).toContain("Other apps punish you with a broken streak when real life happens. Satat bends with your week so your momentum compounds.");
+    expect(html).toContain("A rest day still counts. Log anything, even one meal or one finished task, and your streak keeps going.");
     expect(html).toContain("Day 7 · Start");
     expect(html).toContain("Day 14 · Rested");
     expect(html).toContain("Day 28 · Flow");
-    expect(html).toContain("Traditional Apps: Streak Reset to 0 ✕");
-    expect(html).toContain("Satat Rhythm: 14 Days Unbroken · Auto-Bridged 2 Rest Days ✓");
+    expect(html).toContain("Counting only workouts: back to day 0 ✕");
+    expect(html).toContain("SATAT: 14 days, rest included ✓");
 
     // Section 7: Final CTA in dark botanical card
     expect(html).toContain("START YOUR PRACTICE");
@@ -101,7 +102,7 @@ describe("Stitch Editorial Landing Page with Header, Footer & Continuous Proof",
     expect(html).toContain("AI Snap");
     expect(html).toContain("Orbit");
     expect(html).toContain("Proof");
-    expect(html).toContain("Rooted in सतत् (Satat) — the Sanskrit principle of continuous, unbroken flow.");
+    expect(html).toContain("Rooted in सतत् (Satat) — the Sanskrit word for continuous.");
   });
 
   it("confirms removed legacy SaaS sections and fake testimonials are NOT present", () => {
@@ -117,5 +118,28 @@ describe("Stitch Editorial Landing Page with Header, Footer & Continuous Proof",
     expect(html).not.toContain("Priya M.");
     expect(html).not.toContain("Rahul K.");
     expect(html).not.toContain("Ananya S.");
+  });
+
+  it("claims nothing the app doesn't do", () => {
+    // Visible words only: Orbit's drawing has a "sleep" class.
+    const text = renderToStaticMarkup(React.createElement(ProductionLandingPage)).replace(/<[^>]*>/g, " ");
+    for (const claim of ["leep", "dopamine", "lycemic", "ortisol", "ircadian", "iological", "Measured Strength", "Auto-Bridged"]) {
+      expect(text).not.toContain(claim);
+    }
+  });
+
+  it("says what SATAT does and answers common questions in plain words", () => {
+    const html = renderToStaticMarkup(React.createElement(ProductionLandingPage));
+    expect(html).toContain("What you can do with SATAT");
+    expect(html).toContain('href="/calories"');
+    expect(html).toContain('href="/exercises"');
+    for (const { q } of HOME_FAQ) expect(html).toContain(q);
+  });
+
+  it("the example calendar matches the numbers beside it", () => {
+    const html = renderToStaticMarkup(React.createElement(ProductionLandingPage));
+    expect(html).toContain("9 workouts, 5 rest days");
+    // Opens on the 14-day example. The page holds a phone and a desktop copy of this section.
+    expect(html.match(/>Rested</g) ?? []).toHaveLength(2 * 5);
   });
 });

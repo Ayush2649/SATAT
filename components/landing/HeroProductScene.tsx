@@ -12,7 +12,7 @@ export default function HeroProductScene() {
           <span className="w-2 h-2 rounded-full bg-[#C94A38] shrink-0 animate-pulse" />
           <span className="tracking-tight">
             <strong className="font-semibold text-white">Upper Body</strong>{" "}
-            <span className="text-stone-300">moved to 6PM · Sleep was light</span>
+            <span className="text-stone-300">at 6 PM · 5 exercises</span>
           </span>
         </div>
       </div>

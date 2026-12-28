@@ -13,12 +13,12 @@ interface ScenarioConfig {
   activeDay: number;
   completedDays: number[];
   adaptiveDays: number[];
-  telemetryHeadline: string;
-  habitAdherence: string;
-  adherencePct: number;
-  measuredCapacity: string;
-  capacityPct: number;
-  restDaysBridged: string;
+  headline: string;
+  daysLogged: string;
+  loggedPct: number;
+  workouts: string;
+  workoutPct: number;
+  restDays: string;
   restPct: number;
 }
 
@@ -27,52 +27,52 @@ const SCENARIOS: ScenarioConfig[] = [
     key: "day7",
     milestoneNum: 7,
     label: "Day 7 · Start",
-    badge: "Initial Cadence",
-    explanation: "First 7 days: establishing rhythm with gentle habit anchors and zero stress.",
+    badge: "5 workouts, 2 rest days",
+    explanation: "Five workouts and two rest days. Meals were logged every day, so all seven days count.",
     activeDay: 7,
-    completedDays: [1, 2, 3, 4, 5, 6],
-    adaptiveDays: [],
-    telemetryHeadline: "Baseline Calibrated · 100% Habit Lock",
-    habitAdherence: "100%",
-    adherencePct: 100,
-    measuredCapacity: "+4.2%",
-    capacityPct: 35,
-    restDaysBridged: "0 Days (Strict Baseline)",
-    restPct: 15,
+    completedDays: [1, 2, 4, 5],
+    adaptiveDays: [3, 6],
+    headline: "A full first week",
+    daysLogged: "7 of 7",
+    loggedPct: 100,
+    workouts: "5",
+    workoutPct: 71,
+    restDays: "2",
+    restPct: 29,
   },
   {
     key: "day14",
     milestoneNum: 14,
     label: "Day 14 · Rested",
-    badge: "Auto-Bridged 2 Rest Days",
-    explanation: "48h rest / travel: Satat auto-bridges in warm sage. Momentum unbroken, sets recalibrated.",
+    badge: "9 workouts, 5 rest days",
+    explanation: "Two days away from the gym in the middle. One meal logged each day was enough to keep going.",
     activeDay: 14,
-    completedDays: [1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13],
-    adaptiveDays: [9, 10],
-    telemetryHeadline: "Adaptive Recovery · 14 Days Unbroken",
-    habitAdherence: "94%",
-    adherencePct: 94,
-    measuredCapacity: "+11.8%",
-    capacityPct: 65,
-    restDaysBridged: "2 Days Bridged (Zero Penalty)",
-    restPct: 45,
+    completedDays: [1, 2, 4, 5, 7, 8, 11, 12],
+    adaptiveDays: [3, 6, 9, 10, 13],
+    headline: "Two weeks, rest included",
+    daysLogged: "14 of 14",
+    loggedPct: 100,
+    workouts: "9",
+    workoutPct: 64,
+    restDays: "5",
+    restPct: 36,
   },
   {
     key: "day28",
     milestoneNum: 28,
     label: "Day 28 · Flow",
-    badge: "Full Cycle Compounded",
-    explanation: "28-day cycle: 23 active sessions, 5 adaptive rest days, +18.4% measured capacity.",
+    badge: "18 workouts, 10 rest days",
+    explanation: "Four weeks with ten rest days in them. Not one of them was a failure.",
     activeDay: 28,
-    completedDays: [1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 25, 26, 27],
-    adaptiveDays: [9, 10, 17, 18, 24],
-    telemetryHeadline: "Full Circadian Compounding · Flow State",
-    habitAdherence: "96%",
-    adherencePct: 96,
-    measuredCapacity: "+18.4%",
-    capacityPct: 92,
-    restDaysBridged: "5 Days Bridged (Adaptive Balance)",
-    restPct: 80,
+    completedDays: [1, 2, 4, 5, 7, 8, 11, 12, 14, 15, 16, 19, 21, 22, 23, 25, 26],
+    adaptiveDays: [3, 6, 9, 10, 13, 17, 18, 20, 24, 27],
+    headline: "Four weeks, still going",
+    daysLogged: "28 of 28",
+    loggedPct: 100,
+    workouts: "18",
+    workoutPct: 64,
+    restDays: "10",
+    restPct: 36,
   },
 ];
 
@@ -82,36 +82,14 @@ interface DesktopCalendarDay {
   label?: string;
 }
 
+/** The desktop calendar shows the same days as the phone grid and the numbers beside it. */
 function getDesktopCalendarDays(milestone: 7 | 14 | 28): DesktopCalendarDay[] {
-  if (milestone === 7) {
-    return Array.from({ length: 28 }, (_, i) => {
-      const day = i + 1;
-      if (day <= 6) return { day, type: "done" };
-      if (day === 7) return { day, type: "today", label: "Today" };
-      return { day, type: "future" };
-    });
-  }
-
-  if (milestone === 14) {
-    return Array.from({ length: 28 }, (_, i) => {
-      const day = i + 1;
-      if (day === 9 || day === 10) return { day, type: "rest", label: "Rested" };
-      if (day < 14) return { day, type: "done" };
-      if (day === 14) return { day, type: "today", label: "Today" };
-      return { day, type: "future" };
-    });
-  }
-
-  // milestone === 28 (Day 28 · Flow)
-  const restDays = [9, 10, 17, 18, 24];
+  const { adaptiveDays } = SCENARIOS.find((x) => x.activeDay === milestone)!;
   return Array.from({ length: 28 }, (_, i) => {
     const day = i + 1;
-    if (restDays.includes(day)) {
-      return { day, type: "rest", label: "Rested" };
-    }
-    if (day === 28) {
-      return { day, type: "today", label: "Flow" };
-    }
+    if (day > milestone) return { day, type: "future" };
+    if (day === milestone) return { day, type: "today", label: "Today" };
+    if (adaptiveDays.includes(day)) return { day, type: "rest", label: "Rested" };
     return { day, type: "done" };
   });
 }
@@ -139,14 +117,13 @@ export default function ProgressSection() {
       {/* Header */}
       <div className="mb-10 text-center">
         <span className="text-xs font-bold tracking-[0.18em] uppercase text-[#2D6A4F] dark:text-[#6EE7B7] block">
-          LIVING STREAKS
-          <span className="sr-only"> · LIVING EVIDENCE · सतत्</span>
+          STREAKS THAT ALLOW REST
         </span>
         <h2 className="font-serif text-3xl sm:text-5xl text-[#1C1917] dark:text-[#F4F1EA] mt-2 mb-3 leading-tight">
           Why continuous beats <span className="italic text-[#B8432F]">perfect.</span>
         </h2>
         <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#9CA39E] leading-relaxed max-w-[540px] mx-auto">
-          Other apps punish you with a broken streak when real life happens. Satat bends with your week so your momentum compounds.
+          A rest day still counts. Log anything, even one meal or one finished task, and your streak keeps going.
         </p>
       </div>
 
@@ -226,15 +203,15 @@ export default function ProgressSection() {
             <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-5 mt-2 border-t border-[#1C1917]/[0.06] dark:border-white/[0.08] text-xs text-[#57534E] dark:text-[#9CA39E]">
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-[#2D6A4F] inline-block shadow-xs" />
-                <span className="font-medium">Completed Session</span>
+                <span className="font-medium">Workout</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-[#A7F3D0]/80 dark:bg-[#132A1F] border border-[#065F46]/20 dark:border-[#34D399]/40 inline-block" />
-                <span className="font-medium">Auto-Rested Bridge</span>
+                <span className="font-medium">Rest day, meals logged</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-[#C94A38] inline-block shadow-xs" />
-                <span className="font-medium">Active Milestone</span>
+                <span className="font-medium">Today</span>
               </div>
             </div>
           </div>
@@ -244,7 +221,7 @@ export default function ProgressSection() {
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="text-xs sm:text-xs font-bold tracking-[0.16em] uppercase text-[#2D6A4F] dark:text-[#6EE7B7]">
-                  LIVE MOMENTUM TELEMETRY · DAY {activeMilestone}
+                  EXAMPLE · DAY {activeMilestone}
                 </span>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] dark:text-[#6EE7B7] bg-[#E6F2EC] dark:bg-[#132A1F] px-2.5 py-0.5 rounded-full border border-[#2D6A4F]/15 dark:border-[#34D399]/20">
                   {activeScenario.badge}
@@ -252,7 +229,7 @@ export default function ProgressSection() {
               </div>
 
               <h3 className="font-serif text-xl sm:text-2xl text-[#1C1917] dark:text-[#F4F1EA] mb-2 leading-snug">
-                {activeScenario.telemetryHeadline}
+                {activeScenario.headline}
               </h3>
               <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#9CA39E] leading-relaxed mb-6">
                 {activeScenario.explanation}
@@ -263,13 +240,13 @@ export default function ProgressSection() {
                 {/* Metric 1 */}
                 <div>
                   <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-                    <span className="text-[#57534E] dark:text-[#9CA39E]">Habit Adherence</span>
-                    <span className="text-[#1C1917] dark:text-[#F4F1EA] font-mono">{activeScenario.habitAdherence}</span>
+                    <span className="text-[#57534E] dark:text-[#9CA39E]">Days logged</span>
+                    <span className="text-[#1C1917] dark:text-[#F4F1EA] font-mono">{activeScenario.daysLogged}</span>
                   </div>
                   <div className="h-2 rounded-full bg-[#E6E1D6] dark:bg-[#1C221E] overflow-hidden">
                     <div
                       className="h-full rounded-full bg-[#2D6A4F] dark:bg-[#34D399] transition-all duration-500"
-                      style={{ width: `${activeScenario.adherencePct}%` }}
+                      style={{ width: `${activeScenario.loggedPct}%` }}
                     />
                   </div>
                 </div>
@@ -277,13 +254,13 @@ export default function ProgressSection() {
                 {/* Metric 2 */}
                 <div>
                   <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-                    <span className="text-[#57534E] dark:text-[#9CA39E]">Measured Strength / Capacity</span>
-                    <span className="text-[#B8432F] font-mono">{activeScenario.measuredCapacity}</span>
+                    <span className="text-[#57534E] dark:text-[#9CA39E]">Workouts</span>
+                    <span className="text-[#B8432F] font-mono">{activeScenario.workouts}</span>
                   </div>
                   <div className="h-2 rounded-full bg-[#E6E1D6] dark:bg-[#1C221E] overflow-hidden">
                     <div
                       className="h-full rounded-full bg-[#C94A38] transition-all duration-500"
-                      style={{ width: `${activeScenario.capacityPct}%` }}
+                      style={{ width: `${activeScenario.workoutPct}%` }}
                     />
                   </div>
                 </div>
@@ -291,8 +268,8 @@ export default function ProgressSection() {
                 {/* Metric 3 */}
                 <div>
                   <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-                    <span className="text-[#57534E] dark:text-[#9CA39E]">Adaptive Recovery / Rest</span>
-                    <span className="text-[#2D6A4F] dark:text-[#6EE7B7] font-mono text-xs">{activeScenario.restDaysBridged}</span>
+                    <span className="text-[#57534E] dark:text-[#9CA39E]">Rest days</span>
+                    <span className="text-[#2D6A4F] dark:text-[#6EE7B7] font-mono text-xs">{activeScenario.restDays}</span>
                   </div>
                   <div className="h-2 rounded-full bg-[#E6E1D6] dark:bg-[#1C221E] overflow-hidden">
                     <div
@@ -307,12 +284,12 @@ export default function ProgressSection() {
             {/* Stacked Comparison Badges */}
             <div className="mt-6 pt-5 border-t border-[#1C1917]/[0.06] dark:border-white/[0.08] flex flex-col gap-2.5">
               <div className="bg-[#FEE2E2] dark:bg-[#2A1414] text-[#B91C1C] dark:text-[#FCA5A5] border border-[#EF4444]/25 px-4 py-2.5 rounded-full text-xs font-semibold text-center">
-                Traditional Apps: Streak Reset to 0 ✕
+                Counting only workouts: back to day 0 ✕
               </div>
               <div className="bg-[#D8F3DC] dark:bg-[#132A1F] text-[#1B4332] dark:text-[#6EE7B7] border border-[#34D399]/30 px-4 py-2.5 rounded-full text-xs font-semibold text-center">
-                {activeMilestone === 7 && "Satat Rhythm: Week 1 Baseline Locked · 100% Cadence Sync ✓"}
-                {activeMilestone === 14 && "Satat Rhythm: 14 Days Unbroken · Auto-Bridged 2 Rest Days ✓"}
-                {activeMilestone === 28 && "Satat Rhythm: 28 Days Unbroken · +18.4% Strength ✓"}
+                {activeMilestone === 7 && "SATAT: 7 days, rest included ✓"}
+                {activeMilestone === 14 && "SATAT: 14 days, rest included ✓"}
+                {activeMilestone === 28 && "SATAT: 28 days, rest included ✓"}
               </div>
             </div>
           </div>
@@ -382,12 +359,12 @@ export default function ProgressSection() {
         {/* Mobile Comparison Bar in Native Dark/Light Styling */}
         <div className="mt-5 pt-4 border-t border-[rgba(28,25,23,0.06)] dark:border-white/10 flex flex-col gap-2">
           <div className="bg-[#FEE2E2] dark:bg-[#2A1414] text-[#B91C1C] dark:text-[#FCA5A5] border border-[#EF4444]/25 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-center">
-            Traditional Apps: Streak Reset to 0 ✕
+            Counting only workouts: back to day 0 ✕
           </div>
           <div className="bg-[#D8F3DC] dark:bg-[#132A1F] text-[#1B4332] dark:text-[#6EE7B7] border border-[#34D399]/30 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-center">
-            {activeMilestone === 7 && "Satat Rhythm: Week 1 Baseline Locked · 100% Cadence Sync ✓"}
-            {activeMilestone === 14 && "Satat Rhythm: 14 Days Unbroken · Auto-Bridged 2 Rest Days ✓"}
-            {activeMilestone === 28 && "Satat Rhythm: 28 Days Unbroken · +18.4% Strength ✓"}
+            {activeMilestone === 7 && "SATAT: 7 days, rest included ✓"}
+            {activeMilestone === 14 && "SATAT: 14 days, rest included ✓"}
+            {activeMilestone === 28 && "SATAT: 28 days, rest included ✓"}
           </div>
         </div>
       </div>

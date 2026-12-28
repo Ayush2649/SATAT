@@ -7,6 +7,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import KeyboardViewport from "@/components/KeyboardViewport";
 import { PLAY_APP_SCRIPT } from "@/lib/playApp";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 // Editorial Serif font for distinctive headings and milestones
 const instrumentSerif = Instrument_Serif({
@@ -59,9 +60,12 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXTAUTH_URL || "https://satat.app"),
-  title: "SATAT – Continuous, Sustainable Wellness",
-  description: "Log meals with a photo or your voice, track workouts and plan your day. SATAT keeps nutrition, training and tasks in one calm place.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  // Set in the deploy settings to prove site ownership to Google Search Console.
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || undefined },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -96,16 +100,16 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico?v=4",
   },
   openGraph: {
-    title: "SATAT – Continuous, Sustainable Wellness",
-    description: "Log meals with a photo or your voice, track workouts and plan your day. SATAT keeps nutrition, training and tasks in one calm place.",
-    siteName: "SATAT",
-    locale: "en_US",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    siteName: SITE_NAME,
+    locale: "en_IN",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "SATAT – Continuous, Sustainable Wellness",
-    description: "Log meals with a photo or your voice, track workouts and plan your day. SATAT keeps nutrition, training and tasks in one calm place.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 
