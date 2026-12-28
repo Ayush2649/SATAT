@@ -17,6 +17,13 @@ vi.mock("@/lib/orbit/serverContext", () => ({
   getBodyWeightEntries: vi.fn(),
 }));
 
+// The profile is read on every message for the health check, so it must not reach the real database.
+vi.mock("@/lib/domain/user", () => ({
+  getUserProfile: vi.fn(async () => null),
+  getUserMacroGoals: vi.fn(async () => null),
+  getUserPreferences: vi.fn(async () => null),
+}));
+
 const mockUserId = "test-user-123";
 
 beforeEach(() => {
