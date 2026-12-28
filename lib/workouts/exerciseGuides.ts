@@ -55,6 +55,9 @@ export interface ExerciseGuideDetails {
   steps: string[];
 }
 
+/** Moves that get you warm, and stretches, are listed apart from strength work. */
+export type ExerciseKind = "cardio" | "stretch";
+
 interface IndexEntry {
   id: string;
   name: string;
@@ -67,16 +70,33 @@ interface IndexEntry {
   credit?: ExerciseGuideCredit;
   video?: string;
   videoShape?: "short";
+  /** Normally done with no added weight, so no kg is asked for. */
+  bodyweight?: true;
+  /** Needs no equipment at all. */
+  home?: true;
+  kind?: ExerciseKind;
 }
 
 const ENTRIES = guideIndex as IndexEntry[];
 export const EXERCISE_GUIDE_IDS: string[] = ENTRIES.map((e) => e.id);
 
 /** Every exercise with its everyday name ("Bench Press") and the other names it goes by. */
-export const EXERCISE_LIST: { id: string; name: string; aliases: string[] }[] = ENTRIES.map((e) => ({
+export const EXERCISE_LIST: {
+  id: string;
+  name: string;
+  aliases: string[];
+  muscle: string;
+  bodyweight: boolean;
+  home: boolean;
+  kind: ExerciseKind | null;
+}[] = ENTRIES.map((e) => ({
   id: e.id,
   name: e.aliases[1] ?? e.name,
   aliases: e.aliases,
+  muscle: e.muscle,
+  bodyweight: Boolean(e.bodyweight),
+  home: Boolean(e.home),
+  kind: e.kind ?? null,
 }));
 
 const SWAPS: [RegExp, string][] = [
@@ -86,6 +106,8 @@ const SWAPS: [RegExp, string][] = [
   [/\bdb\b/g, "dumbbell"],
   [/\bkb\b/g, "kettlebell"],
   [/\bbb\b/g, "barbell"],
+  // "push up", "push-ups" and a half-typed "push u" are all "pushup".
+  [/\b(push|pull|sit|chin|step|muscle|tuck|v)[\s-]+u(?:ps?)?\b/g, "$1up"],
 ];
 
 function singular(word: string): string {

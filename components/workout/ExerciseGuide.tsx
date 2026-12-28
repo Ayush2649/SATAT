@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dumbbell, ExternalLink, PlayCircle, Square } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
+import { AskOrbit } from "@/components/workout/OrbitHint";
 import { buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/lib/useReducedMotion";
@@ -213,6 +214,7 @@ export function ExerciseGuideSheet({
           </p>
         </div>
       )}
+      <AskOrbit question={`How do I do ${name} safely, and what weight should I start with?`}>Still not sure? Ask Orbit</AskOrbit>
     </Sheet>
   );
 }

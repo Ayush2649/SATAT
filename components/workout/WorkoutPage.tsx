@@ -34,6 +34,7 @@ import {
   Layers,
   ArrowRight,
   RotateCcw,
+  SlidersHorizontal,
 } from "lucide-react";
 import { cn, generateId, todayString, formatDate, localDateString } from "@/lib/utils";
 import { OPEN_WORKOUT_LOGGER_EVENT } from "@/lib/workouts/openLogger";
@@ -50,10 +51,10 @@ import {
   getUserProfile,
 } from "@/lib/firestore";
 import { saved } from "@/lib/firestore";
-import { readSettled } from "@/lib/readCache";
+import { invalidateReads, noteChange, readSettled, refreshSavedSoon } from "@/lib/readCache";
 import { WORKOUT_PRESETS } from "@/lib/workoutPresets";
 import { TrainPageSkeleton } from "@/components/ui/PageSkeletons";
-import { partitionWorkoutTemplates } from "@/lib/workouts/classification";
+import { isCustomTemplate, isOnboardingTemplate, partitionWorkoutTemplates } from "@/lib/workouts/classification";
 import {
   normalizeTemplateToExercises,
   normalizeExercisesToTemplateExercises,
@@ -61,7 +62,9 @@ import {
 import { parseWorkoutDraft, workoutDraftKey, hasDraftContent, type WorkoutDraft } from "@/lib/workouts/draft";
 import { buildLastSetsByExercise, exerciseKey } from "@/lib/workouts/history";
 import { formatSet, hasWork, isTimedExercise, toSavedExercises, topSetOf, workSignature } from "@/lib/workouts/sets";
-import { nextAssignedTemplate } from "@/lib/workouts/nextWorkout";
+import { adaptWorkout, nextPlanWorkout, workoutAdvisor } from "@/lib/workouts/adaptWorkout";
+import { startingWeight } from "@/lib/workouts/planBuilder";
+import { workoutPhoto } from "@/lib/workouts/workoutPhoto";
 import { reviewPreview } from "@/lib/workouts/review";
 import {
   inferWorkoutSplitMeta,
@@ -102,6 +105,8 @@ import TemplateCard from "@/components/workout/TemplateCard";
 import { finishSummary, type FinishSummary } from "@/lib/workouts/finish";
 import { editedWorkout, newestFirst, starterChoices } from "@/lib/workouts/savedWorkouts";
 import AddExerciseSheet from "@/components/workout/AddExerciseSheet";
+import PlanSheet, { type PlanChoices, type PlanSaved } from "@/components/workout/PlanSheet";
+import { OrbitTipPopup } from "@/components/workout/OrbitHint";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import { activeSet, workoutProgress } from "@/lib/workouts/activeWorkout";
 import { buildExercise, mainMuscle, renameExercise } from "@/lib/workouts/exerciseSearch";
@@ -120,6 +125,7 @@ import type {
   CardioLog,
   CardioActivity,
   WorkoutTemplate,
+  UserProfileDocument,
 } from "@/types";
 import { cardClass } from "@/components/ui/Card";
 import { buttonClass } from "@/components/ui/Button";
@@ -254,6 +260,9 @@ export default function WorkoutPage() {
     templateIds: string[];
     daysPerWeek: number;
   } | null>(opening?.routine ?? null);
+  // Age, goal and so on: what the plan and the first weights are based on.
+  const [baseline, setBaseline] = useState<Partial<UserProfileDocument["baseline"]>>(() => (userId ? saved.profile(userId)?.baseline : null) ?? {});
+  const [showPlan, setShowPlan] = useState(false);
 
   const { assignedTemplates, starterLibrary, customTemplates } = useMemo(() => {
     return partitionWorkoutTemplates({
@@ -490,9 +499,9 @@ export default function WorkoutPage() {
 
     getUserProfile(userId)
       .then((profile) => {
-        if (!isCancelled && profile?.workoutPlanAssignment) {
-          setAssignedRoutine(profile.workoutPlanAssignment);
-        }
+        if (isCancelled) return;
+        if (profile?.workoutPlanAssignment) setAssignedRoutine(profile.workoutPlanAssignment);
+        if (profile?.baseline) setBaseline(profile.baseline);
       })
       .catch((err) => {
         if (!isCancelled) console.error("Error loading profile:", err);
@@ -650,6 +659,9 @@ export default function WorkoutPage() {
 
   // Only a new workout for today is timed; editing a saved one or logging a past day is not.
   const live = !editingSessionId && (date === todayString() || startedAt !== null);
+  // What the workouts before this one mean for it. Not when a saved workout is being edited.
+  const advise = useMemo(() => (editingSessionId && editingPast ? null : workoutAdvisor(pastSessions, date)), [editingSessionId, editingPast, pastSessions, date]);
+  const liftProfile = useMemo(() => ({ ...baseline, weightKg: bodyWeightEntries[0]?.weightKg ?? baseline.weightKg } as Parameters<typeof startingWeight>[1]), [baseline, bodyWeightEntries]);
   const startClock = () => {
     if (live) setStartedAt((at) => at ?? Date.now());
   };
@@ -701,7 +713,8 @@ export default function WorkoutPage() {
   const starters = starterChoices(assignedTemplates, starterLibrary);
   const primarySession = useMemo(() => {
     const plan = assignedTemplates.length > 0 ? assignedTemplates : WORKOUT_PRESETS;
-    const next = nextAssignedTemplate(plan, pastSessions) ?? plan[0];
+    const chosen = nextPlanWorkout(plan, pastSessions, todayString());
+    const next = chosen?.template ?? plan[0];
     const meta = inferWorkoutSplitMeta({ name: next.name, exercises: next.exercises as any });
     return {
       id: next.id,
@@ -709,6 +722,8 @@ export default function WorkoutPage() {
       muscleSummary: meta.subtitle,
       exercises: next.exercises,
       rawTemplate: next,
+      why: assignedTemplates.length > 0 ? chosen?.why ?? null : null,
+      photo: workoutPhoto(next).src,
     };
   }, [assignedTemplates, pastSessions]);
 
@@ -791,6 +806,26 @@ export default function WorkoutPage() {
     const clear = setTimeout(() => setJustAddedId(null), 1800);
     return () => { clearTimeout(show); clearTimeout(clear); };
   }, [justAddedId]);
+
+  /** Swaps in the harder version, with the same number of sets. */
+  const stepUp = (ex: ExerciseLog, name: string) => {
+    const next = buildExercise(name, lastSetsByExercise.get(exerciseKey(name)), generateId);
+    const sets = ex.sets.map((_, i) => ({ ...(next.sets[i] ?? next.sets[next.sets.length - 1]), id: generateId(), completed: false }));
+    setExercises((prev) => prev.map((x) => (x.id === ex.id ? { ...next, id: ex.id, sets } : x)));
+    toast(`Changed to ${name}`, "success", { action: { label: "Undo", onClick: () => setExercises((prev) => prev.map((x) => (x.id === ex.id ? ex : x))) } });
+  };
+
+  const savePlan = (choices: PlanChoices, result: PlanSaved) => {
+    setAssignedRoutine(result.assignment);
+    setUserTemplates((prev) => [...result.templates, ...prev.filter((t) => !isOnboardingTemplate(t, null, userId))]);
+    setBaseline((prev) => ({ ...prev, ...choices }));
+    noteChange(["workoutTemplates"]);
+    invalidateReads("workoutTemplates");
+    refreshSavedSoon("workoutTemplates");
+    getUserProfile(userId).catch(() => { /* the copy on this device is refreshed next time */ });
+    setShowPlan(false);
+    toast("Your plan is updated", "success");
+  };
 
   const saveExerciseName = (typed: string) => {
     if (!renaming) return;
@@ -999,14 +1034,16 @@ export default function WorkoutPage() {
   const handleLoadTemplate = (tpl: WorkoutTemplate) => {
     confirmReplace(tpl.name, () => {
       const last = editingPast ? buildLastSetsByExercise(pastSessions, todayString()) : lastSetsByExercise;
-      const loaded = normalizeTemplateToExercises(tpl, undefined, last);
+      // Plan workouts are fitted to the last few; one the user built keeps its sets.
+      const fitted = advise && !isCustomTemplate(tpl, assignedRoutine, userId) ? adaptWorkout(tpl, last, advise) : { template: tpl, lastSets: last, changed: 0 };
+      const loaded = normalizeTemplateToExercises(fitted.template, undefined, fitted.lastSets);
       leavePastWorkout();
       setExercises(loaded);
       setActiveSessionTitle(tpl.name);
       setIsEditingSession(true);
       openAtTop();
       if (!editingSessionId || editingPast) restartClock();
-      toast(`${tpl.name} is ready`, "success");
+      toast(fitted.changed ? `${tpl.name} is ready, adjusted to your last workouts` : `${tpl.name} is ready`, "success");
     });
   };
 
@@ -1474,6 +1511,15 @@ export default function WorkoutPage() {
     </div>
   ) : null;
 
+  // Plans saved before they were built around the person offer the update by name.
+  const oldPlan = hasAssignedPlan && assignedTemplates.some((t) => !t.planVersion);
+  const renderPlanButton = () => hasAssignedPlan && (
+    <button type="button" onClick={() => setShowPlan(true)} className="plan-button press">
+      <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+      {oldPlan ? "Make this plan fit me" : "Change my plan"}
+    </button>
+  );
+
   // Same card in the phone and desktop layouts.
   const renderExercise = (ex: ExerciseLog) => (
     <ExerciseCard
@@ -1487,6 +1533,9 @@ export default function WorkoutPage() {
       onAddSet={() => addSet(ex.id)}
       onRemoveSet={(setId) => removeSet(ex.id, setId)}
       onAddWeight={() => addWeight(ex.id)}
+      advice={advise ? advise(ex.name) : null}
+      firstWeight={advise ? startingWeight(ex.name, liftProfile) : null}
+      onStepUp={(name) => stepUp(ex, name)}
       onRename={() => setRenaming({ id: ex.id, name: ex.name })}
       onRemove={() => removeExercise(ex.id)}
     />
@@ -2173,8 +2222,8 @@ export default function WorkoutPage() {
                   <div className="flex items-center gap-3.5 mb-4">
                     <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-white/10 relative">
                       <img
-                        src="/photos/goal-strength.webp"
-                        alt="Gym session"
+                        src={primarySession.photo}
+                        alt=""
                         className="w-full h-full object-cover"
                         loading="lazy"
                       />
@@ -2189,6 +2238,7 @@ export default function WorkoutPage() {
                     </div>
                   </div>
 
+                  {primarySession.why && <p className="text-sm text-stone-200 leading-snug mb-4">{primarySession.why}</p>}
                   <button
                     type="button"
                     onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
@@ -2196,6 +2246,7 @@ export default function WorkoutPage() {
                   >
                     Start {primarySession.name}
                   </button>
+                  {renderPlanButton()}
 
                   {/* Other Split Sessions Strip */}
                   <div className="flex items-center gap-2 overflow-x-auto no-scrollbar mt-3.5 pt-3 border-t border-white/[0.08]">
@@ -2346,8 +2397,8 @@ export default function WorkoutPage() {
               {/* Wide h-40 gym photography banner with badge */}
               <div className="h-40 rounded-2xl overflow-hidden relative border border-white/10 mb-3.5">
                 <img
-                  src="/photos/goal-strength-lg.webp"
-                  alt="Dumbbell workout studio"
+                  src={primarySession.photo}
+                  alt=""
                   className="reveal-mask w-full h-full object-cover"
                   loading="lazy"
                 />
@@ -2365,6 +2416,7 @@ export default function WorkoutPage() {
                 <p className="text-xs text-stone-400 mt-1">
                   {primarySession.muscleSummary} · {plural(primarySession.exercises.length, "exercise")}
                 </p>
+                {primarySession.why && <p className="text-sm text-stone-200 leading-snug mt-2">{primarySession.why}</p>}
               </div>
 
               <button
@@ -2374,6 +2426,7 @@ export default function WorkoutPage() {
               >
                 Start {primarySession.name}
               </button>
+              {renderPlanButton()}
 
               {/* Quick Template Switch Pills */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-3.5 pt-3 border-t border-white/[0.08]">
@@ -2501,10 +2554,13 @@ export default function WorkoutPage() {
             <section aria-label="Your plan">
               <div className="flex items-center justify-between gap-3 mb-3">
                 <h2 className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917] whitespace-nowrap">YOUR PLAN</h2>
-                <span className="text-xs text-[#6B645A] truncate">
-                  {[assignedRoutine?.planName, assignedRoutine?.daysPerWeek ? `${plural(assignedRoutine.daysPerWeek, "day")} a week` : null].filter(Boolean).join(", ")}
-                </span>
+                <button type="button" onClick={() => setShowPlan(true)} className={cn(buttonClass({ variant: "soft" }), "px-4 whitespace-nowrap shrink-0")}>
+                  {oldPlan ? "Make it fit me" : "Change plan"}
+                </button>
               </div>
+              <p className="text-xs text-[#6B645A] -mt-1 mb-3">
+                {[assignedRoutine?.planName, assignedRoutine?.daysPerWeek ? `${plural(assignedRoutine.daysPerWeek, "day")} a week` : null].filter(Boolean).join(", ")}
+              </p>
               <div className="grid gap-3 lg:grid-cols-2 items-start">
                 {assignedTemplates.map((tpl) => (
                   <TemplateCard key={tpl.id} template={tpl} isNext={tpl.id === primarySession.id} onStart={() => handleLoadTemplate(tpl)} />
@@ -3116,6 +3172,14 @@ export default function WorkoutPage() {
       {finished && <FinishMoment summary={finished} onClose={() => setFinished(null)} />}
 
       {/* ── VOICE LOG MODAL ── */}
+      {showPlan && (
+        <PlanSheet baseline={baseline} daysPerWeek={assignedRoutine?.daysPerWeek ?? 3} onSaved={savePlan} onClose={() => setShowPlan(false)} />
+      )}
+      <OrbitTipPopup
+        userId={userId}
+        today={todayString()}
+        ready={view === "log" && !loading && draftChecked && !hasAnything && !finished && !showPlan && !showAddExercise && !showVoice && !showBodyWeightModal}
+      />
       {showAddExercise && <AddExerciseSheet own={ownExercises} onAdd={addExercise} onClose={() => setShowAddExercise(false)} />}
       {renaming && <AddExerciseSheet own={ownExercises} renaming={renaming.name} onAdd={saveExerciseName} onClose={() => setRenaming(null)} />}
       {showVoice && (

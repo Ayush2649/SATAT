@@ -170,6 +170,8 @@ export interface WorkoutTemplate {
   isPreset?: boolean;   // true for built-in splits
   isOnboarding?: boolean; // true for starter templates generated via onboarding
   source?: "system" | "onboarding" | "custom";
+  /** Set on plans built around the person; plans saved before that do not have it. */
+  planVersion?: number;
   createdAt: number;
 }
 
@@ -234,6 +236,8 @@ export interface UserProfileDocument {
     preferredTrainingWindow?: "morning" | "afternoon" | "evening" | "flexible" | null;
     trainingExperience?: "beginner" | "intermediate" | "advanced" | null;
     equipmentAccess?: "commercial_gym" | "home_dumbbells" | "bodyweight_only" | null;
+    /** The part of the body the plan leans towards; chosen in Your plan on Train. */
+    workoutFocus?: "balanced" | "upper" | "lower" | "core" | null;
   };
 
   safety: {

@@ -29,7 +29,7 @@ const num = (v: unknown): number => {
 
 // Whole names only: "Plank Shoulder Taps" and "Side Plank Hip Dips" are counted, not held.
 const HOLD_NAME =
-  /^(?:(?:weighted|forearm|elbow|high|low|side|left|right|front|reverse|copenhagen|rkc|knee|kneeling|star)\s+)*planks?(?:\s+holds?)?$|^wall\s*sits?(?:\s+holds?)?$|\b(?:dead|active|passive|flexed[\s-]arm)\s+hangs?$|^l[\s-]?sits?(?:\s+holds?)?$|^hollow(?:\s+body)?(?:\s+holds?)?$|^superman\s+holds?$/i;
+  /^(?:(?:weighted|forearm|elbow|high|low|side|left|right|front|reverse|copenhagen|rkc|knee|kneeling|star)\s+)*planks?(?:\s+holds?)?$|^wall\s*sits?(?:\s+holds?)?$|\b(?:dead|active|passive|flexed[\s-]arm)\s+hangs?$|^l[\s-]?sits?(?:\s+holds?)?$|^hollow(?:\s+body)?(?:\s+holds?)?$|^superman\s+holds?$|\bstretch(?:es)?$|^child.?s\s+pose$|^cobra(?:\s+pose)?$|^downward(?:\s+facing)?\s+dog$/i;
 
 export const DEFAULT_HOLD_SECONDS = 30;
 /** Below this, a number saved without seconds on an old hold counted the holds, not the seconds. */

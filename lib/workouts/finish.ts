@@ -1,5 +1,5 @@
 import type { WorkoutSession, WorkoutTemplate } from "@/types";
-import { nextAssignedTemplate } from "@/lib/workouts/nextWorkout";
+import { nextPlanWorkout } from "@/lib/workouts/adaptWorkout";
 import { compareWithLastTime, isBestYet, trendPercent, type ExerciseProgress } from "@/lib/workouts/progress";
 
 export interface FinishSummary {
@@ -79,6 +79,6 @@ export function finishSummary(p: {
     week: { done: workoutDaysThisWeek(all, today), target: p.daysPerWeek && p.daysPerWeek > 0 ? Math.min(7, p.daysPerWeek) : null },
     win: top ? { exercise: top.x.name, text: winText(top.x), best: top.best } : null,
     note: progress.length > 0 && progress.every((x) => x.trend === "new") ? "Next time, you'll see how you compare with today." : null,
-    next: p.plan.length > 1 ? nextAssignedTemplate(p.plan, all)?.name ?? null : null,
+    next: p.plan.length > 1 ? nextPlanWorkout(p.plan, all, today)?.template.name ?? null : null,
   };
 }

@@ -18,6 +18,7 @@ import {
   composeStarterWorkout,
   generateWorkoutTemplateDocs,
 } from "@/lib/workouts/composition";
+import type { WorkoutFocus } from "@/lib/workouts/planBuilder";
 import { isOnboardingTemplate } from "@/lib/workouts/classification";
 import type { WorkoutTemplate } from "@/types";
 import { checkRateLimit } from "@/lib/onboarding/rateLimit";
@@ -119,6 +120,8 @@ export async function POST(req: NextRequest) {
   // Set only by /api/onboarding/acknowledge-advisory, after the user taps "I understand".
   // An earlier acknowledgement is kept; one we could not read is left untouched.
   let acknowledgement: { advisoryAcknowledgedAt?: number | null } = {};
+  // Chosen on Train, not asked in setup, so running the setup again keeps it.
+  let workoutFocus: WorkoutFocus | null = null;
   try {
     if (typeof profileRef?.get === "function") {
       const profileSnap = await profileRef.get();
@@ -126,6 +129,7 @@ export async function POST(req: NextRequest) {
       if (profileSnap?.exists && typeof existingData?.createdAt === "number") {
         profileCreatedAt = existingData.createdAt;
       }
+      workoutFocus = existingData?.baseline?.workoutFocus ?? null;
       const earlier = existingData?.safety?.advisoryAcknowledgedAt;
       acknowledgement = { advisoryAcknowledgedAt: typeof earlier === "number" ? earlier : null };
     }
@@ -236,6 +240,12 @@ export async function POST(req: NextRequest) {
       trainingExperience: baseline.trainingExperience ?? "beginner",
       availableTrainingTimeMinutes: baseline.availableTrainingTimeMinutes ?? null,
       workoutDaysPerWeek: workoutPlan.daysPerWeek,
+      focusGoal: baseline.focusGoal,
+      biologicalSex: baseline.biologicalSex ?? null,
+      age: baseline.age ?? null,
+      weightKg: baseline.weightKg ?? null,
+      heightCm: baseline.heightCm ?? null,
+      workoutFocus,
     });
     for (const tpl of templateDocs) {
       newTemplateIds.add(tpl.id);

@@ -6,7 +6,7 @@ import { buttonClass } from "@/components/ui/Button";
 import Sheet from "@/components/ui/Sheet";
 import { cn } from "@/lib/utils";
 import { findExerciseGuide, normalizeExerciseName } from "@/lib/workouts/exerciseGuides";
-import { mainMuscle, suggestExercises } from "@/lib/workouts/exerciseSearch";
+import { EXERCISE_FILTERS, mainMuscle, suggestExercises, type ExerciseFilter } from "@/lib/workouts/exerciseSearch";
 
 const ROW = "press press-soft w-full min-h-14 px-2 py-1.5 rounded-2xl flex items-center gap-3 text-left cursor-pointer hover:bg-[#EFECE4]/70 dark:hover:bg-white/[0.06]";
 
@@ -20,11 +20,12 @@ export default function AddExerciseSheet({ own, renaming, onAdd, onClose }: {
   onClose: () => void;
 }) {
   const [query, setQuery] = useState(renaming ?? "");
+  const [filter, setFilter] = useState<ExerciseFilter | null>(null);
   const typed = query.trim();
   const searched = typed === renaming ? "" : typed;
   const found = useMemo(
-    () => suggestExercises(searched, own, searched ? 12 : 20).filter((s) => s.name !== renaming),
-    [searched, own, renaming],
+    () => suggestExercises(searched, own, filter ? 120 : searched ? 20 : 30, filter ?? undefined).filter((s) => s.name !== renaming),
+    [searched, own, renaming, filter],
   );
   const exact = found.some((s) => normalizeExerciseName(s.name) === normalizeExerciseName(typed));
 
@@ -83,6 +84,20 @@ export default function AddExerciseSheet({ own, renaming, onAdd, onClose }: {
         </label>
       </form>
 
+      <div role="group" aria-label="Show only" className="-mx-1 mt-3 px-1 flex gap-1.5 overflow-x-auto no-scrollbar">
+        {EXERCISE_FILTERS.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={filter === name}
+            onClick={() => setFilter(filter === name ? null : name)}
+            className="filter-chip press"
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+
       {renaming && found.length > 0 && <p className="mt-4 text-xs font-semibold text-[#6B645A] dark:text-[#A8A29E]">Or pick another exercise</p>}
       <ul className={cn("-mx-2 space-y-0.5", renaming ? "mt-1" : "mt-3")}>
         {found.map((s) => {
@@ -107,6 +122,9 @@ export default function AddExerciseSheet({ own, renaming, onAdd, onClose }: {
             </li>
           );
         })}
+        {found.length === 0 && filter && (
+          <li className="px-2 py-3 text-sm text-[#6B645A] dark:text-[#A8A29E]">Nothing under {filter} matches. Tap {filter} again to search everything.</li>
+        )}
         {typed && !exact && !renaming && (
           <li>
             <button type="button" onClick={() => onAdd(typed)} className={ROW}>

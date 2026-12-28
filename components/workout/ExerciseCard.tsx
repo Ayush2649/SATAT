@@ -7,9 +7,11 @@ import { haptic } from "@/lib/ui/haptics";
 import { cardClass } from "@/components/ui/Card";
 import { buttonClass } from "@/components/ui/Button";
 import { ExerciseThumb } from "@/components/workout/ExerciseGuide";
+import { AskOrbit } from "@/components/workout/OrbitHint";
 import { DoneTick, NumberField, SetNumber } from "@/components/workout/SetControls";
 import { isExerciseDone, stepAmount, stepSizes } from "@/lib/workouts/activeWorkout";
 import { REPS_MAX, WEIGHT_MAX_KG, clampReps, clampWeight } from "@/lib/workouts/logging";
+import type { ExerciseAdvice } from "@/lib/workouts/adaptWorkout";
 import { goalFor } from "@/lib/workouts/progress";
 import { formatSet, lastTimeText, setColumns, setSeconds } from "@/lib/workouts/sets";
 import { mainMuscle } from "@/lib/workouts/exerciseSearch";
@@ -23,6 +25,10 @@ export interface ExerciseCardProps {
   exercise: ExerciseLog;
   /** The sets done last time, if ever. */
   lastSets?: SetLog[];
+  /** What the last workouts mean for today. Left out while a saved workout is edited. */
+  advice?: ExerciseAdvice | null;
+  /** A light weight to try, for an exercise never done before. */
+  firstWeight?: { kg: number; each: boolean } | null;
   /** The set to do now, when it is in this exercise. */
   activeSetId: string | null;
   /** Finished exercises fold away. Off while a saved workout is being edited. */
@@ -33,11 +39,13 @@ export interface ExerciseCardProps {
   onRemoveSet: (setId: string) => void;
   onAddWeight: () => void;
   onRename: () => void;
+  /** Changes to a harder version the user is ready for. */
+  onStepUp?: (name: string) => void;
   onRemove: () => void;
 }
 
 export default function ExerciseCard({
-  exercise: ex, lastSets, activeSetId, autoFold, onChangeSet, onToggleSet, onAddSet, onRemoveSet, onAddWeight, onRename, onRemove,
+  exercise: ex, lastSets, advice, firstWeight, activeSetId, autoFold, onChangeSet, onToggleSet, onAddSet, onRemoveSet, onAddWeight, onRename, onStepUp, onRemove,
 }: ExerciseCardProps) {
   const done = isExerciseDone(ex);
   const [folded, setFolded] = useState(autoFold && done);
@@ -61,7 +69,12 @@ export default function ExerciseCard({
   const timed = cols.amount === "seconds";
   const last = lastSets?.length ? { name: ex.name, type: ex.type, sets: lastSets } : null;
   const lastText = last ? lastTimeText(last) : "";
-  const goal = last ? goalFor(last) : null;
+  const goal = advice ? advice.goal : last ? goalFor(last) : null;
+  const started = ex.sets.some((s) => s.completed);
+  const stepUp = !started && onStepUp ? advice?.stepUp ?? null : null;
+  const tryFirst = !last && firstWeight && cols.weight ? `${firstWeight.kg} kg${firstWeight.each ? " in each hand" : ""}` : null;
+  // Only beside the exercise being done, so a first workout is not full of the same offer.
+  const offerOrbit = Boolean(advice) && !last && activeSetId !== null;
   const steppedSetId = pickedSetId ?? activeSetId;
   const grid = cols.weight
     ? "grid grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] gap-2 min-[360px]:gap-2.5 items-center"
@@ -121,15 +134,32 @@ export default function ExerciseCard({
 
       <div className="fold" data-folded={folded}>
         <div>
-          {(goal || lastText) && (
+          {(goal || lastText || advice?.why || tryFirst) && (
             <div className="mt-2.5 text-xs leading-relaxed tabular-nums">
               {goal && (
                 <p className="font-semibold text-[#1C1917] flex items-center gap-1.5">
                   <Target className="w-3.5 h-3.5 shrink-0 text-[#2D6A4F]" aria-hidden="true" /> Target {goal}
                 </p>
               )}
+              {tryFirst && (
+                <p className="font-semibold text-[#1C1917] flex items-center gap-1.5">
+                  <Target className="w-3.5 h-3.5 shrink-0 text-[#2D6A4F]" aria-hidden="true" /> Try {tryFirst} first
+                </p>
+              )}
+              {advice?.why && <p className="text-[#57534E]">{advice.why}</p>}
+              {tryFirst && <p className="text-[#6B645A]">Too easy or too hard? Change it after the first set.</p>}
               {lastText && <p className="text-[#6B645A]">Last time: {lastText}</p>}
+              {stepUp && (
+                <button type="button" onClick={() => onStepUp!(stepUp)} className={cn(buttonClass({ variant: "soft" }), "mt-2 whitespace-nowrap")}>
+                  Try {stepUp}
+                </button>
+              )}
             </div>
+          )}
+          {offerOrbit && (
+            <AskOrbit question={`I have never done ${ex.name}. How do I do it safely, and what should I start with?`} className="mt-2.5">
+              New to this? Ask Orbit
+            </AskOrbit>
           )}
 
           <div aria-hidden="true" className={cn(grid, "text-xs font-medium text-[#6B645A] text-center mt-3 mb-1")}>

@@ -165,3 +165,51 @@ html.dark .template-row + .template-row { border-top-color: rgba(255, 255, 255, 
 @media (prefers-reduced-motion: reduce) {
   .finish-screen, .finish-arc-done[data-new] { animation: none; }
 }
+
+/* Choices as pills: the exercise filters and Your workout plan. */
+.filter-chip {
+  flex: none; min-height: 2.75rem; padding-inline: 1rem; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  font-size: 0.8125rem; font-weight: 600; color: #57534E; background: #EFECE4; transition: background-color 180ms ease, color 180ms ease;
+}
+.filter-chip[aria-pressed="true"] { color: #FFFFFF; background: #2D6A4F; }
+html.dark .filter-chip { color: #D6DBD7; background: #2E3932; }
+html.dark .filter-chip[aria-pressed="true"] { color: #FFFFFF; background: #2D6A4F; }
+
+/* On the dark plan card, under Start. */
+.plan-button {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 2.75rem; margin-top: 0.25rem;
+  border-radius: 999px; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; color: #D6D9D3; cursor: pointer;
+}
+.plan-button:hover { color: #FFFFFF; }
+
+/* Help from Orbit: a row in a card or sheet, and the small pop-up on Train. */
+.ask-orbit {
+  display: flex; align-items: center; gap: 0.625rem; width: 100%; min-height: 2.75rem; padding: 0.375rem 0.75rem 0.375rem 0.5rem;
+  border-radius: 1rem; text-align: left; cursor: pointer; font-size: 0.8125rem; font-weight: 600; color: #1B4332; background: #E4EFE8;
+}
+html.dark .ask-orbit { color: #A7E3C6; background: #16251D; }
+.orbit-tip {
+  position: fixed; z-index: 40; left: 1rem; right: 1rem; bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); max-width: 24rem; margin-inline: auto;
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.5rem 0.75rem 0.875rem; border-radius: 1.375rem;
+  color: #1C1917; background: #FCFBF9; box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08), 0 14px 36px -10px rgba(28, 25, 23, 0.32);
+  animation: orbit-tip-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.12) both;
+}
+html.dark .orbit-tip { color: #F4F1EA; background: #1E2621; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 16px 40px -10px rgba(0, 0, 0, 0.7); }
+@keyframes orbit-tip-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+.orbit-tip-text { font-size: 0.875rem; line-height: 1.4; }
+.orbit-tip-ask { min-height: 2.75rem; margin: 0 0 -0.625rem; padding-right: 1rem; font-size: 0.8125rem; font-weight: 700; white-space: nowrap; color: #2D6A4F; cursor: pointer; }
+html.dark .orbit-tip-ask { color: #6EE7B7; }
+.orbit-tip-close { flex: none; align-self: flex-start; min-width: 2.75rem; min-height: 2.75rem; display: grid; place-items: center; color: #6B645A; cursor: pointer; }
+html.dark .orbit-tip-close { color: #9CA39E; }
+@media (min-width: 768px) { .orbit-tip { left: auto; right: 1.5rem; bottom: 1.5rem; margin: 0; width: 24rem; } }
+
+/* The workout's photo behind Today's card, toned to the card's own dark green. */
+.workout-cover { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; animation: finish-in 420ms ease-out both; }
+.workout-cover > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: grayscale(0.55) saturate(0.9); }
+.workout-cover::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(20, 33, 26, 0.3) 0%, rgba(20, 33, 26, 0.16) 26%, rgba(18, 26, 21, 0.84) 60%, rgba(18, 26, 21, 0.95) 100%);
+}
+/* Labels over the bright part of the photo get their own dark ground. */
+[data-on-photo="true"] { border-radius: 999px; padding: 0.25rem 0.625rem; background: rgba(18, 26, 21, 0.72); }
+@media (prefers-reduced-motion: reduce) { .orbit-tip, .workout-cover { animation: none; } }

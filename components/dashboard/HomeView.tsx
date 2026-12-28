@@ -32,7 +32,8 @@ import { cardClass } from "@/components/ui/Card";
 import MealPhoto from "@/components/diet/MealPhoto";
 import { buttonClass } from "@/components/ui/Button";
 import SegmentedControl from "@/components/ui/SegmentedControl";
-import { extractOrComputeWorkoutCalories } from "@/lib/workouts/workoutMeta";
+import { extractOrComputeWorkoutCalories, inferWorkoutSplitMeta } from "@/lib/workouts/workoutMeta";
+import { workoutPhoto } from "@/lib/workouts/workoutPhoto";
 import { partitionWorkoutTemplates } from "@/lib/workouts/classification";
 import { homeWorkout } from "@/lib/workouts/homeWorkout";
 import { hasDraftContent, parseWorkoutDraft, workoutDraftKey, type WorkoutDraft } from "@/lib/workouts/draft";
@@ -93,7 +94,7 @@ type TimelineFilter = (typeof TIMELINE_FILTERS)[number];
 
 type RhythmItem =
   | { type: "meal"; id: string; name: string; calories: number; protein: number; timeStr: string; photoUrl?: string }
-  | { type: "workout"; id: string; title: string; subtitle: string; duration?: number; caloriesBurned: number }
+  | { type: "workout"; id: string; title: string; photo: string; subtitle: string; duration?: number; caloriesBurned: number }
   | { type: "task"; id: string; title: string; description?: string; status: string; priority?: any; dueDate?: string };
 
 /** Everything Today needs, if all of it is saved on this device. */
@@ -103,6 +104,21 @@ function savedToday(userId: string | undefined): TodayBefore | null {
   const allMeals = saved.recentMeals(userId), weights = saved.bodyWeight(userId), profile = saved.profile(userId);
   if (goals === undefined || !tasks || !sessions || !allMeals || !weights || profile === undefined) return null;
   return { goals, tasks, sessions, allMeals, weights, profile, meals: savedMealsOn(userId, todayString()) ?? [] };
+}
+
+/** The name it was saved under, else one read from its exercises. */
+const workoutName = (s: { name?: string }) => (s.name || "").trim() || inferWorkoutSplitMeta(s as any).title;
+
+/** The workout's photo behind the card. The dark layer keeps the words readable. */
+function WorkoutCover({ src }: { src: string }) {
+  const [broken, setBroken] = useState(false);
+  if (broken) return null;
+  return (
+    <div className="workout-cover" aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img key={src} src={src} alt="" decoding="async" onError={() => setBroken(true)} />
+    </div>
+  );
 }
 
 export default function HomeView() {
@@ -435,15 +451,17 @@ export default function HomeView() {
     const { assignedTemplates } = partitionWorkoutTemplates({
       userTemplates: templates, systemPresets: [], assignedRoutine: profile?.workoutPlanAssignment, userId,
     });
-    return homeWorkout({ plan: assignedTemplates, sessions, draft: openWorkout });
+    return homeWorkout({ plan: assignedTemplates, sessions, draft: openWorkout, today: todayString() });
   }, [unknown.sessions, isWorkoutCompleted, isSelectedDateToday, templates, profile, userId, sessions, openWorkout]);
+  // The workout itself in the picture: the one done, or the one to do.
+  const workoutCover = useMemo(() => {
+    if (displayedSession) return workoutPhoto(displayedSession as any).src;
+    return upNext ? workoutPhoto({ name: upNext.title, exercises: upNext.exercises }).src : null;
+  }, [displayedSession, upNext]);
   const todayWorkoutTitle = useMemo(() => {
     if (unknown.sessions) return "Workout";
     if (isWorkoutCompleted && displayedSession) {
-      if (displayedSession.summary && !displayedSession.summary.startsWith("**") && displayedSession.summary.length < 35) {
-        return displayedSession.summary;
-      }
-      return "Workout Completed";
+      return workoutName(displayedSession);
     }
     return upNext?.title ?? "Choose a workout";
   }, [unknown.sessions, isWorkoutCompleted, displayedSession, upNext]);
@@ -465,7 +483,7 @@ export default function HomeView() {
   const workoutMetaText = unknown.sessions
     ? "WORKOUT"
     : isWorkoutCompleted && displayedSession
-    ? (displayedSession.durationMinutes ? `COMPLETED · ${displayedSession.durationMinutes} MIN` : "COMPLETED")
+    ? (displayedSession.durationMinutes ? `DONE · ${displayedSession.durationMinutes} MIN` : "DONE")
     : upNext?.kind === "continue"
     ? "IN PROGRESS"
     : "UP NEXT";
@@ -510,7 +528,8 @@ export default function HomeView() {
         items.push({
           type: "workout",
           id: displayedSession.id || `session_${displayedSession.date}`,
-          title: displayedSession.summary || "Workout Session",
+          title: workoutName(displayedSession),
+          photo: workoutPhoto(displayedSession as any).src,
           subtitle: (() => {
             const n = displayedSession.exercises?.length || 0;
             return n > 0 ? `Completed · ${n} ${n === 1 ? "exercise" : "exercises"} logged` : "Completed";
@@ -704,23 +723,24 @@ export default function HomeView() {
         <div className="grid grid-cols-12 gap-3 items-stretch">
           {/* Left Column (col-span-7) — Compact Workout Card */}
           <div className={cn(cardClass({ tone: "ink", size: "md" }), "col-span-7 min-h-[244px] flex flex-col justify-between p-4 text-[#FCFBF9] overflow-hidden relative")}>
+            {workoutCover && <WorkoutCover src={workoutCover} />}
             <div
               className="absolute -bottom-10 -right-10 w-48 h-48 rounded-full pointer-events-none"
               style={{
                 background: "radial-gradient(circle at 85% 85%, rgba(45,106,79,0.28), transparent 65%)",
               }}
             />
-            <div className="bg-white/[0.08] border border-white/[0.08] rounded-full px-2.5 py-1 inline-flex items-center gap-1.5 w-fit relative z-10 shrink-0">
+            <div className="bg-white/[0.08] border border-white/[0.08] rounded-full px-2.5 py-1 inline-flex items-center gap-1.5 w-fit relative z-10 shrink-0 whitespace-nowrap" data-on-photo={Boolean(workoutCover)}>
               <Clock className="w-3 h-3 text-[#B8432F]" />
               <span className="text-xs font-bold tracking-wider uppercase text-stone-200">
                 {workoutMetaText}
               </span>
             </div>
-            <div className="relative z-10 my-auto py-1">
+            <div className={cn("relative z-10 py-1", workoutCover ? "mt-auto pt-12 pb-3" : "my-auto")}>
               <h2 className="font-sans font-bold text-lg leading-snug text-white line-clamp-2">
                 {todayWorkoutTitle}
               </h2>
-              <p className="text-xs text-stone-400 mt-1 line-clamp-2 leading-relaxed">
+              <p className="text-xs text-stone-200 mt-1 line-clamp-2 leading-relaxed">
                 {todayWorkoutSubtitle}
               </p>
             </div>
@@ -932,6 +952,8 @@ export default function HomeView() {
                           </div>
                         </div>
                         <div className={cn(cardClass({ size: "sm" }), "flex-1 p-3.5 flex items-center justify-between gap-3 min-w-0 overflow-hidden")}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={item.photo} alt="" loading="lazy" className="w-11 h-11 rounded-2xl object-cover shrink-0 bg-[#191D1A]" />
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F] truncate">
                               {item.duration ? `${item.duration} MIN · ` : ""}TRAINING
@@ -1094,27 +1116,28 @@ export default function HomeView() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Left Card: Dark #191D1A Training Split Card */}
             <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-[#FCFBF9] p-6 flex flex-col justify-between relative overflow-hidden min-h-[290px]")}>
+              {workoutCover && <WorkoutCover src={workoutCover} />}
               <div
                 className="absolute -bottom-12 -right-12 w-56 h-56 rounded-full pointer-events-none"
                 style={{
                   background: "radial-gradient(circle at 85% 85%, rgba(45,106,79,0.32), transparent 70%)",
                 }}
               />
-              <div>
+              <div className="relative z-10 flex-1 flex flex-col">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="bg-white/[0.08] border border-white/[0.08] rounded-full px-3 py-1 inline-flex items-center gap-1.5">
+                  <div className="bg-white/[0.08] border border-white/[0.08] rounded-full px-3 py-1 inline-flex items-center gap-1.5 whitespace-nowrap" data-on-photo={Boolean(workoutCover)}>
                     <Clock className="w-3.5 h-3.5 text-[#B8432F]" />
                     <span className="text-xs font-bold tracking-wider uppercase text-stone-200">
                       {workoutMetaText}
                     </span>
                   </div>
-                  <span className="text-xs text-stone-300 font-medium">{profile?.workoutPlanAssignment?.planName || "Your routine"}</span>
+                  <span className="text-xs text-stone-200 font-medium truncate" data-on-photo={Boolean(workoutCover)}>{profile?.workoutPlanAssignment?.planName || "Your routine"}</span>
                 </div>
 
-                <h2 className="font-serif text-2xl text-white mt-4 leading-snug">
+                <h2 className={cn("font-serif text-2xl text-white leading-snug", workoutCover ? "mt-auto pt-20" : "mt-4")}>
                   {todayWorkoutTitle}
                 </h2>
-                <p className="text-xs text-stone-400 mt-1 leading-relaxed">
+                <p className="text-xs text-stone-200 mt-1 leading-relaxed">
                   {todayWorkoutSubtitle}
                 </p>
 
@@ -1139,7 +1162,7 @@ export default function HomeView() {
 
               <Link
                 href={workoutHref}
-                className="w-full min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] mt-4"
+                className="w-full min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-3 px-4 text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] mt-4 relative z-10"
               >
                 <span>{isWorkoutCompleted ? "Review Completed Session" : upNext?.cta ?? "Start Session"}</span>
                 <span aria-hidden="true" className="text-xs">▷</span>
@@ -1335,9 +1358,8 @@ export default function HomeView() {
                     return (
                       <div key={item.id} className={cn(cardClass({ size: "md" }), "p-4 flex items-center justify-between gap-4")}>
                         <div className="flex items-center gap-4 min-w-0 flex-1">
-                          <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 bg-[#191D1A] text-white flex items-center justify-center">
-                            <Dumbbell className="w-6 h-6 text-[#B8432F]" />
-                          </div>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={item.photo} alt="" loading="lazy" className="w-14 h-14 rounded-2xl object-cover shrink-0 bg-[#191D1A]" />
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-mono uppercase text-[#B8432F] font-bold">
                               {item.duration ? `${item.duration} MIN · ` : ""}TRAINING
