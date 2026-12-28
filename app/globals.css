@@ -1055,3 +1055,10 @@ code, pre, kbd, samp, .slashed-zero { font-variant-numeric: slashed-zero; }
 /* Google Play version (lib/playApp.ts): prices and buying show only on the website. */
 html[data-app="play"] .web-only,
 html:not([data-app="play"]) .play-only { display: none !important; }
+
+/* The SATAT logo. Keep in step with lib/brand/mark.ts. */
+.satat-mark-ribbon { fill: #191D1A; }
+.satat-mark-core { fill: #35805F; }
+.satat-mark-dot { fill: #E05A47; }
+html.dark .satat-mark-ribbon { fill: #F4F1EA; }
+html.dark .satat-mark-core { fill: #34A576; }
