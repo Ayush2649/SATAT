@@ -1,3 +1,4 @@
+import { estimateCardioCalories } from "@/lib/workouts/cardio";
 import type { WorkoutSession, ExerciseLog, WorkoutTemplate, CardioLog } from "@/types";
 
 export interface WorkoutSplitMeta {
@@ -275,7 +276,8 @@ export function extractOrComputeWorkoutCalories(
   // 3. Dynamic physiological estimation: duration + sets + cardio
   const duration = workout.durationMinutes > 0 ? workout.durationMinutes : 45;
   const totalSets = (workout.exercises ?? []).reduce((acc, ex) => acc + (ex.sets?.length || 0), 0);
-  const cardioCals = (workout.cardioLogs ?? []).reduce((sum, c) => sum + (c.caloriesBurned || 0), 0);
+  const cardioCals = (workout.cardioLogs ?? []).reduce(
+    (sum, c) => sum + (c.caloriesBurned || estimateCardioCalories(c.activity, c.durationMinutes, fallbackBodyWeightKg)), 0);
 
   const strengthCals = (workout.exercises?.length ?? 0) > 0 ? Math.round(duration * 6.8 + totalSets * 4) : 0;
   const total = strengthCals + cardioCals;

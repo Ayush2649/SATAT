@@ -127,6 +127,7 @@ import type {
   WorkoutTemplate,
   UserProfileDocument,
 } from "@/types";
+import { cardioDetail } from "@/lib/workouts/cardio";
 import { cardClass } from "@/components/ui/Card";
 import { buttonClass } from "@/components/ui/Button";
 
@@ -445,8 +446,10 @@ export default function WorkoutPage() {
           const rawList = (todaySess.exercises && todaySess.exercises.length > 0)
             ? todaySess.exercises
             : ((todaySess as any).movements || []);
-          if (rawList.length > 0 && todaySess.status !== "completed") {
+          const cardioInProgress = todaySess.status === "in-progress" && !!todaySess.cardioLogs?.length;
+          if ((rawList.length > 0 || cardioInProgress) && todaySess.status !== "completed") {
             setExercises(normalizeSessionExercises(rawList));
+            setCardioLogs(todaySess.cardioLogs ?? []);
             setIsEditingSession(true);
             setEditingSessionId(todaySess.id);
             if ((todaySess as any).name || (todaySess as any).title || (todaySess as any).routineTitle) {
@@ -552,9 +555,11 @@ export default function WorkoutPage() {
               const rawList = (todaySess.exercises && todaySess.exercises.length > 0)
                 ? todaySess.exercises
                 : ((todaySess as any).movements || []);
-              if (rawList.length > 0) {
+              const cardioInProgress = todaySess.status === "in-progress" && !!todaySess.cardioLogs?.length;
+              if (rawList.length > 0 || cardioInProgress) {
                 setExercises(normalizeSessionExercises(rawList));
                 if (todaySess.status !== "completed") {
+                  setCardioLogs(todaySess.cardioLogs ?? []);
                   setIsEditingSession(true);
                   setEditingSessionId(todaySess.id);
                 }
@@ -1676,14 +1681,13 @@ export default function WorkoutPage() {
             return (
               <li key={c.id} className="bg-[#F6F3EC] rounded-2xl pl-3 flex items-center justify-between gap-2">
                 <span className="text-xs text-[#1C1917] min-w-0 truncate">
-                  <strong>{label}</strong> · {c.durationMinutes} min
-                  {c.distanceKm ? ` · ${c.distanceKm} ${m?.unit || "km"}` : ""}
+                  <strong>{label}</strong> · {cardioDetail(c, m?.unit)}
                   {c.caloriesBurned ? ` · ≈ ${c.caloriesBurned} kcal` : ""}
                 </span>
                 <button
                   type="button"
                   onClick={() => removeCardioLog(c.id)}
-                  aria-label={`Remove ${label}, ${c.durationMinutes} min`}
+                  aria-label={`Remove ${label}, ${cardioDetail(c, m?.unit)}`}
                   className="press min-h-11 min-w-11 flex items-center justify-center text-[#6B645A] hover:text-[#B8432F] cursor-pointer shrink-0"
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
@@ -2039,13 +2043,15 @@ export default function WorkoutPage() {
                                   <div>
                                     <p className="text-xs font-bold text-[#1C1917]">{meta?.label || c.activity}</p>
                                     <p className="text-xs text-[#6B645A]">
-                                      {c.durationMinutes} min{c.distanceKm ? ` · ${c.distanceKm} ${meta?.unit || "km"}` : ""}
+                                      {cardioDetail(c, meta?.unit)}
                                     </p>
                                   </div>
                                 </div>
-                                <span className="text-xs font-bold text-[#B8432F]">
-                                  ≈ {c.caloriesBurned || calcCardioCals(c.activity, c.durationMinutes, bwKg)} kcal
-                                </span>
+                                {(c.caloriesBurned || c.durationMinutes > 0) && (
+                                  <span className="text-xs font-bold text-[#B8432F] whitespace-nowrap shrink-0">
+                                    ≈ {c.caloriesBurned || calcCardioCals(c.activity, c.durationMinutes, bwKg)} kcal
+                                  </span>
+                                )}
                               </div>
                             );
                           })}

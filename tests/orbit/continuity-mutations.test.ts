@@ -1318,20 +1318,20 @@ describe("Orbit Context Continuity, State Mutation & Suggestion Engine", () => {
       expect(workouts.length).toBe(1);
       const session = workouts[0];
 
-      expect(session.movements.length).toBe(2);
-      expect(session.movements[0].name).toBe("Running");
-      expect(session.movements[0].type).toBe("cardio");
-      expect(session.movements[0].distance).toBe(2.5);
+      // Cardio is kept once, in cardioLogs, the way the Train page saves it.
+      expect(session.cardioLogs.length).toBe(1);
+      expect(session.cardioLogs[0].activity).toBe("running");
+      expect(session.cardioLogs[0].distanceKm).toBe(2.5);
 
-      expect(session.movements[1].name).toBe("Skipping");
-      expect(session.movements[1].type).toBe("calisthenics");
-      expect(session.movements[1].sets.length).toBe(3);
-      expect(session.movements[1].sets[0].reps).toBe(30);
+      expect(session.movements.length).toBe(1);
+      expect(session.movements[0].name).toBe("Skipping");
+      expect(session.movements[0].type).toBe("calisthenics");
+      expect(session.movements[0].sets.length).toBe(3);
+      expect(session.movements[0].sets[0].reps).toBe(30);
 
       // Verify exercises array for Training Studio UI
-      expect(session.exercises.length).toBe(2);
-      expect(session.exercises[0].name).toBe("Running");
-      expect(session.exercises[1].name).toBe("Skipping");
+      expect(session.exercises.length).toBe(1);
+      expect(session.exercises[0].name).toBe("Skipping");
 
       // Verify Bench Press is NOT anywhere
       const sessionJson = JSON.stringify(session).toLowerCase();

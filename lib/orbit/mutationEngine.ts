@@ -9,6 +9,8 @@
  * 5. Sprints & Study Milestones (60-Day Placement Sprint / LeetCode Trackers)
  */
 
+import type { CardioLog } from "@/types";
+import { cardioActivity, cardioDetail, readDistanceKm, readMinutes } from "@/lib/workouts/cardio";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { cleanDate } from "@/lib/health/steps";
 import { addManualSteps } from "@/lib/health/stepsStore";
@@ -137,6 +139,8 @@ export interface AddExerciseParams {
   distance?: number;
   distanceUnit?: string;
   durationSeconds?: number;
+  /** Correct today's entry for the same cardio instead of adding another. */
+  replace?: boolean;
   sets: WorkoutSetInput[];
 }
 
@@ -1050,10 +1054,66 @@ export async function update_workout_session(params: UpdateWorkoutParams): Promi
   };
 }
 
+/**
+ * Cardio is saved the way the Train page and a watch save it: one entry in
+ * `cardioLogs`, holding only what the person said. It is never also listed as
+ * an exercise, which would show it twice and count its calories as lifting.
+ */
+async function save_cardio(p: {
+  userId: string;
+  session: any;
+  date: string;
+  name: string;
+  activity: CardioLog["activity"];
+  minutes?: number;
+  distanceKm?: number;
+  replace?: boolean;
+}) {
+  const logs: CardioLog[] = p.session?.cardioLogs ?? [];
+  const at = p.replace ? logs.map((c) => c.activity).lastIndexOf(p.activity) : -1;
+  const before = at >= 0 ? logs[at] : undefined;
+  const distanceKm = p.distanceKm ?? before?.distanceKm;
+  const entry: CardioLog = {
+    id: before?.id ?? `cardio-${Date.now()}-${logs.length}`,
+    activity: p.activity,
+    durationMinutes: p.minutes ?? before?.durationMinutes ?? 0,
+    ...(distanceKm ? { distanceKm } : {}),
+  };
+  const cardioLogs = before ? logs.map((c, i) => (i === at ? entry : c)) : [...logs, entry];
+  const minutes = cardioLogs.reduce((sum, c) => sum + (c.durationMinutes || 0), 0);
+  const updatedAt = new Date().toISOString();
+
+  let sessionId: string = p.session?.id;
+  if (p.session) {
+    const cardioOnly = !p.session.exercises?.length && !p.session.movements?.length;
+    await adminDb.collection("workouts").doc(sessionId).set(
+      { cardioLogs, updatedAt, ...(cardioOnly ? { duration: minutes, durationMinutes: minutes } : {}) },
+      { merge: true },
+    );
+  } else {
+    const ref = await adminDb.collection("workouts").add({
+      userId: p.userId, date: p.date, exercises: [], cardioLogs,
+      duration: minutes, durationMinutes: minutes, createdAt: Date.now(), updatedAt,
+    });
+    if (!ref?.id) throw new Error("Firestore write failed: no workout session ID returned");
+    sessionId = ref.id;
+  }
+
+  return {
+    sessionId,
+    exerciseName: p.name,
+    sets: [] as WorkoutSetInput[],
+    cardio: entry,
+    status: "success" as const,
+    activeContext: { activeWorkoutId: sessionId, activeExerciseName: p.name } as OrbitEntityContext,
+  };
+}
+
 export async function add_exercise_to_workout(params: AddExerciseParams): Promise<{
   sessionId: string;
   exerciseName: string;
   sets: WorkoutSetInput[];
+  cardio?: CardioLog;
   status: "success";
   activeContext: OrbitEntityContext;
 }> {
@@ -1070,16 +1130,24 @@ export async function add_exercise_to_workout(params: AddExerciseParams): Promis
   let session = snap.docs[0] ? { id: snap.docs[0].id, ...(snap.docs[0].data() as any) } : null;
 
   const normalizedExName = exerciseName.trim();
+  const activity = movementType === "cardio" ? cardioActivity(normalizedExName) : undefined;
+  if (activity) {
+    return save_cardio({
+      userId,
+      session,
+      date: todayStr,
+      name: normalizedExName,
+      activity,
+      minutes: params.durationSeconds ? Math.max(1, Math.round(params.durationSeconds / 60)) : undefined,
+      distanceKm: readDistanceKm(distance, distanceUnit),
+      replace: params.replace,
+    });
+  }
+
   const isIsometric =
     movementType === "isometric" ||
     sets.some((s) => s.durationSeconds && s.durationSeconds > 0) ||
     /\b(plank|side\s+plank|wall\s+sit|dead\s+hang|l-sit|hollow\s+body|hold)\b/i.test(normalizedExName);
-
-  const isCardio =
-    movementType === "cardio" ||
-    distance !== undefined ||
-    sets.some((s) => s.distance !== undefined) ||
-    /\b(running|run|jogging|jog|cycling|cycle|biking|bike|treadmill|rowing|swimming|walking)\b/i.test(normalizedExName);
 
   const isCalisthenics =
     movementType === "calisthenics" ||
@@ -1089,64 +1157,8 @@ export async function add_exercise_to_workout(params: AddExerciseParams): Promis
 
   let movement: any;
   let newExercise: any;
-  let newCardioLog: any = null;
 
-  if (isCardio) {
-    const dist = distance ?? sets.find((s) => s.distance !== undefined)?.distance ?? 2.5;
-    const distUnit = distanceUnit ?? sets.find((s) => s.distanceUnit)?.distanceUnit ?? "km";
-    const cardioDurMinutes = Math.round(dur / 60) || 20;
-
-    movement = {
-      id: `movement-${Date.now()}`,
-      name: normalizedExName,
-      type: "cardio",
-      distance: dist,
-      distanceUnit: distUnit,
-      duration: dur,
-      durationUnit: "seconds",
-      sets: sets.map((s, idx) => ({
-        setNumber: idx + 1,
-        reps: s.reps ?? 1,
-        distance: s.distance ?? dist,
-        distanceUnit: s.distanceUnit ?? distUnit,
-        weight: 0,
-        unit: distUnit,
-        completed: true,
-      })),
-      completed: true,
-    };
-
-    newExercise = {
-      id: `ex-${Date.now()}`,
-      name: normalizedExName,
-      type: "cardio",
-      distance: dist,
-      distanceUnit: distUnit,
-      sets: sets.map((s, idx) => ({
-        id: `set-${Date.now()}-${idx}`,
-        reps: s.reps ?? 1,
-        distance: s.distance ?? dist,
-        distanceUnit: s.distanceUnit ?? distUnit,
-        weight: 0,
-        unit: distUnit as any,
-        completed: true,
-      })),
-    };
-
-    const cardioActivity = (normalizedExName.toLowerCase().includes("run") ? "running" :
-      normalizedExName.toLowerCase().includes("cycl") || normalizedExName.toLowerCase().includes("bik") ? "cycling" :
-      normalizedExName.toLowerCase().includes("swim") ? "swimming" :
-      normalizedExName.toLowerCase().includes("walk") ? "walking" :
-      normalizedExName.toLowerCase().includes("row") ? "rowing" : "running");
-
-    newCardioLog = {
-      id: `cardio-${Date.now()}`,
-      activity: cardioActivity,
-      durationMinutes: cardioDurMinutes,
-      distanceKm: distUnit === "miles" ? Math.round(dist * 1.609 * 10) / 10 : dist,
-      caloriesBurned: Math.round(dist * 60),
-    };
-  } else if (isCalisthenics) {
+  if (isCalisthenics) {
     const formattedSets = sets.map((s, idx) => ({
       id: `set-${Date.now()}-${idx}`,
       reps: s.reps ?? 15,
@@ -1256,7 +1268,7 @@ export async function add_exercise_to_workout(params: AddExerciseParams): Promis
       durationMinutes: 45,
       movements: [movement],
       exercises: [newExercise],
-      cardioLogs: newCardioLog ? [newCardioLog] : [],
+      cardioLogs: [],
       createdAt: Date.now(),
       updatedAt: new Date().toISOString(),
     };
@@ -1279,16 +1291,13 @@ export async function add_exercise_to_workout(params: AddExerciseParams): Promis
 
   const existingExercises = session.exercises || [];
   const existingMovements = session.movements || [];
-  const existingCardioLogs = session.cardioLogs || [];
 
   const exercises = [...existingExercises, newExercise];
   const movements = [...existingMovements, movement];
-  const cardioLogs = newCardioLog ? [...existingCardioLogs, newCardioLog] : existingCardioLogs;
 
   const updatedSessionData: any = {
     exercises,
     movements,
-    cardioLogs,
     status: session.status || "in-progress",
     title: session.title || session.name || session.routineTitle || "Daily Workout",
     name: session.name || session.title || session.routineTitle || "Daily Workout",
@@ -1344,9 +1353,11 @@ export async function delete_exercise_from_workout(params: DeleteExerciseParams)
 
   const filteredExercises = exercises.filter((e) => !(e.name || "").toLowerCase().includes(lower));
   const filteredMovements = movements.filter((m) => !(m.name || "").toLowerCase().includes(lower));
+  const activity = cardioActivity(exerciseName || "");
   await adminDb.collection("workouts").doc(sessionDoc.id).update({
     exercises: filteredExercises,
     movements: filteredMovements,
+    ...(activity ? { cardioLogs: (session.cardioLogs || []).filter((c: any) => c.activity !== activity) } : {}),
     updatedAt: new Date().toISOString(),
   });
 
@@ -1774,9 +1785,11 @@ export async function executeMutation(
   currentContext: OrbitEntityContext = {},
   clientDate?: string
 ): Promise<{
-  actionExecuted: OrbitActionExecuted;
+  /** Null when nothing was saved because something is still missing (see `question`). */
+  actionExecuted: OrbitActionExecuted | null;
   updatedContext: OrbitEntityContext;
   executedNote: string;
+  question?: string;
 }> {
   const effectiveDate = clientDate || new Date().toLocaleDateString("en-CA");
   let nextContext: OrbitEntityContext = {
@@ -1908,6 +1921,15 @@ export async function executeMutation(
       }
 
       case "ADD_EXERCISE": {
+        const p = mutationIntent.params as any;
+        if (p.movementType === "cardio" && !p.durationSeconds && !p.distance) {
+          return {
+            actionExecuted: null,
+            updatedContext: nextContext,
+            executedNote: "",
+            question: `How long was your ${String(p.exerciseName).toLowerCase()}, or how far did you go? Tell me either one and I'll log it.`,
+          };
+        }
         const res = await add_exercise_to_workout({
           userId,
           date: mutationIntent.params.date || effectiveDate,
@@ -1917,12 +1939,13 @@ export async function executeMutation(
           distance: (mutationIntent.params as any).distance,
           distanceUnit: (mutationIntent.params as any).distanceUnit,
           durationSeconds: (mutationIntent.params as any).durationSeconds,
+          replace: (mutationIntent.params as any).replace,
         });
         nextContext = { ...nextContext, ...res.activeContext };
 
         let note = `Added ${res.exerciseName} (${res.sets[0]?.durationSeconds ? `${res.sets[0].durationSeconds}s` : `${res.sets.length} sets`}) to your workout.`;
-        if ((mutationIntent.params as any).movementType === "cardio" && (mutationIntent.params as any).distance) {
-          note = `Logged ${res.exerciseName} (${(mutationIntent.params as any).distance} ${(mutationIntent.params as any).distanceUnit || "km"}) to training.`;
+        if (res.cardio) {
+          note = `Logged ${res.exerciseName} (${cardioDetail(res.cardio)}) to training.`;
         } else if ((mutationIntent.params as any).movementType === "calisthenics") {
           const setsCount = res.sets.length;
           const reps = res.sets[0]?.reps || 15;
@@ -2537,6 +2560,34 @@ export function cleanFallbackTaskInput(
   };
 }
 
+/** The cardio in one movement of the AI's reply, or null when it is not cardio. */
+function readCardioMovement(mv: any): Record<string, any> | null {
+  if (!mv || typeof mv !== "object") return null;
+  const name = String(mv.name || mv.exerciseName || mv.exercise || "").trim();
+  const sets: any[] = Array.isArray(mv.sets) ? mv.sets : [];
+  const first = (key: string) => mv[key] ?? sets.find((s) => s?.[key] != null)?.[key];
+  const seconds = Number(first("durationSeconds"));
+  const minutes = readMinutes(first("durationMinutes") ?? first("duration")) ?? readMinutes(seconds / 60);
+  const km = readDistanceKm(first("distanceKm")) ?? readDistanceKm(first("distance"), String(first("distanceUnit") || "km"));
+  const activity = cardioActivity(name);
+  const labelled = mv.movementType === "cardio";
+  const hasSets = (Number(mv.reps) || Number(sets[0]?.reps) || 0) > 1;
+  // Skipping is counted (3 × 30) or timed (10 minutes); only the timed kind is cardio.
+  const isCardio = activity && (activity !== "jump_rope" || (minutes !== undefined && !hasSets) || (labelled && !hasSets));
+  // Yoga, football, HIIT: SATAT has no cardio type for these, so the time is kept on one timed set.
+  const timedOnly = labelled && !activity && minutes !== undefined && !hasSets;
+  if (!isCardio && !timedOnly) return null;
+  const durationSeconds = minutes === undefined ? undefined : Math.round(minutes * 60);
+  return {
+    exerciseName: name.replace(/\b\w/g, (c) => c.toUpperCase()),
+    movementType: isCardio ? "cardio" : "isometric",
+    distance: isCardio ? km : undefined,
+    distanceUnit: "km",
+    durationSeconds,
+    sets: isCardio ? [] : [{ setNumber: 1, reps: 1, durationSeconds, weight: 0, unit: "bodyweight", completed: true }],
+  };
+}
+
 /**
  * Single-pass parser that transforms structured LLM responses into executable Orbit mutations.
  */
@@ -2718,6 +2769,20 @@ export function parseStructuredLlmResponse(
         effectiveDate
       );
 
+      const listed: any[] = Array.isArray(payload.movements)
+        ? payload.movements
+        : Array.isArray(payload.exercises)
+        ? payload.exercises
+        : [payload];
+      const cardio = listed.map(readCardioMovement);
+      for (const c of cardio) {
+        if (c) {
+          mutations.push({ type: "ADD_EXERCISE", domain: "workouts", params: { ...c, date: targetDate, ...(isEdit ? { replace: true } : {}) } });
+        }
+      }
+      const lifts = listed.filter((_, i) => !cardio[i]);
+      if (lifts.length === 0 && listed.length > 0) continue;
+
       if (isEdit) {
         const rawName = payload.exerciseName || payload.name || payload.exercise || "Workout Exercise";
         const cleanName = rawName
@@ -2755,13 +2820,7 @@ export function parseStructuredLlmResponse(
           },
         });
       } else {
-        const movements: any[] = Array.isArray(payload.movements)
-          ? payload.movements
-          : Array.isArray(payload.exercises)
-          ? payload.exercises
-          : [payload];
-
-        for (const mv of movements) {
+        for (const mv of lifts) {
           const rawName = mv.name || mv.exerciseName || mv.exercise || "";
           const cleanName = rawName
             .replace(/^(?:earlier\s+)?(?:in|at)\s+(?:the\s+)?gym\s+(?:i\s+did)?\s*/i, "")
@@ -3466,7 +3525,15 @@ export function parseSingleMutationIntent(
   }
 
   // C.3 Cardio Movements (Running, Cycling, Treadmill, etc.)
+  // Only cardio that happened and has a time or distance: "Should I go for a run?"
+  // and "I want to run 10 km" are not something to save.
+  const cardioMinutes = readMinutes(/^\s*\d+\s*$/.test(text) ? undefined : text);
+  const cardioKm = readDistanceKm(/^\s*\d+\s*$/.test(text) ? undefined : text);
   const isCardioMovement =
+    (cardioMinutes !== undefined || cardioKm !== undefined) &&
+    cardioActivity(lower) !== undefined &&
+    /^\d|^(?:running|run|jogging|cycling|treadmill|rowing|swimming|walking)\b|\b(?:add|log|save|record|track|did|done|went|had|completed|finished)\b/i.test(lower) &&
+    !/\?|^(?:should|shall|can|could|would|will|is|are|am|do|does|did|how|what|which|when|where|why|who)\b|\b(?:tomorrow|want(?:s|ed)?\s+to|going\s+to|gonna|plan(?:ning)?\s+to|hope\s+to|need\s+to|will|should|next\s+(?:week|month|year))\b/i.test(lower) &&
     /\b(running|run|jogging|jog|cycling|cycle|biking|bike|treadmill|rowing|swimming|walking|elliptical|stairmaster)\b/i.test(lower) &&
     !/\b(meal|breakfast|lunch|dinner|snack|food)\b/i.test(lower);
 
@@ -3481,26 +3548,9 @@ export function parseSingleMutationIntent(
     else if (/\belliptical\b/i.test(lower)) exName = "Elliptical";
     else if (/\bstairmaster\b/i.test(lower)) exName = "Stairmaster";
 
-    let distance: number | undefined = undefined;
-    let distanceUnit: string = "km";
-    const distMatch = text.match(/(\d+(?:\.\d+)?)\s*(km|kms|kilometers?|miles?|mi|meters?|m)\b/i);
-    if (distMatch) {
-      distance = parseFloat(distMatch[1]);
-      const rawUnit = distMatch[2].toLowerCase();
-      if (rawUnit.startsWith("mi") && !rawUnit.startsWith("min")) {
-        distanceUnit = "miles";
-      } else {
-        distanceUnit = "km";
-      }
-    }
-
-    let durationSeconds: number | undefined = undefined;
-    const durMatch = text.match(/(\d+(?:\.\d+)?)\s*(minutes?|mins?|hours?|hrs?|seconds?|secs?)\b/i);
-    if (durMatch) {
-      const val = parseFloat(durMatch[1]);
-      const unit = durMatch[2].toLowerCase();
-      durationSeconds = unit.startsWith("h") ? Math.round(val * 3600) : unit.startsWith("m") ? Math.round(val * 60) : Math.round(val);
-    }
+    const distance = cardioKm;
+    const distanceUnit = "km";
+    const durationSeconds = cardioMinutes === undefined ? undefined : Math.round(cardioMinutes * 60);
 
     return {
       type: "ADD_EXERCISE",
