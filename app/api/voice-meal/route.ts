@@ -5,8 +5,8 @@ import Groq, { toFile } from "groq-sdk";
 import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { callJsonStrict } from "@/lib/ai/groq";
-import { TRANSCRIPTION_MODEL, MODELS, MAX_TOKENS } from "@/lib/ai/models";
+import { callJsonStrictWithFallback } from "@/lib/ai/groq";
+import { TRANSCRIPTION_MODEL, MODELS, MAX_TOKENS, textModels } from "@/lib/ai/models";
 import { enforceAtwaterMath } from "@/lib/nutrition/foodAnchors";
 
 export const runtime = "nodejs";
@@ -72,6 +72,7 @@ export async function POST(req: NextRequest) {
   const limited = await aiLimitGuard(session, "voice");
   if (limited) return limited;
 
+  const startedAt = Date.now();
   let transcript = "";
 
   try {
@@ -102,14 +103,14 @@ export async function POST(req: NextRequest) {
     if (!transcript) return NextResponse.json({ transcript: "", meals: [] });
 
     // ── 2. Parse + estimate macros ──
-    const result = await callJsonStrict({
-      model:      MODELS.voiceMeal,
+    const result = await callJsonStrictWithFallback(textModels([MODELS.voiceMeal]), {
       messages:   [{ role: "user", content: buildParsePrompt(transcript) }],
       maxTokens:  MAX_TOKENS.voiceMeal,
       temperature: 0,
       schema:     VoiceMealSchema,
       schemaName: "voice-meal",
       feature:    "voiceMeal",
+      budgetMs:   Math.max(6_000, 27_000 - (Date.now() - startedAt)), // what transcribing left
     });
 
     // Response shape unchanged — frontend reads { transcript, meals: [{ name, macros: {...} }] }

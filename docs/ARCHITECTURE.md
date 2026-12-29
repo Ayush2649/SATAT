@@ -64,7 +64,7 @@ Tasks, Workout, Diet, Health, Notifications, Orbit/AI, Billing, Goal/Planning (i
 | Feature | Provider and model | Fallback |
 |---|---|---|
 | Meal photo (identification) | Gemini `gemini-3.8-flash` (thinking low) | `gemini-3.7-flash`; then manual-entry message. Never a weaker model |
-| Chat, text meal, summaries, voice structuring | Groq `openai/gpt-oss-120b` (20b for Free tier cost) | `openai/gpt-oss-20b` |
+| Chat, text meal, summaries, voice structuring | DeepSeek `deepseek-flash`, thinking off | Groq `openai/gpt-oss-120b`; chat also tries `openai/gpt-oss-20b` |
 | Voice transcription | Groq `whisper-large-v3-turbo` | Message to type instead |
 | Groq Qwen vision | Disabled by default (`GROQ_VISION_ENABLED`) | — |
 
