@@ -3,7 +3,7 @@
  * A starting draft for the owner to review (ideally with a lawyer) before launch.
  * Keep it in step with lib/account/userData.ts and the AI providers in lib/ai.
  */
-export const LEGAL_UPDATED = "27 December 2026";
+export const LEGAL_UPDATED = "29 December 2026";
 /** The Terms and the refund policy, which changed when the no-refunds rule was set. */
 export const TERMS_UPDATED = "28 December 2026";
 
@@ -14,9 +14,9 @@ export interface LegalSection { heading: string; body: string[] }
 
 /** Services that receive user content to make features work. */
 export const AI_PROCESSORS = [
-  { name: "DeepSeek", use: "reads meal photos and meal descriptions to estimate dishes, portions and nutrition" },
-  { name: "Google Gemini", use: "backup for meal photo scans and Orbit when the main service is busy" },
-  { name: "Groq", use: "turns voice recordings into text, and powers Orbit replies and weekly summaries" },
+  { name: "DeepSeek", use: "reads meal photos and descriptions, writes Orbit replies and meal and workout summaries, and sorts what you said in a voice log" },
+  { name: "Google Gemini", use: "backup for meal photo scans and Orbit when the main services are busy" },
+  { name: "Groq", use: "turns voice recordings into text, and is the backup for Orbit, summaries and meal descriptions" },
 ];
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
@@ -45,6 +45,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     body: [
       "Some features send your content to outside AI services, only when you use that feature:",
       ...AI_PROCESSORS.map(p => `${p.name}: ${p.use}.`),
+      "Orbit and summaries need some of your log to answer. Along with your message we send the parts that help, such as your first name, meals, workouts, body weight, goals and tasks.",
+      "DeepSeek is a company in China and says it stores the data it receives there. The other services may process data outside India too.",
       "Full-size meal photos and voice recordings are sent for analysis and are not kept by SATAT. These services process the content under their own terms and policies.",
       "AI estimates can be wrong. Check portions and nutrition before relying on them.",
     ],
@@ -70,7 +72,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "Download your data: Settings → Data & privacy → Download my data gives you a JSON file of everything in your account.",
       "Delete your account: Settings → Data & privacy → Delete account permanently removes your data and sign-in record. This can't be undone. You can also do it in any browser on the Delete your account page linked below, without the app.",
       "Correct your data: you can edit or delete any entry in the app, and change your profile in Settings.",
-      "Health information you log is sensitive. Only you can see it; we use it only to run the features you use.",
+      "Health information you log is sensitive. Other SATAT users can't see it. We use it only to run the features you use, which includes sending what an AI feature needs to the services above.",
     ],
   },
   {

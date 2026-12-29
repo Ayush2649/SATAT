@@ -10,7 +10,7 @@ import { inferContextRequirements } from "@/lib/orbit/contextRequirement";
 import { resolveTemporalReference } from "@/lib/orbit/temporalResolver";
 import { serializeOrbitContext, formatStepsBlock } from "@/lib/orbit/contextSerializer";
 import { orbitMealLine } from "@/lib/nutrition/dish-breakdown";
-import { TEXT_FALLBACK, TEXT_RECOVERY_FALLBACK, MAX_TOKENS } from "@/lib/ai/models";
+import { TEXT_FALLBACK, TEXT_RECOVERY_FALLBACK, MAX_TOKENS, textModels } from "@/lib/ai/models";
 import { parseAriaRequestBody } from "@/lib/orbit/requestSchema";
 import { fitSystemPrompt } from "@/lib/orbit/promptBudget";
 import { checkOrbitSafety } from "@/lib/orbit/safetyGuard";
@@ -945,7 +945,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
   // 7. AI model invocation with automatic retry & fallback on token/rate limits
   const tAiStart = Date.now();
   try {
-    const result = await callTextWithFallback(TEXT_FALLBACK, {
+    const result = await callTextWithFallback(textModels(TEXT_FALLBACK), {
       messages: promptMessages,
       maxTokens: 1024,
       temperature: 0.65,

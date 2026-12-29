@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { callJsonStrict, AiResult } from "./groq";
-import { MODELS, MAX_TOKENS } from "./models";
+import { callJsonStrictWithFallback, AiResult } from "./groq";
+import { MODELS, MAX_TOKENS, textModels } from "./models";
 
 export const CalorieRangeSchema = z.object({
   low: z.number().int().nonnegative(),
@@ -89,9 +89,8 @@ function applyPlausibilityChecks(data: MealMacros, dishDescription: string): Mea
  * Calculates macros with full AiResult (including usage).
  */
 export async function estimateMealWithUsage(dishDescription: string): Promise<AiResult<MealMacros>> {
-  const result = await callJsonStrict({
+  const result = await callJsonStrictWithFallback(textModels([MODELS.estimateMeal]), {
     feature: "estimateMeal",
-    model: MODELS.estimateMeal,
     messages: [
       { role: "system", content: ESTIMATE_MEAL_SYSTEM_PROMPT },
       { role: "user", content: `MEAL: "${dishDescription.trim()}"` },
@@ -111,7 +110,7 @@ export async function estimateMealWithUsage(dishDescription: string): Promise<Ai
 }
 
 /**
- * Calculates macros for a meal description or list of items using openai/gpt-oss-120b.
+ * Calculates macros for a meal description or list of items.
  */
 export async function estimateMealMacros(dishDescription: string): Promise<MealMacros> {
   const result = await estimateMealWithUsage(dishDescription);

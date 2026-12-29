@@ -4,8 +4,8 @@ import { AI_FAILED, readAiRequest } from "@/lib/ai/safeRequest";
 import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { callText } from "@/lib/ai/groq";
-import { MODELS, MAX_TOKENS } from "@/lib/ai/models";
+import { callTextWithFallback } from "@/lib/ai/groq";
+import { MODELS, MAX_TOKENS, textModels } from "@/lib/ai/models";
 import { isTimedExercise, setSeconds } from "@/lib/workouts/sets";
 
 const CARDIO_MET: Record<string, number> = {
@@ -110,8 +110,7 @@ ${hasCardio ? "6. **Cardio Insight** – brief comment on the cardio work and it
 Keep it specific and under 300 words.`;
 
   try {
-    const result = await callText({
-      model:      MODELS.summarizeWorkout,
+    const result = await callTextWithFallback(textModels([MODELS.summarizeWorkout]), {
       messages:   [{ role: "user", content: prompt }],
       maxTokens:   MAX_TOKENS.summarizeWorkout,
       temperature: 0.6,

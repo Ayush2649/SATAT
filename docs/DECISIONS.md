@@ -19,7 +19,7 @@ Consequences
 ---
 
 ## D-001 · AI providers: Gemini for photos, Groq for text and voice
-**2026-10-03 · ACCEPTED**
+**2026-10-03 · ACCEPTED, text part replaced by D-013**
 - **Decision:** Photo identification uses Google `gemini-3.8-flash` (fallback `gemini-3.7-flash`). Text, chat and summaries use Groq `gpt-oss-120b` (fallback `gpt-oss-20b`). Transcription uses Groq `whisper-large-v3-turbo`. Groq Qwen vision is disabled by default.
 - **Evidence:** Groq retired three models the app used. On a 10-photo test, Qwen identified about 3–4 correctly with several confident errors; Gemini identified all 8 photos that returned results.
 - **Affected:** ARCHITECTURE §7, AI_RULES §7. Supersedes the old "no additional AI provider" rule.
@@ -86,3 +86,11 @@ Consequences
 - **Reason:** A prompt alone cannot guarantee a safe answer, and someone in crisis must not meet a usage limit or an AI failure.
 - **Trade-offs:** The guard matches phrases in the newest message only, so it can miss unusual wording; the prompt rules are the second layer. Every Orbit request now makes one profile read. A failed read uses the careful rules.
 - **Affected:** MEMORY.md, PROJECT_STATUS.md.
+
+## D-013 · DeepSeek for text, Groq as the backup
+**2026-12-29 · ACCEPTED (owner)**
+- **Decision:** Orbit, day and workout summaries, voice parsing and typed dish estimates use DeepSeek `deepseek-flash` with thinking off. Any DeepSeek failure, an empty balance included, falls back to Groq `gpt-oss-120b`. Voice-to-text stays on Groq Whisper.
+- **Reason:** Groq's paid plan needs a card the owner doesn't have, and its free limits are shared by every user.
+- **Evidence:** 20 real requests with invented data on 2026-12-29. All answered by DeepSeek in 0.5 to 2.7 seconds, English and Hinglish. Meals, lifts and tasks were read correctly. An Orbit message averaged 1,550 tokens in and 310 out, about $0.0008 at peak price.
+- **Consequences:** Orbit messages and the log data they need are sent to DeepSeek, which stores data in China. The Privacy Policy says so.
+- **Affected:** ARCHITECTURE §7, D-001, lib/legal.ts.

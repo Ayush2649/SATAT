@@ -108,7 +108,7 @@ Branch `hotfix/<name>` → minimal fix → one human approval (the owner may app
 - Fallback must never silently use a weaker model. If no acceptable model is available, tell the user and offer manual paths (type or speak).
 - Cost controls: no AI call on page load; cache deterministic work (dish lookups, repeated summaries); send compact aggregates; enforce credits.
 - Free-tier provider keys are for development only. Production runs on billing-enabled accounts with spend limits. Check provider data-use terms before sending user photos, voice or health logs through any free tier.
-- Before first AI use, tell the user which processors handle their data (Groq, Google) and record consent.
+- Before first AI use, tell the user which processors handle their data (DeepSeek, Google, Groq) and record consent.
 - AI-estimated values (calories, macros) are labelled as estimates and confirmed by the user before logging.
 
 ---

@@ -4,8 +4,8 @@ import { AI_FAILED, readAiRequest } from "@/lib/ai/safeRequest";
 import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { callText } from "@/lib/ai/groq";
-import { MODELS, MAX_TOKENS } from "@/lib/ai/models";
+import { callTextWithFallback } from "@/lib/ai/groq";
+import { MODELS, MAX_TOKENS, textModels } from "@/lib/ai/models";
 
 export const maxDuration = 30;
 
@@ -98,8 +98,7 @@ Be warm, concise, and grounded. Under 220 words.`;
   }
 
   try {
-    const result = await callText({
-      model:      MODELS.summarizeNutrition,
+    const result = await callTextWithFallback(textModels([MODELS.summarizeNutrition]), {
       messages:   [{ role: "user", content: prompt }],
       maxTokens:   MAX_TOKENS.summarizeNutrition,
       temperature: 0.6,

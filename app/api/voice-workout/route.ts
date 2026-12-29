@@ -4,9 +4,9 @@ import { checkAudio } from "@/lib/ai/uploadLimits";
 import Groq, { toFile } from "groq-sdk";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { callJsonStrict } from "@/lib/ai/groq";
+import { callJsonStrictWithFallback } from "@/lib/ai/groq";
 import { VoiceWorkoutLooseSchema, normaliseVoiceWorkout } from "@/lib/workouts/voiceParse";
-import { TRANSCRIPTION_MODEL, MODELS, MAX_TOKENS } from "@/lib/ai/models";
+import { TRANSCRIPTION_MODEL, MODELS, MAX_TOKENS, textModels } from "@/lib/ai/models";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -57,6 +57,7 @@ export async function POST(req: NextRequest) {
   const limited = await aiLimitGuard(session, "voice");
   if (limited) return limited;
 
+  const startedAt = Date.now();
   let transcript = "";
 
   try {
@@ -87,14 +88,14 @@ export async function POST(req: NextRequest) {
     if (!transcript) return NextResponse.json({ transcript: "", exercises: [], cardio: [] });
 
     // ── 2. Parse transcript into structured exercises ──
-    const result = await callJsonStrict({
-      model:      MODELS.voiceWorkout,
+    const result = await callJsonStrictWithFallback(textModels([MODELS.voiceWorkout]), {
       messages:   [{ role: "user", content: buildParsePrompt(transcript) }],
       maxTokens:  MAX_TOKENS.voiceWorkout,
       temperature: 0,
       schema:     VoiceWorkoutLooseSchema,
       schemaName: "voice-workout",
       feature:    "voiceWorkout",
+      budgetMs:   Math.max(6_000, 27_000 - (Date.now() - startedAt)), // what transcribing left
     });
 
     // ── 3. Clean up: unusable entries are dropped and reported, never guessed ──

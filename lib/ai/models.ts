@@ -1,7 +1,8 @@
 /**
  * lib/ai/models.ts
  *
- * Single source of truth for every Groq model ID used in this app.
+ * Single source of truth for the text and voice model IDs used in this app.
+ * Text features try DeepSeek first and use Groq as the backup (textModels).
  * Each feature maps to a default and an env-var override so individual
  * models can be swapped without a code deploy.
  *
@@ -75,6 +76,21 @@ export const TEXT_FALLBACK: string[] = [
 /** Models to try after the primary hit a token or rate limit. */
 export const TEXT_RECOVERY_FALLBACK: string[] =
   TEXT_FALLBACK.length > 1 ? TEXT_FALLBACK.slice(1) : TEXT_FALLBACK;
+
+/** DeepSeek model for chat, summaries, voice parsing and typed dish estimates. */
+export const DEEPSEEK_TEXT_MODEL: string = resolve("DEEPSEEK_TEXT_MODEL", "deepseek-flash");
+
+export function isDeepSeek(modelId: string): boolean {
+  return modelId === DEEPSEEK_TEXT_MODEL || modelId.startsWith("deepseek-");
+}
+
+/**
+ * Models to try for a text feature: DeepSeek first, then the given Groq models
+ * (D-013). Without DEEPSEEK_API_KEY only Groq is used.
+ */
+export function textModels(groqModels: string[]): string[] {
+  return process.env.DEEPSEEK_API_KEY?.trim() ? [DEEPSEEK_TEXT_MODEL, ...groqModels] : groqModels;
+}
 
 /** Whisper transcription model. */
 export const TRANSCRIPTION_MODEL: string = resolve(
