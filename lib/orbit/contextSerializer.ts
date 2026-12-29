@@ -74,7 +74,7 @@ function sanitizeWorkout(w: any) {
     ...(w.cardioLogs?.length
       ? {
           cardio: w.cardioLogs.map(
-            (c: any) => `${c.activity} ${c.durationMinutes}m${c.distanceKm ? ` ${c.distanceKm}km` : ''}`
+            (c: any) => `${c.activity}${c.durationMinutes ? ` ${c.durationMinutes}m` : ''}${c.distanceKm ? ` ${c.distanceKm}km` : ''}`
           ),
         }
       : {}),

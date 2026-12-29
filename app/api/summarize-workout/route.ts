@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
 
   const cardioText = cardioWithCalories.length > 0
     ? cardioWithCalories
-        .map((c: any) => `  • ${c.activity.replace(/_/g, " ")} — ${c.durationMinutes} min${c.distanceKm ? `, ${c.distanceKm} km` : ""} (~${c.caloriesBurned} kcal)`)
+        .map((c: any) => `  • ${c.activity.replace(/_/g, " ")} — ${c.durationMinutes > 0 ? `${c.durationMinutes} min` : "time not given"}${c.distanceKm ? `, ${c.distanceKm} km` : ""}${c.caloriesBurned > 0 ? ` (~${c.caloriesBurned} kcal)` : ""}`)
         .join("\n")
     : "None";
 

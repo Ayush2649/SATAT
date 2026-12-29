@@ -860,7 +860,8 @@ Whenever the user's message contains an intent to log, record, add, modify, edit
         "routineTitle": "Workout",
         "movements": [
           { "name": "Bench Press", "sets": 4, "reps": 10, "weight": 60 },
-          { "name": "Squats", "sets": 4, "reps": 10, "weight": 80 }
+          { "name": "Squats", "sets": 4, "reps": 10, "weight": 80 },
+          { "name": "Running", "movementType": "cardio", "durationMinutes": 30, "distanceKm": 5 }
         ]
       }
     },
@@ -887,6 +888,7 @@ Whenever the user's message contains an intent to log, record, add, modify, edit
 STRICT ENTITY EXTRACTION & DATE RULES:
 - Extract only the core food items, exercise names, or actionable task titles.
 - When the user refers to past dates ("yesterday", "last night", "2 days ago") or future dates ("tomorrow"), resolve and populate "targetDate" or "dueDate" accordingly relative to today (${effectiveDate || dateStr}).
+- Cardio (run, walk, cycle, swim, row, hike) uses "movementType": "cardio" with "durationMinutes" and/or "distanceKm", never sets, reps or weight. Include only the numbers the user said and never guess the other one. If they gave neither, ask how long or how far and leave it out of "actions". To correct logged cardio, use "edit_workout" with "exerciseName" and the corrected number.
 - Support editing existing records ("edit_meal", "edit_workout", "edit_task").
 - Never include conversational prefixes ('I had', 'today', 'I need to', 'earlier in the gym I did'), pronouns ('this', 'that'), or follow-up questions ('tell me macros', 'rate my volume', 'and prioritize') in entity names!
 - If the user is only asking a question or not requesting to log an item, return:
@@ -989,7 +991,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
         ? structuredMutations
         : (parsedMutations as ParsedMutation[]);
 
-    const mutationResults: Array<{ actionExecuted?: any; executedNote?: string }> = [];
+    const mutationResults: Array<{ actionExecuted?: any; executedNote?: string; question?: string }> = [];
     if (mutationsToExecute.length > 0 && userId) {
       for (const mutation of mutationsToExecute) {
         if (mutation.type === "CLARIFICATION_NEEDED") continue;
@@ -1075,6 +1077,10 @@ STRICT ENTITY EXTRACTION & DATE RULES:
     // Steps that were not added (the day is watch-synced) must not be reported as logged.
     const forced = forcedReply(mutationResults);
     if (forced) responseMessage = forced;
+
+    // Cardio with no time or distance was not saved, so ask instead of saying it was.
+    const questions = mutationResults.flatMap((r) => r.question ?? []);
+    if (questions.length > 0) responseMessage = [...executedNotes, ...questions].join(" ");
 
     // Contextual suggestion generation
     if (!responseSuggestedActions || responseSuggestedActions.length === 0) {
