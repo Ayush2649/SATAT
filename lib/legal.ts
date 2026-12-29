@@ -24,7 +24,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     heading: "The short version",
     body: [
       "SATAT helps you plan your day, train and eat well. To do that it stores what you log, and sends some of it to AI services to read photos, voice and messages.",
-      "We don't sell your data. Free accounts see a few ads from Google that are not personalised to you; Pro accounts see none. We don't use analytics trackers.",
+      "We don't sell your data. SATAT has no ads today, and we don't use analytics trackers.",
       "You can download everything we hold about you, or delete your account, at any time from Settings → Data & privacy. After deletion we may keep one small record, described below, to stop repeat free trials.",
     ],
   },
@@ -52,12 +52,12 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     ],
   },
   {
-    heading: "Ads on the Free plan",
+    heading: "Ads",
     body: [
-      "Free accounts see a few ads, shown by Google (AdSense). We ask Google for non-personalised ads only: they are chosen from the screen you are on, not from your profile, history or interests.",
-      "Google may still use cookies or a device identifier to limit how often an ad repeats, count views and prevent fraud, under its own privacy policy.",
-      "We never share what you log (meals, workouts, weight, health answers or messages to Orbit) with advertisers or Google's ad services.",
-      "Pro accounts see no ads.",
+      "SATAT has no ads today, on Free or Pro.",
+      "We may add a few ads to the Free plan later. If we do, we will update this policy before the first one appears, and say which company shows them and what it collects.",
+      "Those ads will not be personalised to you, and Pro won't have them.",
+      "We never share what you log (meals, workouts, weight, health answers or messages to Orbit) with advertisers.",
     ],
   },
   {
