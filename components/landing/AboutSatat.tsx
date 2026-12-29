@@ -41,7 +41,7 @@ export default function AboutSatat() {
             <p className={`pb-5 text-[15px] leading-relaxed ${MUTED}`}>
               {x.a}
               {x.pro && (
-                <span className="web-only"> Pro raises that to {MONTHLY_LIMITS.pro.scan} scans and {MONTHLY_LIMITS.pro.orbit} messages for ₹{PRO_MONTHLY_INR} a month or ₹{PRO_YEARLY_INR} a year, and removes the ads.</span>
+                <span className="web-only"> Pro raises that to {MONTHLY_LIMITS.pro.scan} scans and {MONTHLY_LIMITS.pro.orbit} messages for ₹{PRO_MONTHLY_INR} a month or ₹{PRO_YEARLY_INR} a year.</span>
               )}
             </p>
           </details>

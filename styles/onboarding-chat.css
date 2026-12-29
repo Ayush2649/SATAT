@@ -163,7 +163,8 @@
   width: 100%; min-width: 0; border: 0; outline: none; background: transparent; color: var(--text-1);
   font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums;
 }
-.obc-input:focus, .obc-input:focus-visible { outline: none; box-shadow: none; }
+/* !important: the app-wide field glow in globals.css is more specific, and drew a second box in here. */
+.obc-input:focus, .obc-input:focus-visible { outline: none; box-shadow: none !important; }
 .obc-suffix { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
 .obc-error-text { margin: -4px 0 0; font-size: 12.5px; font-weight: 500; color: var(--error, #B42318); }
 .obc-note { margin: 0; font-size: 13px; color: var(--text-2); }

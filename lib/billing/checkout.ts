@@ -3,6 +3,7 @@ import type { PassId, ProStatus } from "@/lib/billing/passes";
 import { PASSES } from "@/lib/billing/passes";
 import { inPlayApp } from "@/lib/playApp";
 import { PLAY_PRO_NOTE } from "@/lib/pricing";
+import { absoluteUrl } from "@/lib/site";
 
 const CHECKOUT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
 
@@ -66,6 +67,8 @@ export async function buyPass(passId: PassId): Promise<BuyResult> {
       currency: order.currency,
       name: "SATAT",
       description: PASSES[passId].label,
+      // Without this Razorpay shows a plain "S".
+      image: absoluteUrl("/satat-icon-light-512.png"),
       theme: { color: "#2D6A4F" },
       modal: { ondismiss: () => finish({ outcome: "closed" }) },
       handler: async (r: RazorpayResponse) => {

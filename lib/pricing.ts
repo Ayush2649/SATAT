@@ -25,7 +25,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     tagline: "For trying SATAT and logging by hand",
     price: inr(0),
     period: "forever",
-    note: `${MONTHLY_LIMITS.free.scan} meal scans and ${MONTHLY_LIMITS.free.orbit} Orbit messages a month. A few ads`,
+    note: `${MONTHLY_LIMITS.free.scan} meal scans and ${MONTHLY_LIMITS.free.orbit} Orbit messages a month`,
   },
   {
     id: "pro-yearly",
@@ -121,7 +121,7 @@ export const COMPARISON: ComparisonGroup[] = [
     rows: [
       { label: "Download all your data", values: all("yes") },
       { label: "Delete your account any time", values: all("yes") },
-      { label: "Ads", values: ["A few, not personalised", "None", "None"] },
+      { label: "Ads", values: ["None", "None", "None"] },
       { label: "Your data is never sold", values: all("yes") },
     ],
   },
@@ -129,8 +129,8 @@ export const COMPARISON: ComparisonGroup[] = [
 
 export const PRICING_FAQ: { q: string; a: string }[] = [
   {
-    q: "Why does Free have ads?",
-    a: "Running SATAT costs money, mostly for the AI. A few ads keep Free free. They show at natural breaks, like after you finish a workout, never while you're logging. They're not personalised to you, and we never sell your data. Pro has no ads.",
+    q: "Does SATAT have ads?",
+    a: "No, not on any plan. We may add a few to Free later, because the AI costs money to run. If we do, they will not be personalised to you, they won't appear while you're logging, and Pro won't have them. We never sell your data.",
   },
   {
     q: "When does my AI allowance reset?",

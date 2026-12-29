@@ -8,7 +8,7 @@ export default function PlayPlans() {
     <section aria-labelledby="play-plans" className="play-only mt-8">
       <h2 id="play-plans" className="font-serif text-3xl tracking-tight">Free and Pro</h2>
       <p className="mt-3 text-[15px] leading-relaxed text-[#44403C] dark:text-[#D6D3CC]">
-        Logging meals, workouts and bodyweight by hand is free. Pro has bigger monthly AI allowances and no ads.
+        Logging meals, workouts and bodyweight by hand is free. Pro has bigger monthly AI allowances.
       </p>
       <p className="mt-3 text-[15px] leading-relaxed text-[#44403C] dark:text-[#D6D3CC]">{PLAY_PRO_NOTE}</p>
       <ul className="mt-6 divide-y divide-[#1C1917]/10 dark:divide-white/10 rounded-3xl border border-[#1C1917]/10 dark:border-white/10 bg-[#FCFBF9] dark:bg-[#141916] px-5">
