@@ -6,17 +6,27 @@
  * Categorizes foods into:
  * 1. canonical: Items resolved in the deterministic Indian food database (resolveFoodItem) -> VERIFIED
  * 2. components: Items with `isComponentOf` referencing another identified dish -> Prevents double-counting
- * 3. aiEligible: Non-canonical items with vision confidence >= 0.60 -> AI nutrition estimation candidates
- * 4. unresolved: Non-canonical items with vision confidence < 0.60 or invalid names -> UNRESOLVED
+ * 3. aiEligible: Non-canonical items with vision confidence >= 0.60, or naming a dish in our vocabulary -> AI nutrition estimation candidates
+ * 4. unresolved: Other non-canonical items with vision confidence < 0.60 or invalid names -> UNRESOLVED
  *
  * Guarantees:
  * - Pure, synchronous, deterministic (zero async, zero I/O, zero network calls)
  * - Safe portion/quantity preservation
  */
 
+import dishVocab from "../data/dish-vocab.json";
 import { InputFoodItem, resolveFoodItem, supportsFoodUnit } from "./calculator";
 
 export const MIN_ESTIMATION_CONFIDENCE = 0.60;
+
+const nameKey = (name: string) => name.toLowerCase().replace(/^other:\s*/, "").replace(/\(.*?\)/g, " ").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+const KNOWN_DISHES = new Set(
+  (dishVocab as { name: string; aliases?: string[] }[])
+    .filter((dish) => !/no food|thali/i.test(dish.name))
+    .flatMap((dish) => [dish.name, ...(dish.aliases ?? [])].map(nameKey)),
+);
+/** A real dish the photo was unsure of still has usual nutrition; the review step asks the user to check it. */
+const isKnownDish = (name: string) => KNOWN_DISHES.has(nameKey(name));
 
 /** Small amounts that really are weighed in grams (sauces, spices, garnishes, spreads). */
 const GRAM_SIZED = /\b(chutney|sauce|dip|salsa|ketchup|mayo|mayonnaise|dressing|oil|ghee|butter|sugar|salt|pepper|spice|masala powder|seeds?|nuts?|garnish|herbs?|coriander|cilantro|mint|chilli|chili|lemon|lime|honey|jam|syrup|pickle|achaar|cheese|cream|ginger|garlic|onion)\b/i;
@@ -70,7 +80,7 @@ export function routeFoodItems(foods: InputFoodItem[]): RoutedFoodItems {
     // 3. Confidence thresholding for non-canonical items
     const priced = !matched && gramsLookLikeCount(food) ? { ...food, unit: "piece" } : food;
     const confidence = typeof food.confidence === "number" ? food.confidence : 0;
-    if (confidence >= MIN_ESTIMATION_CONFIDENCE) {
+    if (confidence >= MIN_ESTIMATION_CONFIDENCE || isKnownDish(rawName)) {
       aiEligible.push(priced);
     } else {
       unresolved.push(priced);

@@ -725,6 +725,35 @@ export interface AnchorLookupResult {
   notes?: string;
 }
 
+/** Words that make a name a cooked recipe rather than a plain ingredient. */
+export const COOKED_DISH_WORDS = /\b(curry|masala|tikka|biryani|pulao|pakoras?|pakodas?|kadai|karahi|matar|mutter|shahi|gravy|korma|kofta|sabzi|chilli|manchurian|65|keema|parathas?|rolls?|wrap|sandwich|burger|pizza|noodles|maggi|momos?|lababdar|handi|do pyaza|pasanda|fried rice)\b/i;
+
+/** Dish names that contain a food above without being a serving of it ("butter chicken" is not butter). */
+const DIFFERENT_DISH: Record<string, RegExp> = {
+  paneer_raw: new RegExp(`${COOKED_DISH_WORDS.source}|\\b(palak|butter|bhurji|dosa|naan|kulcha)\\b`, "i"),
+  paneer_curry: /\b(palak|butter|biryani|pulao|paratha|roll|dosa|pizza|sandwich)\b/i,
+  soya_chunks_dry: COOKED_DISH_WORDS,
+  soya_chunks_boiled: COOKED_DISH_WORDS,
+  whole_egg_boiled: new RegExp(`${COOKED_DISH_WORDS.source}|\\bpaneer\\b`, "i"),
+  egg_white_boiled: COOKED_DISH_WORDS,
+  rice_steamed: /\b(curd|dahi|lemon|sambar|rajma|chole|chana|kadhi|dal|daal|tamarind|coconut|tomato|jeera|fried|flattened|pudding|kheer)\b/i,
+  dal_yellow_tadka: /\b(makhani|khichdi|halwa|chawal|rice|bhat|vada|paratha|pakora|dosa|cheela|chilla)\b/i,
+  rolled_oats_dry: /\b(oatmeal|porridge|bowl|masala|cookies?|idli|dosa|upma|cheela|chilla)\b/i,
+  rajma_curry: /\b(chawal|rice)\b/i,
+  roti_plain: /\b(sabzi|sabji|raita|curry|roll|pizza)\b/i,
+  roti_ghee: /\b(sabzi|sabji|raita|curry|roll|pizza)\b/i,
+  curd_plain: /\b(rice|puris?|vadas?|bhalla|raita|chaat|kadhi|kebab|papdi|boondi|lassi)\b/i,
+  milk_toned: /\b(shake|cake|chocolate|powder|tea|chai|coffee|barfi|peda|kheer|condensed|coconut|almond|soya?|oat)\b/i,
+};
+/** Pure fat is priced only when nothing but fat is named. */
+const ONLY_FAT = /^(?:(?:a|some|little|extra|of|pure|desi|deshi|cow|amul|salted|unsalted|melted|white|cooking|refined|mustard|olive|sunflower|vegetable|groundnut|spoon|teaspoon|tablespoon)\s+)*(?:ghee|butter|oil)$/i;
+
+const isDifferentDish = (anchorId: string, name: string) =>
+  anchorId === "cooking_ghee_oil" ? !ONLY_FAT.test(name) : !!DIFFERENT_DISH[anchorId]?.test(name);
+
+const anchorFor = (id: string, name: string): FoodAnchor | null =>
+  isDifferentDish(id, name) ? null : FOOD_ANCHORS.find((anchor) => anchor.id === id) || null;
+
 export const COMPOUND_SEPARATOR_REGEX = /\s+(?:with|and|plus|along with|&|\+)\s+|\s*,\s*/i;
 
 /**
@@ -889,9 +918,9 @@ export function findFoodAnchor(query: string): AnchorLookupResult | null {
   const isEggWhite = /\bwhites?\b/i.test(normalized);
   if (isEgg || isEggWhite) {
     if (isEggWhite) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "egg_white_boiled") || null;
+      matchedAnchor = anchorFor("egg_white_boiled", normalized);
     } else {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "whole_egg_boiled") || null;
+      matchedAnchor = anchorFor("whole_egg_boiled", normalized);
     }
   }
 
@@ -899,21 +928,21 @@ export function findFoodAnchor(query: string): AnchorLookupResult | null {
     const isRoti = /\b(rotis?|chapatis?|chapattis?|phulkas?|fulkas?)\b/i.test(normalized);
     if (isRoti) {
       const isGhee = /\b(ghee|butter|oil)\b/i.test(normalized);
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === (isGhee ? "roti_ghee" : "roti_plain")) || null;
+      matchedAnchor = anchorFor(isGhee ? "roti_ghee" : "roti_plain", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isBread = /\b(brown bread|bread slices?|slices? brown bread)\b/i.test(normalized);
     if (isBread) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "brown_bread") || null;
+      matchedAnchor = anchorFor("brown_bread", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isParatha = /\b(aloo paratha|aloo parathas|alu paratha)\b/i.test(normalized);
     if (isParatha) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "aloo_paratha") || null;
+      matchedAnchor = anchorFor("aloo_paratha", normalized);
     }
   }
 
@@ -921,7 +950,7 @@ export function findFoodAnchor(query: string): AnchorLookupResult | null {
     const isPaneer = /\b(paneer|cottage cheese)\b/i.test(normalized);
     if (isPaneer) {
       const isCurry = /\b(curry|sabzi|gravy|masala|matar|palak|shahi|kadai)\b/i.test(normalized);
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === (isCurry ? "paneer_curry" : "paneer_raw")) || null;
+      matchedAnchor = anchorFor(isCurry ? "paneer_curry" : "paneer_raw", normalized);
     }
   }
 
@@ -929,14 +958,14 @@ export function findFoodAnchor(query: string): AnchorLookupResult | null {
     const isSoya = /\b(soya chunks?|soy chunks?|nutrela)\b/i.test(normalized);
     if (isSoya) {
       const isBoiled = /\b(boiled|cooked|soaked)\b/i.test(normalized);
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === (isBoiled ? "soya_chunks_boiled" : "soya_chunks_dry")) || null;
+      matchedAnchor = anchorFor(isBoiled ? "soya_chunks_boiled" : "soya_chunks_dry", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isRice = /\b(rice|chawal|white rice|steamed rice|boiled rice|basmati rice)\b/i.test(normalized);
     if (isRice && !/\b(fried rice|biryani|pulao)\b/i.test(normalized)) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "rice_steamed") || null;
+      matchedAnchor = anchorFor("rice_steamed", normalized);
     }
   }
 
@@ -944,97 +973,98 @@ export function findFoodAnchor(query: string): AnchorLookupResult | null {
     const isChicken = /\b(chicken breast)\b/i.test(normalized);
     if (isChicken) {
       const isRaw = /\b(raw|uncooked)\b/i.test(normalized);
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === (isRaw ? "chicken_breast_raw" : "chicken_breast_cooked")) || null;
+      matchedAnchor = anchorFor(isRaw ? "chicken_breast_raw" : "chicken_breast_cooked", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isRajma = /\b(rajma|kidney beans?)\b/i.test(normalized);
     if (isRajma) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "rajma_curry") || null;
+      matchedAnchor = anchorFor("rajma_curry", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isPoha = /\b(poha|chivda|flattened rice)\b/i.test(normalized);
     if (isPoha) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "poha_cooked") || null;
+      matchedAnchor = anchorFor("poha_cooked", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isBanana = /\b(banana|bananas|kela)\b/i.test(normalized);
     if (isBanana) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "banana_fresh") || null;
+      matchedAnchor = anchorFor("banana_fresh", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isDal = /\b(dal|daal|yellow dal|dal tadka|moong dal|toor dal)\b/i.test(normalized);
     if (isDal && !/\b(makhani|dal makhani|rajma)\b/i.test(normalized)) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "dal_yellow_tadka") || null;
+      matchedAnchor = anchorFor("dal_yellow_tadka", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isButtermilk = /\b(buttermilk|chaas|protein buttermilk|protein chaas)\b/i.test(normalized);
     if (isButtermilk) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "amul_protein_buttermilk") || null;
+      matchedAnchor = anchorFor("amul_protein_buttermilk", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isWhey = /\b(whey|whey isolate|whey protein|protein scoop|protein powder)\b/i.test(normalized);
     if (isWhey) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "whey_isolate") || null;
+      matchedAnchor = anchorFor("whey_isolate", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isCheela = /\b(besan cheela|besan chilla|chilla|cheela)\b/i.test(normalized);
     if (isCheela) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "besan_cheela") || null;
+      matchedAnchor = anchorFor("besan_cheela", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isGhee = /\b(ghee|deshi ghee|cooking oil|mustard oil|butter)\b/i.test(normalized);
     if (isGhee) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "cooking_ghee_oil") || null;
+      matchedAnchor = anchorFor("cooking_ghee_oil", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isCurd = /\b(curd|dahi|yogurt|plain curd|plain dahi)\b/i.test(normalized);
     if (isCurd) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "curd_plain") || null;
+      matchedAnchor = anchorFor("curd_plain", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isMilk = /\b(milk|toned milk|cow milk|doodh)\b/i.test(normalized);
     if (isMilk) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "milk_toned") || null;
+      matchedAnchor = anchorFor("milk_toned", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isOats = /\b(oats|rolled oats|quaker oats|oatmeal)\b/i.test(normalized);
     if (isOats) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "rolled_oats_dry") || null;
+      matchedAnchor = anchorFor("rolled_oats_dry", normalized);
     }
   }
 
   if (!matchedAnchor) {
     const isDosa = /\b(masala dosa|dosa)\b/i.test(normalized);
     if (isDosa) {
-      matchedAnchor = FOOD_ANCHORS.find((a) => a.id === "masala_dosa") || null;
+      matchedAnchor = anchorFor("masala_dosa", normalized);
     }
   }
 
   // 2. Exact match on name or aliases
   if (!matchedAnchor) {
     for (const anchor of FOOD_ANCHORS) {
+      if (isDifferentDish(anchor.id, normalized)) continue;
       if (anchor.name.toLowerCase() === normalized) {
         matchedAnchor = anchor;
         break;
@@ -1049,6 +1079,7 @@ export function findFoodAnchor(query: string): AnchorLookupResult | null {
   // 3. Whole-phrase / keyword match
   if (!matchedAnchor) {
     for (const anchor of FOOD_ANCHORS) {
+      if (isDifferentDish(anchor.id, normalized)) continue;
       for (const a of anchor.aliases) {
         const aliasLower = a.toLowerCase();
         const wordRegex = new RegExp(`(^|\\s)${aliasLower.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}(\\s|$)`, "i");

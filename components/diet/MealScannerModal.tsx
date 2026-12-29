@@ -206,7 +206,7 @@ export function calculateLiveScanMacros({
 async function resizeImageClient(
   file: File,
   maxDim = 1536,
-  quality = 0.92
+  quality = 0.85 // about a third smaller to upload than 0.92, which matters on weak mobile data
 ): Promise<{ base64: string; mimeType: string }> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -576,9 +576,18 @@ export default function MealScannerModal({
               {isPhotoUnavailable ? (
                 <div className="rounded-2xl p-3.5 text-center space-y-2 bg-[#FAF5E6] border border-[#E0AB57]/30 text-xs">
                   <p className="font-semibold text-[#8C6D2B]">
-                    Photo scan is busy. Type or speak your meal instead.
+                    Photo scan is busy. Try again, or type or speak your meal.
                   </p>
-                  <div className="flex gap-2 justify-center pt-1">
+                  <div className="flex flex-wrap gap-2 justify-center pt-1">
+                    {canRetryScan && (
+                      <button
+                        type="button"
+                        onClick={handleReanalyzeWithHint}
+                        className={cn(buttonClass({ variant: "accent" }), "px-4 whitespace-nowrap")}
+                      >
+                        Try again
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {

@@ -21,7 +21,7 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { MealVisionProvider } from "./types";
-import { VISION_SYSTEM_PROMPT as SHARED_VISION_SYSTEM_PROMPT, buildVisionUserPrompt, parsePortionFromText, reconcileFoodPortions } from "./common";
+import { couldBeSchema, VISION_SYSTEM_PROMPT as SHARED_VISION_SYSTEM_PROMPT, buildVisionUserPrompt, parsePortionFromText, reconcileFoodPortions } from "./common";
 
 // ── Circuit Breaker State (Per-User Scoped) ──────────────────────────────────
 
@@ -166,6 +166,7 @@ export const VisionFoodItemSchema = z.object({
   quantity: z.coerce.number().min(0.1).default(1),
   unit: z.string().default("serving"),
   confidence: z.coerce.number().min(0).max(1).default(0.7),
+  couldBe: couldBeSchema.optional(),
 });
 
 export type VisionFoodItem = z.infer<typeof VisionFoodItemSchema>;
@@ -621,6 +622,7 @@ function handleSuccess(
     quantity: f.quantity,
     unit: f.unit,
     confidence: f.confidence,
+    ...(f.couldBe?.length ? { couldBe: f.couldBe } : {}),
   }));
 
   const effectiveAmbiguity = computeEffectiveAmbiguity(

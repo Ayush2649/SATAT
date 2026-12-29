@@ -14,7 +14,7 @@
  */
 
 import { INDIAN_FOOD_DATABASE, FoodCompositionItem } from "./database";
-import { enforceAtwaterMath } from "@/lib/nutrition/foodAnchors";
+import { COOKED_DISH_WORDS, enforceAtwaterMath } from "@/lib/nutrition/foodAnchors";
 
 export type NutritionStatus = "verified" | "estimated" | "unresolved";
 
@@ -92,6 +92,7 @@ export interface MealNutritionResult {
 }
 
 // ── Alias and Food Matching ───────────────────────────────────────────────────
+
 
 function cleanName(raw: string): string {
   return raw
@@ -181,6 +182,24 @@ export function normalizeDescriptiveFoodName(raw: string): string {
   return cleaned;
 }
 
+/** Dishes whose name contains a table food that they are not a serving of. */
+const NOT_THAT_FOOD: Record<string, RegExp> = {
+  paneer_fresh: COOKED_DISH_WORDS,
+  soya_chunks_dry: COOKED_DISH_WORDS,
+  soya_chunks_boiled: COOKED_DISH_WORDS,
+  egg_whole: COOKED_DISH_WORDS,
+  egg_white: COOKED_DISH_WORDS,
+  puri: /\b(bhel|pani|sev|dahi|batata)\s+puris?\b|\bpuri\s+bhaji\b/i,
+  bhatura: /\b(chole|chhole|chana)\b/i,
+  chole: /\b(bhature?|bhatura|chawal|rice|kulche?|kulcha)\b/i,
+  rice_steamed: /\b(sambar|chole|chhole|chana|kadhi|rajma)\b/i,
+  sev: /\b(puris?|tamatar|tameta)\b/i,
+  curd_plain: /\b(puris?|vadas?|bhalla|chaat|papdi)\b/i,
+  medu_vada: /\b(pav|masala)\b/i,
+  sambar: /\brice\b/i,
+  khichdi_dal: /\bsabudana\b/i,
+};
+
 export function resolveFoodItem(rawName: string): FoodCompositionItem | null {
   if (!rawName || typeof rawName !== "string") return null;
   const rawClean = cleanName(rawName);
@@ -245,6 +264,7 @@ export function resolveFoodItem(rawName: string): FoodCompositionItem | null {
     // A recipe containing butter/ghee is not a serving of the pure fat.
     // Exact names and normalized ingredient descriptions already matched above.
     if (["butter", "ghee"].includes(item.id)) continue;
+    if (NOT_THAT_FOOD[item.id]?.test(rawClean)) continue;
     for (const alias of item.aliases) {
       const aliasLower = alias.toLowerCase();
       // Skip very short aliases (< 3 chars) to avoid false positives

@@ -1,5 +1,5 @@
 import { includesIngredient } from "@/lib/nutrition/hints";
-import { aiLimitGuard } from "@/lib/ai/usageLimit";
+import { aiLimitGuard, giveBackAiUse } from "@/lib/ai/usageLimit";
 import { checkMealImage } from "@/lib/ai/uploadLimits";
 import { AI_FAILED } from "@/lib/ai/safeRequest";
 import { buildScanInventory } from "@/lib/nutrition/scan-review";
@@ -18,7 +18,7 @@ import {
   PhotoUnavailableError,
 } from "@/lib/ai/providers";
 import { parsePortionFromText, cleanDishName } from "@/lib/ai/providers/common";
-import { isSameDish, lookalikeAlternatives, lookalikeNote } from "@/lib/nutrition/lookalikes";
+import { foodAlternatives, isSameDish, lookalikeAlternatives, lookalikeNote } from "@/lib/nutrition/lookalikes";
 import { applyScanMemory, loadScanMemory, renameInLabels, type MemoryApplication } from "@/lib/nutrition/scanMemory";
 
 export const maxDuration = 30;
@@ -155,7 +155,7 @@ export async function POST(req: NextRequest) {
 
   try {
     let visionData: {
-      foods: { name: string; quantity: number; unit: string; confidence: number }[];
+      foods: { name: string; quantity: number; unit: string; confidence: number; couldBe?: string[] }[];
       candidates: { name: string; confidence: "high" | "medium" | "low" }[];
       visibleItems: string[];
       ambiguity: "low" | "medium" | "high";
@@ -440,6 +440,16 @@ export async function POST(req: NextRequest) {
     const mainItems = nutritionResult.items.filter(food => isSameDish(food.name, primaryCandidate.name));
     const mainDish = alternatives.length ? (mainItems.length === 1 ? mainItems[0] : nutritionResult.items.length === 1 ? nutritionResult.items[0] : undefined) : undefined;
 
+    // Every other unsure dish offers the photo model's own second guesses, unless the user's past correction named it.
+    const plateNames = nutritionResult.items.map(food => food.name);
+    const choicesByComponent: Record<string, string[]> = {};
+    for (const food of inventory.foods as (InputFoodItem & { componentId: string; couldBe?: string[] })[]) {
+      const choices = memoryByComponent[food.componentId] ? [] : foodAlternatives(food, plateNames);
+      if (choices.length) choicesByComponent[food.componentId] = choices;
+    }
+    const choicesFor = (food: (typeof nutritionResult.items)[number]) =>
+      food === mainDish ? alternatives : (food.componentId && choicesByComponent[food.componentId]) || [];
+
     // Response preserves all fields required by DietPage.tsx frontend, enriched with candidate & range details
     return NextResponse.json({
       name: primaryCandidate.name,
@@ -457,7 +467,7 @@ export async function POST(req: NextRequest) {
       foods: nutritionResult.items.map(food => ({
         ...food,
         ...(food.componentId && inventory.reviewNotes[food.componentId] ? { reviewNote: inventory.reviewNotes[food.componentId] } : {}),
-        ...(food === mainDish ? { alternatives, reviewNote: [lookalikeNote(food.name, alternatives), food.componentId ? inventory.reviewNotes[food.componentId] : ""].filter(Boolean).join(" ") } : {}),
+        ...(choicesFor(food).length ? { alternatives: choicesFor(food), reviewNote: [lookalikeNote(food.name, choicesFor(food)), food.componentId ? inventory.reviewNotes[food.componentId] : ""].filter(Boolean).join(" ") } : {}),
         ...(food.componentId && memoryByComponent[food.componentId] ? memoryByComponent[food.componentId] : {}),
       })),
       reviewSuggestions: inventory.suggestions,
@@ -481,6 +491,8 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     console.error("[analyze-meal] AI error:", err?.code, err?.message);
+    // The user got no result, so this scan does not use up their month.
+    try { await giveBackAiUse(session, "scan"); } catch { /* The error below still has to reach the user. */ }
 
     // Typed error PHOTO_UNAVAILABLE: UI prompts user to type or speak meal instead
     if (err instanceof PhotoUnavailableError || err?.code === "PHOTO_UNAVAILABLE" || err?.message?.includes("PHOTO_UNAVAILABLE")) {

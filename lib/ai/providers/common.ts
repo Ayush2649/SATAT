@@ -30,6 +30,9 @@ CRITICAL RULES:
   - Sambar: thin reddish-orange lentil stew with visible vegetable pieces (drumstick, pumpkin, okra, onion, brinjal), usually with idli, dosa or rice. Dal Tadka: smooth yellow dal with a cumin, garlic or chilli tempering on top and no vegetable chunks.
   - Paneer dishes: Palak Paneer = paneer in smooth green spinach gravy. Shahi Paneer = paneer in pale cream to light orange, rich cashew gravy, no capsicum. Kadai Paneer = paneer with chunky capsicum, onion and tomato pieces in a thick, dry-ish masala. Paneer Butter Masala = smooth bright orange-red buttery tomato gravy. Paneer Tikka = dry charred paneer cubes, often skewered with capsicum and onion, no gravy. Paneer Tikka Masala = charred cubes in gravy. Aloo Tikki = flat round fried potato patties, not cubes.
   - Chicken: Tandoori Chicken = bone-in leg or thigh pieces, red, charred. Chicken Tikka = boneless charred cubes. Butter Chicken = boneless pieces in smooth orange creamy gravy.
+  - Chicken Curry = pieces of meat, often with bone, in a brown or orange gravy with oil at the edges. Mixed Vegetable Curry = clearly visible cut vegetables (carrot, peas, beans, cauliflower, potato). Soya Chunks Curry = spongy, uniform brown chunks with no bone. Look for bone, meat fibres or skin before calling a chunky brown gravy a vegetable dish.
+  - Sevaiyan Kheer = thin vermicelli strands in sweet milk, often with raisins or nuts. Boondi Raita = small round boondi balls in thin curd, usually with roasted cumin or chilli powder. Strands mean Sevaiyan Kheer; balls mean Boondi Raita.
+  - Roasted Papad = plain thin disc with bubbles or dark spots and nothing on top. Masala Papad = the same disc covered with chopped onion, tomato and chilli.
   - Rogan Josh = mutton in a deep red, oily Kashmiri gravy; use Mutton Curry only for a brown everyday gravy. Malai Kofta = fried balls in a creamy gravy.
   - Misal Pav = reddish oily curry of sprouted beans topped with farsan or sev and onion, served with pav. Pav Bhaji = smooth mashed vegetable bhaji with butter, no sev topping.
   - Litti Chokha = round baked wheat balls (litti), often cracked or dipped in ghee, served with mashed brinjal, tomato or potato chokha. Do not call litti a puri.
@@ -42,7 +45,7 @@ CRITICAL RULES:
   1. Find a scale reference before judging any portion: steel thali ~28-30 cm across, dinner plate ~25-27 cm, quarter plate ~18 cm, katori ~8-9 cm wide and ~150 ml when full, roti/chapati ~15-18 cm, dosa on a plate often wider than 25 cm, tablespoon ~15 ml, teaspoon ~5 ml, standard glass ~250 ml, coffee mug ~300 ml, fork ~19 cm, an adult hand or fingers. Name the reference you used in notes.
   2. For containers, judge how full they are: a katori filled to the brim is ~150 g of dal/sabzi/curd, two-thirds full ~100 g, half full ~75 g. A glass two-thirds full is ~170 ml.
   3. For loose mounds (rice, poha, upma, biryani, pasta), compare the footprint and height with the plate: a mound covering a quarter of a dinner plate and ~3 cm high is ~150 g cooked rice; a heaped mound filling half the plate is ~300 g or more.
-  4. Count countable items exactly (rotis, idlis, puris, eggs, samosas, slices, pieces of chicken) and use unit "piece"; a stack of flatbreads can hide pieces, so state "at least N" in notes when the stack is partly hidden.
+  4. Count countable items exactly (rotis, idlis, puris, eggs, samosas, slices, pieces of chicken) and use unit "piece"; a stack of flatbreads can hide pieces, so state "at least N" in notes when the stack is partly hidden or cut off by the edge of the photo, and lower that food's confidence.
   5. Use grams ("g") or "ml" for everything that is not countable. Prefer realistic numbers such as 85 g or 140 g over round guesses.
   6. Visible richness changes calories: when you see an oil or ghee layer on dal or curry, a glossy or creamy gravy, butter on top, or deep-fried items, say so in the food name (for example "Dal tadka with ghee layer", "Paneer butter masala, creamy gravy", "Fried egg"). Do not add a separate oil item.
 - Portion accounting: Describe ALL edible food visible in the photo. Count every piece, bowl and glass; never silently replace a sharing platter with one standard serving. State when the photo may show multiple servings, so the user can adjust their share.
@@ -52,6 +55,7 @@ CRITICAL RULES:
 - Notes must be concise (1-2 sentences maximum, under 40 words). Do not include conversational filler or lengthy essays.
 - For each visible food item, specify the name, approximate numeric quantity, and unit (prefer grams 'g' or 'ml' if known/estimated, e.g. 120 g, 160 g, 190 ml, or piece, katori, bowl, plate, cup, tbsp, serving).
 - In 'foods', use one entry per physical serving or bowl, with its estimated numeric quantity and unit. Never list synonyms or alternative identities as additional foods. Put identity uncertainty in notes.
+- couldBe: when a food's confidence is below 0.75, list 1 or 2 other specific dish names it could be, likeliest first (for example ["Chicken Curry"]). Otherwise use []. These are questions for the user, not extra foods.
 - visibleItems only annotates the same inventory; it must not describe extra servings or alternative portions as additional food.
 - Candidates must be DISTINCT dishes with different calorie impacts. Return a numeric confidence from 0.0 to 1.0 for each candidate.
 - Return up to 3 candidate dishes sorted by confidence descending.
@@ -59,7 +63,7 @@ CRITICAL RULES:
 Return ONLY raw JSON matching this schema:
 {
   "foods": [
-    {"name": "<dish or item name>", "quantity": <number>, "unit": "<g|ml|piece|katori|plate|bowl|cup|serving>", "confidence": <float 0.0-1.0>}
+    {"name": "<dish or item name>", "quantity": <number>, "unit": "<g|ml|piece|katori|plate|bowl|cup|serving>", "confidence": <float 0.0-1.0>, "couldBe": ["<other dish name>"]}
   ],
   "candidates": [{"name": "<dish name>", "confidence": <float 0.0-1.0>}],
   "visibleItems": ["<item with approximate gram weight>"],
@@ -107,11 +111,20 @@ const confidenceSchema = (fallback: number) => z.preprocess(value => {
   return value;
 }, z.coerce.number().finite().min(0).max(1).default(fallback));
 
+/** The model's other guesses for one food. A malformed value is dropped, never a reason to fail the scan. */
+export const couldBeSchema = z.preprocess(
+  value => (Array.isArray(value) ? value : [value])
+    .filter((name): name is string => typeof name === "string" && !!name.trim() && !/^(none|n\/a|null|unknown)$/i.test(name.trim()))
+    .map(name => name.trim().slice(0, 60)).slice(0, 2),
+  z.array(z.string()),
+);
+
 export const VisionFoodItemSchema = z.object({
   name: z.string().min(1),
   quantity: z.coerce.number().min(0.1).default(1),
   unit: z.string().trim().transform(unit => ({ grams: "g", gram: "g", gm: "g", gms: "g", milliliters: "ml", millilitres: "ml", pcs: "piece", pc: "piece", pieces: "piece" }[unit.toLowerCase()] || unit.toLowerCase())).default("serving"),
   confidence: confidenceSchema(0.7),
+  couldBe: couldBeSchema.optional(),
 });
 
 export type VisionFoodItem = z.infer<typeof VisionFoodItemSchema>;

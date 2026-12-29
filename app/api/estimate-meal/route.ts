@@ -6,7 +6,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { estimateMealMacros } from "@/lib/ai/nutrition-calculator";
 import { calculateMealNutrition, resolveFoodItem } from "@/lib/ai/nutrition/calculator";
-import { resolveMultiItemFoodAnchors, findFoodAnchor, enforceAtwaterMath } from "@/lib/nutrition/foodAnchors";
+import { resolveMultiItemFoodAnchors, findFoodAnchor, enforceAtwaterMath, parseQueryPortion } from "@/lib/nutrition/foodAnchors";
 
 export const maxDuration = 30;
 
@@ -70,10 +70,14 @@ export async function POST(req: NextRequest) {
       }
 
       // 3. Fallback to ICMR/IFCT verified database
-      const resolved = resolveFoodItem(dishName);
+      // The typed amount counts: "400g Sambar" is not one bowl, "3 samosa" is not one piece.
+      const { qty, unit, cleanName } = parseQueryPortion(dishName);
+      const resolved = resolveFoodItem(cleanName);
       if (resolved) {
+        const weighed = unit === "g" || unit === "ml";
+        const spoons = unit === "tsp" ? 5 : unit === "tbsp" ? 15 : 0;
         const calc = calculateMealNutrition(
-          [{ name: dishName, quantity: 1, unit: resolved.defaultUnit }],
+          [{ name: cleanName, quantity: spoons ? qty * spoons : qty, unit: spoons ? "g" : weighed || unit === "bowl" || unit === "cup" ? unit : resolved.defaultUnit }],
           dishName
         );
         return NextResponse.json({

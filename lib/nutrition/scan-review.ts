@@ -217,13 +217,21 @@ type InventoryFood = { name: string; quantity?: number; unit?: string; confidenc
 const stripLabel = (text: string) => clean(text.replace(/(?:~|approx\.?|about)?\s*\d+(?:\.\d+)?\s*(?:-|to)?\s*\d*(?:\.\d+)?\s*(?:grams?|g|ml|pieces?|bowls?|katori|cups?|servings?)\b/gi, ""))
   .replace(/^(?:\d+|one|two|three|four)\s+/, "").replace(/\b(?:with|and|of|in|a|the|approx|each|small|bowl|katori|pieces)\b/g, "")
   .replace(/\b(samosas|rotis|chapatis|dosas|idlis)\b/g, word => word.slice(0, -1)).replace(/\s+/g, " ").trim();
+const SALAD_VEG = /^(kachumber|cucumbers?|kheera|carrots?|onions?|tomato(es)?|radish|mooli|beetroot|lettuce|cabbage|capsicum)$/;
+const SALAD_WORD = /^(salad|sliced|slices|chopped|diced|grated|raw|fresh|green|mixed|plain|side|vegetables?|veg|veggies|lemon|lime|wedges?|coriander)$/;
+/** Raw vegetables named one by one are the same side as a listed salad. A fruit salad or a raita is not. */
+const isRawSalad = (key: string) => {
+  const parts = key.split(" ").filter(Boolean);
+  return parts.some(word => SALAD_VEG.test(word)) && parts.every(word => SALAD_VEG.test(word) || SALAD_WORD.test(word));
+};
 /** Used only to associate annotations, never to merge two physical servings. */
 const annotationFamily = (name: string) => {
   const key = stripLabel(name);
+  if (isRawSalad(key)) return "salad";
   const exact = exactScanFood(key) || resolveFoodItem(key);
   for (const [family, pattern] of [
     ["roti", /\b(roti|chapati|phulka)\b/], ["dal", /\b(dal|dahl|lentils?)\b/],
-    ["okra", /\b(bhindi|okra)\b/], ["rice", /\b(?:steamed|white|cooked|plain) rice\b|^rice$/],
+    ["okra", /\b(bhindi|okra)\b/], ["papad", /\bpapa(?:d|dum)s?\b/], ["rice", /\b(?:steamed|white|cooked|plain) rice\b|^rice$/],
   ] as const) if (pattern.test(key)) return family;
   return exact?.id || key;
 };
@@ -258,13 +266,18 @@ export function buildScanInventory<T extends InventoryFood>(foods: T[], labels: 
     }
     // With multiple bowls the label may describe one bowl or their combined mass.
     // Do not assign that quantity to each bowl, or silently choose a portion.
-    const conflict = matches.length > 1 || (portion && matches.some(food => {
+    // A label that gives exactly one bowl's own amount describes that bowl.
+    const ownAmount = portion ? matches.filter(food => food.unit === portion.unit && Math.abs((food.quantity ?? 1) - portion.quantity) <= .01) : [];
+    const conflict = (matches.length > 1 && ownAmount.length !== 1) || (matches.length === 1 && portion && matches.some(food => {
       if (food.unit === portion.unit) return Math.abs((food.quantity ?? 1) - portion.quantity) > .01;
       const reference = resolveFoodItem(food.name);
       if (!reference) return false;
       const foodGrams = normalizeQuantityToGrams(reference, food.quantity ?? 1, food.unit);
       const labelGrams = normalizeQuantityToGrams(reference, portion.quantity, portion.unit);
-      return foodGrams !== null && labelGrams !== null && Math.abs(foodGrams - labelGrams) > 1;
+      if (foodGrams === null || labelGrams === null) return false;
+      // One roti weighs 35-60 g, so a small gap between a count and a weight is normal, not a question.
+      if (food.unit === "piece" && ["g", "ml"].includes(portion.unit)) return Math.abs(foodGrams - labelGrams) > 25 || labelGrams > foodGrams * 1.75;
+      return Math.abs(foodGrams - labelGrams) > 1;
     }));
     const labelReference = exactScanFood(name);
     const identityConflict = labelReference && matches.some(food => {

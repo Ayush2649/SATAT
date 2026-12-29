@@ -21,6 +21,8 @@ export interface MealVisionFoodItem {
   quantity: number;
   unit: string;
   confidence: number;
+  /** Other dishes this food could be, when the model was unsure. */
+  couldBe?: string[];
 }
 
 export interface MealVisionCandidate {

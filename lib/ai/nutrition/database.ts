@@ -408,6 +408,27 @@ export const INDIAN_FOOD_DATABASE: FoodCompositionItem[] = [
     verified: true,
   },
   {
+    id: "mixed_veg_curry",
+    name: "Mixed Vegetable Curry",
+    aliases: ["mixed vegetable curry", "mix veg curry", "vegetable curry", "veg curry"],
+    category: "curry_sabzi",
+    defaultUnit: "bowl / katori",
+    gramsPerDefaultUnit: 150,
+    per100g: { calories: 95, proteinG: 2.2, carbsG: 10.0, fatG: 5.2, fiberG: 3.0 }, // ~143 kcal per 150g, with gravy oil
+    verified: true,
+  },
+  {
+    // Recipe estimate: 50g dry soya + 150g onion-tomato + 15-20g oil, about 370g cooked.
+    id: "soya_chunks_curry",
+    name: "Soya Chunks Curry",
+    aliases: ["soya chunks curry", "soya chunk curry", "soya curry", "soyabean curry", "soya bean curry", "soybean curry", "nutrela curry", "soya chunks masala", "soya chunks sabzi", "soyabean ki sabzi"],
+    category: "curry_sabzi",
+    defaultUnit: "bowl / katori",
+    gramsPerDefaultUnit: 150,
+    per100g: { calories: 110, proteinG: 8.0, carbsG: 8.0, fatG: 5.0, fiberG: 2.5 }, // ~165 kcal per 150g
+    verified: true,
+  },
+  {
     id: "aloo_gobi",
     name: "Aloo Gobi",
     aliases: ["aloo gobi", "aloo gobhi", "potato cauliflower curry"],
@@ -686,6 +707,17 @@ export const INDIAN_FOOD_DATABASE: FoodCompositionItem[] = [
     verified: true,
   },
   {
+    // USDA papad (dry-roasted, no oil); a thin papad weighs about 12g.
+    id: "papad_roasted",
+    name: "Roasted Papad",
+    aliases: ["roasted papad", "plain papad", "plain roasted papad", "roasted papadum"],
+    category: "snack_street",
+    defaultUnit: "piece",
+    gramsPerDefaultUnit: 12,
+    per100g: { calories: 371, proteinG: 25.6, carbsG: 59.9, fatG: 3.3, fiberG: 18.6 }, // ~45 kcal per papad
+    verified: true,
+  },
+  {
     id: "salad_kachumber",
     name: "Kachumber Salad",
     aliases: [
@@ -725,6 +757,17 @@ export const INDIAN_FOOD_DATABASE: FoodCompositionItem[] = [
     defaultUnit: "bowl / katori",
     gramsPerDefaultUnit: 120,
     per100g: { calories: 280, proteinG: 4.0, carbsG: 42.0, fatG: 10.8, fiberG: 1.0 }, // ~336 kcal per 120g
+    verified: true,
+  },
+  {
+    // Recipe estimate: 500ml milk + 50g vermicelli + 50g sugar + 10g ghee + nuts, about 520g cooked.
+    id: "sevaiyan_kheer",
+    name: "Sevaiyan Kheer",
+    aliases: ["sevaiyan kheer", "seviyan kheer", "sevai kheer", "vermicelli kheer", "semiya payasam", "sheer khurma", "sevaiyan", "sevaiya", "seviyan", "seviya"],
+    category: "sweet_dessert",
+    defaultUnit: "bowl / katori",
+    gramsPerDefaultUnit: 120,
+    per100g: { calories: 160, proteinG: 4.5, carbsG: 21.7, fatG: 6.3, fiberG: 0.5 }, // ~192 kcal per 120g
     verified: true,
   },
   {
