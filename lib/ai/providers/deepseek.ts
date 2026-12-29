@@ -54,13 +54,13 @@ function isRetryableServerError(err: any): boolean {
   if (status === 500 || status === 502 || status === 503 || status === 504) return true;
   if (err.name === "AbortError" || err.name === "TimeoutError") return true;
   if (err.name === "VisionOutputError") return true;
-  if (/timeout|connection reset|econnreset|socket hang up|unexpected end of json|empty response|empty output/i.test(err.message || "")) return true;
+  if (/timeout|timed out|aborted|connection reset|econnreset|socket hang up|unexpected end of json|empty response|empty output/i.test(err.message || "")) return true;
   return false;
 }
 
 function classifyErrorCategory(err: any): ApiCallErrorCategory {
   if (!err) return "network";
-  if (err.name === "AbortError" || err.name === "TimeoutError" || /timeout/i.test(err.message || "")) {
+  if (err.name === "AbortError" || err.name === "TimeoutError" || /timeout|timed out|aborted/i.test(err.message || "")) {
     return "timeout";
   }
   const status = err.status || err.statusCode || err.code;
@@ -182,7 +182,9 @@ export async function analyzeMealWithDeepSeek(
     requestOptions.thinking = { type: isThinkingEnabled ? "enabled" : "disabled" };
 
     const completion = await client.chat.completions.create(requestOptions, {
+      // `timeout` alone stops counting at the first byte; the signal also covers a reply that stalls.
       timeout: timeoutMs,
+      signal: AbortSignal.timeout(timeoutMs),
     });
 
     const choice = completion.choices?.[0];
@@ -335,6 +337,7 @@ export async function analyzeMealWithDeepSeek(
       quantity: f.quantity,
       unit: f.unit,
       confidence: f.confidence,
+      ...(f.couldBe?.length ? { couldBe: f.couldBe } : {}),
     }));
 
     const effectiveAmbiguity = computeEffectiveAmbiguity(
@@ -454,7 +457,7 @@ export async function estimateNutritionWithDeepSeek(
           max_tokens: maxTokens,
           ...({ thinking: { type: "disabled" } } as Record<string, unknown>),
         },
-        { timeout: timeoutInteger }
+        { timeout: timeoutInteger, signal: AbortSignal.timeout(timeoutInteger) }
       );
 
       const attemptDuration = performance.now() - attemptStart;

@@ -48,6 +48,24 @@ export function lookalikeAlternatives(
   return out.slice(0, 2);
 }
 
+const sameName = (a: string, b: string) => words(a).sort().join(" ") === words(b).sort().join(" ");
+
+/**
+ * Other dishes one food on the plate could be, from the photo model's own second guesses.
+ * Asked only when it was unsure of that food, and never for a dish already on the plate.
+ */
+export function foodAlternatives(food: { name: string; confidence?: number; couldBe?: string[] }, plateFoods: string[]): string[] {
+  if ((food.confidence ?? 1) >= 0.75) return [];
+  const out: string[] = [];
+  for (const guess of food.couldBe ?? []) {
+    const name = guess.replace(/^other:\s*/i, "").trim();
+    if (!words(name).length || isDescription(name)) continue;
+    if ([food.name, ...plateFoods, ...out].some(other => sameName(other, name))) continue;
+    out.push(name);
+  }
+  return out.slice(0, 2);
+}
+
 /** The note shown on the main dish while the user has not picked. */
 export function lookalikeNote(primary: string, alternatives: string[]): string {
   return `This could also be ${alternatives.join(" or ")}. Pick the dish that matches.`;

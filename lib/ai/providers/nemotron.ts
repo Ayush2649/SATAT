@@ -134,7 +134,9 @@ export async function analyzeMealWithNemotron(
     };
 
     const completion: any = await client.chat.completions.create(requestOptions, {
+      // `timeout` alone stops counting at the first byte; the signal also covers a reply that stalls.
       timeout: timeoutMs,
+      signal: AbortSignal.timeout(timeoutMs),
     });
 
     // Detect OpenRouter inline error payloads (e.g. 502 Worker limit reached inside 200 OK)
@@ -237,6 +239,7 @@ export async function analyzeMealWithNemotron(
       quantity: f.quantity,
       unit: f.unit,
       confidence: f.confidence,
+      ...(f.couldBe?.length ? { couldBe: f.couldBe } : {}),
     }));
 
     const effectiveAmbiguity = computeEffectiveAmbiguity(

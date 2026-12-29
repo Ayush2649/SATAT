@@ -155,6 +155,28 @@ export async function checkAiUsage(userKey: string, feature: AiFeature, now = Da
   }
 }
 
+/** Pure: one fewer use this month. The day and minute counts stay, so failing calls still cannot be spammed. */
+export function withUseGivenBack(record: UsageRecord, feature: AiFeature, now: number): UsageRecord {
+  const used = record.monthCounts?.[feature] ?? 0;
+  if (record.month !== usageMonth(now) || used <= 0) return record;
+  return { ...record, monthCounts: { ...record.monthCounts, [feature]: used - 1 } };
+}
+
+/** Returns one use of the monthly allowance after a call that gave the user nothing. */
+export async function giveBackAiUse(session: SessionLike, feature: AiFeature, now = Date.now()): Promise<void> {
+  const userKey = getUserKey(session) ?? "anonymous";
+  try {
+    const ref = adminDb.collection("aiUsage").doc(usageDocId(userKey));
+    await adminDb.runTransaction(async tx => {
+      const snap = await tx.get(ref);
+      if (snap.exists) tx.set(ref, withUseGivenBack(snap.data() as UsageRecord, feature, now));
+    });
+  } catch {
+    const record = fallback.get(userKey);
+    if (record) fallback.set(userKey, withUseGivenBack(record, feature, now));
+  }
+}
+
 /** Returns a 429 response when the user is over their limit, otherwise null. */
 export async function aiLimitGuard(session: SessionLike, feature: AiFeature): Promise<NextResponse | null> {
   const now = Date.now();

@@ -149,6 +149,7 @@
   { "name": "Plain Curd", "aliases": ["curd", "dahi", "plain yogurt"] },
   { "name": "Kachumber Salad", "aliases": ["kachumber", "kachumber salad", "onion tomato salad"] },
   { "name": "Masala Papad", "aliases": ["masala papad", "roasted papad with toppings"] },
+  { "name": "Roasted Papad", "aliases": ["roasted papad", "plain papad"] },
 
   { "name": "Dal Bhat Tarkari", "aliases": ["dal bhat tarkari", "dal bhat", "dal chawal with sabzi", "nepali thali"] },
   { "name": "Rajma Chawal", "aliases": ["rajma chawal", "rajma with rice"] },
