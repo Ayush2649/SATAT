@@ -3,7 +3,7 @@
  * A starting draft for the owner to review (ideally with a lawyer) before launch.
  * Keep it in step with lib/account/userData.ts and the AI providers in lib/ai.
  */
-export const LEGAL_UPDATED = "29 December 2026";
+export const LEGAL_UPDATED = "30 December 2026";
 /** The Terms and the refund policy, which changed when the no-refunds rule was set. */
 export const TERMS_UPDATED = "28 December 2026";
 
@@ -38,6 +38,14 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "If you turn on reminders: a notification address for your browser or phone.",
       "How many AI requests you made today and this month, so we can keep fair-use limits.",
       "If you buy Pro on the website: which pass, the amount, and the payment reference. Razorpay takes the payment under its own policy; we never see your card or UPI details.",
+    ],
+  },
+  {
+    heading: "How we see SATAT being used",
+    body: [
+      "To improve SATAT, its owner can see usage numbers for the whole app and for each account, listed by a short ID, not a name.",
+      "They are when the account was made and last opened, whether setup was finished, the plan, how many meals and workouts were logged, how many AI requests were made, and where you heard about SATAT.",
+      "That page doesn't show what you logged, your weight or health answers, or your messages to Orbit. The numbers come from SATAT's own records and aren't sent to an analytics company.",
     ],
   },
   {
