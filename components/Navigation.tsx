@@ -299,11 +299,11 @@ export default function Navigation() {
       isActive: pathname === "/dashboard",
     },
     {
-      href: "/dashboard/tasks",
-      label: "Plan · Execution",
-      shortLabel: "Plan",
-      icon: CheckSquare,
-      isActive: pathname?.startsWith("/dashboard/tasks"),
+      href: "/dashboard/diet",
+      label: "Fuel · Nutrition",
+      shortLabel: "Fuel",
+      icon: Utensils,
+      isActive: pathname?.startsWith("/dashboard/diet"),
     },
     {
       href: "/dashboard/workout",
@@ -313,11 +313,11 @@ export default function Navigation() {
       isActive: pathname?.startsWith("/dashboard/workout"),
     },
     {
-      href: "/dashboard/diet",
-      label: "Fuel · Nutrition",
-      shortLabel: "Fuel",
-      icon: Utensils,
-      isActive: pathname?.startsWith("/dashboard/diet"),
+      href: "/dashboard/tasks",
+      label: "Plan · Execution",
+      shortLabel: "Plan",
+      icon: CheckSquare,
+      isActive: pathname?.startsWith("/dashboard/tasks"),
     },
     {
       href: "/dashboard/orbit",
@@ -811,32 +811,32 @@ export default function Navigation() {
             </span>
           </Link>
 
-          {/* 2. Plan */}
+          {/* 2. Fuel */}
           <Link
-            href="/dashboard/tasks"
-            aria-label="Plan"
-            aria-current={pathname?.startsWith("/dashboard/tasks") ? "page" : undefined}
+            href="/dashboard/diet"
+            aria-label="Fuel"
+            aria-current={pathname?.startsWith("/dashboard/diet") ? "page" : undefined}
             className={cn(
               "w-full max-w-[64px] sm:max-w-[72px] min-w-0 h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
-              pathname?.startsWith("/dashboard/tasks")
+              pathname?.startsWith("/dashboard/diet")
                 ? "bg-[#2D6A4F] text-white shadow-[0_4px_12px_rgba(45,106,79,0.4)]"
                 : "text-stone-400 hover:text-stone-200"
             )}
           >
-            <CheckSquare
+            <Utensils
               className={cn(
                 "w-[18px] h-[18px]",
-                pathname?.startsWith("/dashboard/tasks") ? "stroke-[2.2]" : "stroke-[1.75]"
+                pathname?.startsWith("/dashboard/diet") ? "stroke-[2.2]" : "stroke-[1.75]"
               )}
               aria-hidden="true"
             />
             <span
               className={cn(
                 "text-xs leading-none tracking-tight",
-                pathname?.startsWith("/dashboard/tasks") ? "font-semibold" : "font-medium"
+                pathname?.startsWith("/dashboard/diet") ? "font-semibold" : "font-medium"
               )}
             >
-              Plan
+              Fuel
             </span>
           </Link>
 
@@ -882,32 +882,32 @@ export default function Navigation() {
             </span>
           </Link>
 
-          {/* 5. Fuel */}
+          {/* 5. Plan */}
           <Link
-            href="/dashboard/diet"
-            aria-label="Fuel"
-            aria-current={pathname?.startsWith("/dashboard/diet") ? "page" : undefined}
+            href="/dashboard/tasks"
+            aria-label="Plan"
+            aria-current={pathname?.startsWith("/dashboard/tasks") ? "page" : undefined}
             className={cn(
               "w-full max-w-[64px] sm:max-w-[72px] min-w-0 h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
-              pathname?.startsWith("/dashboard/diet")
+              pathname?.startsWith("/dashboard/tasks")
                 ? "bg-[#2D6A4F] text-white shadow-[0_4px_12px_rgba(45,106,79,0.4)]"
                 : "text-stone-400 hover:text-stone-200"
             )}
           >
-            <Utensils
+            <CheckSquare
               className={cn(
                 "w-[18px] h-[18px]",
-                pathname?.startsWith("/dashboard/diet") ? "stroke-[2.2]" : "stroke-[1.75]"
+                pathname?.startsWith("/dashboard/tasks") ? "stroke-[2.2]" : "stroke-[1.75]"
               )}
               aria-hidden="true"
             />
             <span
               className={cn(
                 "text-xs leading-none tracking-tight",
-                pathname?.startsWith("/dashboard/diet") ? "font-semibold" : "font-medium"
+                pathname?.startsWith("/dashboard/tasks") ? "font-semibold" : "font-medium"
               )}
             >
-              Fuel
+              Plan
             </span>
           </Link>
         </div>
