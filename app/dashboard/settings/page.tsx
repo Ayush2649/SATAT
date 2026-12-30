@@ -1,7 +1,9 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getUserKey } from "@/lib/auth/userKey";
+import { isOwner } from "@/lib/owner/access";
 import { PRELAUNCH_EXEMPT_USER_IDS } from "@/lib/onboarding/constants";
 import NotificationSettings from "@/components/settings/NotificationSettings";
 import HealthSyncSettings from "@/components/settings/HealthSyncSettings";
@@ -12,7 +14,7 @@ import ProfileAvatar from "@/components/settings/ProfileAvatar";
 import PlanSettings from "@/components/settings/PlanSettings";
 import PlanSettingsSkeleton from "@/components/settings/PlanSettingsSkeleton";
 import { getPlanSummary } from "@/lib/ai/planSummaryServer";
-import { Bell, Watch, Sliders, Palette, Shield } from "lucide-react";
+import { Bell, BarChart3, ChevronRight, Watch, Sliders, Palette, Shield } from "lucide-react";
 import { cardClass } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
@@ -80,6 +82,15 @@ export default async function SettingsPage() {
               </div>
             </div>
           </div>
+
+          {/* Shown to the owner only; the page checks again */}
+          {isOwner(session) && (
+            <Link href="/dashboard/owner" prefetch={false} className={cn(cardClass({ size: "md", interactive: true }), "flex min-h-11 items-center gap-3 p-5")}>
+              <BarChart3 className="w-4 h-4 text-[#2D6A4F] dark:text-[#34D399]" aria-hidden />
+              <span className="flex-1 text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA]">How SATAT is being used</span>
+              <ChevronRight className="w-4 h-4 text-[#6B645A] dark:text-[#9CA39E]" aria-hidden />
+            </Link>
+          )}
 
           {/* Plan and this month's AI allowance */}
           <Suspense fallback={<PlanSettingsSkeleton />}>
