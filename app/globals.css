@@ -6,6 +6,7 @@
 @import "../styles/onboarding-chat.css";
 @import "../styles/motion.css";
 @import "../styles/workout.css";
+@import "../styles/landing-day.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

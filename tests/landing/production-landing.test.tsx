@@ -139,7 +139,9 @@ describe("Stitch Editorial Landing Page with Header, Footer & Continuous Proof",
   it("the example calendar matches the numbers beside it", () => {
     const html = renderToStaticMarkup(React.createElement(ProductionLandingPage));
     expect(html).toContain("9 workouts, 5 rest days");
-    // Opens on the 14-day example. The page holds a phone and a desktop copy of this section.
-    expect(html.match(/>Rested</g) ?? []).toHaveLength(2 * 5);
+    // Opens on the 14-day example. Only desktop has this card; the phone page shows the month rings,
+    // checked in phone-home-and-prototype.test.ts.
+    expect(html.match(/>Rested</g) ?? []).toHaveLength(5);
+    expect(html).toContain("7 days in a row");
   });
 });
