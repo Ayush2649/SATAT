@@ -421,18 +421,21 @@ export function FuelPageSkeleton() {
   return (
     <div className="w-full max-w-none space-y-6 pb-24 select-none" role="status" aria-busy="true" aria-label="Loading Fuel">
       {/* ── MOBILE FLOW (< 1024px) ── */}
-      <div className="lg:hidden space-y-5 max-w-md mx-auto">
-        <div className="flex items-center justify-between gap-4 pt-2">
-          <div className={`h-8 w-44 rounded-xl ${shimmerBlock}`} />
-          <div className={`h-8 w-24 rounded-full ${shimmerBlock}`} />
+      <div className="lg:hidden space-y-4">
+        <div className="flex items-center gap-2 pt-1">
+          <div className={`h-9 w-24 rounded-xl mr-auto ${shimmerBlock}`} />
+          <div className={`h-11 w-11 rounded-full ${shimmerBlock}`} />
+          <div className={`h-11 w-11 rounded-full ${shimmerBlock}`} />
         </div>
         <div className={`h-12 rounded-2xl ${shimmerBlock}`} />
-        <div className={`h-48 rounded-3xl ${darkCardSurface}`} />
-        <div className="space-y-3">
-          {[1, 2].map((i) => (
-            <div key={i} className={`h-24 rounded-2xl ${shimmerBlock}`} />
-          ))}
+        <div className={`h-64 rounded-3xl ${darkCardSurface}`} />
+        <div className={`h-8 w-40 rounded-xl ${shimmerBlock}`} />
+        <div className={`h-14 rounded-full ${shimmerBlock}`} />
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className={`h-12 rounded-full ${shimmerBlock}`} />
+          <div className={`h-12 rounded-full ${shimmerBlock}`} />
         </div>
+        <div className={`h-56 rounded-3xl ${shimmerBlock}`} />
       </div>
 
       {/* ── DESKTOP STUDIO FLOW (lg: 1024px+) ── */}

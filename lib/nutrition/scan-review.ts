@@ -319,3 +319,25 @@ export function logButtonText({ toCheck, suggestions, logLabel }: { toCheck: num
   if (suggestions > 0) return "Answer the missing-dish check to log";
   return logLabel;
 }
+
+/** The row with a little more or less of it, or null when it cannot go lower (removing a dish is done in Edit). */
+export function stepAmount(row: ScanComponent, by: 1 | -1): ScanComponent | null {
+  const now = Number(row.amount);
+  if (!row.amount.trim() || !Number.isFinite(now) || now <= 0) return null;
+  const unit = normalizeUnit(row.unit);
+  const step = unit === "g" || unit === "ml" ? (now < 100 || (now === 100 && by < 0) ? 10 : 50) : unit === "piece" || unit === "slice" ? 1 : 0.5;
+  const next = by > 0 ? (Math.floor(now / step + 1e-9) + 1) * step : (Math.ceil(now / step - 1e-9) - 1) * step;
+  if (next <= 0 || next > 10000) return null;
+  return { ...row, amount: String(Math.round(next * 100) / 100), portionSource: "user", confirmed: true, memoryNote: undefined };
+}
+
+const EXTRA_FAT_ID = "extra-ghee";
+/** Ghee or butter put on top is the one thing a photo often hides. Not asked when the scan already found some. */
+export const asksForGhee = (rows: ScanComponent[]) => rows.length > 0 && !rows.some(row => row.id !== EXTRA_FAT_ID && /\b(ghee|butter|makhan)\b/i.test(row.name));
+export const extraGheeGrams = (rows: ScanComponent[]) => Number(rows.find(row => row.id === EXTRA_FAT_ID)?.amount ?? 0);
+export function setExtraGhee(rows: ScanComponent[], grams: number): ScanComponent[] {
+  const others = rows.filter(row => row.id !== EXTRA_FAT_ID);
+  if (grams <= 0) return others;
+  const blank: ScanComponent = { id: EXTRA_FAT_ID, name: "", amount: String(grams), unit: "g", per100g: null, micros: { ...UNKNOWN_MICROS }, source: "", confirmed: false, portionSource: "user" };
+  return [...others, { ...replaceComponent(blank, "Ghee"), confirmed: true }];
+}

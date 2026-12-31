@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { AlertTriangle, Loader2, Pencil, Plus, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Loader2, Minus, Pencil, Plus, Sparkles, X } from "lucide-react";
 import { notifyAiLimit } from "@/lib/ai/limitPrompt";
 import { INDIAN_FOOD_DATABASE } from "@/lib/ai/nutrition/database";
 import { amountLabel, dishBreakdown, leanerTip, leanerTipText, perPieceLine } from "@/lib/nutrition/dish-breakdown";
-import { DishMacroBar, DishMacroText } from "@/components/diet/DishMacroLine";
-import { applyDishEstimate, dishEstimateQuery, changeComponentUnit, componentGrams, componentNutrition, componentNutritionIssue, RECIPE_NAMES, recipeNutrition, replaceComponent, summarizeComponents, UNKNOWN_MICROS, type ScanComponent, type Nutrition, type NutrientKey, type ScanSuggestion } from "@/lib/nutrition/scan-review";
+import { DishMacroText } from "@/components/diet/DishMacroLine";
+import { applyDishEstimate, dishEstimateQuery, changeComponentUnit, componentGrams, componentNutrition, componentNutritionIssue, RECIPE_NAMES, recipeNutrition, replaceComponent, stepAmount, summarizeComponents, UNKNOWN_MICROS, type ScanComponent, type Nutrition, type NutrientKey, type ScanSuggestion } from "@/lib/nutrition/scan-review";
 
 const nutrientLabels: Record<NutrientKey, string> = { vitaminAMcg: "Vitamin A (µg)", vitaminCMg: "Vitamin C (mg)", calciumMg: "Calcium (mg)", ironMg: "Iron (mg)", potassiumMg: "Potassium (mg)" };
 const fields: { key: keyof Nutrition; label: string }[] = [{ key: "calories", label: "Calories" }, { key: "proteinG", label: "Protein (g)" }, { key: "carbsG", label: "Carbs (g)" }, { key: "fatG", label: "Fat (g)" }];
@@ -18,15 +18,13 @@ export const tidyNumber = (value: number) => (/\.\d{3,}/.test(String(value)) ? M
 
 type EditingFood = { row: ScanComponent; index: number | null; suggestionId?: string };
 
-export default function ScanComponentEditor({ rows, onChange, onEditingChange, suggestions = [], onSuggestionsChange, variant = "light" }: {
-  variant?: "dark" | "light";
+export default function ScanComponentEditor({ rows, onChange, onEditingChange, suggestions = [], onSuggestionsChange }: {
   rows: ScanComponent[];
   suggestions?: ScanSuggestion[];
   onSuggestionsChange?: (suggestions: ScanSuggestion[]) => void;
   onChange: (rows: ScanComponent[]) => void;
   onEditingChange?: (editing: boolean) => void;
 }) {
-  const dark = variant === "dark";
   const [editing, setEditing] = useState<EditingFood | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
@@ -63,47 +61,48 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
 
   const dishById = new Map(dishBreakdown(rows).map(dish => [dish.id, dish]));
   const tip = leanerTip(Array.from(dishById.values()));
-  const sub = dark ? "text-white/70" : "text-[var(--satat-text-secondary)]";
 
   return (
-    <section aria-label="Review meal components" className={cn("space-y-3", dark ? "macro-on-dark text-white" : "text-[var(--satat-text-primary)]")}>
-      <div className="flex items-center justify-between gap-3">
-        <h4 className={dark ? "text-xs font-bold uppercase tracking-[0.12em] text-white/60" : "font-serif text-xl"}>{dark ? "Plate components detected" : "Your meal"}</h4>
-        <span className={cn("text-xs", dark ? "text-white/60" : "text-[var(--satat-text-muted)]")}>Tap to edit</span>
-      </div>
-      <div className="flex flex-col gap-2">
+    <section aria-label="Review meal components" className="fu-dishes">
+      <ul>
         {rows.map((row, index) => {
           const needsInfo = !!row.reviewNote || !summarizeComponents([row]).complete;
           const dish = dishById.get(row.id);
-          const piece = perPieceLine(row);
+          const less = stepAmount(row, -1), more = stepAmount(row, 1);
+          const name = row.name || "Unnamed food";
           return (
-            <button key={row.id} type="button" disabled={isEditing} aria-label={`Edit ${row.name || "food"}${needsInfo ? ", needs your confirmation" : ""}`} data-needs-check={needsInfo || undefined} aria-expanded={editing?.row.id === row.id} aria-controls="scan-food-editor"
-              onClick={event => open(event.currentTarget, row, index)}
-              className={cn("flex w-full items-start gap-2 border px-3 py-2 text-left", dark ? "min-h-9 rounded-2xl text-xs" : "min-h-11 rounded-2xl text-sm", needsInfo ? (dark ? "border-2 border-[#FBBF24] bg-[#FBBF24]/[0.12]" : "border-2 border-[#B45309] bg-[#FEF3C7]") : (dark ? "border-white/[0.15] bg-white/[0.08] hover:border-white/40" : "border-[var(--satat-border-strong)] bg-[var(--satat-bg)] hover:border-[var(--satat-sage)]"))}>
-              <span className="min-w-0 flex-1 break-words"><span className="font-semibold">{row.name || "Unnamed food"}</span><span className={cn("ml-1", dark ? "text-xs text-white/70" : "text-xs text-[var(--satat-text-secondary)]")}>{amountLabel(row)}</span>{needsInfo ? <span className={cn("ml-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 align-middle text-xs font-bold", dark ? "bg-[#FBBF24] text-[#1A1410]" : "bg-[#B45309] text-white")}><AlertTriangle aria-hidden="true" className="h-3 w-3" />Needs check</span> : row.memoryNote ? <span title={row.memoryNote} className={cn("ml-1.5 text-xs", dark ? "text-white/70" : "text-[var(--satat-sage)]")}>Learned</span> : null}
-                {dish && <DishMacroText dish={dish} className="mt-0.5" />}
-                {piece && <span className={cn("block text-xs", sub)}>{piece}</span>}
-                {dish && <DishMacroBar dish={dish} trackClassName={dark ? "bg-white/10" : "bg-[var(--satat-border)]"} />}
-                {needsInfo && <span className={cn("mt-1.5 block text-xs font-medium", dark ? "text-[#FDE68A]" : "text-[#78350F]")}>{row.reviewNote || "Nutrition is missing for this dish."} <span className="font-bold underline underline-offset-2">Tap to confirm.</span></span>}</span>
-              {dish && <span className="shrink-0 text-sm font-bold tabular-nums">{dish.calories}<span className={cn("ml-0.5 text-xs font-normal", sub)}>kcal</span></span>}
-              <Pencil aria-hidden="true" className={cn("mt-1 h-3 w-3 shrink-0", dark ? "text-white/60" : "text-[var(--satat-text-muted)]")} />
-            </button>
+            <li key={row.id} data-check={needsInfo || undefined}>
+              <button type="button" disabled={isEditing} aria-label={`Edit ${row.name || "food"}${needsInfo ? ", needs your confirmation" : ""}`} data-needs-check={needsInfo || undefined} aria-expanded={editing?.row.id === row.id} aria-controls="scan-food-editor"
+                className="fu-dish" onClick={event => open(event.currentTarget, row, index)}>
+                <span><b>{name}</b><Pencil aria-hidden="true" /></span>
+                {needsInfo && <em><AlertTriangle aria-hidden="true" />Needs check</em>}
+                <small>{needsInfo && `${amountLabel(row)}`}{needsInfo && dish && ", "}{dish && <>{dish.calories} kcal</>}{row.memoryNote && !needsInfo && <span title={row.memoryNote}>, learned from you</span>}</small>
+              </button>
+              {!needsInfo && (
+                <span className="fu-step">
+                  <button type="button" className="press" disabled={isEditing || !less} aria-label={`Less ${name}`} onClick={() => less && onChange(rows.map(r => r.id === row.id ? less : r))}><Minus aria-hidden="true" /></button>
+                  <b aria-live="polite">{amountLabel(row)}</b>
+                  <button type="button" className="press" disabled={isEditing || !more} aria-label={`More ${name}`} onClick={() => more && onChange(rows.map(r => r.id === row.id ? more : r))}><Plus aria-hidden="true" /></button>
+                </span>
+              )}
+              {dish && <DishMacroText dish={dish} className="fu-dish-macros" />}
+              {needsInfo && <p>{row.reviewNote || "Nutrition is missing for this dish."} <b>Tap it to confirm.</b></p>}
+            </li>
           );
         })}
-        <button type="button" disabled={isEditing} onClick={event => open(event.currentTarget, { id: crypto.randomUUID(), name: "", amount: "", unit: "g", per100g: null, micros: { ...UNKNOWN_MICROS }, source: "Choose a food reference or enter nutrition", confirmed: false, portionSource: "user" }, null)}
-          className={cn("inline-flex items-center gap-1.5 border border-dashed px-3 py-2 font-semibold", dark ? "min-h-9 rounded-full border-white/30 text-xs text-white/80" : "min-h-11 rounded-2xl border-[var(--satat-sage)] text-sm text-[var(--satat-sage)]")}>
-          <Plus aria-hidden="true" className="h-4 w-4" /> Add food
-        </button>
-      </div>
-      {tip && <p role="note" className={cn("rounded-2xl px-3 py-2 text-xs", dark ? "bg-white/[0.06] text-white/85" : "bg-[var(--satat-bg)] text-[var(--satat-text-secondary)]")}><span className="font-semibold">To make this meal leaner:</span> {leanerTipText(tip)}</p>}
-      {suggestions.length > 0 && <div className="space-y-2 text-xs" aria-label="Possible missing dishes">
-        <p className={dark ? "text-white/75" : "text-[var(--satat-text-secondary)]"}>Anything missing? {suggestions.length} possible {suggestions.length === 1 ? "dish" : "dishes"} to check.</p>
-        {suggestions.slice(0, 1).map(item => <div key={item.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--satat-border)] px-3 py-2">
-          <span className="min-w-0 flex-1 break-words">{item.label}</span>
-          <button type="button" disabled={isEditing} aria-label={`Already included: ${item.name}`} onClick={() => onSuggestionsChange?.(suggestions.filter(other => other.id !== item.id))} className="min-h-11 underline">Already included</button>
-          <button type="button" disabled={isEditing} aria-label={`Add missing ${item.name}`} onClick={event => open(event.currentTarget, replaceComponent({ id: crypto.randomUUID(), name: item.name, amount: String(item.quantity), unit: item.unit, per100g: null, micros: { ...UNKNOWN_MICROS }, source: "", confirmed: false, portionSource: "user" }, item.name), null, item.id)} className={cn("min-h-11 font-semibold", dark ? "text-white" : "text-[var(--satat-sage)]")}>Add dish</button>
+      </ul>
+      <button type="button" disabled={isEditing} className="fu-add press" onClick={event => open(event.currentTarget, { id: crypto.randomUUID(), name: "", amount: "", unit: "g", per100g: null, micros: { ...UNKNOWN_MICROS }, source: "Choose a food reference or enter nutrition", confirmed: false, portionSource: "user" }, null)}>
+        <Plus aria-hidden="true" /> Add food
+      </button>
+      {suggestions.length > 0 && <div className="fu-missing" aria-label="Possible missing dishes">
+        <p>Anything missing? {suggestions.length} possible {suggestions.length === 1 ? "dish" : "dishes"} to check.</p>
+        {suggestions.slice(0, 1).map(item => <div key={item.id}>
+          <b>{item.label}</b>
+          <button type="button" disabled={isEditing} className="press" aria-label={`Already included: ${item.name}`} onClick={() => onSuggestionsChange?.(suggestions.filter(other => other.id !== item.id))}>Already included</button>
+          <button type="button" disabled={isEditing} className="press" aria-label={`Add missing ${item.name}`} onClick={event => open(event.currentTarget, replaceComponent({ id: crypto.randomUUID(), name: item.name, amount: String(item.quantity), unit: item.unit, per100g: null, micros: { ...UNKNOWN_MICROS }, source: "", confirmed: false, portionSource: "user" }, item.name), null, item.id)}>Add dish</button>
         </div>)}
       </div>}
+      {tip && !suggestions.length && <p role="note" className="fu-tip"><b>To make this meal leaner:</b> {leanerTipText(tip)}</p>}
       {editing && (
         <div id="scan-food-editor" ref={panelRef} role="region" aria-label={editing.index === null ? "Add food" : "Edit dish"} onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(); } }} className="rounded-2xl border border-[var(--satat-border-strong)] bg-[var(--satat-bg)] p-4 space-y-4 text-[var(--satat-text-primary)]">
           <div className="flex items-center justify-between gap-3">
@@ -126,7 +125,7 @@ export default function ScanComponentEditor({ rows, onChange, onEditingChange, s
   );
 }
 
-function FoodForm({ row, index, onChange }: { row: ScanComponent; index: number; onChange: (row: ScanComponent) => void }) {
+export function FoodForm({ row, index, onChange }: { row: ScanComponent; index: number; onChange: (row: ScanComponent) => void }) {
   const update = (_id: string, change: Partial<ScanComponent>) => onChange({ ...row, ...change, confirmed: false });
   const missingNutrition = !componentNutrition(row);
   const countedEstimate = !row.per100g && row.perUnit && !missingNutrition;
@@ -186,6 +185,7 @@ function FoodForm({ row, index, onChange }: { row: ScanComponent; index: number;
         <label className="text-xs font-medium">Amount<input type="number" inputMode="decimal" min="0.1" step="any" aria-label={`Food ${index + 1} amount`} value={row.amount} onChange={event => update(row.id, { amount: event.target.value, portionSource: "user" })} className={inputClass} /></label>
         <label className="text-xs font-medium">Unit<select aria-label={`Food ${index + 1} unit`} value={row.unit} onChange={event => onChange(changeComponentUnit(row, event.target.value))} className={inputClass}>{Array.from(new Set([row.unit, "g", "ml", "piece", "bowl", "serving"])).map(unit => <option key={unit} value={unit}>{unit}</option>)}</select></label>
       </div>
+      {perPieceLine(row) && <p className="text-xs text-[var(--satat-text-secondary)]">{perPieceLine(row)}</p>}
       {row.unit === "g" && <button type="button" onClick={() => update(row.id, { amount: String(Math.max(0, Number(row.amount) || 0) + 50), portionSource: "user" })} className="rounded-full border border-[var(--satat-border-strong)] bg-[var(--satat-surface)] px-3 py-1.5 text-xs">+ 50 g</button>}
       {/^(piece|pieces)$/.test(row.unit) && <button type="button" onClick={() => update(row.id, { amount: String(Math.max(0, Number(row.amount) || 0) + 1), portionSource: "user" })} className="rounded-full border border-[var(--satat-border-strong)] bg-[var(--satat-surface)] px-3 py-1.5 text-xs">+ 1 piece</button>}
       {countedUnit && !perUnitBasis && <label className="block text-xs font-medium">Weight of 1 {row.unit} (g)

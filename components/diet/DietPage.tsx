@@ -42,9 +42,13 @@ import MealDishList from "@/components/diet/MealDishList";
 import { mealDishes } from "@/lib/nutrition/dish-breakdown";
 import { formatMealTimeAndCategory } from "@/lib/diet/dishMatcher";
 import MealPhoto from "@/components/diet/MealPhoto";
+import MealLogged from "@/components/diet/fuel/MealLogged";
+import PhoneFuel from "@/components/diet/fuel/PhoneFuel";
 import { cn, todayString, formatDate, localDateString } from "@/lib/utils";
 import {
   getMeals,
+  getMealsSince,
+  historyStartDate,
   addMeal,
   updateMeal,
   deleteMeal,
@@ -64,6 +68,7 @@ import type { MealEntry, MealMacros, MacroGoals, MealTemplate } from "@/types";
 import EmptyState from "@/components/ui/EmptyState";
 import Sheet from "@/components/ui/Sheet";
 import { flushUndoables, runUndoable } from "@/lib/undoableAction";
+import { haptic } from "@/lib/ui/haptics";
 import { FuelPageSkeleton } from "@/components/ui/PageSkeletons";
 import { plural } from "@/lib/plural";
 import {
@@ -125,6 +130,10 @@ export default function DietPage() {
   const [goalsSet, setGoalsSet] = useState(Boolean(opening?.goals));
   // Yes/no only; adds the doctor note to the goals window.
   const [healthSensitive, setHealthSensitive] = useState(() => isHealthSensitive(userId ? saved.profile(userId) : null));
+  // What they eat and avoid, so the meal ideas suit them.
+  const [baseline, setBaseline] = useState(() => (userId ? saved.profile(userId)?.baseline : undefined));
+  // Earlier days' meals: Orbit's suggestions come from what they really eat. Null while loading.
+  const [history, setHistory] = useState<MealEntry[] | null>(() => (userId && saved.recentMeals(userId)) || null);
   const [loading, setLoading] = useState(!opening);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -137,6 +146,10 @@ export default function DietPage() {
   const [showGoals, setShowGoals] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
   const [scannerMode, setScannerMode] = useState<"plate" | "barcode">("plate");
+  // The meal picked on screen ("Dinner, not logged yet"); null lets the clock decide.
+  const [pickedSlot, setPickedSlot] = useState<MealSlot | null>(null);
+  // Meals just logged on the phone, while "Lunch is in" is open.
+  const [justLogged, setJustLogged] = useState<MealEntry[]>([]);
   const [showSaved, setShowSaved] = useState(false);
   const [showVoiceMeal, setShowVoiceMeal] = useState(false);
   const [templates, setTemplates] = useState<MealTemplate[]>(opening?.templates ?? []);
@@ -223,12 +236,24 @@ export default function DietPage() {
     if (!userId || !firebaseUser || !isReady) return;
     let cancelled = false;
     getUserProfile(userId)
-      .then((p) => { if (!cancelled) setHealthSensitive(isHealthSensitive(p)); })
+      .then((p) => { if (!cancelled) { setHealthSensitive(isHealthSensitive(p)); setBaseline(p?.baseline); } })
       // Unknown: use the saved copy, or show the doctor note to be safe.
       .catch(() => {
         const copy = saved.profile(userId);
         if (!cancelled) setHealthSensitive(copy === undefined || isHealthSensitive(copy));
       });
+    return () => { cancelled = true; };
+  }, [userId, firebaseUser, isReady]);
+
+  // This device usually has the history already (Home keeps it fresh); download it only when it does not.
+  useEffect(() => {
+    if (!userId || !firebaseUser || !isReady) return;
+    let cancelled = false;
+    const copy = saved.recentMeals(userId);
+    if (copy) { setHistory(copy); return; }
+    getMealsSince(userId, historyStartDate())
+      .then((list) => { if (!cancelled) setHistory(list); })
+      .catch(() => { if (!cancelled) setHistory([]); });
     return () => { cancelled = true; };
   }, [userId, firebaseUser, isReady]);
 
@@ -323,20 +348,40 @@ export default function DietPage() {
     setMeals((prev) => (prev.some((m) => m.id === created.id) ? prev : [...prev, created]));
   };
 
-  const handleAddMeal = async (meal: Omit<MealEntry, "id">) => {
+  /** Phones get the reward screen for a meal logged today; everywhere else the usual message shows. */
+  const celebrate = (logged: MealEntry[]) => {
+    if (!logged.length || dateRef.current !== todayString() || !window.matchMedia("(max-width: 1023px)").matches) return false;
+    haptic("success");
+    setJustLogged(logged);
+    return true;
+  };
+
+  const openScanner = (slot: MealSlot | null = null) => {
+    setPickedSlot(slot);
+    setScannerMode("plate");
+    setShowScanner(true);
+  };
+
+  const handleAddMeal = async (draft: Omit<MealEntry, "id">) => {
     if (mealSavePending.current) return false;
+    const meal = pickedSlot && !draft.mealType
+      ? { ...draft, mealType: pickedSlot, createdAt: mealTimestampFor(draft.date, pickedSlot) }
+      : draft;
     mealSavePending.current = true;
     setSavingMeal(true);
     try {
       const created = await (addMeal as any)(meal);
       appendIfShown(created);
-      if (!expandedMealId) {
-        setExpandedMealId(created.id);
-      }
       setShowAddMeal(false);
       setScanDraft(null);
       setShowScanner(false);
-      toast(`Logged ${created.name || "meal"}`, "success");
+      setPickedSlot(null);
+      if (!celebrate([created])) {
+        if (!expandedMealId) {
+          setExpandedMealId(created.id);
+        }
+        toast(`Logged ${created.name || "meal"}`, "success");
+      }
       return true;
     } catch (error) {
       console.error("Failed to add meal:", error);
@@ -483,7 +528,7 @@ export default function DietPage() {
     try {
       const created = await (addMeal as any)(meal);
       appendIfShown(created);
-      toast(`Logged ${created?.name || meal.name}`, "success");
+      if (!celebrate([created])) toast(`Logged ${created?.name || meal.name}`, "success");
 
       const template = templates.find((item) => item.id === templateId);
       if (template) {
@@ -540,7 +585,7 @@ export default function DietPage() {
         return created;
       });
       const summary = batchSummary(saved.length, valid.length);
-      toast(summary.message, summary.kind);
+      if (failed.length > 0 || !celebrate(saved)) toast(summary.message, summary.kind);
       if (failed.length === 0) setShowVoiceMeal(false);
       return failed;
     } finally {
@@ -555,9 +600,14 @@ export default function DietPage() {
   return (
     <div className="w-full max-w-md mx-auto lg:max-w-none pb-8 animate-fade-in text-[#1C1917] dark:text-[#F4F1EA]">
       {/* ── 1. TOP HEADER & QUICK-ACTION ICON PILLS ── */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 pt-1 pb-3">
+      <div className="fu fu-head lg:hidden">
+        <h1>Fuel</h1>
+        <button type="button" className="fu-icon press" aria-label="Saved meals" onClick={() => setShowSaved(true)}><Bookmark aria-hidden="true" /></button>
+        <button type="button" className="fu-icon press" aria-label="Daily macro goals" onClick={() => setShowGoals(true)}><Settings aria-hidden="true" /></button>
+      </div>
+      <div className="hidden lg:grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 pt-1 pb-3">
         <div className="min-w-0">
-          <h1 className="font-serif text-xl min-[360px]:text-2xl sm:text-4xl text-[#1C1917] tracking-tight leading-tight">
+          <h1 className="font-serif text-4xl text-[#1C1917] tracking-tight leading-tight">
             Meals &amp; nutrition
           </h1>
           <p className="text-xs sm:text-xs text-[#57534E] mt-1 font-medium leading-relaxed">
@@ -647,9 +697,9 @@ export default function DietPage() {
       </div>
 
       {/* ── MOBILE VIEW (< 1024px) ── */}
-      <div className="lg:hidden space-y-4">
+      <div className="lg:hidden">
         {/* ── 3. HERO DARK BOTANICAL NUTRITION SUMMARY CARD ── */}
-      <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-[#FCFBF9] p-5 mb-4")}>
+      <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-[#FCFBF9] p-5")}>
         {/* Top Row */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
@@ -702,110 +752,29 @@ export default function DietPage() {
         )}
       </div>
 
-      {/* ── 4. FLAGSHIP USP LAUNCHER CARD: "SCAN PLATE OR BARCODE" ── */}
-      <div className={cn(cardClass({ size: "md" }), "p-4 mb-5")}>
-        <div className="flex items-center gap-3.5">
-          {/* Thumbnail with viewfinder corners */}
-          <div className="w-16 h-16 rounded-2xl overflow-hidden relative shrink-0 shadow-xs bg-[#EFECE4]">
-            <img
-              src="/photos/diet-vegetarian.webp"
-              alt=""
-              className="w-full h-full object-cover"
-              onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
-              loading="lazy"
-            />
-            {/* Corner brackets */}
-            <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-[#E05A47]" />
-            <div className="absolute top-1 right-1 w-3 h-3 border-t-2 border-r-2 border-[#E05A47]" />
-            <div className="absolute bottom-1 left-1 w-3 h-3 border-b-2 border-l-2 border-[#E05A47]" />
-            <div className="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-[#E05A47]" />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <span className="text-xs font-bold tracking-[0.15em] uppercase text-[#B8432F] block">
-              INSTANT AI VISION
-            </span>
-            <h2 className="font-sans font-bold text-lg text-[#1C1917] leading-snug">
-              Scan Your Meal Plate
-            </h2>
-            <p className="text-xs text-[#57534E] mt-0.5 leading-relaxed">
-              Point at Dal Chawal, thalis, bowls, or home-cooked meals for instant macro breakdown.
-            </p>
-          </div>
-        </div>
-
-        {/* Bottom Action Button */}
-        <div className="flex items-center justify-end gap-2.5 mt-3.5">
-          <button
-            type="button"
-            onClick={() => {
-              setScannerMode("plate");
-              setShowScanner(true);
-            }}
-            className={cn(buttonClass({ variant: "accent" }), "w-full sm:w-auto px-5 gap-2 whitespace-nowrap")}
-          >
-            <Camera className="w-4 h-4" />
-            <span>Scan meal</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ── 5. MEALS FOR THE SELECTED DAY ── */}
-      <div className="mb-4">
-        {/* Section Header */}
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center">
-            <h2 className="text-xs font-bold tracking-[0.14em] uppercase text-[#1C1917]">
-              {isToday ? "Today’s meals" : `Meals on ${dayLabel}`}
-            </h2>
-            {!loadError && !loading && (
-              <span className="bg-[#EFECE4] text-[#1C1917] text-xs font-bold px-2 py-0.5 rounded-full ml-1.5">
-                {meals.length}
-              </span>
-            )}
-          </div>
-
-          <button
-            onClick={() => setShowAddMeal(true)}
-            type="button"
-            className={cn(buttonClass({ variant: "soft" }), "px-3.5")}
-          >
-            + Add meal
-          </button>
-        </div>
-
-        {/* Logged Meal Cards */}
-        {loading || loadError || meals.length === 0 ? (
-          <MealListStatus
-            variant="mobile"
-            loading={loading}
-            loadError={loadError}
-            isToday={isToday}
-            dayLabel={dayLabel}
-            onRetry={() => setReloadKey((k) => k + 1)}
-            onScan={() => {
-              setScannerMode("plate");
-              setShowScanner(true);
-            }}
-            onAdd={() => setShowAddMeal(true)}
-          />
-        ) : (
-          <div className="space-y-3">
-            {meals.map((meal) => (
-              <MealCard
-                key={meal.id}
-                variant="mobile"
-                meal={meal}
-                expanded={expandedMealId === meal.id}
-                onToggle={() => setExpandedMealId(expandedMealId === meal.id ? null : meal.id)}
-                onSaveForLater={() => setSavingTemplate({ name: meal.name, macros: meal.macros })}
-                onEdit={() => setEditingMeal(meal)}
-                onDelete={() => void handleDeleteMeal(meal.id)}
-              />
-            ))}
-          </div>
+      {/* ── 4. LOG, IDEAS, THE DAY'S MEALS, WATER ── */}
+      <PhoneFuel
+        date={date}
+        isToday={isToday}
+        userId={userId}
+        meals={meals}
+        history={history}
+        status={loading || loadError ? <MealListStatus variant="mobile" {...{ loading, loadError, isToday, dayLabel }} onRetry={() => setReloadKey((k) => k + 1)} onScan={() => openScanner()} onAdd={() => setShowAddMeal(true)} /> : null}
+        proteinLeft={shownGoals ? proteinToGo : null}
+        caloriesLeft={shownGoals ? (calorieState.over ? 0 : remainingCalories) : null}
+        gentle={healthSensitive}
+        baseline={baseline}
+        expandedId={expandedMealId}
+        onToggle={(id) => setExpandedMealId(expandedMealId === id ? null : id)}
+        onScan={openScanner}
+        onSay={() => setShowVoiceMeal(true)}
+        onType={() => setShowAddMeal(true)}
+        onIdea={(idea) => openMealIdea(idea.name, { ...idea.macros })}
+        onEdit={setEditingMeal}
+        renderDetails={(meal) => (
+          <MealDetails meal={meal} onSaveForLater={() => setSavingTemplate({ name: meal.name, macros: meal.macros })} onEdit={() => setEditingMeal(meal)} onDelete={() => void handleDeleteMeal(meal.id)} />
         )}
-      </div>
+      />
       </div>
 
       {/* ─── DESKTOP VIEW (lg: 1024px+) — 12-Column Responsive Studio Architecture (image_49d42c.jpg) ─── */}
@@ -1016,7 +985,6 @@ export default function DietPage() {
                 {meals.map((meal) => (
                   <MealCard
                     key={meal.id}
-                    variant="desktop"
                     meal={meal}
                     expanded={expandedMealId === meal.id}
                     onToggle={() => setExpandedMealId(expandedMealId === meal.id ? null : meal.id)}
@@ -1078,8 +1046,9 @@ export default function DietPage() {
           userId={userId}
           date={date}
           initialMode={scannerMode}
+          slot={pickedSlot}
           onSave={handleAddMeal}
-          onClose={() => setShowScanner(false)}
+          onClose={() => { setShowScanner(false); setPickedSlot(null); }}
           onSwitchToManual={(draft) => {
             setScanDraft(draft || null);
             setShowScanner(false);
@@ -1087,6 +1056,7 @@ export default function DietPage() {
           }}
           onSwitchToVoice={() => {
             setShowScanner(false);
+            setPickedSlot(null);
             setShowVoiceMeal(true);
           }}
         />
@@ -1100,8 +1070,9 @@ export default function DietPage() {
           onSave={handleAddMeal}
           onSaveTemplate={handleSaveTemplate}
           initialDraft={scanDraft}
+          initialSlot={pickedSlot}
           saving={savingMeal}
-          onClose={() => { setShowAddMeal(false); setScanDraft(null); }}
+          onClose={() => { setShowAddMeal(false); setScanDraft(null); setPickedSlot(null); }}
         />
       )}
 
@@ -1135,6 +1106,11 @@ export default function DietPage() {
       {/* ── VOICE MEAL MODAL ── */}
       {showVoiceMeal && (
         <VoiceMealModal onAdd={handleLogVoiceMeals} onClose={() => setShowVoiceMeal(false)} />
+      )}
+
+      {/* ── "LUNCH IS IN": the phone's reward for a meal ── */}
+      {justLogged.length > 0 && (
+        <MealLogged logged={justLogged} meals={meals} proteinGoal={shownGoals && !healthSensitive ? shownGoals.proteinG : null} onClose={() => setJustLogged([])} />
       )}
 
       {/* ── EDIT MEAL MODAL ── */}
@@ -1247,10 +1223,9 @@ function MealListStatus({
   );
 }
 
-// ── MEAL CARD (shared by mobile and desktop lists) ───────────────────────────
+// ── MEAL CARD (desktop list) ─────────────────────────────────────────────────
 
 function MealCard({
-  variant,
   meal,
   expanded,
   onToggle,
@@ -1258,7 +1233,6 @@ function MealCard({
   onEdit,
   onDelete,
 }: {
-  variant: "mobile" | "desktop";
   meal: MealEntry;
   expanded: boolean;
   onToggle: () => void;
@@ -1266,17 +1240,8 @@ function MealCard({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const desktop = variant === "desktop";
   const { timeLabel, categoryLabel } = formatMealTimeAndCategory(meal.createdAt, (meal as any).mealType, meal.name);
   const cleanTitle = meal.name.replace(/^(breakfast|lunch|dinner|snack):\s*/i, "");
-  const scannedDishes = mealDishes(meal);
-  // Scanned meals list their real dishes; otherwise split the title on "+", "," and "and"
-  // (never "with": "Chutney with Mustard Tempering" is one dish).
-  const itemsList: string[] = scannedDishes.length
-    ? scannedDishes.map(dish => dish.name)
-    : (meal as any).items?.length
-      ? (meal as any).items.map((it: any) => (typeof it === "string" ? it : it.name))
-      : cleanTitle.split(/\s*\+\s*|,|\band\b/i).map((s: string) => s.trim()).filter((s: string) => s.length > 1);
   const kcal = Math.round(Number(meal.macros?.calories) || 0);
   const p = Math.round(Number(meal.macros?.proteinG) || 0);
   const c = Math.round(Number(meal.macros?.carbsG) || 0);
@@ -1284,19 +1249,19 @@ function MealCard({
   const iconBtn = "w-11 h-11 rounded-full hover:bg-[#EFECE4] text-[#6B645A] flex items-center justify-center transition-colors cursor-pointer";
 
   return (
-    <div className={cn("bg-[#FCFBF9] p-4 border border-[#1C1917]/[0.06] shadow-xs transition-all", desktop ? "rounded-[24px]" : "rounded-[26px]")}>
-      <div className={cn("flex gap-1", desktop ? "items-center" : "items-start")}>
+    <div className="bg-[#FCFBF9] p-4 border border-[#1C1917]/[0.06] shadow-xs transition-all rounded-[24px]">
+      <div className="flex gap-1 items-center">
         {/* Tapping the photo/name opens or closes the details */}
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={expanded}
-          className={cn("flex min-w-0 flex-1 text-left cursor-pointer select-none", desktop ? "items-center gap-4" : "items-start gap-3.5")}
+          className="flex min-w-0 flex-1 text-left cursor-pointer select-none items-center gap-4"
         >
           <MealPhoto
             name={meal.name}
             storedUrl={meal.photoUrl}
-            className={desktop ? "w-16 h-16 rounded-2xl border border-[#1C1917]/[0.06]" : "w-14 h-14 rounded-2xl shadow-2xs mt-0.5"}
+            className="w-16 h-16 rounded-2xl border border-[#1C1917]/[0.06]"
             iconClassName="w-6 h-6"
           />
           <span className="block min-w-0 flex-1">
@@ -1304,7 +1269,7 @@ function MealCard({
               {timeLabel} · {plainCategoryLabel(categoryLabel)}
             </span>
             <span className="flex items-start gap-1">
-              <span className={cn("block font-bold text-[#1C1917] leading-snug min-w-0 flex-1", desktop ? "text-base mt-0.5" : "text-[15px]", desktop ? (!expanded && "truncate") : (expanded ? "line-clamp-2" : "line-clamp-1"))}>
+              <span className={cn("block font-bold text-[#1C1917] leading-snug min-w-0 flex-1 text-base mt-0.5", !expanded && "truncate")}>
                 {cleanTitle}
               </span>
               <ChevronDown aria-hidden className={cn("w-4 h-4 mt-1 shrink-0 text-[#6B645A] transition-transform duration-200", expanded && "rotate-180")} />
@@ -1312,18 +1277,16 @@ function MealCard({
           </span>
         </button>
 
-        <div className={cn("flex items-center shrink-0", !desktop && "-mt-1.5 -mr-1.5")}>
-          {desktop && (
-            <button
-              onClick={onSaveForLater}
-              title="Save for later"
-              type="button"
-              aria-label={`Save ${cleanTitle} to saved meals`}
-              className={cn(iconBtn, "hover:text-[#1C1917]")}
-            >
-              <BookmarkPlus className="w-4 h-4" />
-            </button>
-          )}
+        <div className="flex items-center shrink-0">
+          <button
+            onClick={onSaveForLater}
+            title="Save for later"
+            type="button"
+            aria-label={`Save ${cleanTitle} to saved meals`}
+            className={cn(iconBtn, "hover:text-[#1C1917]")}
+          >
+            <BookmarkPlus className="w-4 h-4" />
+          </button>
           <button
             onClick={onEdit}
             title="Edit meal"
@@ -1346,84 +1309,104 @@ function MealCard({
       </div>
 
       {/* Calories and macros, each macro in its own colour */}
-      <div className={cn("flex flex-wrap items-center gap-1 mt-2", desktop && "pl-20")}>
+      <div className="flex flex-wrap items-center gap-1 mt-2 pl-20">
         <span className="bg-[#EFECE4] text-[#1C1917] rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap tabular-nums">{kcal} kcal</span>
         <span className="macro-chip-protein rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap tabular-nums">{p}g protein</span>
         <span className="macro-chip-carbs rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums">{c}g carbs</span>
         <span className="macro-chip-fat rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums">{f}g fat</span>
       </div>
 
-      {expanded && (
-        <div className="bg-[#F6F3EC] rounded-[20px] p-3.5 mt-3.5 border border-[#1C1917]/[0.04] space-y-3 animate-slide-down">
-          <div>
-            <span className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1">
-              What&apos;s in it
-            </span>
-            {itemsList.length <= 1 && (
-              <p className={cn("font-semibold text-[#1C1917] leading-relaxed", desktop ? "text-sm" : "text-xs")}>
-                {cleanTitle}
-              </p>
-            )}
-            {itemsList.length > 1 && (
-              <div className="flex flex-wrap gap-1.5">
-                {itemsList.map((it, idx) => (
-                  <span
-                    key={idx}
-                    className="bg-[#FCFBF9] text-[#191D1A] border border-[#1C1917]/[0.06] rounded-full px-2.5 py-1 text-xs font-medium"
-                  >
-                    {it}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
+      {expanded && <MealDetails desktop {...{ meal, onSaveForLater, onEdit, onDelete }} />}
+    </div>
+  );
+}
 
-          <div className="pt-2 border-t border-[#1C1917]/[0.06]">
-            <div className="text-xs font-bold text-[#6B645A] tracking-wider uppercase mb-2">
-              Macro breakdown
-            </div>
-            <MacroDonutBreakdown
-              variant="light"
-              calories={meal.macros.calories}
-              carbs={meal.macros.carbsG}
-              fat={meal.macros.fatG}
-              protein={meal.macros.proteinG}
-            />
-            <MealDishList meal={meal} />
-            <AvailableMicronutrients meal={meal} />
-          </div>
-
-          <div className={cn("pt-3 gap-2 border-t border-[#1C1917]/[0.06]", desktop ? "flex flex-wrap items-center justify-end" : "grid grid-cols-3")}>
-            {!desktop && (
-              <button
-                type="button"
-                onClick={onSaveForLater}
-                aria-label={`Save ${cleanTitle} for later`}
-                className="press h-11 px-3 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+/** What opens under a meal: its dishes, macros and vitamins, and the Save, Edit and Delete buttons. */
+function MealDetails({ meal, desktop = false, onSaveForLater, onEdit, onDelete }: {
+  meal: MealEntry;
+  desktop?: boolean;
+  onSaveForLater: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const cleanTitle = meal.name.replace(/^(breakfast|lunch|dinner|snack):\s*/i, "");
+  const scannedDishes = mealDishes(meal);
+  // Scanned meals list their real dishes; otherwise split the title on "+", "," and "and"
+  // (never "with": "Chutney with Mustard Tempering" is one dish).
+  const itemsList: string[] = scannedDishes.length
+    ? scannedDishes.map(dish => dish.name)
+    : (meal as any).items?.length
+      ? (meal as any).items.map((it: any) => (typeof it === "string" ? it : it.name))
+      : cleanTitle.split(/\s*\+\s*|,|\band\b/i).map((s: string) => s.trim()).filter((s: string) => s.length > 1);
+  return (
+    <div className="bg-[#F6F3EC] rounded-[20px] p-3.5 mt-3.5 border border-[#1C1917]/[0.04] space-y-3 animate-slide-down">
+      <div>
+        <span className="text-xs font-bold text-[#6B645A] tracking-wider uppercase block mb-1">
+          What&apos;s in it
+        </span>
+        {itemsList.length <= 1 && (
+          <p className={cn("font-semibold text-[#1C1917] leading-relaxed", desktop ? "text-sm" : "text-xs")}>
+            {cleanTitle}
+          </p>
+        )}
+        {itemsList.length > 1 && (
+          <div className="flex flex-wrap gap-1.5">
+            {itemsList.map((it, idx) => (
+              <span
+                key={idx}
+                className="bg-[#FCFBF9] text-[#191D1A] border border-[#1C1917]/[0.06] rounded-full px-2.5 py-1 text-xs font-medium"
               >
-                <BookmarkPlus aria-hidden className="w-3.5 h-3.5 text-[#2D6A4F]" />
-                <span>Save</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onEdit}
-              className="press h-11 px-3 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <Pencil className="w-3.5 h-3.5 text-[#2D6A4F]" />
-              <span>Edit</span>
-            </button>
-            <button
-              type="button"
-              onClick={onDelete}
-              className="press h-11 px-3 rounded-full bg-[#FADCD5] hover:bg-[#F4C4B8] text-[#B53928] border border-[#E05A47]/25 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Delete</span>
-            </button>
+                {it}
+              </span>
+            ))}
           </div>
+        )}
+      </div>
+
+      <div className="pt-2 border-t border-[#1C1917]/[0.06]">
+        <div className="text-xs font-bold text-[#6B645A] tracking-wider uppercase mb-2">
+          Macro breakdown
         </div>
-      )}
+        <MacroDonutBreakdown
+          variant="light"
+          calories={meal.macros.calories}
+          carbs={meal.macros.carbsG}
+          fat={meal.macros.fatG}
+          protein={meal.macros.proteinG}
+        />
+        <MealDishList meal={meal} />
+        <AvailableMicronutrients meal={meal} />
+      </div>
+
+      <div className={cn("pt-3 gap-2 border-t border-[#1C1917]/[0.06]", desktop ? "flex flex-wrap items-center justify-end" : "grid grid-cols-3")}>
+        {!desktop && (
+          <button
+            type="button"
+            onClick={onSaveForLater}
+            aria-label={`Save ${cleanTitle} for later`}
+            className="press h-11 px-3 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <BookmarkPlus aria-hidden className="w-3.5 h-3.5 text-[#2D6A4F]" />
+            <span>Save</span>
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onEdit}
+          className="press h-11 px-3 rounded-full bg-[#FCFBF9] hover:bg-[#EFECE4] text-[#191D1A] border border-[#1C1917]/[0.08] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <Pencil className="w-3.5 h-3.5 text-[#2D6A4F]" />
+          <span>Edit</span>
+        </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          className="press h-11 px-3 rounded-full bg-[#FADCD5] hover:bg-[#F4C4B8] text-[#B53928] border border-[#E05A47]/25 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+          <span>Delete</span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -1506,8 +1489,10 @@ function AddMealModal({
   onSaveTemplate,
   onClose,
   initialDraft,
+  initialSlot,
   saving,
 }: {
+  initialSlot?: MealSlot | null;
   initialDraft?: { name: string; macros: MealMacros; incomplete?: boolean } | null;
   saving: boolean;
   userId: string;
@@ -1517,7 +1502,7 @@ function AddMealModal({
   onClose: () => void;
 }) {
   const isToday = date === todayString();
-  const [slot, setSlot] = useState<MealSlot>(() => slotForHour(new Date().getHours()));
+  const [slot, setSlot] = useState<MealSlot>(() => initialSlot ?? slotForHour(new Date().getHours()));
   const [name, setName] = useState(initialDraft?.name || "");
   const [calories, setCalories] = useState(initialDraft ? String(Math.round(initialDraft.macros.calories)) : "");
   const [protein, setProtein] = useState(initialDraft ? String(Math.round(initialDraft.macros.proteinG)) : "");

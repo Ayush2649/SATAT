@@ -136,21 +136,23 @@ export function WaterCardView({
           <h3>Water</h3>
           <span>{formatWater(ml)} of {formatWater(goal)}</span>
         </div>
+        <div
+          className="td-cups" style={{ "--n": total } as React.CSSProperties}
+          role="progressbar" aria-label="Water goal" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}
+        >
+          {Array.from({ length: total }, (_, i) => <i key={i} data-on={i < full} />)}
+        </div>
         <div className="td-water-row">
-          <div
-            className="td-cups" style={{ "--n": total } as React.CSSProperties}
-            role="progressbar" aria-label="Water goal" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}
-          >
-            {Array.from({ length: total }, (_, i) => <i key={i} data-on={i < full} />)}
-          </div>
           {ml > 0 && (
             <button type="button" className="td-less press" disabled={busy} onClick={() => onChange(-WATER_STEP_ML)} aria-label={`Remove ${WATER_STEP_ML} ml`}>
               <Minus aria-hidden="true" />
             </button>
           )}
-          <Button variant="soft" haptics="success" disabled={busy} pulse={confirmed?.ml === WATER_STEP_ML ? confirmed.n : 0} onClick={() => onChange(WATER_STEP_ML)} className="!px-3.5">
-            <Plus aria-hidden="true" className="w-3.5 h-3.5" /> {WATER_STEP_ML} ml
-          </Button>
+          {[WATER_STEP_ML, WATER_STEP_ML * 2].map((step) => (
+            <Button key={step} variant="soft" haptics="success" disabled={busy} pulse={confirmed?.ml === step ? confirmed.n : 0} onClick={() => onChange(step)} className="flex-1 !px-3.5">
+              <Plus aria-hidden="true" className="w-3.5 h-3.5" /> {step} ml
+            </Button>
+          ))}
         </div>
       </section>
     );
