@@ -34,7 +34,7 @@ describe("nobody sees ads today, and the wording says so", () => {
     expect(privacy).toMatch(/not be personalised/);
     expect(privacy).toMatch(/never share what you log/);
     expect(privacy).toMatch(/We don't sell your data/);
-    expect(LEGAL_UPDATED).toBe("30 December 2026");
+    expect(LEGAL_UPDATED).toBe("31 December 2026");
   });
 
   it("no page sells Pro as a way to remove ads", () => {

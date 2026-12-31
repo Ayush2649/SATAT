@@ -5,6 +5,7 @@ import { adminDb } from "@/lib/firebaseAdmin";
 import { getUserKey } from "@/lib/auth/userKey";
 import { validatePushEndpoint } from "@/lib/push/allowlist";
 import type { NotificationPrefs } from "@/types";
+import { takeFollowUps } from "@/lib/push/followUps";
 import { dateInTz, decideReminder, effectivePrefs, praiseReminder, type DayData, type ReminderKey } from "@/lib/push/reminderRules";
 
 function initVapid() {
@@ -158,6 +159,7 @@ export async function GET(req: NextRequest) {
   let removed = 0;
   let skipped = 0;
   let cheered = 0;
+  let asked = 0;
 
   const now = new Date();
   const currentMinute = now.toISOString().slice(0, 16); // e.g. "2026-10-05T10:45"
@@ -189,6 +191,57 @@ export async function GET(req: NextRequest) {
         lastSent: data.lastSent,
       });
     });
+
+    // One notification to one device. A device that is gone is removed; any other failure is counted, never thrown.
+    const push = async ({ id: docId, subscription: sub }: StoredSubscriptionDoc, message: PushPayload & { tag: string }, kind: string): Promise<boolean> => {
+      // Endpoint allowlist validation
+      const check = validatePushEndpoint(sub?.endpoint);
+      if (!check.valid) {
+        console.warn(
+          `[push/cron] Skipped invalid endpoint: host=${check.hostname ?? "unknown"}, reason=${check.reason}`
+        );
+        skipped++;
+        return false;
+      }
+      try {
+        await webpush.sendNotification(sub, JSON.stringify(message));
+        sent++;
+        return true;
+      } catch (err: any) {
+        const statusCode = typeof err?.statusCode === "number" ? err.statusCode : "unknown";
+        const host = check.hostname ?? "unknown";
+        const shortDocId = typeof docId === "string" ? docId.slice(-6) : "unknown";
+
+        // Log ONLY route, error.statusCode, host, last 6 chars of docId, and reminderType
+        console.error(
+          `[push/cron] Push error: route=/api/push/cron, statusCode=${statusCode}, host=${host}, docId=${shortDocId}, reminderType=${kind}`
+        );
+
+        // 404 or 410 -> delete subscription document and count as removed
+        if (statusCode === 404 || statusCode === 410) {
+          try {
+            if (typeof adminDb?.collection === "function") {
+              const col = adminDb.collection("push_subscriptions");
+              if (typeof col?.doc === "function") {
+                const docRef = col.doc(docId);
+                if (typeof docRef?.delete === "function") {
+                  await docRef.delete();
+                }
+              }
+            }
+          } catch (delErr) {
+            console.error(
+              `[push/cron] Failed to delete push_subscription docId=${shortDocId}`
+            );
+          }
+          removed++;
+        } else {
+          // 400, 401, 403 or other errors: keep document and count as failed
+          failed++;
+        }
+      }
+      return false;
+    };
 
     // For each user, check which reminders are due right now
     const handleUser = async (userId: string, subs: StoredSubscriptionDoc[]) => {
@@ -280,27 +333,8 @@ export async function GET(req: NextRequest) {
             continue;
           }
 
-          // Endpoint allowlist validation
-          const check = validatePushEndpoint(sub?.endpoint);
-          if (!check.valid) {
-            console.warn(
-              `[push/cron] Skipped invalid endpoint: host=${check.hostname ?? "unknown"}, reason=${check.reason}`
-            );
-            skipped++;
-            continue;
-          }
-
-          const payload = JSON.stringify({
-            title,
-            body,
-            url,
-            actions,
-            tag: `${r.url}-${Date.now()}`,
-          });
-
-          try {
-            await webpush.sendNotification(sub, payload);
-            sent++;
+          const delivered = await push(subDoc, { title, body, url, actions, tag: `${r.url}-${Date.now()}` }, r.key);
+          if (delivered) {
             if (cheer) cheered++;
             sentInRun.add(inMemoryDocKey);
             if (sub?.endpoint) sentInRun.add(inMemoryEndpointKey);
@@ -328,38 +362,6 @@ export async function GET(req: NextRequest) {
             } catch {
               // Non-fatal error updating lastSent in Firestore
             }
-          } catch (err: any) {
-            const statusCode = typeof err?.statusCode === "number" ? err.statusCode : "unknown";
-            const host = check.hostname ?? "unknown";
-            const shortDocId = typeof docId === "string" ? docId.slice(-6) : "unknown";
-
-            // Log ONLY route, error.statusCode, host, last 6 chars of docId, and reminderType
-            console.error(
-              `[push/cron] Push error: route=/api/push/cron, statusCode=${statusCode}, host=${host}, docId=${shortDocId}, reminderType=${r.key}`
-            );
-
-            // 404 or 410 -> delete subscription document and count as removed
-            if (statusCode === 404 || statusCode === 410) {
-              try {
-                if (typeof adminDb?.collection === "function") {
-                  const col = adminDb.collection("push_subscriptions");
-                  if (typeof col?.doc === "function") {
-                    const docRef = col.doc(docId);
-                    if (typeof docRef?.delete === "function") {
-                      await docRef.delete();
-                    }
-                  }
-                }
-              } catch (delErr) {
-                console.error(
-                  `[push/cron] Failed to delete push_subscription docId=${shortDocId}`
-                );
-              }
-              removed++;
-            } else {
-              // 400, 401, 403 or other errors: keep document and count as failed
-              failed++;
-            }
           }
         }
       }
@@ -372,6 +374,19 @@ export async function GET(req: NextRequest) {
     for (let i = 0; i < users.length; i += BATCH) {
       const results = await Promise.allSettled(users.slice(i, i + BATCH).map(([userId, subs]) => handleUser(userId, subs)));
       for (const r of results) if (r.status === "rejected") { failed++; console.error("[push/cron] A user's reminders failed"); }
+    }
+
+    // "I'll train at 7": ask how it went. A failure here must not undo the reminders above.
+    try {
+      await Promise.allSettled((await takeFollowUps(now.getTime())).map(async ({ userId, title, body, url }) => {
+        const devices = new Map((subsByUser.get(userId) ?? []).map((d) => [d.subscription.endpoint, d]));
+        for (const subDoc of Array.from(devices.values())) {
+          due++;
+          if (await push(subDoc, { title, body, url, actions: [], tag: `orbit-follow-up-${Date.now()}` }, "follow-up")) asked++;
+        }
+      }));
+    } catch (err: any) {
+      console.error("[push/cron] Follow-ups failed:", err?.message);
     }
   } catch (err) {
     console.error("Cron error:", err);
@@ -386,6 +401,7 @@ export async function GET(req: NextRequest) {
     removed,
     skipped,
     cheered,
+    asked,
     time: now.toISOString(),
   });
 }

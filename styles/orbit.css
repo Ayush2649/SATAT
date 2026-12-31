@@ -1,0 +1,78 @@
+/* The phone's Orbit screen: its start, its face beside each reply, and cards for what it saved.
+   Colours come from the shared variables in today.css; the chat itself is in orbit-chat.css. */
+.ob .ob-start h2{font:400 32px/1.12 var(--font-serif);letter-spacing:0;color:var(--ink);text-align:center;margin:0}
+.ob-start{width:100%;max-width:520px;margin:0 auto auto;flex-shrink:0;padding-bottom:8px}
+.ob-start>p{margin:8px auto 0;max-width:330px;min-height:44px;text-align:center;font-size:15px;line-height:22px;color:var(--mut)}
+/* What Orbit opens with, and what you might say back. */
+.ob .ob-start[data-says] h2{max-width:400px;margin-inline:auto;font-size:25px;line-height:1.22;text-wrap:balance;animation:ob-says .5s cubic-bezier(.2,1.2,.4,1) both}
+.ob-replies{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 12px}
+.ob-replies button{min-height:44px;padding:0 18px;border-radius:22px;background:var(--sage-soft);color:var(--sage-ink);font-size:15px;font-weight:600;white-space:nowrap}
+.ob-replies button:first-child{background:var(--sage);color:#fff}
+.ob-replies button:disabled{opacity:.55}
+@keyframes ob-says{from{opacity:0;transform:translateY(8px)}}
+.ob-start li+li{border-top:1px solid var(--line)}
+.ob-start li button{display:flex;align-items:center;gap:13px;width:100%;min-height:66px;padding:10px 4px;text-align:left}
+/* These are sentences to say, not labels, so they may take a second line. */
+.ob .ob-start li button{white-space:normal}
+.ob-start li button:disabled{opacity:.55}
+.ob-start li button>i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sage-soft);color:var(--sage-ink)}
+.ob-start li button>i svg{width:20px;height:20px}
+.ob-start li button>span{flex:1;min-width:0;font-size:13.5px;line-height:1.4;color:var(--mut)}
+.ob-start b{display:block;font-size:15.5px;font-weight:600;color:var(--ink)}
+.ob-start li button>svg{flex:none;width:17px;height:17px;color:var(--mut)}
+
+/* Saved cards, on every screen size. */
+.ob-got{display:grid;gap:8px;margin-top:14px;max-width:460px}
+.ob-got li{animation:ob-got .5s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--i)*.14s + .15s)}
+.ob-got a{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px 14px;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:var(--lift)}
+.ob-got .ob-thumb{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;overflow:hidden;background:var(--sage-soft);color:var(--sage-ink)}
+.ob-got .ob-thumb img{width:100%;height:100%;object-fit:cover}
+.ob-got .ob-thumb svg{width:21px;height:21px}
+.ob-got .ob-water{background:color-mix(in srgb,var(--water) 18%,transparent);color:var(--water)}
+.ob-got .ob-workout{background:color-mix(in srgb,var(--coral) 13%,transparent);color:var(--coral-ink)}
+.ob-what{flex:1;min-width:0;line-height:1.35}
+.ob-what b{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.ob-what small{display:block;font-size:13px;color:var(--mut)}
+.ob-got a>i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sage);color:#fff;animation:ob-tick .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i)*.14s + .45s)}
+.ob-got a>i svg{width:15px;height:15px;stroke-width:3}
+.ob-got [data-ok="false"] a>i,.ob-got [data-ok="false"] .ob-thumb{background:var(--amber-soft);color:var(--amber-ink)}
+.ob-got .fu-pills{width:100%;gap:4px}
+.ob-got .fu-pills>span{padding:0 8px;font-size:11.5px}
+@keyframes ob-got{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes ob-tick{from{transform:scale(0)}}
+
+@media (min-width:1024px){
+  .ob-start:not([data-says]),.ob-start>p,.ob-start>ul,.ob-face{display:none}
+  .ob-start{margin:0 auto 22px;padding:0}
+  .ob .ob-start[data-says] h2{max-width:560px;font-size:30px}
+}
+@media (max-width:1023px){
+  /* Orbit gives up a little height on short phones so all three ideas stay in view. */
+  .ob{--orbit-welcome-space:clamp(128px,calc(var(--orbit-visible-height,100dvh) - 590px),184px)}
+  .ob:has(.ob-start[data-says]){--orbit-welcome-space:clamp(128px,calc(var(--orbit-visible-height,100dvh) - 640px),184px)}
+  .ob .orbit-chat-start{flex:1 1 auto}
+  .ob .orbit-chat-welcome{margin-bottom:6px}
+  /* One rounded bar: options, the message, then the mic and send. */
+  .ob .orbit-chat-input-shell{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;padding:5px;border:0;border-radius:29px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--sage),var(--lift)}
+  .ob .orbit-chat-input-actions{display:contents}
+  .ob .orbit-chat-tools{order:1}
+  .ob .orbit-chat-input{order:2;min-height:46px;padding:11px 4px}
+  .ob .orbit-chat-send-group{order:3;gap:0}
+  .ob .orbit-chat-connecting{padding-right:8px;line-height:46px}
+  .ob .orbit-chat-icon-button,.ob .orbit-chat-send{margin:1px}
+  .ob .orbit-chat-tools .orbit-chat-icon-button{color:var(--mut)}
+  .ob .orbit-chat-user-text{background:var(--sunk);border-radius:22px 22px 8px 22px;color:var(--ink)}
+  .ob .orbit-chat-message{margin-bottom:18px}
+  .ob-face{width:92px;height:92px;margin:-6px 0 2px -8px}
+  .ob .orbit-chat-thinking{padding-left:2px;font-size:15px}
+}
+@media (max-width:379px){.ob .ob-start h2{font-size:29px}.ob .ob-start[data-says] h2{padding-top:14px;font-size:22px}.ob-replies{gap:6px}.ob-replies button{padding:0 12px;font-size:14px}.ob-got .fu-pills{gap:3px}.ob-got .fu-pills>span{padding:0 6px;font-size:11px;letter-spacing:-.02em}}
+@media (prefers-reduced-motion:reduce){.ob-got li,.ob-got a>i,.ob .ob-start[data-says] h2{animation:none}}
+
+/* While you speak, the mic and send become one button with the time on it. */
+.ob-voice{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:46px;height:46px;padding:0 16px;border-radius:23px;background:#c94a38;color:#fff;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ob-voice:not(:disabled){animation:ob-voice 1.5s ease-out infinite}
+.ob-voice-error{margin:0 6px 8px;font-size:13px;line-height:1.4;color:#b8432f}
+html.dark .ob-voice-error{color:#f0a091}
+@keyframes ob-voice{from{box-shadow:0 0 0 0 rgba(201,74,56,.45)}to{box-shadow:0 0 0 12px rgba(201,74,56,0)}}
+@media (prefers-reduced-motion:reduce){.ob-voice:not(:disabled){animation:none}}

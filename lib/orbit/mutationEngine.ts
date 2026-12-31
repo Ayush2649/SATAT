@@ -9,6 +9,7 @@
  * 5. Sprints & Study Milestones (60-Day Placement Sprint / LeetCode Trackers)
  */
 
+import { followUps, onTopicOnly } from "@/lib/orbit/suggestions";
 import type { CardioLog } from "@/types";
 import { cardioActivity, cardioDetail, readDistanceKm, readMinutes } from "@/lib/workouts/cardio";
 import { adminDb } from "@/lib/firebaseAdmin";
@@ -1822,6 +1823,8 @@ export async function executeMutation(
               mealId: res.mealId,
               isNew: res.isNew,
               name: res.meal.name,
+              mealType: slot,
+              date: mutationIntent.params.date || effectiveDate,
               macros: res.meal.macros,
             },
           },
@@ -2928,6 +2931,23 @@ export function parseStructuredLlmResponse(
  * based on punctuation, transitional keywords ("also", "and also"),
  * and conjunctions ("and") introducing new domains/actions.
  */
+const WATER_AMOUNT = "(?:\\d+(?:[.,]\\d+)?|an?|one|two|three|four)\\s*(?:glass(?:es)?|ml|l|liters?|litres?)\\s+(?:of\\s+)?water";
+/** "2 glasses of water" on its own, as one part of a longer message. */
+const ONLY_WATER_REGEX = new RegExp(`^${WATER_AMOUNT}[.!]?$`, "i");
+/** Where an amount of water starts after other things: "…for lunch, 2 glasses of water". */
+const BEFORE_WATER_REGEX = new RegExp(`(?:\\s*,\\s*(?:and\\s+)?|\\s+and\\s+)(?=${WATER_AMOUNT}\\b)`, "i");
+const NUMBER_WORDS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4 };
+
+/** The amount of water in a message in ml, or null when it names none. */
+function waterMl(text: string): number | null {
+  const ml = text.match(/(\d[\d,]*)\s*ml\b/i);
+  if (ml) return parseInt(ml[1].replace(/,/g, ""), 10);
+  const glass = text.match(/\b(\d+|an?|one|two|three|four)\s*glass(?:es)?\b/i);
+  if (glass) return (NUMBER_WORDS[glass[1].toLowerCase()] ?? parseInt(glass[1], 10)) * 250;
+  const litre = text.match(/(\d+(?:\.\d+)?)\s*(?:l|liters?|litres?)\b/i);
+  return litre ? Math.round(parseFloat(litre[1]) * 1000) : null;
+}
+
 export function splitCompoundPrompt(message: string): string[] {
   const trimmed = message.trim();
   if (!trimmed) return [];
@@ -2963,6 +2983,7 @@ export function splitCompoundPrompt(message: string): string[] {
 
   return normalized
     .split(COMPOUND_BOUNDARY_REGEX)
+    .flatMap((s) => s.split(BEFORE_WATER_REGEX))
     .map((s) => s.trim())
     .filter(Boolean);
 }
@@ -3156,9 +3177,8 @@ export function parseSingleMutationIntent(
     /\b(\d+[\d,]*)\s*steps\b/i.test(lower);
 
   if (isHydrationAndSteps) {
-    const waterMatch = lower.match(/(\d+[\d,]*)\s*(?:ml|l|liters?)/i);
     const stepsMatch = lower.match(/(\d+[\d,]*)\s*steps/i);
-    const waterVal = waterMatch ? parseInt(waterMatch[1].replace(/,/g, ""), 10) : 1000;
+    const waterVal = waterMl(lower) ?? 1000;
     const stepsVal = stepsMatch ? parseInt(stepsMatch[1].replace(/,/g, ""), 10) : 8000;
 
     return {
@@ -3172,20 +3192,15 @@ export function parseSingleMutationIntent(
     };
   }
 
-  const isHydration =
+  const isHydration = ONLY_WATER_REGEX.test(lower) ||
     /\b(log|drank|drink|hydrat\w*)\b/i.test(lower) &&
     /\b(\d+[\d,]*\s*(?:ml|l|liters?|glasses?)|water)\b/i.test(lower) &&
+    // "Remind me to drink 2 litres of water" is a task, and "should I…" is a question. Neither was drunk.
+    !/\b(remind|reminder|task|schedule|should|need to|want to|have to|how much)\b/i.test(lower) &&
     !/\b(tea|chai|coffee|milk|shake|lassi|buttermilk|smoothie)\b/i.test(lower);
 
   if (isHydration) {
-    let amountMl = 500;
-    const mlMatch = lower.match(/(\d+[\d,]*)\s*ml/i);
-    const glassMatch = lower.match(/(\d+)\s*glass(?:es)?/i);
-    const literMatch = lower.match(/(\d+(?:\.\d+)?)\s*(?:l|liter|litres)/i);
-
-    if (mlMatch) amountMl = parseInt(mlMatch[1].replace(/,/g, ""), 10);
-    else if (glassMatch) amountMl = parseInt(glassMatch[1], 10) * 250;
-    else if (literMatch) amountMl = Math.round(parseFloat(literMatch[1]) * 1000);
+    const amountMl = waterMl(lower) ?? 500;
 
     return {
       type: "LOG_RITUAL",
@@ -3835,8 +3850,15 @@ export function parseSingleMutationIntent(
     /^(?:(?:in|for|to)\s+)?(?:my\s+)?(?:breakfast|lunch|dinner|snack)\s*[:\-]\s*\S/i.test(lower) ||
     /\b(?:in|for|to)\s+(?:my\s+)?(?:breakfast|lunch|dinner|snack)\b/i.test(lower);
 
+  // "I don't eat eggs", "I usually have dinner at 10": about the person, not a meal they just had.
+  const isAboutHabits =
+    !/\b(log|add|track|append|record|save|ate|had)\b/i.test(lower) &&
+    (/\bi\s+(?:do\s*n['’]?o?t|never|can['’]?t|cannot|avoid|hate|stopped|usually|normally|generally|always)\s+(?:\w+\s+)?(?:eat|eating|have|having|drink|drinking|like)\b/i.test(lower) ||
+      /\bi\s+(?:eat|have)\s+(?:my\s+)?(?:breakfast|lunch|dinner)\s+(?:at|around|by|after|before|late|early)\b/i.test(lower));
+
   const isMealMutation =
     !isQuestionQuery &&
+    !isAboutHabits &&
     (/\b(log|add|track|append|record|save|ate|eat|had|have|i'd)\b/i.test(lower) ||
       hasExplicitMealSlotRef) &&
     FOOD_KEYWORD_REGEX.test(lower);
@@ -3964,24 +3986,32 @@ export interface SuggestionContextInput {
   orbitContext?: any;
   activeContext?: OrbitEntityContext;
   latestUserMessage?: string;
+  /** What Orbit answered, and the follow-ups the model offered with it. */
+  reply?: string;
+  fromModel?: unknown;
   actionExecuted?: OrbitActionExecuted;
   goals?: { calories?: number; proteinG?: number; carbsG?: number; fatG?: number };
   totals?: { calories?: number; proteinG?: number; carbsG?: number; fatG?: number };
 }
 
 /**
- * Emits 2–3 predictive chips based on the resulting action_executed domain and unfinished daily goals
+ * Up to 3 follow-ups about what the person asked or just logged, never about something else.
  */
 export function generateContextualSuggestions(input: SuggestionContextInput): OrbitSuggestedAction[] {
   const suggestions: OrbitSuggestedAction[] = [];
   const domain = input.actionExecuted?.domain;
   const actionType = input.actionExecuted?.type;
-  const activeExercise = input.activeContext?.activeExerciseName || "Incline Press";
-  const activeTask = input.activeContext?.activeTaskTitle || "coding sprint";
+  const activeExercise = input.activeContext?.activeExerciseName;
+  const activeTask = input.activeContext?.activeTaskTitle;
+
+  const message = input.latestUserMessage ?? "";
+  if (!input.actionExecuted) return followUps(message, input.reply ?? "", input.fromModel);
+  const own = onTopicOnly(message, input.reply ?? "", input.fromModel);
+  if (own.length) return own;
 
   // A. Tasks domain
   if (domain === "tasks" || actionType === "CREATE_TASK" || actionType === "RESCHEDULE_TASK") {
-    suggestions.push({
+    if (activeTask) suggestions.push({
       label: "Start 25 min focus timer",
       prompt: `Start my ${activeTask} focus timer`,
     });
@@ -3989,16 +4019,17 @@ export function generateContextualSuggestions(input: SuggestionContextInput): Or
       label: "View today's schedule",
       prompt: "Show my scheduled tasks for today",
     });
-    suggestions.push({
-      label: "Mark task completed",
-      prompt: `Check off the ${activeTask} task`,
-    });
+    suggestions.push(
+      activeTask
+        ? { label: "Mark task completed", prompt: `Check off the ${activeTask} task` }
+        : { label: "What should I do first?", prompt: "Which task should I do first today?" }
+    );
     return suggestions.slice(0, 3);
   }
 
   // B. Workouts domain
   if (domain === "workouts" || actionType === "START_WORKOUT" || actionType === "UPDATE_WORKOUT" || actionType === "UPDATE_WORKOUT_SET" || actionType === "ADD_EXERCISE") {
-    suggestions.push({
+    if (activeExercise) suggestions.push({
       label: `Log next set for ${activeExercise}`,
       prompt: "Add 2 more reps",
     });
@@ -4016,16 +4047,12 @@ export function generateContextualSuggestions(input: SuggestionContextInput): Or
   // C. Daily Rituals & Habits domain
   if (domain === "rituals" || actionType === "LOG_RITUAL") {
     suggestions.push({
-      label: "Check off daily hydration",
+      label: "Add 500 ml of water",
       prompt: "Log 500ml of water",
     });
     suggestions.push({
-      label: "Log remaining steps",
-      prompt: "Log 8000 steps",
-    });
-    suggestions.push({
-      label: "Save evening reflection",
-      prompt: "Save evening reflection: finished 3 algorithm questions today",
+      label: "What's left for today?",
+      prompt: "What is left for me to do today?",
     });
     return suggestions.slice(0, 3);
   }
@@ -4047,34 +4074,8 @@ export function generateContextualSuggestions(input: SuggestionContextInput): Or
     return suggestions.slice(0, 3);
   }
 
-  // E. Meals & Fuel Studio domain (default / fallback)
-  const activeSlot = input.activeContext?.activeMealSlot || "lunch";
-  if (activeSlot === "lunch") {
-    suggestions.push({
-      label: "Add 400g rice to lunch",
-      prompt: "Also add 400g of rice to my lunch log",
-    });
-  } else if (activeSlot === "dinner") {
-    suggestions.push({
-      label: "Add paneer bhurji to dinner",
-      prompt: "Also add 150g paneer bhurji to my dinner log",
-    });
-  } else {
-    suggestions.push({
-      label: "Add 2 boiled eggs",
-      prompt: "Also add 2 boiled eggs to this meal",
-    });
-  }
-
-  suggestions.push({
-    label: "View remaining protein macros",
-    prompt: "How many calories and protein do I have left for today?",
-  });
-
-  suggestions.push({
-    label: "Log 500ml water",
-    prompt: "Log 500ml of water",
-  });
-
+  // E. A saved meal
+  suggestions.push({ label: "What should I eat next?", prompt: "What should I eat next?" });
+  suggestions.push({ label: "See my remaining protein", prompt: "How many calories and protein do I have left for today?" });
   return suggestions.slice(0, 3);
 }

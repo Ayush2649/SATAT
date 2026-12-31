@@ -17,7 +17,7 @@ export const OWNED_BY_FIELD = [
   "habits", "sprints",
 ] as const;
 /** Collections whose document id is the user id. */
-export const KEYED_BY_USER_ID = ["userProfiles", "macroGoals", "notificationPrefs", "billing"] as const;
+export const KEYED_BY_USER_ID = ["userProfiles", "macroGoals", "notificationPrefs", "billing", "orbitMemory"] as const;
 
 /** A health token's document id is the secret itself; never put it in an export. */
 const SECRET_IDS = new Set<string>(["healthTokens"]);

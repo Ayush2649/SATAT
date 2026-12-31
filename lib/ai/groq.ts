@@ -267,6 +267,8 @@ export interface TextCallOptions {
   messages: ChatMessage[];
   maxTokens: number;
   temperature?: number;
+  /** The model may only answer with a JSON object. */
+  jsonMode?: boolean;
   timeoutMs?: number;
 }
 

@@ -22,6 +22,7 @@ describe("fitSystemPrompt", () => {
 
 const { mockCall } = vi.hoisted(() => ({ mockCall: vi.fn() }));
 
+vi.mock("@/lib/orbit/memoryStore", () => ({ readMemory: async () => ({ items: [], promises: [] }), changeMemory: async () => ({ remembered: [], forgotten: [] }) }));
 vi.mock("next-auth", () => ({
   getServerSession: vi.fn(async () => ({ user: { id: "u1", name: "Test User", email: "t@example.com" } })),
 }));
@@ -77,7 +78,7 @@ describe("/api/aria prompt assembly", () => {
     await POST(req);
     expect(mockCall).toHaveBeenCalled();
     const systemPrompt: string = mockCall.mock.calls[0][1].messages[0].content;
-    expect(systemPrompt.length).toBeLessThanOrEqual(10_000);
+    expect(systemPrompt.length).toBeLessThanOrEqual(11_600);
     expect(systemPrompt).toContain("STRUCTURED ENTITY EXTRACTION & ACTIONS");
     expect(systemPrompt).toContain('"type": "create_task"');
     expect(systemPrompt).toContain("trimmed for token budget");

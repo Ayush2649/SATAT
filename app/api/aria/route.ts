@@ -32,6 +32,9 @@ import {
   extractJsonSnippet, forcedReply } from "@/lib/orbit/mutationEngine";
 import type { OrbitEntityContext, OrbitActionExecuted, OrbitSuggestedAction } from "@/types/orbit";
 import { isTimedExercise, setSeconds } from "@/lib/workouts/sets";
+import { careBlock, memoryBlock, readMemoryChange, type MemoryNote } from "@/lib/orbit/memory";
+import { changeMemory, readMemory, type OrbitRecord } from "@/lib/orbit/memoryStore";
+import { promisesBlock, readPromises } from "@/lib/orbit/promises";
 
 function formatDetailedWorkoutSessions(workouts: any[]): string {
   if (!workouts || workouts.length === 0) {
@@ -134,6 +137,26 @@ async function callGeminiTextFallback(prompt: string): Promise<string | null> {
   }
 }
 
+/** The model's answer as an object, or null when it wrote plain text. */
+function readAnswer(raw: string): Record<string, any> | null {
+  for (const text of [raw, extractJsonSnippet(raw)]) {
+    try {
+      const parsed = JSON.parse(text ?? "");
+      if (parsed && typeof parsed === "object") return parsed;
+    } catch {}
+  }
+  return null;
+}
+
+/** The words meant for the person, never the JSON around them. */
+function replyOf(raw: string): string {
+  const answer = readAnswer(raw);
+  if (answer) return answer.reply || answer.message || "";
+  // Broken JSON (a stray line break or quote): the words are still in it.
+  const words = raw.match(/^\s*(?:```(?:json)?\s*)?\{\s*"reply"\s*:\s*"((?:[^"\\]|\\.)*)/)?.[1];
+  return words === undefined ? raw : words.replace(/\\n/g, "\n").replace(/\\(.)/g, "$1");
+}
+
 function makeOrbitResponse(opts: {
   message: string;
   reply?: string;
@@ -141,6 +164,7 @@ function makeOrbitResponse(opts: {
   actions_executed?: OrbitActionExecuted[];
   suggested_actions?: OrbitSuggestedAction[];
   activeContext?: OrbitEntityContext;
+  memory?: MemoryNote | null;
 }) {
   const replyText = opts.reply ?? opts.message;
   return NextResponse.json({
@@ -150,10 +174,12 @@ function makeOrbitResponse(opts: {
     ...(opts.actions_executed ? { actions_executed: opts.actions_executed } : {}),
     suggested_actions: opts.suggested_actions ?? [],
     activeContext: opts.activeContext,
+    ...(opts.memory ? { memory: opts.memory } : {}),
   });
 }
 
 export const maxDuration = 30;
+const MEMORY_WAIT_MS = 1500;
 
 export async function POST(req: NextRequest) {
   const t0 = Date.now();
@@ -173,6 +199,7 @@ export async function POST(req: NextRequest) {
     messages: bodyMessages,
     mode,
     clientDate: rawClientDate,
+    timezone: clientTimezone,
     activeContext: reqActiveContext,
     dietContext,
     workoutContext,
@@ -442,7 +469,18 @@ export async function POST(req: NextRequest) {
 
   // 3. Category context retrieval
   const tContextStart = Date.now();
-  const orbitContext = await buildOrbitContext(requirements);
+  // A slow or failed memory read must never hold up or stop a reply.
+  const memoryKey = getUserKey(session);
+  const nothing: OrbitRecord = { items: [], promises: [] };
+  const [orbitContext, { items: memories, promises }] = await Promise.all([
+    buildOrbitContext(requirements),
+    memoryKey
+      ? Promise.race([
+          readMemory(memoryKey),
+          new Promise<never>((_, reject) => setTimeout(() => reject(new Error("took too long")), MEMORY_WAIT_MS)),
+        ]).catch((err) => { console.warn("[aria] Memory read failed:", err?.message); return nothing; })
+      : nothing,
+  ]);
   const tContextEnd = Date.now();
 
   // 4. Assembly & serialization
@@ -460,6 +498,12 @@ export async function POST(req: NextRequest) {
   } catch {
     userTimezone = "Asia/Kolkata";
   }
+
+  // "I'll train at 7" means 7 on the phone it was typed on.
+  let promiseTimezone = userTimezone;
+  try {
+    if (clientTimezone) promiseTimezone = new Intl.DateTimeFormat("en-IN", { timeZone: clientTimezone }).resolvedOptions().timeZone;
+  } catch { /* not a real timezone: keep the saved one */ }
 
   const now = new Date();
   const dateStr = now.toLocaleDateString("en-IN", {
@@ -488,14 +532,24 @@ You are deeply knowledgeable about:
 - Productivity, habits, task prioritization, time management, focus
 - How fitness, nutrition, and productivity interconnect
 
-Personality: You are direct, specific, encouraging, and practical — like a coach who actually knows the user's data.
+HOW YOU TALK (a coach talking to one person, not a report):
+- Write 1 to 3 short sentences, under 50 words. Lead with the one thing that matters most right now.
+- End with exactly one next step or one question. Never offer a menu of options.
+- No headings, bullet lists or bold text in a normal reply. When they ask for a plan, a full workout or a list, put each exercise, meal or task on its own line starting with "- ", at most 7 short lines, unless a format is given below.
+- Praise only something specific they did. When they are slipping, say so plainly and kindly, without scolding.
+- When you log something, the app already shows it on a card. Do not repeat its name and numbers; say what it means for their day.
+- Do not open with filler such as "Great question", "Certainly" or "I'm here to help", and never mention being an AI or a chatbot. No long dashes.
+- Reply in the language they write in.
 Always reference the user's REAL data when available.
 • If the requested information exists in the retrieved context, answer using that concrete data.
 • If the information is not present, explicitly say that the record is unavailable (e.g., "I don't see a meal logged for yesterday night.").
 • Do not fabricate meals, calories, workouts, tasks, habits, goals, or preferences. Do not mention Firebase, embeddings, RAG, or internal IDs.
-Format: use **bold** for key points and - for bullet lists. Keep responses under 200 words unless the user asks for more detail.
 You are deeply familiar with Indian food, Indian lifestyle, Indian portion sizes, and Indian fitness culture.
 NEVER say you don't know today's date — you always know it.`;
+
+  // Early in the prompt, because trimming cuts from the end.
+  const remembered = memoryBlock(memories, userName) + careBlock(memories, latestUserMessage) + promisesBlock(promises, now.getTime(), promiseTimezone);
+  system += remembered;
 
   // A specific past day or span the user named ("5 days ago", "last Monday", "last 10 days").
   const namedPeriodLabel = requirements.temporalScope ? describePeriod(requirements.temporalScope, userTimezone, now) : null;
@@ -637,7 +691,7 @@ ${goals ? `• Macro targets: ${goals.calories} kcal, ${goals.proteinG}g protein
 2. [Actionable priority 2]
 3. [Actionable priority 3]`;
     } else {
-      system += `\n\nThe user asked a category-specific question. Provide a direct, focused analysis for that category with concise bullets and clear data. Do NOT force the 6-part weekly report template.`;
+      system += `\n\nThe user asked a category-specific question. Answer it directly in 2 to 4 short sentences with the one or two numbers that matter most, then one thing to do next. Do NOT force the 6-part weekly report template.`;
 
       if (hasWorkoutFocus) {
         system += `\n\n=== DETAILED WORKOUT SESSIONS IN THIS PERIOD ===\n${formatDetailedWorkoutSessions(workouts)}`;
@@ -645,7 +699,7 @@ ${goals ? `• Macro targets: ${goals.calories} kcal, ${goals.proteinG}g protein
 1. FOCUS: Focus 100% on workouts, training consistency, split balance, and exercise selection. Do NOT dump unrequested task counts or calorie/nutrition numbers unless asked.
 2. DIRECT RATING: If the user asks for a rating or score (e.g. "rate me out of 10", "rate my workout structure", "rate my training"):
    - ALWAYS provide a clear, bold score right at the top of your response: e.g. **8.5 / 10 — [Concise Split Title or Rationale]**
-   - Follow with a structured, data-grounded breakdown:
+   - Then at most 4 short lines, one for each of these that matters:
      • **Frequency & Consistency**: Evaluate the number of training sessions (${workoutCount} session(s) logged) and distribution across the rolling 7-day window (${startStr} – ${endStr}).
      • **Split Balance & Muscle Volume**: Evaluate movement patterns (Push, Pull, Legs, Arms, Core) and whether major muscle groups were hit with appropriate balance.
      • **Progressive Overload & Intensity**: Evaluate loads, rep schemes, and training duration.
@@ -745,7 +799,7 @@ Recent Past-Week Meals: ${pastWeekMealsStr}
 [INSTRUCTIONS FOR PROTEIN GAP & DIET QUESTIONS]
 1. State the exact progress clearly: "You're at **${totals.proteinG}g / ${targetProtein}g protein** logged so far today (**${remainingProtein}g remaining**)."
 2. If today's logged protein is 0g (or partial), DO NOT refuse with "I don't see any meals logged so I can't calculate your gap" and DO NOT ask the user what their target is! You already have their exact goal (${targetProtein}g Protein).
-3. Immediately provide a practical 3-meal action plan (e.g., Breakfast, Lunch, Dinner, or Post-workout snack) referencing high-protein Indian/athletic staples ${recentMealNames.length > 0 ? "and their past-week meals " : ""}(e.g. Greek yogurt, paneer, eggs, chicken, soya chunks, whey, lentils) to hit the remaining ${remainingProtein}g protein gap today.
+3. Suggest ONE next meal or snack for this time of day, using high-protein Indian/athletic staples ${recentMealNames.length > 0 ? "and their past-week meals " : ""}(e.g. Greek yogurt, paneer, eggs, chicken, soya chunks, whey, lentils), and say about how much protein it adds. Give a full day of meals only if they ask for a plan.
 4. Keep the response encouraging, athletic, and directly actionable.
 5. GETTING LEANER: when the user asks how to cut calories or get leaner, use the per-dish lines (– Dish amount: kcal, P/C/F) above. Name the exact dish and a new amount (e.g. "rice 150 g → 100 g saves ~65 kcal"). Trim calorie-dense, low-protein dishes first (rice, roti, fried items, sweets, added oil); keep protein dishes so the protein goal is still met. Count rotis, idlis, dosas and eggs in pieces. If a meal has no dish lines, say the per-dish split is only available for scanned meals.`;
   }
@@ -791,7 +845,7 @@ Daily Rituals Invariant:
 
 [TASK COACHING DIRECTIVES]
 1. Never claim you don't see any pending tasks when tasks are listed above! Reference their actual tasks by title (e.g. ${allPendingTasks.length > 0 ? `"${allPendingTasks[0].title}"` : "their workspace"}).
-2. Prioritize their pending tasks by urgency and impact. Recommend concrete 90-minute or 45-minute Deep Work focus blocks with scheduled breaks.
+2. Pick the ONE task to start with and say why. Suggest one 45 or 90-minute focus block for it. Give an ordered list only if they ask for one.
 3. Keep advice pragmatic, athletic, and actionable.`;
   }
 
@@ -832,14 +886,14 @@ Rules for this answer:
 
   if (!hasWorkoutFocus && !hasDietFocus && !hasTaskFocus && mode !== "workout" && mode !== "diet" && mode !== "tasks" && classifiedIntent.intent !== "HISTORICAL_ANALYSIS") {
     system += `\n\n[MODE: GENERAL]
-The user has opened Orbit without selecting a specific mode. Give helpful, grounded advice across fitness, nutrition, and productivity. Suggest they type /workout, /diet, or /tasks for more focused coaching.`;
+The user has opened Orbit without selecting a specific mode. Give helpful, grounded advice across fitness, nutrition, and productivity.`;
   }
 
   // ── Single-Pass Structured Entity Extraction Directives ────────────────────
   const actionDirectives = `\n\n=== STRUCTURED ENTITY EXTRACTION & ACTIONS (CRITICAL) ===
-Whenever the user's message contains an intent to log, record, add, modify, edit, or schedule an item in Fuel (Meals), Train (Workouts), or Plan (Tasks), you MUST respond in JSON format matching this schema:
+ALWAYS answer with one JSON object and nothing outside it, even for a simple question. "reply" is required. Add "actions" only when they want to log, record, add, modify, edit, or schedule an item in Fuel (Meals), Train (Workouts), or Plan (Tasks). Add "remember" whenever they tell you something lasting about themselves. The full shape:
 {
-  "reply": "Your concise, direct, personalized coaching response (under 200 words).",
+  "reply": "What you say to them, 1 to 3 short sentences.",
   "actions": [
     // 1. Fuel (Meal log or edit):
     {
@@ -882,19 +936,31 @@ Whenever the user's message contains an intent to log, record, add, modify, edit
   ],
   "suggested_actions": [
     { "label": "...", "prompt": "..." }
-  ]
+  ],
+  "remember": [{ "text": "Left knee hurts on squats", "quote": "my left knee hurts" }],
+  "forget": [{ "id": "id from the list of what they told you before", "quote": "my knee is fine now" }]
 }
+
+WHAT TO REMEMBER:
+- "remember" is only for lasting facts they tell you about themselves: an injury or pain, their goal and why, an allergy, diet or food they avoid, when they train, work or sleep, their equipment. "text" is one short plain phrase; "quote" is copied exactly from their latest message.
+- Leave it out for a meal, workout or task to log, anything about one day only, a question, a guess, a medicine or a diagnosed condition such as diabetes. Only if they ask you to remember one of those last two, say you don't keep that.
+- Pain, injuries and allergies ARE remembered. Never tell them you don't keep or can't save one.
+- "forget" is for something above that is no longer true or that they ask you to forget. When a fact changes, forget the old one and remember the new one.
+- The app shows them what was saved, so do not announce it.
 
 STRICT ENTITY EXTRACTION & DATE RULES:
 - Extract only the core food items, exercise names, or actionable task titles.
 - When the user refers to past dates ("yesterday", "last night", "2 days ago") or future dates ("tomorrow"), resolve and populate "targetDate" or "dueDate" accordingly relative to today (${effectiveDate || dateStr}).
 - Cardio (run, walk, cycle, swim, row, hike) uses "movementType": "cardio" with "durationMinutes" and/or "distanceKm", never sets, reps or weight. Include only the numbers the user said and never guess the other one. If they gave neither, ask how long or how far and leave it out of "actions". To correct logged cardio, use "edit_workout" with "exerciseName" and the corrected number.
+- A plan for later ("I'll train at 7") is not done yet, so never log it as a workout or meal. Back it in a few words. The app itself asks later how it went, so never say you will remind or message them.
 - Support editing existing records ("edit_meal", "edit_workout", "edit_task").
 - Never include conversational prefixes ('I had', 'today', 'I need to', 'earlier in the gym I did'), pronouns ('this', 'that'), or follow-up questions ('tell me macros', 'rate my volume', 'and prioritize') in entity names!
-- If the user is only asking a question or not requesting to log an item, return:
+- If the user is only asking a question or not requesting to log an item, leave "actions" out:
 {
-  "reply": "Your coaching reply here."
-}`;
+  "reply": "Your coaching reply here.",
+  "suggested_actions": [{ "label": "Yes, write it out", "prompt": "Yes, write out the full leg session with sets and reps" }]
+}
+- "suggested_actions" are 1 or 2 buttons with what THEY would say next to this exact reply, in their voice. "label" is under 5 words. Stay on what they asked: a training question never gets food or water buttons.`;
 
   // 5. Chat Conversation History Truncation (last 4 messages, assistant replies capped at 500 chars)
   const rawMessages = Array.isArray(messages) ? messages : [];
@@ -910,9 +976,9 @@ STRICT ENTITY EXTRACTION & DATE RULES:
     };
   });
 
-  // 6. Hard Token Budget Guard (14,000 max prompt chars, context trim threshold 10,000)
+  // 6. Hard Token Budget Guard (14,000 max prompt chars, context trim threshold 11,600 plus what Orbit remembers)
   const MAX_PROMPT_CHARS = 14_000;
-  const CONTEXT_TRIM_THRESHOLD = 10_000;
+  const CONTEXT_TRIM_THRESHOLD = 11_600 + remembered.length;
 
   // The action schema must survive trimming, so only the context block is cut.
   // Steps (watch or typed in) whenever the habits data was loaded for this turn.
@@ -935,7 +1001,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
 
   if (totalChars > MAX_PROMPT_CHARS) {
     const overflow = totalChars - MAX_PROMPT_CHARS;
-    const target = Math.max(actionDirectives.length + 2000, system.length - overflow - 100);
+    const target = Math.max(actionDirectives.length + 3300 + remembered.length, system.length - overflow - 100);
     system = fitSystemPrompt(contextBlock, actionDirectives, target, "\n\n[Context trimmed for token budget]");
   }
 
@@ -944,6 +1010,20 @@ STRICT ENTITY EXTRACTION & DATE RULES:
     ...cleanedMessages,
   ];
 
+  // Whichever model answers, what the person said about themselves is kept.
+  const saveMemory = async (answer: unknown) => {
+    const change = readMemoryChange(answer, latestUserMessage, memories);
+    const vows = readPromises(latestUserMessage, promises, now.getTime(), promiseTimezone);
+    let note: MemoryNote | null = null;
+    if (memoryKey && change.remember.length + change.forget.length + vows.add.length + vows.drop.length > 0) {
+      note = await changeMemory(memoryKey, change, vows, now.getTime()).catch((err) => {
+        console.error("[aria] Memory save failed:", err?.message);
+        return null;
+      });
+    }
+    return { change, note };
+  };
+
   // 7. AI model invocation with automatic retry & fallback on token/rate limits
   const tAiStart = Date.now();
   try {
@@ -951,6 +1031,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
       messages: promptMessages,
       maxTokens: 1024,
       temperature: 0.65,
+      jsonMode: true, // otherwise ordinary replies come as plain text and nothing they say is remembered
       feature: "aria",
     });
     const tAiEnd = Date.now();
@@ -984,12 +1065,20 @@ STRICT ENTITY EXTRACTION & DATE RULES:
       effectiveDate
     );
 
+    // 2. What they told Orbit about themselves. Only what was really saved is shown in the chat.
+    const answer = readAnswer(result.data);
+    const { change: memoryChange, note: memory } = await saveMemory(answer);
+
     // If LLM returned structured mutations, use them as primary source of truth!
     // Otherwise, execute the deterministic fallback mutations (parsedMutations)
     const mutationsToExecute =
       structuredMutations && structuredMutations.length > 0
-        ? structuredMutations
-        : (parsedMutations as ParsedMutation[]);
+        ? // The model's format has no water or steps, so those come from the user's own words.
+          [...structuredMutations, ...(parsedMutations as ParsedMutation[]).filter((m) => m.type === "LOG_RITUAL")]
+        : // "I don't eat eggs" is about them. It must not fall through and be logged as a meal.
+          (parsedMutations as ParsedMutation[]).filter(
+            (m) => m.type === "LOG_RITUAL" || memoryChange.remember.length === 0 || /\b(log|add|track|record|save|ate|had|did)\b/i.test(latestUserMessage)
+          );
 
     const mutationResults: Array<{ actionExecuted?: any; executedNote?: string; question?: string }> = [];
     if (mutationsToExecute.length > 0 && userId) {
@@ -1034,10 +1123,12 @@ STRICT ENTITY EXTRACTION & DATE RULES:
           { label: "Retry", prompt: `Retry saving the ${firstFailed?.domain || "update"}` },
         ],
         activeContext: currentActiveContext,
+        memory,
       });
     }
 
-    let responseActionExecuted: OrbitActionExecuted | OrbitActionExecuted[] | null =
+    // Only what was really saved. A change the model merely claims in its reply is never passed on.
+    const responseActionExecuted: OrbitActionExecuted | OrbitActionExecuted[] | null =
       executedActions.length === 1
         ? executedActions[0]
         : executedActions.length > 1
@@ -1045,34 +1136,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
         : null;
 
     // Check if model emitted JSON format
-    try {
-      const parsed = JSON.parse(result.data);
-      if (parsed && typeof parsed === "object") {
-        if (parsed.reply) responseMessage = parsed.reply;
-        else if (parsed.message) responseMessage = parsed.message;
-        if (parsed.action_executed && !responseActionExecuted) {
-          responseActionExecuted = parsed.action_executed;
-        }
-        if (Array.isArray(parsed.suggested_actions) && parsed.suggested_actions.length > 0) {
-          responseSuggestedActions = parsed.suggested_actions;
-        }
-      }
-    } catch {
-      const snippet = extractJsonSnippet(result.data);
-      if (snippet) {
-        try {
-          const parsed = JSON.parse(snippet);
-          if (parsed.reply) responseMessage = parsed.reply;
-          else if (parsed.message) responseMessage = parsed.message;
-          if (parsed.action_executed && !responseActionExecuted) {
-            responseActionExecuted = parsed.action_executed;
-          }
-          if (Array.isArray(parsed.suggested_actions) && parsed.suggested_actions.length > 0) {
-            responseSuggestedActions = parsed.suggested_actions;
-          }
-        } catch {}
-      }
-    }
+    responseMessage = replyOf(result.data) || executedNotes.join(" ") || "I lost my words there. Say that once more?";
 
     // Steps that were not added (the day is watch-synced) must not be reported as logged.
     const forced = forcedReply(mutationResults);
@@ -1083,14 +1147,14 @@ STRICT ENTITY EXTRACTION & DATE RULES:
     if (questions.length > 0) responseMessage = [...executedNotes, ...questions].join(" ");
 
     // Contextual suggestion generation
-    if (!responseSuggestedActions || responseSuggestedActions.length === 0) {
-      responseSuggestedActions = generateContextualSuggestions({
-        orbitContext,
-        activeContext: currentActiveContext,
-        latestUserMessage,
-        actionExecuted: (Array.isArray(responseActionExecuted) ? responseActionExecuted[0] : responseActionExecuted) || undefined,
-      });
-    }
+    responseSuggestedActions = generateContextualSuggestions({
+      orbitContext,
+      activeContext: currentActiveContext,
+      latestUserMessage,
+      reply: responseMessage,
+      fromModel: answer?.suggested_actions,
+      actionExecuted: (Array.isArray(responseActionExecuted) ? responseActionExecuted[0] : responseActionExecuted) || undefined,
+    });
 
     return makeOrbitResponse({
       message: responseMessage,
@@ -1099,6 +1163,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
       actions_executed: executedActions.length > 1 ? executedActions : undefined,
       suggested_actions: safeSuggestions(responseSuggestedActions, healthSensitive),
       activeContext: currentActiveContext,
+      memory,
     });
   } catch (err: any) {
     console.error("[aria] AI invocation error:", err);
@@ -1145,11 +1210,11 @@ STRICT ENTITY EXTRACTION & DATE RULES:
           content: typeof m.content === "string" ? m.content.slice(0, 300) : "",
         }));
 
-        // Keep the action schema intact; cut context down to ~2.5k chars.
+        // Keep the action schema intact; cut context down to ~3.3k chars, plus what Orbit remembers (it may hold an allergy).
         const ultraCompactSystem = fitSystemPrompt(
           contextBlock,
           actionDirectives,
-          actionDirectives.length + 2500,
+          actionDirectives.length + 3300 + remembered.length,
           "\n\n[Context truncated for token recovery. Provide direct coaching.]"
         );
 
@@ -1161,6 +1226,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
           ],
           maxTokens: 1024,
           temperature: 0.65,
+          jsonMode: true,
           feature: "aria_fallback",
         });
 
@@ -1171,12 +1237,13 @@ STRICT ENTITY EXTRACTION & DATE RULES:
           orbitContext,
           activeContext: currentActiveContext,
           latestUserMessage,
+          reply: replyOf(fallbackResult.data),
           actionExecuted: firstAction || undefined,
         });
 
         return makeOrbitResponse({
-          message: fallbackResult.data,
-          reply: fallbackResult.data,
+          message: replyOf(fallbackResult.data) || AI_FAILED,
+          memory: (await saveMemory(readAnswer(fallbackResult.data))).note,
           action_executed: fallbackActionExecuted ?? null,
           actions_executed: executedActions.length > 1 ? executedActions : undefined,
           suggested_actions: safeSuggestions(fallbackSuggestions, healthSensitive),
@@ -1185,7 +1252,7 @@ STRICT ENTITY EXTRACTION & DATE RULES:
       } catch (retryErr: any) {
         console.warn("[aria] Groq fallback retry failed, checking Gemini fallback:", retryErr?.message);
         const geminiReply = await callGeminiTextFallback(
-          `System: ${system.slice(0, 3000)}\n\nUser: ${latestUserMessage}`
+          `System: ${system.slice(0, 3600 + remembered.length)}\n\nUser: ${latestUserMessage}`
         );
         if (geminiReply) {
           const firstAction = Array.isArray(fallbackActionExecuted)
@@ -1195,12 +1262,13 @@ STRICT ENTITY EXTRACTION & DATE RULES:
             orbitContext,
             activeContext: currentActiveContext,
             latestUserMessage,
+            reply: replyOf(geminiReply),
             actionExecuted: firstAction || undefined,
           });
 
           return makeOrbitResponse({
-            message: geminiReply,
-            reply: geminiReply,
+            message: replyOf(geminiReply) || AI_FAILED,
+            memory: (await saveMemory(readAnswer(geminiReply))).note,
             action_executed: fallbackActionExecuted ?? null,
             actions_executed: executedActions.length > 1 ? executedActions : undefined,
             suggested_actions: safeSuggestions(geminiSuggestions, healthSensitive),

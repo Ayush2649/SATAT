@@ -45,6 +45,14 @@ describe("textModels", () => {
 });
 
 describe("text on DeepSeek", () => {
+  it("asks for JSON only when the caller needs it", async () => {
+    deepseek.mockResolvedValue(reply('{"reply":"Hi"}'));
+    await callTextWithFallback(textModels([GROQ]), { ...ask, jsonMode: true });
+    expect(deepseek.mock.calls[0][0]).toMatchObject({ response_format: { type: "json_object" } });
+    await callTextWithFallback(textModels([GROQ]), ask);
+    expect(deepseek.mock.calls[1][0]).not.toHaveProperty("response_format");
+  });
+
   it("answers from DeepSeek without touching Groq, with thinking off", async () => {
     deepseek.mockResolvedValueOnce(reply("Hi there"));
     const res = await callTextWithFallback(textModels([GROQ]), ask);

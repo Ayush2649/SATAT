@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest, NextResponse } from "next/server";
 
 const m = vi.hoisted(() => ({ ai: vi.fn(), gemini: vi.fn(), context: vi.fn(), limit: vi.fn(), mutate: vi.fn() }));
+vi.mock("@/lib/orbit/memoryStore", () => ({ readMemory: async () => ({ items: [], promises: [] }), changeMemory: async () => ({ remembered: [], forgotten: [] }) }));
 vi.mock("next-auth", () => ({ getServerSession: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 vi.mock("@/lib/ai/usageLimit", () => ({ aiLimitGuard: m.limit }));

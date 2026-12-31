@@ -20,6 +20,7 @@ import {
   CheckCircle2,
   Activity,
   Camera,
+  Loader2,
   Mic,
   Paperclip,
   Plus,
@@ -28,10 +29,15 @@ import {
 } from "lucide-react";
 import { cn, todayString } from "@/lib/utils";
 import { OrbitIcon, type OrbitState } from "@/components/orbit/OrbitMark";
+import { OrbitHalo } from "@/components/orbit/OrbitHalo";
+import OrbitGot from "@/components/orbit/OrbitGot";
+import OrbitSpeech from "@/components/orbit/OrbitSpeech";
+import OrbitStart from "@/components/orbit/OrbitStart";
+import { useOpening, type TimedOpening } from "@/components/orbit/useOpening";
+import { useVoiceInput } from "@/components/orbit/useVoiceInput";
 import { Orbit3DCore } from "@/components/orbit/Orbit3DCore";
 import NotificationBell from "@/components/ui/NotificationBell";
 import Logo from "@/components/ui/Logo";
-import { MarkdownText } from "@/components/ui/MarkdownText";
 import { OrbitRecommendationCard, OrbitInsightCard } from "@/components/orbit/OrbitActionCard";
 import { getDietContext, getWorkoutContext, getTaskContext } from "@/lib/orbitContext";
 import type {
@@ -49,6 +55,9 @@ import { OrbitHttpError, orbitErrorMessage } from "@/components/orbit/orbitError
 import { buttonClass } from "@/components/ui/Button";
 import { ORBIT_CHAT_STATE_EVENT } from "@/lib/orbit/chatState";
 import { takeForOrbit } from "@/lib/orbit/handoff";
+import { readTold } from "@/lib/orbit/coachOpening";
+import { gotCards, memoryCards } from "@/lib/orbit/gotCards";
+import { haptic } from "@/lib/ui/haptics";
 
 const MAX_INPUT_LENGTH = 4000;
 
@@ -72,6 +81,13 @@ const FOCUS_MODES: Array<{
   { id: "tasks", label: "Plan", icon: CheckSquare },
   { id: "circadian", label: "Circadian", icon: Activity },
 ];
+
+/** Orbit's own first words, as part of the chat. */
+const openingMessage = (said: TimedOpening): OrbitMessage => ({
+  id: `assistant-open-${Date.now()}`, role: "assistant", content: said.line, suggested_actions: said.replies, timestamp: Date.now(), type: "markdown",
+});
+
+const timezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 const QUICK_CHIPS = [
   {
@@ -121,6 +137,9 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
   const [iosViewport, setIosViewport] = useState<{ top: number; height: number } | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
   const [orbitState, setOrbitState] = useState<OrbitState>("idle");
+  // The reply Orbit is saying right now. Its cards and follow-ups wait until it has finished.
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const followRef = useRef(true);
   // Whose saved chat has been loaded.
   const [historyFor, setHistoryFor] = useState<string | null>(null);
   const [pendingIntent, setPendingIntent] = useState<OrbitIntent>("GENERAL_COACHING");
@@ -325,7 +344,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
       requestRef.current?.abort();
       requestRef.current = null;
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
-      setLoading(false); setInput(""); setError(null); setOrbitState("idle"); setFocusMode("all");
+      setLoading(false); setSpeakingId(null); setInput(""); setError(null); setOrbitState("idle"); setFocusMode("all");
       lastFailedMessageRef.current = null;
       setMessages([]);
       sessionStorage.removeItem(STORAGE_KEY);
@@ -390,6 +409,31 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
     return () => clearTimeout(timer);
   }, [messages, loading, scrollToBottom]);
 
+  // Orbit is glad about a reply, and gladder for longer when something was saved. Then it settles.
+  const showSuccess = useCallback((actions: OrbitMessage["action_executed"]) => {
+    const savedSomething = gotCards(actions, todayString()).some((c) => c.ok);
+    if (savedSomething) haptic("success");
+    setOrbitState("success");
+    transitionTimerRef.current = setTimeout(() => setOrbitState("idle"), savedSomething ? 2600 : 900);
+  }, []);
+
+  const startSpeaking = useCallback((id: string) => {
+    followRef.current = true;
+    setSpeakingId(id);
+    setOrbitState("responding");
+  }, []);
+
+  // Keep new words in view, but never push the start of the reply off the top, and stop once the person scrolls.
+  const followReply = useCallback(() => {
+    const box = scrollContainerRef.current;
+    const reply = lastAssistantMessageRef.current;
+    if (!box || !reply || !followRef.current) return;
+    const face = box.querySelector<HTMLElement>(".ob-face")?.offsetHeight ?? 0;
+    const roomAbove = reply.getBoundingClientRect().top - box.getBoundingClientRect().top - face - 12;
+    const by = Math.min(roomAbove, box.scrollHeight - box.clientHeight - box.scrollTop);
+    if (by > 0) box.scrollTop += by;
+  }, []);
+
   const dispatchMutationRefreshEvents = useCallback((data: any) => {
     if (typeof window === "undefined" || !data) return;
 
@@ -432,11 +476,22 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
     }
   }, []);
 
+  // The spoken words land in the box, after anything already typed, so they can be checked before sending.
+  const voice = useVoiceInput((words) => {
+    setInput((now) => (now.trim() ? `${now.trim()} ${words}` : words).slice(0, MAX_INPUT_LENGTH));
+    if (isDesktop) inputRef.current?.focus();
+  });
+  const voiceOn = voice.state !== "off";
+  const { cancel: cancelVoice } = voice;
+  useEffect(() => { if (!isOpen) cancelVoice(); }, [isOpen, cancelVoice]);
+
+  const { day, opening, again, settle } = useOpening(userId, isOpen, session?.user?.name?.trim().split(/\s+/)[0] ?? "");
+
   // Send message
   const handleSend = useCallback(
     async (textToSend?: string) => {
       const text = (textToSend ?? input).trim();
-      if (!text || loading || !userId) return;
+      if (!text || loading || voiceOn || !userId) return;
 
       setError(null);
       const userMsg: OrbitMessage = {
@@ -447,12 +502,16 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
         type: "text",
       };
 
-      const nextMessages = [...messages, userMsg];
+      // An answer belongs under the question Orbit opened with.
+      const asked = messages.length === 0 && opening?.replies.length ? opening : null;
+      const nextMessages = [...messages, ...(asked ? [openingMessage(asked)] : []), userMsg];
+      if (asked) settle(asked);
       setMessages(nextMessages);
       persistMessages(nextMessages);
       lastFailedMessageRef.current = text;
       setInput("");
       setLoading(true);
+      setSpeakingId(null);
       setOrbitState("thinking");
       setPendingIntent(classifyOrbitIntent(text));
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
@@ -482,6 +541,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
             messages: payloadMessages,
             mode: focusMode === "all" ? null : focusMode,
             clientDate: todayString(),
+          timezone: timezone(),
             activeContext,
             dietContext,
             workoutContext,
@@ -509,6 +569,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
           content: data.reply || data.message || "I encountered an issue processing your request.",
           action_executed: data.action_executed ?? null,
           suggested_actions: data.suggested_actions ?? [],
+          memory: data.memory,
           activeContext: data.activeContext,
           timestamp: Date.now(),
           type: "markdown",
@@ -519,11 +580,8 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
         persistMessages(updated);
         lastFailedMessageRef.current = null;
 
-        // Trigger gentle glow pulse on response completion, then return to idle
-        setOrbitState("success");
-        transitionTimerRef.current = setTimeout(() => {
-          setOrbitState("idle");
-        }, 900);
+        startSpeaking(assistantMsg.id);
+        if (data.memory?.promised?.length || opening?.promiseId) again();
       } catch (err: any) {
         if (controller.signal.aborted || err?.name === "AbortError") return;
         setError(orbitErrorMessage(err));
@@ -537,12 +595,17 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
     [
       input,
       loading,
+      voiceOn,
       messages,
       focusMode,
       userId,
       persistMessages,
       activeContext,
       dispatchMutationRefreshEvents,
+      startSpeaking,
+      opening,
+      settle,
+      again,
     ]
   );
 
@@ -587,6 +650,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
 
     setError(null);
     setLoading(true);
+    setSpeakingId(null);
     setOrbitState("thinking");
     setPendingIntent(classifyOrbitIntent(intentText));
     if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
@@ -606,6 +670,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
           messages: payloadMessages,
           mode: focusMode === "all" ? null : focusMode,
           clientDate: todayString(),
+          timezone: timezone(),
           activeContext,
           dietContext,
           workoutContext,
@@ -633,6 +698,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
         content: data.reply || data.message || "I encountered an issue processing your request.",
         action_executed: data.action_executed ?? null,
         suggested_actions: data.suggested_actions ?? [],
+        memory: data.memory,
         activeContext: data.activeContext,
         timestamp: Date.now(),
         type: "markdown",
@@ -643,10 +709,8 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
       persistMessages(updated);
       lastFailedMessageRef.current = null;
 
-      setOrbitState("success");
-      transitionTimerRef.current = setTimeout(() => {
-        setOrbitState("idle");
-      }, 900);
+      startSpeaking(assistantMsg.id);
+      if (data.memory?.promised?.length || opening?.promiseId) again();
     } catch (err: any) {
       if (controller.signal.aborted || err?.name === "AbortError") return;
       setError(orbitErrorMessage(err));
@@ -656,7 +720,20 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
       clearReadCache();
       if (requestRef.current === controller) setLoading(false);
     }
-  }, [loading, userId, messages, focusMode, persistMessages, activeContext, dispatchMutationRefreshEvents]);
+  }, [loading, userId, messages, focusMode, persistMessages, activeContext, dispatchMutationRefreshEvents, startSpeaking, opening, again]);
+
+  // With a chat already going, Orbit asks how it went there, once, and only with news from after the last message.
+  useEffect(() => {
+    const newest = messages[messages.length - 1];
+    if (!newest || !userId || historyFor !== storageKey || loading || error || speakingId || voiceOn) return;
+    if (!opening?.promiseId || !opening.key || opening.at < (newest.timestamp ?? 0) || readTold(userId)[opening.key]) return;
+    const said = openingMessage(opening);
+    const updated = [...messages, said];
+    settle(opening);
+    setMessages(updated);
+    persistMessages(updated);
+    startSpeaking(said.id);
+  }, [messages, userId, historyFor, storageKey, loading, error, speakingId, voiceOn, opening, settle, persistMessages, startSpeaking]);
 
   // Clear conversation / Reset chat
   const handleReset = () => {
@@ -665,6 +742,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
     lastFailedMessageRef.current = null;
     if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
     setMessages([]);
+    setSpeakingId(null);
     setError(null);
     setInput("");
     if (inputRef.current) inputRef.current.style.height = "auto";
@@ -738,6 +816,18 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
     const message = takeForOrbit();
     if (message) void handleSend(message);
   }, [isReady, storageKey, historyFor, handleSend]);
+  // An example from the start screen goes into the box, ready to be changed.
+  const fillInput = (text: string) => {
+    setInput(text);
+    requestAnimationFrame(() => {
+      const box = inputRef.current;
+      if (!box) return;
+      box.style.height = "auto";
+      box.style.height = `${Math.min(box.scrollHeight, 120)}px`;
+      box.focus();
+      box.setSelectionRange(text.length, text.length);
+    });
+  };
   const query = searchParams?.get("q") || "";
   useEffect(() => {
     if (query) {
@@ -761,12 +851,17 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
     }
   };
 
-  // Auto-resize textarea
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setInput(e.target.value);
-    e.target.style.height = "auto";
-    e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+    voice.clearError();
   };
+  // The box grows with its words, typed or spoken.
+  useEffect(() => {
+    const box = inputRef.current;
+    if (!box) return;
+    box.style.height = "auto";
+    if (input) box.style.height = `${Math.min(box.scrollHeight, 120)}px`;
+  }, [input]);
 
   const hasConversation = messages.length > 0 || loading || !!error;
   // The app header shows its "New Chat" button only while a conversation is going.
@@ -775,10 +870,29 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
   }, [hasConversation]);
   useEffect(() => () => { window.dispatchEvent(new CustomEvent(ORBIT_CHAT_STATE_EVENT, { detail: { active: false } })); }, []);
 
+  // On phones Orbit sits above its newest reply, so its face always goes with what it just said or did.
+  const last = messages[messages.length - 1];
+  const finishSpeaking = () => {
+    if (!speakingId) return;
+    setSpeakingId(null);
+    showSuccess(last?.action_executed);
+    // The cards are on screen after this, so follow once more.
+    setTimeout(followReply, 60);
+  };
+  const savedNow = !loading && last?.role === "assistant" && gotCards(last.action_executed, todayString()).some((c) => c.ok);
+  const face = (
+    <div key="orbit-face" className="ob-face" aria-hidden="true">
+      <OrbitHalo
+        size={92} state={orbitState}
+        mood={orbitState === "success" && savedNow ? "celebrating" : orbitState === "idle" && savedNow ? "happy" : undefined}
+      />
+    </div>
+  );
+
   return (
     <div
       ref={rootRef}
-      className={cn("orbit-view-root orbit-chat flex flex-col h-full w-full max-w-none min-w-0 min-h-0 overflow-hidden relative", className)}
+      className={cn("ob orbit-view-root orbit-chat flex flex-col h-full w-full max-w-none min-w-0 min-h-0 overflow-hidden relative", className)}
       data-empty={!hasConversation}
       data-keyboard-open={isKeyboardActive || keyboardOffset > 0}
       data-short={viewportHeight !== null && viewportHeight < 400}
@@ -825,10 +939,12 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
               <div className="orbit-chat-welcome" aria-label="Orbit companion">
                 <Orbit3DCore size={184} state={orbitState} watchPointer />
               </div>
-              <div className="orbit-chat-suggestions" aria-label="Suggested questions">
+              <OrbitStart userId={userId} day={day} opening={opening} disabled={loading || voiceOn || !isReady} onAsk={handleSend} onFill={fillInput} />
+              {/* Desktop keeps its row of questions; phones have the three above. */}
+              <div className="orbit-chat-suggestions max-lg:hidden" aria-label="Suggested questions">
                 {QUICK_CHIPS.map((chip) => {
                   const Icon = chip.icon;
-                  return <button key={chip.label} type="button" disabled={loading || !isReady} onClick={() => handleSend(chip.query)} className="orbit-chat-suggestion">
+                  return <button key={chip.label} type="button" disabled={loading || voiceOn || !isReady} onClick={() => handleSend(chip.query)} className="orbit-chat-suggestion">
                     <Icon className="w-4 h-4 shrink-0" /><span>{chip.label}</span>
                   </button>;
                 })}
@@ -836,30 +952,32 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
             </div>
           </div>
         ) : (
-          <div ref={scrollContainerRef} className="orbit-chat-messages" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions text" aria-busy={loading}>
+          <div ref={scrollContainerRef} className="orbit-chat-messages" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions text" aria-busy={loading}
+            onWheel={() => { followRef.current = false; }} onTouchMove={() => { followRef.current = false; }}>
             <div className="orbit-chat-transcript">
-              {messages.map((m, idx) => {
+              {messages.flatMap((m, idx) => {
                 const isLastAssistant = m.role === "assistant" && idx === messages.length - 1;
                 const isLastUser = m.role === "user" && (idx === messages.length - 1 || idx === messages.length - 2);
-                return (
+                return [isLastAssistant && face, (
                   <article key={m.id} ref={isLastAssistant ? lastAssistantMessageRef : isLastUser ? lastUserMessageRef : undefined}
                     className={cn("orbit-chat-message", m.role === "user" ? "orbit-chat-message--user" : "orbit-chat-message--assistant")}
                     aria-label={m.role === "user" ? "You" : "Orbit"}>
                     {m.role === "user" ? <p className="orbit-chat-user-text">{m.content}</p> : <>
-                      <div className="orbit-chat-response"><MarkdownText text={m.content} /></div>
+                      <OrbitSpeech text={m.content} live={m.id === speakingId} onGrow={followReply} onDone={finishSpeaking} />
+                      {m.id !== speakingId && <OrbitGot cards={[...gotCards(m.action_executed, todayString()), ...memoryCards(m.memory, todayString())]} />}
                       {m.recommendation && <OrbitRecommendationCard recommendation={m.recommendation} onExecuteAction={(act) => { if (act.href && act.href.startsWith("/") && !act.href.startsWith("//")) router.push(act.href); }} />}
                       {m.insight && <OrbitInsightCard insight={m.insight} />}
-                      {m.suggested_actions && m.suggested_actions.length > 0 && isLastAssistant && (
+                      {m.suggested_actions && m.suggested_actions.length > 0 && isLastAssistant && m.id !== speakingId && (
                         <div className="orbit-chat-followups">{m.suggested_actions.map((act, index) => (
-                          <button key={index} type="button" disabled={loading || !isReady} onClick={() => handleSend(act.prompt)} className="orbit-chat-suggestion">{act.label}</button>
+                          <button key={index} type="button" disabled={loading || voiceOn || !isReady} onClick={() => handleSend(act.prompt)} className="orbit-chat-suggestion">{act.label}</button>
                         ))}</div>
                       )}
                     </>}
                   </article>
-                );
+                ), m.role === "user" && idx === messages.length - 1 && face];
               })}
               {loading && <div ref={loadingCardRef} className="orbit-chat-thinking" role="status">
-                <OrbitIcon size={28} state={orbitState === "responding" ? "responding" : "thinking"} />
+                <OrbitIcon size={28} state={orbitState === "responding" ? "responding" : "thinking"} className="max-lg:hidden" />
                 <span>{pendingIntent === "HISTORICAL_ANALYSIS" ? "Reviewing your recent activity…" : "Thinking…"}</span>
               </div>}
               {error && <div className="orbit-chat-error" role="alert">
@@ -872,6 +990,8 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
         )}
 
         <section className="orbit-chat-composer" aria-label="Message composer">
+          {voice.error && <p className="ob-voice-error" role="alert">{voice.error}</p>}
+          <span className="sr-only" role="status">{voice.state === "listening" ? "Listening" : voice.state === "reading" ? "Writing down what you said" : ""}</span>
           <form className="orbit-chat-input-shell" onSubmit={(event) => { event.preventDefault(); handleSend(); }}>
             <textarea
               ref={inputRef}
@@ -883,7 +1003,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
               onBlur={handleInputBlur}
               maxLength={MAX_INPUT_LENGTH}
               enterKeyHint="send"
-              placeholder="Ask Orbit anything"
+              placeholder={voice.state === "listening" ? "Listening…" : voice.state === "reading" ? "Writing it down…" : isDesktop ? "Ask Orbit anything" : "Ask or tell me…"}
               aria-label={isDesktop ? "Ask Orbit desktop" : "Ask Orbit"}
               className="orbit-chat-input"
             />
@@ -897,13 +1017,21 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
                     </select>
                   </label>
                   <button type="button" onClick={() => goTo("/dashboard/diet?action=scan")}><Camera className="w-4 h-4" />Camera Scan</button>
-                  <button type="button" onClick={() => goTo("/dashboard/diet?action=voice")}><Mic className="w-4 h-4" />Voice Input</button>
+                  <button type="button" disabled={voiceOn || loading} onClick={() => { closeTools(); void voice.start(); }}><Mic className="w-4 h-4" />Voice Input</button>
                   <button type="button" disabled aria-label="File attachments are not available; use Camera Scan for meal photos"><Paperclip className="w-4 h-4" />Attach file</button>
                 </div>
               </details>
               <div className="orbit-chat-send-group">
                 {!isReady && <span className="orbit-chat-connecting" role="status">Connecting…</span>}
-                {loading ? (
+                {!loading && !voiceOn && !input.trim() && (
+                  <button type="button" onClick={() => void voice.start()} aria-label="Speak to Orbit" title="Speak to Orbit" className="orbit-chat-icon-button"><Mic className="w-5 h-5" /></button>
+                )}
+                {voiceOn ? (
+                  <button type="button" onClick={voice.stop} disabled={voice.state !== "listening"} aria-label="Finish speaking" className="ob-voice press">
+                    {voice.state === "listening" ? <Square className="w-3.5 h-3.5" fill="currentColor" aria-hidden /> : <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
+                    {voice.state === "listening" && <span aria-hidden>{`${Math.floor(voice.seconds / 60)}:${String(voice.seconds % 60).padStart(2, "0")}`}</span>}
+                  </button>
+                ) : loading ? (
                   <button type="button" onClick={handleStop} aria-label="Stop reply" className="orbit-chat-send"><Square className="icon-in w-4 h-4" fill="currentColor" /></button>
                 ) : (
                   <button type="submit" disabled={!input.trim() || !isReady} aria-label="Send message" className="orbit-chat-send"><ArrowUp className="icon-in w-5 h-5" /></button>
