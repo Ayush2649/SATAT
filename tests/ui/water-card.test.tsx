@@ -87,7 +87,9 @@ describe("water requests", () => {
 describe("wiring", () => {
   it("Today shows the water card in both layouts, and the route checks sign-in, date and amount", () => {
     const home = fs.readFileSync("components/dashboard/HomeView.tsx", "utf8");
-    expect(home.split("<WaterCard ").length - 1).toBe(2);
+    const phone = fs.readFileSync("components/dashboard/today/PhoneToday.tsx", "utf8");
+    expect(home.split("<WaterCard ").length - 1).toBe(1);
+    expect(phone.split("<WaterCard ").length - 1).toBe(1);
     const route = fs.readFileSync("app/api/health/water/route.ts", "utf8");
     expect(route).toContain("getServerSession");
     expect(route).toContain("parseWaterChange");

@@ -7,6 +7,7 @@
 @import "../styles/motion.css";
 @import "../styles/workout.css";
 @import "../styles/landing-day.css";
+@import "../styles/today.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -16,8 +17,8 @@
 
 :root {
   /* Navigation & Viewport Architecture */
-  --bottom-nav-content-height: 58px;
-  --bottom-nav-fab-protrusion: 20px;
+  --bottom-nav-content-height: 72px;
+  --bottom-nav-fab-protrusion: 32px;
   --bottom-nav-total-height: calc(var(--bottom-nav-content-height) + var(--bottom-nav-fab-protrusion));
   --bottom-nav-height: calc(var(--bottom-nav-content-height) + env(safe-area-inset-bottom, 0px));
   --mobile-header-height: calc(3.5rem + env(safe-area-inset-top, 0px));

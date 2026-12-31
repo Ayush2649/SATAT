@@ -114,7 +114,9 @@ describe("saveSteps", () => {
 describe("Home wiring", () => {
   it("HomeView renders StepsCard in both layouts", () => {
     const src = fs.readFileSync("components/dashboard/HomeView.tsx", "utf8");
-    expect(src.split("<StepsCard").length - 1).toBe(2);
+    const phone = fs.readFileSync("components/dashboard/today/PhoneToday.tsx", "utf8");
+    expect(src.split("<StepsCard").length - 1).toBe(1);
+    expect(phone.split("<StepsCard").length - 1).toBe(1);
     expect(src).toContain("date={selectedDate}");
   });
   it("Settings has the health-sync anchor", () => {

@@ -43,7 +43,7 @@ export async function saveSteps(
 }
 
 /** Sent after a save so every Steps card on the page reloads. */
-const STEPS_UPDATED = "satat:steps-updated";
+export const STEPS_UPDATED = "satat:steps-updated";
 /** Sent by Orbit after it changes data. */
 const DATA_REFRESH = "satat:data-refresh";
 

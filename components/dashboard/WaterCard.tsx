@@ -15,7 +15,7 @@ export type WaterState =
 
 const SAVE_FAILED = "Couldn't save your water. Try again.";
 /** Sent after a save so every Water card on the page reloads. */
-const WATER_UPDATED = "satat:water-updated";
+export const WATER_UPDATED = "satat:water-updated";
 /** Sent by Orbit after it changes data. */
 const DATA_REFRESH = "satat:data-refresh";
 
@@ -67,11 +67,13 @@ const MUTED = "text-xs text-[#57534E] dark:text-[#9CA39E]";
 
 /** The card itself, with no data fetching. Exported for tests. */
 export function WaterCardView({
-  state, isToday, isFuture = false, busy = false, confirmed, onChange, onRetry,
+  state, isToday, isFuture = false, busy = false, confirmed, look = "bar", onChange, onRetry,
 }: {
   state: WaterState; isToday: boolean; isFuture?: boolean; busy?: boolean;
   /** The last change that was saved; its button pulses once. */
   confirmed?: { ml: number; n: number };
+  /** "glasses" is the phone's Today card: a row of glasses in place of the bar. */
+  look?: "bar" | "glasses";
   onChange: (changeMl: number) => void; onRetry: () => void;
 }) {
   const header = (
@@ -125,6 +127,34 @@ export function WaterCardView({
 
   const pct = waterProgress(ml, goal);
   const left = Math.max(0, goal - ml);
+  if (look === "glasses") {
+    const total = Math.min(12, Math.max(1, Math.round(goal / WATER_STEP_ML)));
+    const full = Math.min(total, Math.floor(ml / WATER_STEP_ML));
+    return (
+      <section className="td-card td-water" aria-label="Water">
+        <div className="td-water-top">
+          <h3>Water</h3>
+          <span>{formatWater(ml)} of {formatWater(goal)}</span>
+        </div>
+        <div className="td-water-row">
+          <div
+            className="td-cups" style={{ "--n": total } as React.CSSProperties}
+            role="progressbar" aria-label="Water goal" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}
+          >
+            {Array.from({ length: total }, (_, i) => <i key={i} data-on={i < full} />)}
+          </div>
+          {ml > 0 && (
+            <button type="button" className="td-less press" disabled={busy} onClick={() => onChange(-WATER_STEP_ML)} aria-label={`Remove ${WATER_STEP_ML} ml`}>
+              <Minus aria-hidden="true" />
+            </button>
+          )}
+          <Button variant="soft" haptics="success" disabled={busy} pulse={confirmed?.ml === WATER_STEP_ML ? confirmed.n : 0} onClick={() => onChange(WATER_STEP_ML)} className="!px-3.5">
+            <Plus aria-hidden="true" className="w-3.5 h-3.5" /> {WATER_STEP_ML} ml
+          </Button>
+        </div>
+      </section>
+    );
+  }
   return (
     <Card as="section" size="lg" aria-label="Water" className="p-5">
       {header}
@@ -163,7 +193,7 @@ export function WaterCardView({
 /** The last numbers seen for this day on this device, shown while fresh ones load. */
 const savedState = (userId: string | undefined, date: string) => readSavedDay<WaterState>("water", userId, date);
 
-export default function WaterCard({ date, isToday, userId }: { date: string; isToday: boolean; userId?: string }) {
+export default function WaterCard({ date, isToday, userId, look }: { date: string; isToday: boolean; userId?: string; look?: "bar" | "glasses" }) {
   const { toast } = useToast();
   const [state, setState] = useState<WaterState>(() => savedState(userId, date) ?? { status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
@@ -218,7 +248,7 @@ export default function WaterCard({ date, isToday, userId }: { date: string; isT
 
   return (
     <WaterCardView
-      state={state} isToday={isToday} isFuture={date > todayString()} busy={busy} confirmed={confirmed}
+      state={state} isToday={isToday} isFuture={date > todayString()} busy={busy} confirmed={confirmed} look={look}
       onChange={change} onRetry={() => setReloadKey((k) => k + 1)}
     />
   );
