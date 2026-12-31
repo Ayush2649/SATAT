@@ -97,7 +97,7 @@ html.dark .fold-done { background: #2F8F66; }
 @keyframes bar-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 @media (min-width: 640px) { .workout-bar-card { max-width: 460px; } }
 @media (min-width: 768px) { .workout-bar { bottom: 1.5rem; } }
-html[data-keyboard="open"] .workout-bar { display: none; }
+html[data-keyboard="open"] .workout-bar, .workout-bar[hidden] { display: none; }
 /* Room to scroll the last lines clear of the bar. */
 .workout-page::after { content: ""; display: block; height: var(--floating-bar, 0px); }
 .workout-track, .rest-track { height: 4px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.14); margin-top: 0.375rem; }
@@ -138,9 +138,19 @@ html[data-keyboard="open"] .workout-bar { display: none; }
 .finish-orbit > .orbit-3d-core { max-width: 62%; }
 .finish-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
 .finish-arc { fill: none; stroke: rgba(255, 255, 255, 0.13); stroke-width: 7; stroke-linecap: round; }
-.finish-arc-done { stroke: #5FC79A; }
-.finish-arc-done[data-new] { animation: finish-draw 1100ms cubic-bezier(0.3, 0, 0.2, 1) 350ms both; }
-@keyframes finish-draw { 0% { stroke-dashoffset: var(--arc); opacity: 0; } 8% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+.finish-arc-done { stroke: #E05A47; stroke-dasharray: 100 200; animation: finish-draw 1000ms cubic-bezier(0.3, 0, 0.2, 1) 250ms both; }
+@keyframes finish-draw { 0% { stroke-dashoffset: 100; opacity: 0; } 8% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+/* Leaves the ring the moment it closes. */
+.finish-spark { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #E05A47; animation: finish-spark 900ms cubic-bezier(0.1, 0.7, 0.3, 1) 1150ms both; }
+.finish-spark:nth-of-type(3n) { background: #F39C8A; }
+.finish-spark:nth-of-type(3n+1) { background: #F2A73B; }
+@keyframes finish-spark { 0% { transform: rotate(var(--a)) translateY(-92px); opacity: 0; } 1% { opacity: 1; } 70% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(0.3); opacity: 0; } }
+.finish-more { display: block; width: 100%; min-height: 2.75rem; margin-top: 0.25rem; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; color: #D5DBD6; }
+/* The week's steps sit on the dark green here in both themes. */
+.finish-screen .tr-steps li { color: #B9C6BE; }
+.finish-screen .tr-steps li[data-state="done"] { color: #F2F0E8; }
+.finish-screen .tr-steps i, .finish-screen .tr-steps li + li::before { background: rgba(255, 255, 255, 0.13); }
+.finish-screen .tr-steps [data-state="done"] i, .finish-screen .tr-steps li[data-state="done"] + li::before { background: #37805F; }
 .finish-quiet { font-size: 0.875rem; line-height: 1.45; color: #B9C6BE; }
 .finish-stats { display: flex; justify-content: center; margin: 0; }
 .finish-stat { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; padding-inline: 0.5rem; }
@@ -148,12 +158,14 @@ html[data-keyboard="open"] .workout-bar { display: none; }
 .finish-stat dd { margin: 0; font-size: 1.625rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .finish-stat dt { font-size: 0.8125rem; color: #B9C6BE; }
 .finish-win { text-align: left; padding: 0.875rem 1rem; border-radius: 1.25rem; background: rgba(255, 255, 255, 0.07); }
-.finish-best { flex: none; padding: 0.125rem 0.625rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; color: #14211A; background: #8FE0B9; }
+.finish-best svg { width: 0.875rem; height: 0.875rem; }
+.finish-best { flex: none; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.125rem 0.625rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; color: #14211A; background: #8FE0B9; }
 
 @media (max-height: 640px) {
   .finish-screen { padding-top: calc(1rem + env(safe-area-inset-top, 0px)); }
   .finish-body { gap: 1rem; }
-  .finish-foot { margin-top: 1rem; }
+  /* The button stays in reach; the rest scrolls behind it. */
+  .finish-foot { position: sticky; bottom: calc(-1.25rem - env(safe-area-inset-bottom, 0px)); margin-top: 1rem; padding-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px)); background: #14211A; }
   .finish-orbit { width: 9rem; }
 }
 
@@ -163,7 +175,8 @@ html.dark .template-next { color: #6EE7B7; }
 html.dark .template-row + .template-row { border-top-color: rgba(255, 255, 255, 0.08); }
 
 @media (prefers-reduced-motion: reduce) {
-  .finish-screen, .finish-arc-done[data-new] { animation: none; }
+  .finish-screen, .finish-arc-done { animation: none; }
+  .finish-spark { display: none; }
 }
 
 /* Choices as pills: the exercise filters and Your workout plan. */

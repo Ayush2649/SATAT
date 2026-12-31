@@ -23,7 +23,7 @@ const OVER_MS = 6000;
  * has taken, the rest that is running, and Finish.
  */
 export default function WorkoutBar({
-  done, total, startedAt, rest, next, finishLabel, saving, onRestChange, onFinish,
+  done, total, startedAt, rest, next, finishLabel, saving, hidden = false, onRestChange, onFinish,
 }: {
   done: number;
   total: number;
@@ -33,6 +33,8 @@ export default function WorkoutBar({
   next: string | null;
   finishLabel: string;
   saving: boolean;
+  /** Phones have their own workout screen; the bar still counts the rest and rings there. */
+  hidden?: boolean;
   onRestChange: (rest: Rest | null) => void;
   onFinish: () => void;
 }) {
@@ -67,7 +69,7 @@ export default function WorkoutBar({
   }, [rest, over]);
 
   // Pop-up messages move up so they never cover the bar.
-  const height = rest ? "8.25rem" : "4.5rem";
+  const height = hidden ? "0px" : rest ? "8.25rem" : "4.5rem";
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty("--floating-bar", height);
@@ -82,7 +84,7 @@ export default function WorkoutBar({
   };
 
   return createPortal(
-    <div className="workout-bar" role="region" aria-label="Workout progress">
+    <div className="workout-bar" hidden={hidden} role="region" aria-label="Workout progress">
       <div className="workout-bar-card">
         {rest && (
           <div className="rest-panel">

@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { Trophy } from "lucide-react";
 import { Orbit3DCore } from "@/components/orbit/Orbit3DCore";
 import { useCountUp } from "@/components/onboarding/useCountUp";
 import { buttonClass } from "@/components/ui/Button";
+import WeekSteps from "@/components/workout/train/WeekSteps";
 import { plural } from "@/lib/plural";
 import { haptic } from "@/lib/ui/haptics";
 import { useDialogFocus } from "@/lib/useDialogFocus";
@@ -12,32 +14,20 @@ import { cn } from "@/lib/utils";
 import type { FinishSummary } from "@/lib/workouts/finish";
 import { chimeFinish } from "@/lib/workouts/restAlert";
 
-const R = 92;
-const LENGTH = 2 * Math.PI * R;
+const SPARKS = 22;
 
-/** One arc for each workout planned this week; the one just finished draws itself. */
-function WeekRing({ done, target }: { done: number; target: number | null }) {
-  const parts = target ?? 1;
-  const filled = Math.min(done, parts);
-  const gap = parts > 1 ? 18 : 0;
-  const arc = LENGTH / parts - gap;
+/** One ring that closes for the workout just finished, with a burst when it does. */
+function DoneRing() {
   return (
-    <svg viewBox="0 0 200 200" className="finish-ring" aria-hidden="true">
-      {Array.from({ length: parts }, (_, i) => (
-        <g key={i} transform={`rotate(${-90 + (360 / parts) * i + (gap / 2 / LENGTH) * 360} 100 100)`}>
-          <circle cx="100" cy="100" r={R} className="finish-arc" strokeDasharray={`${arc} ${LENGTH}`} />
-          {i < filled && (
-            <circle
-              cx="100" cy="100" r={R}
-              className="finish-arc finish-arc-done"
-              data-new={i === filled - 1 || undefined}
-              style={{ "--arc": arc } as React.CSSProperties}
-              strokeDasharray={`${arc} ${LENGTH}`}
-            />
-          )}
-        </g>
+    <>
+      <svg viewBox="0 0 200 200" className="finish-ring" aria-hidden="true">
+        <circle cx="100" cy="100" r="92" className="finish-arc" />
+        <circle cx="100" cy="100" r="92" pathLength={100} transform="rotate(-90 100 100)" className="finish-arc finish-arc-done" />
+      </svg>
+      {Array.from({ length: SPARKS }, (_, i) => (
+        <i key={i} className="finish-spark" aria-hidden="true" style={{ "--a": `${(360 / SPARKS) * i}deg`, "--d": `${132 + (i % 4) * 14}px` } as React.CSSProperties} />
       ))}
-    </svg>
+    </>
   );
 }
 
@@ -52,7 +42,7 @@ function Stat({ value, label }: { value: number; label: string }) {
 }
 
 /** Shown once, right after today's workout is saved. */
-export default function FinishMoment({ summary: f, onClose }: { summary: FinishSummary; onClose: () => void }) {
+export default function FinishMoment({ summary: f, onClose, onReview }: { summary: FinishSummary; onClose: () => void; onReview: () => void }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
@@ -60,24 +50,24 @@ export default function FinishMoment({ summary: f, onClose }: { summary: FinishS
     chimeFinish();
   }, []);
   if (!mounted) return null;
-  return createPortal(<Dialog f={f} onClose={onClose} />, document.body);
+  return createPortal(<Dialog f={f} onClose={onClose} onReview={onReview} />, document.body);
 }
 
-function Dialog({ f, onClose }: { f: FinishSummary; onClose: () => void }) {
+function Dialog({ f, onClose, onReview }: { f: FinishSummary; onClose: () => void; onReview: () => void }) {
   useDialogFocus(onClose);
   const { done, target } = f.week;
   const week = target && done <= target ? `${done} of ${plural(target, "workout")} this week` : `${plural(done, "workout")} this week`;
   const stats = [
     f.minutes !== null && { value: f.minutes, label: "min" },
     f.sets > 0 && { value: f.sets, label: f.sets === 1 ? "set" : "sets" },
-    f.liftedKg > 0 && { value: f.liftedKg, label: "kg lifted" },
+    f.liftedKg > 0 ? { value: f.liftedKg, label: "kg lifted" } : f.reps > 0 && { value: f.reps, label: f.reps === 1 ? "rep" : "reps" },
   ].filter((s): s is { value: number; label: string } => Boolean(s));
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="finish-title" tabIndex={-1} className="finish-screen">
       <div className="finish-body">
         <div className="finish-orbit rise-in">
-          <WeekRing done={done} target={target} />
+          <DoneRing />
           <Orbit3DCore size={124} mood="celebrating" />
         </div>
         <div className="rise-in" style={{ "--i": 3 } as React.CSSProperties}>
@@ -95,7 +85,7 @@ function Dialog({ f, onClose }: { f: FinishSummary; onClose: () => void }) {
               <>
                 <p className="flex items-center justify-between gap-3">
                   <span className="font-semibold min-w-0">{f.win.exercise}</span>
-                  {f.win.best && <span className="finish-best">Best yet</span>}
+                  {f.win.best && <span className="finish-best"><Trophy aria-hidden="true" />New best</span>}
                 </p>
                 <p className="finish-quiet mt-0.5">{f.win.text}</p>
               </>
@@ -104,12 +94,17 @@ function Dialog({ f, onClose }: { f: FinishSummary; onClose: () => void }) {
             )}
           </div>
         )}
+        {f.week.steps.length > 0 && (
+          <div className="rise-in" style={{ "--i": 12 } as React.CSSProperties}><WeekSteps steps={f.week.steps} celebrate /></div>
+        )}
       </div>
       <div className="finish-foot rise-in" style={{ "--i": 12 } as React.CSSProperties}>
         {f.next && <p className="finish-quiet text-center mb-3">Next up: {f.next}</p>}
-        <button type="button" data-autofocus onClick={onClose} className={cn(buttonClass({ variant: "accent" }), "w-full min-h-12 whitespace-nowrap")}>
-          See how it went
+        <button type="button" data-autofocus onClick={onClose} className={cn(buttonClass({ variant: "accent" }), "w-full min-h-14 text-base whitespace-nowrap")}>
+          Continue
         </button>
+        {/* On a computer the review is already on the page behind this. */}
+        <button type="button" onClick={onReview} className="finish-more press lg:hidden">See how it went</button>
       </div>
     </div>
   );

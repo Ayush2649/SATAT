@@ -10,6 +10,7 @@ import {
   Dumbbell,
   Trash2,
   ChevronDown,
+  ChevronLeft,
   ChevronUp,
   Sparkles,
   Scale,
@@ -101,6 +102,12 @@ import Sheet from "@/components/ui/Sheet";
 import ExerciseCard from "@/components/workout/ExerciseCard";
 import WorkoutBar, { type Rest } from "@/components/workout/WorkoutBar";
 import FinishMoment from "@/components/workout/FinishMoment";
+import PhoneTrain from "@/components/workout/train/PhoneTrain";
+import LiveWorkout from "@/components/workout/train/LiveWorkout";
+import { lastWorkout, musclesText, shortWorkout, workoutMinutes } from "@/lib/workouts/trainHome";
+import { phoneScreenFor, type PhoneMode } from "@/lib/workouts/phoneScreen";
+import { weekSteps } from "@/lib/workouts/week";
+import { usePhone } from "@/lib/usePhone";
 import TemplateCard from "@/components/workout/TemplateCard";
 import { finishSummary, type FinishSummary } from "@/lib/workouts/finish";
 import { editedWorkout, newestFirst, starterChoices } from "@/lib/workouts/savedWorkouts";
@@ -304,6 +311,10 @@ export default function WorkoutPage() {
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
   // Date, duration, rest length and the other workouts fold away once a workout is open.
   const [showDetails, setShowDetails] = useState(false);
+  // Phones: the Train home, the workout one exercise at a time, the full list, or how today went.
+  const isPhone = usePhone();
+  const [phoneMode, setPhoneMode] = useState<PhoneMode>("home");
+  const [short, setShort] = useState(false);
   const [bodyWeight, setBodyWeight] = useState<string>("");
   const [activeSessionTitle, setActiveSessionTitle] = useState<string>("");
   const [isEditingSession, setIsEditingSession] = useState<boolean>(false);
@@ -416,6 +427,9 @@ export default function WorkoutPage() {
         setRest({ endsAt: draft.restEndsAt, total: Math.max(DEFAULT_REST_SECONDS, left), setId: null });
       }
       setView("log");
+      setPhoneMode("live");
+      // On a phone it opens where it was left, so there is nothing to announce.
+      if (!window.matchMedia("(min-width: 1024px)").matches) return;
       toast("Restored your unsaved workout", "info", {
         action: { label: "Discard", onClick: () => discardWorkout() },
         durationMs: 8000,
@@ -599,6 +613,7 @@ export default function WorkoutPage() {
   hasUnsavedWorkRef.current = !showingTodaySummary && hasDraftContent({ exercises, cardioLogs });
   // A saved workout opened from History. Leaving it goes back there.
   const editingPast = Boolean(editingSessionId) && editingSessionId !== todaySession?.id;
+  const phoneScreen = phoneScreenFor(phoneMode, { showingTodaySummary, hasAnything: exercises.length + cardioLogs.length > 0, canLive: exercises.length > 0 && !editingSessionId && (date === todayString() || startedAt !== null) });
   // What the user really lifted last time, per exercise: on days before the one being logged.
   const lastSetsByExercise = useMemo(() => buildLastSetsByExercise(pastSessions, date), [pastSessions, date]);
 
@@ -771,6 +786,11 @@ export default function WorkoutPage() {
   const hasAnything = exercises.length > 0 || cardioLogs.length > 0;
 
   // ── Strength Handlers ──
+  /** Something was added from the phone's Train home: show the workout it went into. */
+  const openOnPhone = () => {
+    setView("log");
+    if (isPhone && phoneScreen === "home") { setIsEditingSession(true); setPhoneMode("live"); }
+  };
   const addExercise = (name: string) => {
     const typed = name.trim().replace(/\s+/g, " ");
     if (!typed) return;
@@ -781,6 +801,8 @@ export default function WorkoutPage() {
     startClock();
     setShowAddExercise(false);
     setJustAddedId(added.id);
+    openOnPhone();
+    if (isPhone && phoneScreen === "live") toast(`${known} added at the end`, "success");
   };
 
   // After a tick, or on coming back to an open workout, keep the next set in sight. A finished exercise folds first, which moves it.
@@ -887,6 +909,7 @@ export default function WorkoutPage() {
       setCardioLogs((prev) => [...prev, ...logs]);
     }
     setShowVoice(false);
+    if (isPhone && phoneScreen === "home") { setIsEditingSession(true); setPhoneMode("list"); }
     const n = newOnes.length + newCardio.length;
     if (n) toast(`Added ${plural(n, "exercise")} from voice`, "success");
   };
@@ -1006,6 +1029,7 @@ export default function WorkoutPage() {
       }
     } else {
       setCardioLogs((prev) => [...prev, newLog]);
+      openOnPhone();
       toast("Cardio added to this workout", "success");
     }
     setShowAddCardio(false);
@@ -1031,6 +1055,7 @@ export default function WorkoutPage() {
   /** A workout that was just loaded opens from its first exercise. */
   const openAtTop = () => {
     setView("log");
+    setPhoneMode("live");
     setShowDetails(false);
     setLastUsedExerciseId(null);
     pageRef.current?.closest(".app-shell-content")?.scrollTo({ top: 0 });
@@ -1048,7 +1073,8 @@ export default function WorkoutPage() {
       setIsEditingSession(true);
       openAtTop();
       if (!editingSessionId || editingPast) restartClock();
-      toast(fitted.changed ? `${tpl.name} is ready, adjusted to your last workouts` : `${tpl.name} is ready`, "success");
+      // A phone opens the workout itself, with the reasons on it.
+      if (!isPhone) toast(fitted.changed ? `${tpl.name} is ready, adjusted to your last workouts` : `${tpl.name} is ready`, "success");
     });
   };
 
@@ -1069,7 +1095,7 @@ export default function WorkoutPage() {
       setCaloriesBurned(null);
       openAtTop();
       restartClock();
-      toast(`${title} is ready as a new workout`, "success");
+      if (!isPhone) toast(`${title} is ready as a new workout`, "success");
     }, hasAnything);
   };
 
@@ -1115,7 +1141,10 @@ export default function WorkoutPage() {
     if (index < 0) return;
     const removed = pastSessions[index];
     setPastSessions((prev) => prev.filter((s) => s.id !== id));
-    if (editingSessionId === id) discardWorkout();
+    if (editingSessionId === id) {
+      discardWorkout();
+      setPhoneMode("home");
+    }
     const handle = runUndoable({
       delayMs: 5000,
       commit: () => deleteWorkoutSession(id),
@@ -1346,6 +1375,8 @@ export default function WorkoutPage() {
       setEditingSessionId(null);
       setActiveSessionTitle("");
       setDateRaw(todayString());
+      setPhoneMode(targetId && !editingPast ? "summary" : "home");
+      setShort(false);
       if (targetId ? !editingPast : saved.date === todayString()) {
         pageRef.current?.closest(".app-shell-content")?.scrollTo({ top: 0 });
       } else {
@@ -1388,7 +1419,9 @@ export default function WorkoutPage() {
     resetClock();
   };
   const handleStartEditingToday = () => {
-    if (todaySession) openForEditing(todaySession);
+    if (!todaySession) return;
+    openForEditing(todaySession);
+    setPhoneMode("list");
   };
   const editFromHistory = (s: WorkoutSession, title: string) =>
     confirmReplace(`${title}, ${formatDate(s.date)}`, () => {
@@ -1504,7 +1537,9 @@ export default function WorkoutPage() {
       <button
         type="button"
         onClick={() => {
-          if (!editingPast || !editingSessionId) return setIsEditingSession(false);
+          if (!editingSessionId) return setIsEditingSession(false);
+          // The changes are dropped, so nothing else can be saved over today's workout.
+          if (!editingPast) return discardWorkout();
           const id = editingSessionId;
           discardWorkout();
           showInHistory(id);
@@ -1746,14 +1781,123 @@ export default function WorkoutPage() {
       </div>
     ) : null;
 
+  // ── Phones: the Train home ──
+  const canLive = live && exercises.length > 0;
+  const openNow = hasAnything && !showingTodaySummary;
+  const backToTrain = () => {
+    if (view === "log" && !openNow && !showingTodaySummary) discardWorkout(); // an empty past day
+    setView("log");
+    setPhoneMode("home");
+    pageRef.current?.closest(".app-shell-content")?.scrollTo({ top: 0 });
+  };
+  /** Everything that is not saved goes, and Undo brings it back as it was. */
+  const discardWithUndo = () => {
+    const before = { exercises, cardioLogs, duration, durationSet, date, activeSessionTitle, isEditingSession, editingSessionId, startedAt, lastTickAt };
+    discardWorkout();
+    toast("Workout discarded", "info", {
+      durationMs: 6000,
+      action: {
+        label: "Undo",
+        onClick: () => {
+          setExercises(before.exercises);
+          setCardioLogs(before.cardioLogs);
+          setDuration(before.duration);
+          setDurationSet(before.durationSet);
+          setDateRaw(before.date);
+          setActiveSessionTitle(before.activeSessionTitle);
+          setIsEditingSession(before.isEditingSession);
+          setEditingSessionId(before.editingSessionId);
+          setStartedAt(before.startedAt);
+          setLastTickAt(before.lastTickAt);
+        },
+      },
+    });
+  };
+  const logPastWorkout = () => {
+    const day = new Date();
+    day.setDate(day.getDate() - 1);
+    discardWorkout();
+    setDate(localDateString(day));
+    setIsEditingSession(true);
+    setPhoneMode("list");
+  };
+  const renderPhoneHome = () => {
+    const doneToday = showingTodaySummary ? todaySession : null;
+    const shortTpl = shortWorkout(primarySession.rawTemplate, restSeconds);
+    const starting = short && shortTpl ? shortTpl : primarySession.rawTemplate;
+    const progress = workoutProgress(exercises);
+    const minutes = doneToday && !(doneToday as any).durationIsDefault ? doneToday.durationMinutes : 0;
+    const setsDone = doneToday?.exercises?.reduce((n, ex) => n + (ex.sets?.length ?? 0), 0) ?? 0;
+    return (
+      <PhoneTrain
+        today={today}
+        weight={latestBodyWeight ? `${latestBodyWeight} kg` : loadErrors.bodyWeight ? "Weight —" : "Add weight"}
+        onWeight={() => setShowBodyWeightModal(true)}
+        next={{
+          name: primarySession.name,
+          muscles: musclesText(starting.exercises),
+          photo: primarySession.photo,
+          why: primarySession.why,
+          exercises: starting.exercises.length,
+          minutes: workoutMinutes(starting.exercises, restSeconds),
+          planned: hasAssignedPlan,
+        }}
+        open={openNow ? {
+          name: activeSessionTitle || "Your workout",
+          photo: workoutPhoto({ name: activeSessionTitle, exercises, cardioLogs }).src,
+          progress: progress.total ? `${progress.done} of ${plural(progress.total, "set")} done` : `${plural(cardioLogs.length, "activity", "activities")} added`,
+          editing: editingSaved,
+        } : null}
+        finished={doneToday ? {
+          name: doneToday.name || inferWorkoutSplitMeta(doneToday).title,
+          photo: workoutPhoto(doneToday).src,
+          facts: [minutes ? `${minutes} min` : "", setsDone ? plural(setsDone, "set") : ""].filter(Boolean).join(", "),
+          muscles: musclesText(doneToday.exercises ?? []),
+          next: assignedTemplates.length > 1 ? primarySession.name : null,
+        } : null}
+        saving={saving}
+        short={shortTpl ? { on: short, exercises: shortTpl.exercises, onChange: (on) => { haptic("tap"); setShort(on); } } : null}
+        week={loadErrors.sessions ? null : weekSteps({ sessions: pastSessions, plan: assignedTemplates, nextId: primarySession.id, daysPerWeek: hasAssignedPlan ? assignedRoutine?.daysPerWeek : null, today })}
+        last={loadErrors.sessions ? null : lastWorkout(pastSessions, today)}
+        others={(hasAssignedPlan ? [...otherSessions, ...customTemplates] : [...customTemplates, ...starters.filter((t) => t.id !== primarySession.id)]).slice(0, 4)}
+        planButton={hasAssignedPlan ? (oldPlan ? "Make my plan fit me" : "Change my plan") : null}
+        onStart={() => handleLoadTemplate(starting)}
+        onContinue={() => setPhoneMode("live")}
+        onFinish={handleSave}
+        onDiscard={discardWithUndo}
+        onReview={() => setPhoneMode("summary")}
+        onOpenLast={showInHistory}
+        onHistory={() => setView("history")}
+        onAllWorkouts={() => setView("templates")}
+        onPick={handleLoadTemplate}
+        onPast={logPastWorkout}
+        onWalk={() => setShowAddCardio(true)}
+        onBuild={() => setShowAddExercise(true)}
+        onSay={() => setShowVoice(true)}
+        onPlan={() => setShowPlan(true)}
+      />
+    );
+  };
+
   if (loading && pastSessions.length === 0) {
     return <TrainPageSkeleton />;
   }
 
   return (
     <div ref={pageRef} className="workout-page w-full max-w-md mx-auto lg:max-w-none pb-8 animate-fade-in text-[#1C1917] dark:text-[#F4F1EA]">
+      {/* ── PHONES: the way back from a screen inside Train ── */}
+      {(view !== "log" || phoneScreen === "list" || phoneScreen === "summary") && (
+        <div className="td tr-back lg:hidden">
+          <button type="button" className="press" onClick={backToTrain} aria-label="Back to Train"><ChevronLeft aria-hidden="true" /></button>
+          <h1>{view === "history" ? "History" : view === "templates" ? "All workouts" : phoneScreen === "summary" ? "How it went" : editingSaved ? "Edit workout" : date !== today ? "Past workout" : "All exercises"}</h1>
+          {view === "log" && phoneScreen === "list" && canLive && (
+            <button type="button" className="tr-one press" onClick={() => setPhoneMode("live")}>One by one</button>
+          )}
+        </div>
+      )}
+
       {/* ── SHARED TOP HEADER ROW ── */}
-      <div className="flex flex-wrap items-start justify-between gap-3 pt-1 pb-3">
+      <div className="hidden lg:flex flex-wrap items-start justify-between gap-3 pt-1 pb-3">
         <div>
           <h1 className="font-serif text-3xl sm:text-4xl text-[#1C1917] tracking-tight leading-none">
             Your training
@@ -1808,7 +1952,7 @@ export default function WorkoutPage() {
 
       {/* ── 3-TAB SEGMENTED SWITCHER ── */}
       <div
-        className="bg-[#EFECE4] p-1 rounded-full grid grid-cols-3 gap-1 mb-5"
+        className="bg-[#EFECE4] p-1 rounded-full hidden lg:grid grid-cols-3 gap-1 mb-5"
         role="tablist"
         aria-label="Train sections"
         onKeyDown={(e) => {
@@ -1855,6 +1999,8 @@ export default function WorkoutPage() {
       {/* ── TAB 1: LOG WORKOUT VIEW ── */}
       {view === "log" && (
         <div role="tabpanel" id="train-panel-log" aria-labelledby="train-tab-log">
+          {phoneScreen === "home" && <div className="lg:hidden animate-fade-in">{renderPhoneHome()}</div>}
+          <div className={cn(phoneScreen === "home" && "hidden lg:block")}>
           {showingTodaySummary && todaySession ? (
             /* ════════════════════════════════════════════════════════════════════
                VIEW 1B: COMPLETED SESSION & SESSION INTELLIGENCE STATE (image_793942.jpg)
@@ -2206,80 +2352,9 @@ export default function WorkoutPage() {
                VIEW 1A: ACTIVE LOGGING STATE (image_7939bf.jpg)
                ════════════════════════════════════════════════════════════════════ */
             <div className="space-y-4 animate-fade-in">
-        {editingBar}
+        {editingBar && <div className={cn(!editingSaved && "hidden lg:block")}>{editingBar}</div>}
         {/* ─── MOBILE VIEW (< 1024px) ─── */}
         <div className="lg:hidden space-y-4">
-
-              {/* 1. Assigned Split Hero Launcher Card OR Editing Status Bar */}
-              {editingBar || hasAnything ? null : (
-                <div className={cn(cardClass({ tone: "ink", size: "lg" }), "text-[#FCFBF9] p-5 mb-4")}>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="bg-[#2D6A4F]/30 border border-[#6EE7B7]/20 text-[#6EE7B7] rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7] shrink-0" />
-                      {splitBadge}
-                    </span>
-                    {assignedRoutine?.planName && hasAssignedPlan && (
-                      <span className="text-xs text-stone-300 font-medium truncate max-w-[180px]">
-                        {assignedRoutine.planName}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-3.5 mb-4">
-                    <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-white/10 relative">
-                      <img
-                        src={primarySession.photo}
-                        alt=""
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h2 className="font-serif text-2xl text-white leading-tight truncate">
-                        {primarySession.name}
-                      </h2>
-                      <p className="text-xs text-stone-400 mt-0.5 truncate">
-                        {primarySession.muscleSummary} · {plural(primarySession.exercises.length, "exercise")}
-                      </p>
-                    </div>
-                  </div>
-
-                  {primarySession.why && <p className="text-sm text-stone-200 leading-snug mb-4">{primarySession.why}</p>}
-                  <button
-                    type="button"
-                    onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
-                    className={cn(buttonClass({ variant: "accent" }), "w-full gap-2")}
-                  >
-                    Start {primarySession.name}
-                  </button>
-                  {renderPlanButton()}
-
-                  {/* Other Split Sessions Strip */}
-                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar mt-3.5 pt-3 border-t border-white/[0.08]">
-                    {otherSessions.map((tpl) => (
-                      <button
-                        key={tpl.id}
-                        type="button"
-                        onClick={() => handleLoadTemplate(tpl)}
-                        className="press min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0"
-                      >
-                        <strong className="text-white">{tpl.name}</strong> · {plural(tpl.exercises.length, "exercise")}
-                      </button>
-                    ))}
-                    {assignedTemplates.length <= 1 &&
-                      starterLibrary.filter((t) => t.id !== primarySession.id).slice(0, 3).map((tpl) => (
-                        <button
-                          key={tpl.id}
-                          type="button"
-                          onClick={() => handleLoadTemplate(tpl)}
-                          className="press min-h-11 bg-white/[0.07] hover:bg-white/[0.14] text-stone-200 rounded-full px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0"
-                        >
-                          <strong className="text-white">{tpl.name}</strong>
-                        </button>
-                      ))}
-                  </div>
-                </div>
-              )}
 
               {/* An open workout: one slim row; the rest is a tap away. */}
               {hasAnything && (
@@ -2360,13 +2435,13 @@ export default function WorkoutPage() {
                     <p className="text-xs text-[#57534E] max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
                       Start {primarySession.name}, or add exercises one by one.
                     </p>
-                    <div className="flex justify-center gap-2">
+                    <div className="flex flex-wrap justify-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleLoadTemplate(primarySession.rawTemplate)}
                         className={cn(buttonClass({ variant: "ink" }), "px-4")}
                       >
-                        Start {primarySession.name}
+                        {date === today ? "Start" : "Use"} {primarySession.name}
                       </button>
                       <button
                         type="button"
@@ -2537,11 +2612,44 @@ export default function WorkoutPage() {
 
       </div>
           )}
+          </div>
         </div>
+      )}
+
+      {isPhone && view === "log" && phoneScreen === "live" && !startId && !finished && (
+        <LiveWorkout
+          title={activeSessionTitle || "Your workout"}
+          exercises={exercises}
+          current={current}
+          lastSetsOf={(name) => lastSetsByExercise.get(exerciseKey(name))}
+          adviceFor={(name) => (advise ? advise(name) : null)}
+          firstWeightFor={(name) => (advise ? startingWeight(name, liftProfile) : null)}
+          rest={rest}
+          startedAt={startedAt}
+          saving={saving}
+          restPicker={renderRestCard()}
+          onChangeSet={updateSet}
+          onToggleSet={toggleSet}
+          onAddSet={addSet}
+          onRemoveSet={removeSet}
+          onAddWeight={addWeight}
+          onStepUp={stepUp}
+          onGo={setLastUsedExerciseId}
+          onRename={(ex) => setRenaming({ id: ex.id, name: ex.name })}
+          onRemove={removeExercise}
+          onRestChange={setRest}
+          onAddExercise={() => setShowAddExercise(true)}
+          onVoice={() => setShowVoice(true)}
+          onCardio={() => setShowAddCardio(true)}
+          onSeeAll={() => setPhoneMode("list")}
+          onFinish={handleSave}
+          onLeave={() => setPhoneMode("home")}
+        />
       )}
 
       {!showingTodaySummary && hasAnything && (
         <WorkoutBar
+          hidden={isPhone && view === "log" && phoneScreen !== "list"}
           {...workoutProgress(exercises)}
           startedAt={live ? startedAt : null}
           rest={rest}
@@ -3175,7 +3283,7 @@ export default function WorkoutPage() {
         </Sheet>
       )}
 
-      {finished && <FinishMoment summary={finished} onClose={() => setFinished(null)} />}
+      {finished && <FinishMoment summary={finished} onClose={() => setFinished(null)} onReview={() => { setFinished(null); setPhoneMode("summary"); }} />}
 
       {/* ── VOICE LOG MODAL ── */}
       {showPlan && (
@@ -3184,7 +3292,8 @@ export default function WorkoutPage() {
       <OrbitTipPopup
         userId={userId}
         today={todayString()}
-        ready={view === "log" && !loading && draftChecked && !hasAnything && !finished && !showPlan && !showAddExercise && !showVoice && !showBodyWeightModal}
+        // Phones have Orbit's offer on the screen itself.
+        ready={!isPhone && view === "log" && !loading && draftChecked && !hasAnything && !finished && !showPlan && !showAddExercise && !showVoice && !showBodyWeightModal}
       />
       {showAddExercise && <AddExerciseSheet own={ownExercises} onAdd={addExercise} onClose={() => setShowAddExercise(false)} />}
       {renaming && <AddExerciseSheet own={ownExercises} renaming={renaming.name} onAdd={saveExerciseName} onClose={() => setRenaming(null)} />}

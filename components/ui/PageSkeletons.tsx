@@ -361,16 +361,13 @@ export function TrainPageSkeleton() {
       {/* ── MOBILE FLOW (< 1024px) ── */}
       <div className="lg:hidden space-y-5 max-w-md mx-auto">
         <div className="flex items-center justify-between gap-4 pt-2">
-          <div className={`h-8 w-44 rounded-xl ${shimmerBlock}`} />
-          <div className={`h-8 w-24 rounded-full ${shimmerBlock}`} />
+          <div className={`h-9 w-24 rounded-xl ${shimmerBlock}`} />
+          <div className={`h-11 w-20 rounded-full ${shimmerBlock}`} />
         </div>
-        <div className={`h-10 w-60 rounded-full ${shimmerBlock}`} />
-        <div className={`h-48 rounded-3xl ${cardSurface} p-5`} />
-        <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className={`h-20 rounded-2xl ${shimmerBlock}`} />
-          ))}
-        </div>
+        <div className={`h-56 rounded-[26px] ${shimmerBlock}`} />
+        <div className={`h-28 rounded-3xl ${shimmerBlock}`} />
+        <div className={`h-7 w-36 rounded-xl ${shimmerBlock}`} />
+        <div className={`h-28 rounded-3xl ${cardSurface}`} />
       </div>
 
       {/* ── DESKTOP STUDIO FLOW (lg: 1024px+) ── */}

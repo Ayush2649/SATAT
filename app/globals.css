@@ -10,6 +10,7 @@
 @import "../styles/today.css";
 @import "../styles/fuel.css";
 @import "../styles/orbit.css";
+@import "../styles/train.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
