@@ -46,6 +46,7 @@ export const AriaRequestSchema = z.object({
   messages: z.array(MessageSchema).max(60).nullish(),
   mode: z.string().max(40).nullish(),
   clientDate: z.string().max(40).nullish(),
+  timezone: z.string().max(60).nullish(),
   activeContext: OrbitEntityContextSchema.nullish(),
   // Display-only summaries computed on the client. Kept opaque, bounded by the body cap.
   dietContext: z.any().optional(),

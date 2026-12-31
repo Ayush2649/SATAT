@@ -17,7 +17,7 @@ describe("AI limit guard", () => {
   it("is applied on every paid AI route", () => {
     const routes: Record<string, string> = {
       "app/api/analyze-meal/route.ts": "scan", "app/api/aria/route.ts": "orbit",
-      "app/api/voice-meal/route.ts": "voice", "app/api/voice-workout/route.ts": "voice",
+      "app/api/voice-meal/route.ts": "voice", "app/api/voice-workout/route.ts": "voice", "app/api/orbit/voice/route.ts": "voice",
       "app/api/estimate-meal/route.ts": "estimate", "app/api/diet/barcode/route.ts": "estimate",
       "app/api/summarize-nutrition/route.ts": "summary", "app/api/summarize-workout/route.ts": "summary",
     };

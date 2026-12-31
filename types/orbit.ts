@@ -1,3 +1,5 @@
+import type { MemoryNote } from "@/lib/orbit/memory";
+
 /**
  * SATAT Orbit Types & Primitives
  * Universal Orbit Entity Context, Mutation Engine, and Suggestion Engine
@@ -125,6 +127,8 @@ export interface OrbitMessage {
   actions_executed?: OrbitActionExecuted[];
   suggested_actions?: OrbitSuggestedAction[];
   activeContext?: OrbitEntityContext;
+  /** What Orbit kept or let go about the person in this reply. */
+  memory?: MemoryNote;
 }
 
 export type OrbitFocusMode = "all" | "workout" | "diet" | "tasks" | "circadian";

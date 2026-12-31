@@ -7,6 +7,7 @@ import { isOwner } from "@/lib/owner/access";
 import { PRELAUNCH_EXEMPT_USER_IDS } from "@/lib/onboarding/constants";
 import NotificationSettings from "@/components/settings/NotificationSettings";
 import HealthSyncSettings from "@/components/settings/HealthSyncSettings";
+import OrbitMemorySettings from "@/components/settings/OrbitMemorySettings";
 import OnboardingSetupSettings from "@/components/settings/OnboardingSetupSettings";
 import AppearanceSettings from "@/components/settings/AppearanceSettings";
 import AccountPrivacySettings from "@/components/settings/AccountPrivacySettings";
@@ -14,7 +15,7 @@ import ProfileAvatar from "@/components/settings/ProfileAvatar";
 import PlanSettings from "@/components/settings/PlanSettings";
 import PlanSettingsSkeleton from "@/components/settings/PlanSettingsSkeleton";
 import { getPlanSummary } from "@/lib/ai/planSummaryServer";
-import { Bell, BarChart3, ChevronRight, Watch, Sliders, Palette, Shield } from "lucide-react";
+import { Bell, BarChart3, Bookmark, ChevronRight, Watch, Sliders, Palette, Shield } from "lucide-react";
 import { cardClass } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
@@ -142,6 +143,17 @@ export default async function SettingsPage() {
               </h2>
             </div>
             <HealthSyncSettings />
+          </div>
+
+          {/* What Orbit remembers */}
+          <div id="orbit-memory" className="space-y-2 scroll-mt-24">
+            <div className="flex items-center gap-2 px-1">
+              <Bookmark className="w-4 h-4 text-[#2D6A4F] dark:text-[#34D399]" />
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA39E]">
+                What Orbit remembers
+              </h2>
+            </div>
+            <OrbitMemorySettings />
           </div>
 
           {/* Card 6: Data Privacy & Sign Out Card */}

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+vi.mock("@/lib/orbit/memoryStore", () => ({ readMemory: async () => ({ items: [], promises: [] }), changeMemory: async () => ({ remembered: [], forgotten: [] }) }));
 vi.mock("@/lib/ai/usageLimit", () => ({ aiLimitGuard: async () => null }));
 
 /** Only the workouts collection matters here; everything else reads as empty. */

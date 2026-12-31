@@ -3,7 +3,7 @@
  * A starting draft for the owner to review (ideally with a lawyer) before launch.
  * Keep it in step with lib/account/userData.ts and the AI providers in lib/ai.
  */
-export const LEGAL_UPDATED = "30 December 2026";
+export const LEGAL_UPDATED = "31 December 2026";
 /** The Terms and the refund policy, which changed when the no-refunds rule was set. */
 export const TERMS_UPDATED = "28 December 2026";
 
@@ -34,6 +34,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "Your Google account basics: name, email address and profile picture, used to sign you in.",
       "Your profile and goals: age, sex, height, weight, activity level, targets and preferences you choose during setup.",
       "What you log: meals (including a small thumbnail of scanned meal photos), workouts, body weight, tasks, projects and habits.",
+      "What you tell Orbit about yourself that helps it coach you, such as an injury, a food you avoid or when you train, and plans you mention, such as “I’ll train at 7”, so it can ask how they went. It is set not to keep medicines or medical conditions. You can see and delete each one in Settings → What Orbit remembers.",
       "If you turn on health sync: steps and workouts sent from your watch or phone.",
       "If you turn on reminders: a notification address for your browser or phone.",
       "How many AI requests you made today and this month, so we can keep fair-use limits.",
@@ -53,7 +54,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     body: [
       "Some features send your content to outside AI services, only when you use that feature:",
       ...AI_PROCESSORS.map(p => `${p.name}: ${p.use}.`),
-      "Orbit and summaries need some of your log to answer. Along with your message we send the parts that help, such as your first name, meals, workouts, body weight, goals and tasks.",
+      "Orbit and summaries need some of your log to answer. Along with your message we send the parts that help, such as your first name, meals, workouts, body weight, goals, tasks and what Orbit remembers about you.",
       "DeepSeek is a company in China and says it stores the data it receives there. The other services may process data outside India too.",
       "Full-size meal photos and voice recordings are sent for analysis and are not kept by SATAT. These services process the content under their own terms and policies.",
       "AI estimates can be wrong. Check portions and nutrition before relying on them.",
