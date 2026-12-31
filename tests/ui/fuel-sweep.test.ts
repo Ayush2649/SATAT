@@ -136,7 +136,7 @@ describe("Fuel: scanner (D5, D6, D7, D15)", () => {
 
   it("the no-food card has its own hint box and button", () => {
     expect(scanner).toContain('id="scan-nofood-hint"');
-    expect(scanner).toContain("Analyze with hint");
+    expect(scanner).toContain("Look again");
   });
 
   it("a backdrop tap can't abort a running scan", () => {

@@ -53,6 +53,12 @@ describe("WaterCardView", () => {
     expect(html).not.toContain("Remove 250 ml");
     expect(render(ready(0), { isToday: false })).toContain("No water was logged for this day.");
   });
+  it("the phone's glasses card can add a glass or a bottle", () => {
+    const html = renderToStaticMarkup(<WaterCardView state={ready(1000)} isToday look="glasses" onChange={noop} onRetry={noop} />);
+    expect(html).toContain(" 250 ml");
+    expect(html).toContain(" 500 ml");
+    expect(html).toContain("Remove 250 ml");
+  });
   it("says when the goal is reached", () => {
     expect(render(ready(3250))).toContain("Goal reached.");
   });
