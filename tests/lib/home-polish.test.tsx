@@ -86,7 +86,7 @@ describe("wiring", () => {
   const home = fs.readFileSync("components/dashboard/HomeView.tsx", "utf8");
   it("Home greets with the resolved name and passes the remembered best streak to the heatmap", () => {
     expect(home).toContain("greetingName({ status: sessionStatus, sessionName: session?.user?.name, cached: cachedName })");
-    expect(home.match(/bestEver=\{bestEver\}/g)?.length).toBe(2);
+    expect(home).toContain("bestEver={bestEver}");
   });
   it("the one-off full-history check is skipped once done and when history failed to load", () => {
     expect(home).toContain("if (stored.checked || unknown.history) return;");

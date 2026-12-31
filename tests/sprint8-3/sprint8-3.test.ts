@@ -37,8 +37,9 @@ describe("Sprint 8.3: Honest Telemetry, Zero-States & Cognitive Declutter Verifi
 
   it("4. Implements honest zero-states for Calorie Ring and Protein Synthesis cards", () => {
     // Calorie zero state
-    expect(homeSource).toContain("No meals yet");
-    expect(homeSource).toContain("remainingCalories.toLocaleString()} kcal left");
+    const phoneSource = fs.readFileSync(path.resolve(__dirname, "../../components/dashboard/today/PhoneToday.tsx"), "utf8");
+    expect(phoneSource).toContain('"kcal left"');
+    expect(homeSource).toContain("remainingCalories");
     expect(homeSource).toContain('href="/dashboard/diet"');
 
     // Protein zero state

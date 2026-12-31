@@ -129,7 +129,6 @@ describe("H8/H10/H11/G24: no invented copy", () => {
     expect(dailyNote({ ...base, loggedProtein: 80, isToday: false })).not.toContain("so far");
     expect(dailyNote({ ...base, loggedProtein: 80, mealsUnknown: true })).toBeNull();
     expect(home).not.toMatch(/MINDFUL WHISPER|Based on your log|Fresh slate today|Great session in the books/);
-    expect(home).toContain("DAILY NOTE");
   });
 
   it("drops jargon and the hard-coded name", () => {

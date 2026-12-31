@@ -48,6 +48,7 @@ import { clearReadCache } from "@/lib/readCache";
 import { OrbitHttpError, orbitErrorMessage } from "@/components/orbit/orbitErrors";
 import { buttonClass } from "@/components/ui/Button";
 import { ORBIT_CHAT_STATE_EVENT } from "@/lib/orbit/chatState";
+import { takeForOrbit } from "@/lib/orbit/handoff";
 
 const MAX_INPUT_LENGTH = 4000;
 
@@ -120,6 +121,8 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
   const [iosViewport, setIosViewport] = useState<{ top: number; height: number } | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
   const [orbitState, setOrbitState] = useState<OrbitState>("idle");
+  // Whose saved chat has been loaded.
+  const [historyFor, setHistoryFor] = useState<string | null>(null);
   const [pendingIntent, setPendingIntent] = useState<OrbitIntent>("GENERAL_COACHING");
 
   const transitionTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -340,6 +343,7 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
     } catch {
       // sessionStorage unavailable
     }
+    setHistoryFor(storageKey);
   }, [scrollToBottom, storageKey]);
 
   // Save history
@@ -728,6 +732,12 @@ export function OrbitView({ isOverlay = false, isOpen = true, onClose, className
       requestRef.current?.abort();
     };
   }, []);
+  // A message typed in the "What did you do?" sheet is sent here, once the saved chat is back on screen.
+  useEffect(() => {
+    if (!isReady || !storageKey || historyFor !== storageKey) return;
+    const message = takeForOrbit();
+    if (message) void handleSend(message);
+  }, [isReady, storageKey, historyFor, handleSend]);
   const query = searchParams?.get("q") || "";
   useEffect(() => {
     if (query) {

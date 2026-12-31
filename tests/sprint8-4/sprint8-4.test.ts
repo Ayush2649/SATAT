@@ -56,6 +56,8 @@ describe("Sprint 8.4: Voice Meal Modal Typography, Mobile Fuel Non-Truncation & 
     // Assert both components are always rendered
     expect(homeViewSource).toContain("<ProgressTrendChart");
     expect(homeViewSource).toContain("<ConsistencyHeatmap");
-    expect(homeViewSource).toContain("Weekly Momentum & Streak Consistency (Always Visible)");
+    expect(homeViewSource.match(/<ProgressTrendChart/g)?.length).toBe(2);
+    // Phones show the month as one Eat, Move, Do ring a day; desktop keeps the heatmap.
+    expect(fs.readFileSync("components/dashboard/today/PhoneToday.tsx", "utf8")).toContain("<Month ");
   });
 });

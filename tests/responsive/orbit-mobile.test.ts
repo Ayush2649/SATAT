@@ -34,8 +34,8 @@ describe("Design System CSS Architecture Verification", () => {
 
   it("globals.css defines standard viewport and navigation tokens", () => {
     const css = fs.readFileSync(path.resolve(__dirname, "../../app/globals.css"), "utf8");
-    expect(css).toContain("--bottom-nav-content-height: 58px;");
-    expect(css).toContain("--bottom-nav-fab-protrusion: 20px;");
+    expect(css).toContain("--bottom-nav-content-height: 72px;");
+    expect(css).toContain("--bottom-nav-fab-protrusion: 32px;");
     expect(css).toContain("--bottom-nav-total-height:");
     expect(css).toContain("--bottom-nav-height:");
     expect(css).toContain("--mobile-header-height:");

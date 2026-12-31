@@ -23,6 +23,10 @@ import { cn } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import NotificationBell from "@/components/ui/NotificationBell";
 import TrackSheet from "@/components/navigation/TrackSheet";
+import BottomBar from "@/components/navigation/BottomBar";
+import TellOrbitSheet from "@/components/navigation/TellOrbitSheet";
+import { TELL_ORBIT_EVENT } from "@/lib/orbit/handoff";
+import { HEADER_SLOT_ID } from "@/lib/ui/headerSlot";
 import { Orbit3DCore } from "@/components/orbit/Orbit3DCore";
 import { OrbitLauncherBadge } from "@/components/orbit/OrbitLauncherBadge";
 import { useFirebaseAuth } from "@/components/FirebaseAuthProvider";
@@ -42,6 +46,7 @@ export default function Navigation() {
   const [collapsed, setCollapsed] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showTrackSheet, setShowTrackSheet] = useState(false);
+  const [showTellOrbit, setShowTellOrbit] = useState(false);
   // Whether Orbit has a conversation going; a blank chat has nothing to start over.
   const [orbitChatActive, setOrbitChatActive] = useState(false);
   useEffect(() => {
@@ -109,6 +114,18 @@ export default function Navigation() {
     window.addEventListener("satat:open-orbit", handleOrbitTrigger);
     return () => window.removeEventListener("satat:open-orbit", handleOrbitTrigger);
   }, [pathname, router]);
+
+  // Orbit's button in the bottom bar. On the chat itself it goes straight to the message box.
+  const openOrbit = () => {
+    const box = pathname === "/dashboard/orbit" ? document.querySelector<HTMLTextAreaElement>(".orbit-chat-input") : null;
+    if (box) box.focus();
+    else setShowTellOrbit(true);
+  };
+  useEffect(() => {
+    const open = () => setShowTellOrbit(true);
+    window.addEventListener(TELL_ORBIT_EVENT, open);
+    return () => window.removeEventListener(TELL_ORBIT_EVENT, open);
+  }, []);
 
   // Global Cmd+K / Ctrl+K shortcut for command search bar
   useEffect(() => {
@@ -686,10 +703,8 @@ export default function Navigation() {
           </div>
 
           <div className="app-mobile-actions flex items-center gap-2">
-            {/* Top Header Orbit 3D Emblem Badge */}
-            {pathname !== "/dashboard/orbit" && (
-              <OrbitLauncherBadge size="md" tooltipPosition="bottom" />
-            )}
+            {/* Today puts the streak here. Orbit lives in the bottom bar. */}
+            <div id={HEADER_SLOT_ID} />
 
             <NotificationBell />
             {session?.user ? (
@@ -773,145 +788,9 @@ export default function Navigation() {
         </header>
       )}
 
-      {/* ── 4. MOBILE BOTTOM FLOATING CAPSULE DOCK (STRICTLY md:hidden) ── */}
-      <nav
-        className={cn(
-          "fixed left-1/2 -translate-x-1/2 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 w-[calc(100vw-28px)] max-w-[390px] sm:max-w-[460px] h-[62px] rounded-full bg-[#191D1A]/95 backdrop-blur-xl border border-white/[0.08] shadow-[0_14px_34px_rgba(0,0,0,0.32)] px-2.5 flex items-center md:hidden transition-all duration-300 ease-out",
-          isKeyboardActive ? "translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"
-        )}
-        aria-label="Primary navigation"
-      >
-        <div className="grid grid-cols-5 items-center justify-items-center w-full h-full">
-          {/* 1. Today */}
-          <Link
-            href="/dashboard"
-            aria-label="Today"
-            aria-current={pathname === "/dashboard" ? "page" : undefined}
-            className={cn(
-              "w-full max-w-[64px] sm:max-w-[72px] min-w-0 h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
-              pathname === "/dashboard"
-                ? "bg-[#2D6A4F] text-white shadow-[0_4px_12px_rgba(45,106,79,0.4)]"
-                : "text-stone-400 hover:text-stone-200"
-            )}
-          >
-            <LayoutDashboard
-              className={cn(
-                "w-[18px] h-[18px]",
-                pathname === "/dashboard" ? "stroke-[2.2]" : "stroke-[1.75]"
-              )}
-              aria-hidden="true"
-            />
-            <span
-              className={cn(
-                "text-xs leading-none tracking-tight",
-                pathname === "/dashboard" ? "font-semibold" : "font-medium"
-              )}
-            >
-              Today
-            </span>
-          </Link>
-
-          {/* 2. Fuel */}
-          <Link
-            href="/dashboard/diet"
-            aria-label="Fuel"
-            aria-current={pathname?.startsWith("/dashboard/diet") ? "page" : undefined}
-            className={cn(
-              "w-full max-w-[64px] sm:max-w-[72px] min-w-0 h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
-              pathname?.startsWith("/dashboard/diet")
-                ? "bg-[#2D6A4F] text-white shadow-[0_4px_12px_rgba(45,106,79,0.4)]"
-                : "text-stone-400 hover:text-stone-200"
-            )}
-          >
-            <Utensils
-              className={cn(
-                "w-[18px] h-[18px]",
-                pathname?.startsWith("/dashboard/diet") ? "stroke-[2.2]" : "stroke-[1.75]"
-              )}
-              aria-hidden="true"
-            />
-            <span
-              className={cn(
-                "text-xs leading-none tracking-tight",
-                pathname?.startsWith("/dashboard/diet") ? "font-semibold" : "font-medium"
-              )}
-            >
-              Fuel
-            </span>
-          </Link>
-
-          {/* 3. Quick Track FAB (Terracotta Clay #E05A47) */}
-          <div className="flex items-center justify-center w-full h-full select-none">
-            <button
-              type="button"
-              onClick={() => setShowTrackSheet(true)}
-              aria-label="Quick track"
-              className="w-11 h-11 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] active:scale-95 text-white flex items-center justify-center shadow-[0_4px_14px_rgba(224,90,71,0.45)] transition-all cursor-pointer"
-            >
-              <Plus className="w-5 h-5 stroke-[2.4]" />
-              <span className="sr-only">Track</span>
-            </button>
-          </div>
-
-          {/* 4. Train */}
-          <Link
-            href="/dashboard/workout"
-            aria-label="Train"
-            aria-current={pathname?.startsWith("/dashboard/workout") ? "page" : undefined}
-            className={cn(
-              "w-full max-w-[64px] sm:max-w-[72px] min-w-0 h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
-              pathname?.startsWith("/dashboard/workout")
-                ? "bg-[#2D6A4F] text-white shadow-[0_4px_12px_rgba(45,106,79,0.4)]"
-                : "text-stone-400 hover:text-stone-200"
-            )}
-          >
-            <Dumbbell
-              className={cn(
-                "w-[18px] h-[18px]",
-                pathname?.startsWith("/dashboard/workout") ? "stroke-[2.2]" : "stroke-[1.75]"
-              )}
-              aria-hidden="true"
-            />
-            <span
-              className={cn(
-                "text-xs leading-none tracking-tight",
-                pathname?.startsWith("/dashboard/workout") ? "font-semibold" : "font-medium"
-              )}
-            >
-              Train
-            </span>
-          </Link>
-
-          {/* 5. Plan */}
-          <Link
-            href="/dashboard/tasks"
-            aria-label="Plan"
-            aria-current={pathname?.startsWith("/dashboard/tasks") ? "page" : undefined}
-            className={cn(
-              "w-full max-w-[64px] sm:max-w-[72px] min-w-0 h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 select-none shrink-0",
-              pathname?.startsWith("/dashboard/tasks")
-                ? "bg-[#2D6A4F] text-white shadow-[0_4px_12px_rgba(45,106,79,0.4)]"
-                : "text-stone-400 hover:text-stone-200"
-            )}
-          >
-            <CheckSquare
-              className={cn(
-                "w-[18px] h-[18px]",
-                pathname?.startsWith("/dashboard/tasks") ? "stroke-[2.2]" : "stroke-[1.75]"
-              )}
-              aria-hidden="true"
-            />
-            <span
-              className={cn(
-                "text-xs leading-none tracking-tight",
-                pathname?.startsWith("/dashboard/tasks") ? "font-semibold" : "font-medium"
-              )}
-            >
-              Plan
-            </span>
-          </Link>
-        </div>
-      </nav>
+      {/* ── 4. MOBILE BOTTOM BAR, ORBIT IN THE MIDDLE (STRICTLY md:hidden) ── */}
+      <BottomBar pathname={pathname ?? ""} hidden={isKeyboardActive} onOrbit={openOrbit} />
+      <TellOrbitSheet isOpen={showTellOrbit} onClose={() => setShowTellOrbit(false)} pathname={pathname ?? ""} />
 
       {/* Quick Track Sheet Modal */}
       <TrackSheet isOpen={showTrackSheet} onClose={() => setShowTrackSheet(false)} />

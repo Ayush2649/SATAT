@@ -12,7 +12,7 @@ import { greetingName, readCachedName, rememberName } from "@/lib/greetingName";
 import { useFirebaseAuth } from "@/components/FirebaseAuthProvider";
 import Link from "next/link";
 import {
-  Clock, Flame, Check, Sparkles, CheckCircle2, Utensils,
+  Clock, Check, Sparkles, Utensils,
   ArrowRight, Dumbbell, AlertTriangle, RotateCw
 } from "lucide-react";
 import { setDietContext, setWorkoutContext, setTaskContext } from "@/lib/orbitContext";
@@ -23,6 +23,7 @@ import {
 } from "@/lib/firestore";
 import ProgressTrendChart from "@/components/dashboard/ProgressTrendChart";
 import ConsistencyHeatmap from "@/components/dashboard/ConsistencyHeatmap";
+import PhoneToday from "@/components/dashboard/today/PhoneToday";
 import StepsCard from "@/components/dashboard/StepsCard";
 import WaterCard from "@/components/dashboard/WaterCard";
 import { TodayPageSkeleton } from "@/components/ui/PageSkeletons";
@@ -642,388 +643,38 @@ export default function HomeView() {
         </div>
       )}
       {/* ──────────────────────────────────────────────────────────────────────────
-         MOBILE FLOW (< 1024px) — Clean Responsive Bento with Collapsible Secondary Trends
+         MOBILE FLOW (< 1024px) — Orbit, the three rings, the next step, then the day in detail
          ────────────────────────────────────────────────────────────────────────── */}
-      <div className="lg:hidden space-y-5 max-w-md mx-auto">
-        {/* Section 1: Greeting Header & 7-Day Week Capsule Strip */}
-        <div className="space-y-4">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] uppercase text-[#6B645A] font-sans">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]" />
-                <span>{formatDateEyebrow()}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {!isSelectedDateToday && (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDate(todayString())}
-                    className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#C94A38]/10 text-[#B8432F] hover:bg-[#C94A38]/20 press cursor-pointer"
-                  >
-                    Jump to Today
-                  </button>
-                )}
-                <div className="bg-[#EFECE4] dark:bg-[#1C221E] border border-[#1C1917]/[0.06] dark:border-white/[0.08] rounded-full px-2.5 py-0.5 inline-flex items-center gap-1 text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] shrink-0">
-                  <span className="sr-only">Streak:</span>
-                  <span aria-hidden="true">🔥</span>
-                  <span>{streakLabel}</span>
-                </div>
-              </div>
-            </div>
-            <h1 className="font-serif font-normal text-[1.6rem] sm:text-3xl leading-tight tracking-tight text-[#1C1917] dark:text-[#F4F1EA] mt-1">
-              {getGreetingPrefix()}
-              {firstName && (
-                <>
-                  ,{" "}
-                  <span className="italic text-[#2D6A4F] dark:text-[#6EE7B7] font-normal">{firstName}</span>
-                </>
-              )}
-            </h1>
-          </div>
-
-          {/* Interactive 7-Day Week Strip */}
-          <div className="grid grid-cols-7 gap-2 mt-4">
-            {weekDays.map((day) => {
-              const isSelected = day.dateStr === selectedDate;
-              const isActive = activeDatesSet.has(day.dateStr);
-
-              return (
-                <button
-                  key={day.dateStr}
-                  type="button"
-                  onClick={() => setSelectedDate(day.dateStr)}
-                  aria-pressed={isSelected}
-                  aria-label={`${day.fullLabel}${day.isToday ? " (today)" : ""}${isActive ? ", activity logged" : ""}`}
-                  className={cn(
-                    "press rounded-[20px] py-3 flex flex-col items-center justify-between cursor-pointer",
-                    isSelected
-                      ? "bg-[#191D1A] text-[#FCFBF9] shadow-[0_10px_24px_rgba(25,29,26,0.22)] ring-2 ring-[#2D6A4F]"
-                      : "bg-[#FCFBF9] dark:bg-[#141916] text-[#1C1917] dark:text-[#F4F1EA] border border-[#1C1917]/[0.05] dark:border-white/[0.06] shadow-2xs [@media(hover:hover)]:hover:bg-[#F6F3EC] dark:[@media(hover:hover)]:hover:bg-[#1C221E]"
-                  )}
-                >
-                  <span className={cn("text-xs font-semibold uppercase", isSelected ? "text-stone-400" : "text-[#6B645A]")}>
-                    {day.label}
-                  </span>
-                  <span className={cn("text-sm font-bold my-1 tabular-nums", isSelected ? "text-white underline underline-offset-4 decoration-2" : "text-[#1C1917] dark:text-[#F4F1EA]")}>
-                    {day.dayNum}
-                  </span>
-                  <span
-                    className={cn(
-                      "w-1.5 h-1.5 rounded-full",
-                      day.isToday ? "bg-[#C94A38]" : isActive ? "bg-[#2D6A4F]" : "bg-transparent"
-                    )}
-                  />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Section 2: Mobile Bento Grid */}
-        <div className="grid grid-cols-12 gap-3 items-stretch">
-          {/* Left Column (col-span-7) — Compact Workout Card */}
-          <div className={cn(cardClass({ tone: "ink", size: "md" }), "col-span-7 min-h-[244px] flex flex-col justify-between p-4 text-[#FCFBF9] overflow-hidden relative")}>
-            {workoutCover && <WorkoutCover src={workoutCover} />}
-            <div
-              className="absolute -bottom-10 -right-10 w-48 h-48 rounded-full pointer-events-none"
-              style={{
-                background: "radial-gradient(circle at 85% 85%, rgba(45,106,79,0.28), transparent 65%)",
-              }}
-            />
-            <div className="bg-white/[0.08] border border-white/[0.08] rounded-full px-2.5 py-1 inline-flex items-center gap-1.5 w-fit relative z-10 shrink-0 whitespace-nowrap" data-on-photo={Boolean(workoutCover)}>
-              <Clock className="w-3 h-3 text-[#B8432F]" />
-              <span className="text-xs font-bold tracking-wider uppercase text-stone-200">
-                {workoutMetaText}
-              </span>
-            </div>
-            <div className={cn("relative z-10 py-1", workoutCover ? "mt-auto pt-12 pb-3" : "my-auto")}>
-              <h2 className="font-sans font-bold text-lg leading-snug text-white line-clamp-2">
-                {todayWorkoutTitle}
-              </h2>
-              <p className="text-xs text-stone-200 mt-1 line-clamp-2 leading-relaxed">
-                {todayWorkoutSubtitle}
-              </p>
-            </div>
-            <Link
-              href={workoutHref}
-              className="w-full min-h-11 bg-[#C94A38] hover:bg-[#B23D2D] text-white rounded-full py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-md transition-all relative z-10"
-            >
-              <span>{isWorkoutCompleted ? "View Summary" : upNext?.cta ?? "Start Session"}</span>
-              <span aria-hidden="true" className="text-xs">▷</span>
-            </Link>
-          </div>
-
-          {/* Right Column (col-span-5) — Calorie Ring + Protein */}
-          <div className="col-span-5 flex flex-col gap-3 min-h-[244px]">
-            <Link
-              href="/dashboard/diet"
-              className={cn(cardClass({ size: "md", interactive: true }), "flex-1 p-3 flex flex-col items-center justify-center text-center overflow-hidden group")}
-            >
-              <div className={cn("w-11 h-11 relative flex items-center justify-center shrink-0", !showTargets && "rounded-full bg-[#EFECE4] dark:bg-[#1E2621]")}>
-                {showTargets && <svg className="w-11 h-11 -rotate-90 transform" viewBox="0 0 44 44">
-                  <circle cx="22" cy="22" r={17} stroke="#EFECE4" strokeWidth="4" fill="none" className="dark:stroke-[#1E2621]" />
-                  <circle
-                    cx="22"
-                    cy="22"
-                    r={17}
-                    stroke="#E05A47"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    fill="none"
-                    strokeDasharray={2 * Math.PI * 17}
-                    strokeDashoffset={2 * Math.PI * 17 * (1 - caloriePct / 100)}
-                    className="transition-all duration-700 ease-out"
-                  />
-                </svg>}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Flame className="w-3.5 h-3.5 text-[#B8432F] fill-[#E05A47]" />
-                </div>
-              </div>
-              <div className="text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] mt-1.5 whitespace-nowrap">
-                {caloriesShown}{" "}
-                <span className="font-serif italic font-normal text-xs text-[#6B645A]">kcal</span>
-              </div>
-              {unknown.meals || (unknown.goals && showTargets) ? (
-                <div className="text-xs text-[#6B645A] whitespace-nowrap mt-0.5">Couldn&apos;t load</div>
-              ) : loggedCalories === 0 ? (
-                <div className="text-xs text-[#6B645A] whitespace-nowrap mt-0.5">No meals yet</div>
-              ) : !showTargets ? (
-                <div className="text-xs text-[#6B645A] whitespace-nowrap mt-0.5">{loggedWhen}</div>
-              ) : (
-                <div className="text-xs text-[#6B645A] whitespace-nowrap mt-0.5">{remainingCalories.toLocaleString()} kcal left</div>
-              )}
-              {showTargets && goalIsDefault && (
-                <div className="text-xs text-[#6B645A] whitespace-nowrap">of default {calorieGoal.toLocaleString()}</div>
-              )}
-            </Link>
-
-            <Link
-              href="/dashboard/diet"
-              className={cn(cardClass({ size: "md", interactive: true }), "flex-1 p-3 flex flex-col justify-between overflow-hidden")}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold tracking-wider uppercase text-[#6B645A]">PROTEIN</span>
-                {showTargets && (
-                  <span className="bg-[#E0F2E9] dark:bg-[#132B20] text-[#2D6A4F] dark:text-[#34D399] text-xs font-bold px-1.5 py-0.5 rounded-full">
-                    {pctShown(proteinPct)}
-                  </span>
-                )}
-              </div>
-              <div className="text-xs font-bold text-[#1C1917] dark:text-[#F4F1EA] whitespace-nowrap mt-1">
-                {showTargets ? (
-                  <>{proteinShown} <span className="font-normal text-xs text-[#6B645A]">/ {proteinGoalShown}g{goalIsDefault ? " default" : ""}</span></>
-                ) : (
-                  <>{proteinShown}g</>
-                )}
-              </div>
-              {showTargets && (
-                <div className="w-full h-1.5 bg-[#EFECE4] dark:bg-[#1E2621] rounded-full overflow-hidden my-1">
-                  <div
-                    className="h-full bg-[#2D6A4F] dark:bg-[#34D399] rounded-full transition-all duration-700 ease-out"
-                    style={{ width: `${proteinPct}%` }}
-                  />
-                </div>
-              )}
-              <div className="text-xs font-medium text-[#2D6A4F] dark:text-[#34D399] truncate">{showTargets ? proteinStatusLabel : unknown.meals ? "Couldn't load" : loggedWhen}</div>
-            </Link>
-          </div>
-        </div>
-
-        {/* Steps for the selected day (watch sync or typed in) */}
-        <StepsCard date={selectedDate} isToday={isSelectedDateToday} userId={userId} />
-
-        {/* Water for the selected day (tap to add, or ask Orbit) */}
-        <WaterCard date={selectedDate} isToday={isSelectedDateToday} userId={userId} />
-
-        {/* Section 3: Daily note (computed from the user's log only) */}
-        {note && (
-        <div className={cn(cardClass({ tone: "muted", size: "md" }), "p-4 flex items-center gap-3.5")}>
-          <div className="w-10 h-10 rounded-full bg-[#FADCD5]/80 dark:bg-[#C94A38]/20 text-[#B8432F] flex items-center justify-center shrink-0">
-            <Sparkles aria-hidden="true" className="w-4 h-4 fill-current" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-xs font-bold tracking-[0.15em] uppercase text-[#6B645A]">DAILY NOTE</div>
-            <p className="text-xs text-[#1C1917] dark:text-[#F4F1EA] leading-relaxed mt-0.5">
-              {note}
-            </p>
-          </div>
-        </div>
-        )}
-
-        {/* Section 4: Today's Rhythm Feed */}
-        <div className="space-y-3 pt-1">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold tracking-[0.15em] uppercase text-[#6B645A]">{rhythmTitle}</h2>
-            <RhythmAreas areas={rhythmAreas} />
-          </div>
-
-          {rhythmItems.length === 0 && rhythmUnknown ? (
-            <p role="status" className={cn(cardClass({ size: "md" }), "p-5 text-center text-xs text-[#6B645A] dark:text-[#9CA39E]")}>
-              Couldn&apos;t load this day&apos;s meals, workouts and tasks. Use Retry above.
-            </p>
-          ) : rhythmItems.length === 0 ? (
-            <div className={cn(cardClass({ tone: "dashed", size: "md" }), "p-5 text-center")}>
-              <div className="w-10 h-10 rounded-2xl bg-[#EFECE4] dark:bg-[#1E2621] text-[#2D6A4F] dark:text-[#34D399] flex items-center justify-center mx-auto mb-2.5">
-                <Sparkles className="w-5 h-5 fill-current" />
-              </div>
-              <h4 className="text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA]">
-                No activities logged yet for this day
-              </h4>
-              <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] mt-1 leading-relaxed">
-                Set the tone for your day by logging a meal, starting your workout, or scheduling a priority focus block.
-              </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-2 mt-4">
-                <Link
-                  href="/dashboard/diet"
-                  className="w-full sm:w-auto px-3.5 py-2 rounded-full bg-[#C94A38] hover:bg-[#B23D2D] text-white font-semibold text-xs text-center shadow-xs inline-flex items-center justify-center gap-1"
-                >
-                  <Utensils className="w-3.5 h-3.5" />
-                  <span>+ Log First Meal</span>
-                </Link>
-                <Link
-                  href="/dashboard/workout"
-                  className="w-full sm:w-auto px-3.5 py-2 rounded-full bg-[#191D1A] dark:bg-[#2D6A4F] text-white font-semibold text-xs text-center shadow-xs inline-flex items-center justify-center gap-1"
-                >
-                  <Dumbbell className="w-3.5 h-3.5" />
-                  <span>+ Start Workout</span>
-                </Link>
-                <Link
-                  href="/dashboard/tasks"
-                  className="w-full sm:w-auto px-3.5 py-2 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] text-[#1C1917] dark:text-[#F4F1EA] font-semibold text-xs text-center border border-[#1C1917]/10 dark:border-white/10 inline-flex items-center justify-center gap-1"
-                >
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>+ Add Task</span>
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <div className="relative">
-              {/* Dynamic Animated Timeline Beam */}
-              <div
-                className="absolute left-4 -translate-x-1/2 w-[3px] rounded-full overflow-hidden z-0 pointer-events-none"
-                style={{
-                  top: "24px",
-                  bottom: "24px",
-                  background: "linear-gradient(180deg, #2D6A4F 0%, #D97706 45%, #E05A47 100%)",
-                  boxShadow: "0 0 8px rgba(45, 106, 79, 0.35)",
-                }}
-              >
-                <div
-                  className="w-full h-24 rounded-full animate-timeline-beam"
-                  style={{
-                    background: "linear-gradient(180deg, transparent 0%, #FFFFFF 50%, #2D6A4F 100%)",
-                    opacity: 0.95,
-                  }}
-                />
-              </div>
-
-              <div className="space-y-3">
-                {rhythmItems.map((item) => {
-                  if (item.type === "meal") {
-                    return (
-                      <div key={`m_${item.id}`} className="relative z-10 flex items-center gap-3">
-                        <div className="w-8 flex items-center justify-center shrink-0">
-                          <div className="w-6 h-6 rounded-full bg-[#2D6A4F] text-white ring-4 ring-[#F6F3EC] dark:ring-[#0A0D0B] flex items-center justify-center shadow-xs">
-                            <Check className="w-3.5 h-3.5 stroke-[3]" />
-                          </div>
-                        </div>
-                        <div className={cn(cardClass({ size: "sm" }), "flex-1 p-3.5 flex items-center justify-between gap-3 min-w-0 overflow-hidden")}>
-                          <div className="flex items-center gap-3 min-w-0 flex-1">
-                            <MealPhoto name={item.name} storedUrl={item.photoUrl} className="w-11 h-11 rounded-2xl" />
-                            <div className="min-w-0 flex-1">
-                              <div className="text-xs font-mono uppercase text-[#2D6A4F] dark:text-[#34D399] font-bold truncate">
-                                {item.timeStr} · FUEL
-                              </div>
-                              <h4 className="text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5">{item.name}</h4>
-                              <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate mt-0.5">Logged · {item.calories} kcal · {item.protein}g P</p>
-                            </div>
-                          </div>
-                          <div className="shrink-0 text-[#2D6A4F] dark:text-[#34D399]"><CheckCircle2 className="w-5 h-5" /></div>
-                        </div>
-                      </div>
-                    );
-                  }
-                  if (item.type === "workout") {
-                    return (
-                      <div key={`w_${item.id}`} className="relative z-10 flex items-center gap-3">
-                        <div className="w-8 flex items-center justify-center shrink-0">
-                          <div className="w-6 h-6 rounded-full bg-[#C94A38] text-white ring-4 ring-[#F6F3EC] dark:ring-[#0A0D0B] flex items-center justify-center shadow-xs">
-                            <Check className="w-3.5 h-3.5 stroke-[3]" />
-                          </div>
-                        </div>
-                        <div className={cn(cardClass({ size: "sm" }), "flex-1 p-3.5 flex items-center justify-between gap-3 min-w-0 overflow-hidden")}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={item.photo} alt="" loading="lazy" className="w-11 h-11 rounded-2xl object-cover shrink-0 bg-[#191D1A]" />
-                          <div className="min-w-0 flex-1">
-                            <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F] truncate">
-                              {item.duration ? `${item.duration} MIN · ` : ""}TRAINING
-                            </div>
-                            <h4 className="text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5">{item.title}</h4>
-                            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate mt-0.5">{item.subtitle}{item.caloriesBurned > 0 ? ` · ≈ ${item.caloriesBurned} kcal` : ""}</p>
-                          </div>
-                          <Link
-                            href="/dashboard/workout"
-                            aria-label={`Open ${item.title} in Train`}
-                            className="shrink-0 min-h-11 min-w-11 -m-3 flex items-center justify-center text-[#2D6A4F] dark:text-[#34D399]"
-                          >
-                            <CheckCircle2 aria-hidden="true" className="w-5 h-5" />
-                          </Link>
-                        </div>
-                      </div>
-                    );
-                  }
-                  return (
-                    <div key={`t_${item.id}`} className="relative z-10 flex items-center gap-3">
-                      <div className="w-8 flex items-center justify-center shrink-0">
-                        <div className="w-6 h-6 rounded-full bg-[#191D1A] dark:bg-[#2D6A4F] ring-4 ring-[#F6F3EC] dark:ring-[#0A0D0B] flex items-center justify-center shadow-xs">
-                          {item.status === "completed" ? (
-                            <Check className="w-3.5 h-3.5 text-white stroke-[3]" />
-                          ) : (
-                            <span className="w-2 h-2 rounded-full bg-[#C94A38]" />
-                          )}
-                        </div>
-                      </div>
-                      <div className={cn(cardClass({ size: "sm" }), "flex-1 p-3.5 flex items-center justify-between gap-3 min-w-0 overflow-hidden")}>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-xs font-bold tracking-wider uppercase text-[#B8432F] flex items-center gap-1 truncate">
-                            <span>TASK</span>
-                            <span aria-hidden="true" className="text-xs">●</span>
-                          </div>
-                          <h4 className={cn("text-sm font-bold text-[#1C1917] dark:text-[#F4F1EA] truncate mt-0.5", item.status === "completed" && "line-through text-stone-400")}>
-                            {item.title}
-                          </h4>
-                          {item.description && (
-                            <p className="text-xs text-[#6B645A] dark:text-[#9CA39E] truncate mt-0.5">{item.description}</p>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleTask(item.id, item.status)}
-                          aria-label={taskToggleLabel(item.title, item.status)}
-                          aria-pressed={item.status === "completed"}
-                          className="min-w-11 min-h-11 -m-2 flex items-center justify-center cursor-pointer shrink-0 group/tick"
-                        >
-                          <span className="w-7 h-7 rounded-full bg-[#EFECE4] dark:bg-[#1E2621] group-hover/tick:bg-[#C94A38]/15 text-[#1C1917] dark:text-[#F4F1EA] flex items-center justify-center transition-colors">
-                            {item.status === "completed" ? (
-                              <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#2D6A4F] stroke-[3]" />
-                            ) : (
-                              <span aria-hidden="true" className="w-2 h-2 rounded-full bg-stone-400" />
-                            )}
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Section 5 & 6: Weekly Momentum & Streak Consistency (Always Visible) */}
-        <div className="space-y-4 pt-2">
+      <div className="lg:hidden max-w-md mx-auto">
+        <PhoneToday
+          date={selectedDate}
+          today={today}
+          userId={userId}
+          greeting={getGreetingPrefix()}
+          firstName={firstName}
+          streakDays={activeStreakDays}
+          meals={displayedMeals}
+          session={displayedSession}
+          tasks={displayedTasks}
+          totals={totals}
+          goals={goals ?? DEFAULT_MACRO_GOALS}
+          goalIsDefault={goalIsDefault}
+          showTargets={showTargets}
+          unknown={unknown}
+          upNext={upNext}
+          openWorkout={openWorkout}
+          workoutTitle={todayWorkoutTitle}
+          workoutCover={workoutCover}
+          allMeals={allMeals}
+          allSessions={sessions}
+          allTasks={tasks}
+          onPickDate={setSelectedDate}
+          onToggleTask={handleToggleTask}
+          taskToggleLabel={taskToggleLabel}
+        />
+        {/* Weekly Momentum (Always Visible) */}
+        <div className="mt-7">
           <ProgressTrendChart sessions={sessions} tasks={tasks} allMeals={allMeals} goals={goals} showTarget={showTargets} unavailable={unknown.history} />
-          <ConsistencyHeatmap sessions={sessions} tasks={tasks} allMeals={allMeals} streakDays={activeStreakDays} bestEver={bestEver} unavailable={unknown.history} />
         </div>
       </div>
 

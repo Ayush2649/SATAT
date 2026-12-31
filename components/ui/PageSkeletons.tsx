@@ -26,110 +26,42 @@ export function TodayPageSkeleton() {
   return (
     <div className="w-full max-w-none space-y-6 pb-24 select-none" role="status" aria-busy="true" aria-label="Loading Today">
       {/* ── MOBILE FLOW (< 1024px) ── */}
-      <div className="lg:hidden space-y-5 max-w-md mx-auto">
-        {/* Greeting Bar & Dynamic Streak */}
-        <div className="flex items-center justify-between gap-4 pt-1">
-          <div className="space-y-1.5">
-            <div className={`h-3 w-28 rounded-full ${shimmerBlock}`} />
-            <div className={`h-8 w-52 rounded-xl ${shimmerBlock}`} />
-          </div>
-          <div className={`h-7 w-20 rounded-full shrink-0 ${shimmerBlock}`} />
+      <div className="lg:hidden max-w-md mx-auto">
+        {/* Greeting, Orbit and its line */}
+        <div className={`h-8 w-56 mx-auto mt-1 rounded-xl ${shimmerBlock}`} />
+        <div className="flex items-center gap-4 h-[150px]">
+          <div className={`w-[104px] h-[104px] ml-6 rounded-full shrink-0 ${shimmerBlock}`} />
+          <div className={`h-[72px] flex-1 rounded-[22px] ${cardSurface}`} />
         </div>
 
-        {/* 7-Day Week Capsule Strip */}
-        <div className="grid grid-cols-7 gap-1.5 py-1">
-          {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-            <div
-              key={i}
-              className={`h-16 w-full min-w-0 rounded-2xl bg-[#E6E1D6] dark:bg-[#1C2420] flex flex-col items-center justify-between py-2 border border-transparent dark:border-white/[0.04] ${shimmerWave}`}
-            >
-              <div className="w-4 h-1.5 rounded-full bg-black/10 dark:bg-white/10" />
-              <div className="w-4 h-3.5 rounded-md bg-black/15 dark:bg-white/15" />
-              <div className="w-1.5 h-1.5 rounded-full bg-black/10 dark:bg-white/10" />
-            </div>
-          ))}
-        </div>
-
-        {/* Workout Hero Card */}
-        <div className="h-[220px] rounded-[28px] bg-[#EFECE4] dark:bg-[#18211C] border border-[#34D399]/15 p-5 flex flex-col justify-between shadow-xs">
-          <div className="space-y-2.5">
-            <div className={`h-4 w-28 rounded-full ${shimmerHeroBar}`} />
-            <div className={`h-6 w-44 rounded-xl ${shimmerHeroBar}`} />
-            <div className={`h-3 w-56 rounded-full ${shimmerHeroBar}`} />
-          </div>
-          <div className={`h-10 w-36 rounded-full bg-[#C94A38]/30 border border-[#E05A47]/30 ${shimmerWave}`} />
-        </div>
-
-        {/* Calorie & Protein Cards */}
-        <div className="space-y-3.5">
-          <div className={`h-[112px] rounded-[26px] p-4 ${cardSurface} flex items-center justify-between gap-4`}>
-            <div className="space-y-2 flex-1 min-w-0">
-              <div className={`h-3 w-28 rounded-full ${shimmerBlock}`} />
-              <div className={`h-5 w-36 rounded-xl ${shimmerBlock}`} />
-              <div className="flex gap-1.5 pt-0.5">
-                <div className={`h-3.5 w-10 rounded-md ${shimmerBlock}`} />
-                <div className={`h-3.5 w-10 rounded-md ${shimmerBlock}`} />
-                <div className={`h-3.5 w-10 rounded-md ${shimmerBlock}`} />
-              </div>
-            </div>
-            <div className={`w-14 h-14 rounded-full border-4 border-[#E6E1D6] dark:border-[#242E28] shrink-0 flex items-center justify-center ${shimmerWave}`}>
-              <div className={`h-3 w-5 rounded ${shimmerBlock}`} />
-            </div>
-          </div>
-
-          <div className={`h-[112px] rounded-[26px] p-4 ${cardSurface} flex flex-col justify-between`}>
-            <div className="flex items-center justify-between">
-              <div className={`h-3 w-32 rounded-full ${shimmerBlock}`} />
-              <div className={`h-4 w-12 rounded-full ${shimmerBlock}`} />
-            </div>
-            <div className={`h-5 w-36 rounded-xl ${shimmerBlock}`} />
-            <div className={`w-full h-2 rounded-full ${shimmerBlock}`} />
-            <div className="flex items-center justify-between">
-              <div className={`h-2.5 w-20 rounded-full ${shimmerBlock}`} />
-              <div className={`h-2.5 w-16 rounded-full ${shimmerBlock}`} />
-            </div>
-          </div>
-        </div>
-
-        {/* Daily Non-Negotiables 2x2 Grid */}
-        <div className={`rounded-[26px] p-4 space-y-3 ${cardSurface}`}>
-          <div className="flex items-center justify-between">
-            <div className={`h-3 w-36 rounded-full ${shimmerBlock}`} />
-            <div className={`h-3 w-14 rounded-full ${shimmerBlock}`} />
-          </div>
-          <div className="grid grid-cols-2 gap-2.5">
-            {[1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="h-24 rounded-[20px] p-3 flex flex-col justify-between bg-[#F6F3EC] dark:bg-[#18201C] border border-[#1C1917]/[0.05] dark:border-white/[0.06]"
-              >
-                <div className="flex items-start justify-between">
-                  <div className={`w-8 h-8 rounded-xl ${shimmerBlock}`} />
-                  <div className={`w-3.5 h-3.5 rounded-full ${shimmerBlock}`} />
-                </div>
-                <div className="space-y-1">
-                  <div className={`h-2 w-10 rounded-full ${shimmerBlock}`} />
-                  <div className={`h-3 w-18 rounded-md ${shimmerBlock}`} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Rhythm Feed Rows */}
-        <div className="space-y-3">
+        {/* Eat, Move, Do */}
+        <div className={`grid grid-cols-3 rounded-[26px] py-4 ${cardSurface}`}>
           {[1, 2, 3].map((i) => (
-            <div key={i} className={`h-20 rounded-[24px] p-3.5 ${cardSurface} flex items-center justify-between gap-3`}>
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className={`w-12 h-12 rounded-xl shrink-0 ${shimmerBlock}`} />
-                <div className="space-y-1.5 min-w-0 flex-1">
-                  <div className={`h-2.5 w-20 rounded-full ${shimmerBlock}`} />
-                  <div className={`h-4 w-36 rounded-lg ${shimmerBlock}`} />
-                </div>
-              </div>
-              <div className={`w-16 h-7 rounded-full shrink-0 ${shimmerBlock}`} />
+            <div key={i} className="flex flex-col items-center gap-2">
+              <div className={`w-20 h-20 rounded-full border-[8px] border-[#E6E1D6] dark:border-[#242E28] ${shimmerWave}`} />
+              <div className={`h-3.5 w-10 rounded-full ${shimmerBlock}`} />
+              <div className={`h-3 w-16 rounded-full ${shimmerBlock}`} />
             </div>
           ))}
+        </div>
+
+        {/* The next thing to do */}
+        <div className="h-[196px] mt-[18px] rounded-[26px] bg-[#EFECE4] dark:bg-[#18211C] p-[18px] flex flex-col justify-between">
+          <div className="space-y-2.5">
+            <div className={`h-3 w-10 rounded-full ${shimmerHeroBar}`} />
+            <div className={`h-7 w-44 rounded-xl ${shimmerHeroBar}`} />
+            <div className={`h-3 w-32 rounded-full ${shimmerHeroBar}`} />
+          </div>
+          <div className={`h-12 w-36 rounded-full bg-[#C94A38]/30 ${shimmerWave}`} />
+        </div>
+
+        {/* Food today */}
+        <div className={`h-7 w-32 mt-9 mb-4 rounded-xl ${shimmerBlock}`} />
+        <div className={`flex items-center gap-5 rounded-[24px] p-[18px] ${cardSurface}`}>
+          <div className={`w-[128px] h-[128px] shrink-0 rounded-full border-[12px] border-[#E6E1D6] dark:border-[#242E28] ${shimmerWave}`} />
+          <div className="flex-1 space-y-6">
+            {[1, 2, 3].map((i) => <div key={i} className={`h-3.5 w-full rounded-full ${shimmerBlock}`} />)}
+          </div>
         </div>
       </div>
 
